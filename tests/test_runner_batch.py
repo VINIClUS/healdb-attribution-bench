@@ -5,8 +5,10 @@ import pytest
 
 from habench.oracle import toy
 from habench.oracle.contrast import make_contrast
+from habench.oracle.truth import CellSpec
 from habench.pipeline.catalog import V1
-from habench.runner.batch import Batch
+from habench.pipeline.evidence import JsonEdit, Patch
+from habench.runner.batch import Batch, IdentConfig
 from habench.types import SYSTEM_ICD10_WHO, AssocKey, SealedError
 from habench.views.build import Texts
 
@@ -57,6 +59,71 @@ def test_stale_truth_is_refused(tmp_path):
     changed = make_contrast("cbatch", "g", [MED], "who", V1, V1.with_(ent_thr=0.65), check_sealed=False)
     with pytest.raises(RuntimeError, match="stale truth"):
         b.truth(replace(sc, contrast=changed), [])
+
+
+def test_views_are_deleted_after_the_contrast_and_their_manifests_kept(tmp_path):
+    ev, sc = _setup()
+    b = Batch("dev", "t", ev, HIER, {MED: Texts("pt", "en", "en")}, data_dir=tmp_path, methods=("b0",))
+    counts = b.run([sc])
+    assert counts["views"]["built"] == counts["views"]["deleted"] > 0
+    assert counts["views"]["high_water_bytes"] > 0
+    assert not [p for p in (tmp_path / "views" / "dev").iterdir()]
+    kept = sorted((tmp_path / "truth" / "dev" / "view_manifests").glob("*.json"))
+    assert len(kept) == counts["views"]["built"]
+    rec = json.loads(kept[0].read_text())
+    assert rec["cid"] == "cbatch" and len(rec["manifest_sha256"]) == 64 and rec["manifest"]["artifacts"]
+    assert b.run([sc])["views"]["built"] == 0  # resume: a finished contrast builds no view
+
+
+def test_manifest_records_the_batch_and_each_attempt(tmp_path):
+    ev, sc = _setup()
+    b = Batch("dev", "t", ev, HIER, {MED: Texts("pt", "en", "en")}, data_dir=tmp_path, methods=("b0",), seed=7,
+              info_fraction=0.5, ident=IdentConfig(1.0))
+    b.run([sc], shard=(1, 3), groups=["g"])
+    b.run([sc], shard=(1, 3), groups=["g"])
+    m = json.loads((tmp_path / "runs" / "dev" / "t" / "manifest.shard-1-of-3.json").read_text())
+    assert (m["partition"], m["seed"], m["groups"], m["shard"], m["info_fraction"]) == (
+        "dev", 7, ["g"], {"index": 1, "count": 3}, 0.5)
+    assert m["ident"]["time_budget"] == 1.0 and m["ident"]["L"] == 2
+    assert [a["status"] for a in m["attempts"]] == ["done", "done"]
+    a = m["attempts"][0]
+    assert a["start"] <= a["end"] and "commit" in a["code"] and "na_structural_patch" in a
+    other = Batch("dev", "t", ev, HIER, {}, data_dir=tmp_path, methods=("b0",), seed=8)
+    with pytest.raises(RuntimeError, match="different settings"):
+        other.run([sc], shard=(1, 3), groups=["g"])
+
+
+def test_identification_only_for_the_sample_and_the_truth_follows_the_setting(tmp_path):
+    ev, sc = _setup()
+    texts = {MED: Texts("pt", "en", "en")}
+    off = Batch("dev", "t", ev, HIER, texts, data_dir=tmp_path, methods=("m",), info_fraction=1.0)
+    meta = off.truth(sc, off.cells_for(sc))
+    assert meta["ident_setting"] is None and meta["ident"]["u_cells_out_of_truth"] == meta["ident"]["u_cells"] > 0
+    on = Batch("dev", "t", ev, HIER, texts, data_dir=tmp_path, methods=("m",), info_fraction=1.0,
+               ident=IdentConfig(1.0))
+    meta = on.truth(sc, on.cells_for(sc))  # a different setting rebuilds the truth
+    assert meta["ident_setting"]["time_budget"] == 1.0 and meta["ident"]["sampled"]
+    assert meta["ident"]["u_cells_out_of_truth"] < meta["ident"]["u_cells"]
+    assert sum(meta["ident"]["states"].values()) + meta["ident"]["u_cells_out_of_truth"] == meta["ident"]["u_cells"]
+    assert sum(meta["ident"]["unsupported"].values()) == meta["ident"]["u_cells_out_of_truth"]
+    assert on.truth(sc, on.cells_for(sc)) == meta  # same setting: reused
+    outside = Batch("dev", "t", ev, HIER, texts, data_dir=tmp_path, methods=("m",), info_fraction=0.0,
+                    ident=IdentConfig(1.0))
+    assert outside.truth(sc, outside.cells_for(sc))["ident_setting"] is None  # not in the sample: no U
+
+
+def test_patch_contrast_skips_cells_without_the_full_response(tmp_path):
+    ev, sc = _setup()
+    c = make_contrast("cpatch", "g", [MED], "who", V1, V1.with_(ent_thr=0.55),
+                      patches=[Patch("p1", (JsonEdit(MED, ("Entities", 0, "Score"), 0.7),))], check_sealed=False)
+    b = Batch("dev", "t", ev, HIER, {MED: Texts("pt", "en", "en")}, data_dir=tmp_path, methods=("m",),
+              info_fraction=1.0)
+    na: list = []
+    run = b.cells_for(replace(sc, contrast=c), na)
+    assert {"L1", "L2-R-A2", "L2-M-A2"} <= {x.view for x in na}
+    assert all(not CellSpec.of(x.view, x.capability).full_response for x in na)
+    assert all(CellSpec.of(x.view, x.capability).full_response for x in run)
+    assert len(run) + len(na) == len(b.cells_for(sc))
 
 
 def test_test_partition_is_sealed(tmp_path):
