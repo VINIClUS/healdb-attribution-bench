@@ -151,8 +151,8 @@ def test_patches_with_list_and_dict_values_are_hashable_and_survive_a_json_round
     c = make_contrast("c", "g", [MED], "who", V1, V1.with_(ent_thr=0.55), patches=[plist, pdict])
     back = Contrast.from_json(json.loads(c.canonical()))
     assert back.canonical() == c.canonical()
-    plain = [p for p in back.patches if p.id == plist.id][0]
-    with pytest.raises(TypeError):
-        hash(plain)  # plain lists after from_json: the runner re-freezes them
-    assert P.freeze_patch(plain) == plain
-    hash(P.freeze_patch(plain))
+    reloaded = [p for p in back.patches if p.id == plist.id][0]
+    hash(reloaded)  # Contrast.from_json freezes the values (lead β, SPEC v0.2.1)
+    assert reloaded == plist
+    assert P.freeze_patch(reloaded) == reloaded
+    hash(P.freeze_patch(reloaded))
