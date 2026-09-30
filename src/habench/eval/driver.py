@@ -1,0 +1,526 @@
+"""Evaluation driver (SPEC 9, 10, 13): score a runner batch against the truth and write the analysis tables.
+
+Inputs (never the sealed test partition):
+- `runs/<partition>/<batch>/<cid>/<view>__<capability>__b<budget>__<method>.json` (γ's `runner.batch`);
+- `truth/<partition>/contrasts/<cid>.json` and `truth/<partition>/scenarios/<cid>.json`.
+
+Outputs:
+- `analysis/<partition>/<batch>/queries.parquet` under the data dir: one row per
+  method × view × capability × budget × contrast × query, with its status (scored, n/a, ineligible, no truth);
+- CSV tables in `repro/analysis/<partition>_<batch>/`: metrics with group-cluster bootstrap CIs, counts,
+  abstentions, costs, and the exploratory H1a/H1b estimands.
+
+A missing or failed execution is scored as `falha_de_execucao`, never as absence of an association.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+from habench.data.splits import check_not_sealed
+from habench.eval.metrics import ATTRIBUTIONS, BAD, CATEGORICAL_STATES, CHANGED_CELLS, Cost, QueryRecord, costs
+from habench.eval.score import Certificate, Output, score_query
+from habench.eval.stats import DEFAULT_SEED, IDENTITY_NOTE, ni_pvalue, sup_pvalue
+from habench.oracle.truth import CellSpec, ContrastTruth, read_truth, structural_na
+from habench.types import OutputState, SealedError
+
+REPO = Path(__file__).resolve().parents[3]
+B_DEFAULT = 2000
+EXPLORATORY = "exploratório (dev/cal)"
+ALL = "*"
+
+
+# ---------------------------------------------------------------------- loading and scoring
+
+
+@dataclass(frozen=True)
+class Contrast:
+    truth: ContrastTruth
+    subfamily: str
+
+    @property
+    def group(self) -> str:
+        return self.truth.contrast.group
+
+
+@dataclass
+class Scoring:
+    rows: list[dict] = field(default_factory=list)  # every (execution, query), whatever its status
+    records: list[QueryRecord] = field(default_factory=list)  # scored rows only
+    costs: list[tuple[Cost, str, str]] = field(default_factory=list)  # (cost, origin, family) per execution run
+    subfamily: dict[str, str] = field(default_factory=dict)  # cid -> subfamily
+
+
+def check_partition(partition: str) -> None:
+    if partition == "test":
+        raise SealedError("the test partition is sealed")
+    if partition not in ("dev", "cal"):
+        raise ValueError(f"unknown partition {partition!r}")
+
+
+def load_truths(truth_dir: Path) -> dict[str, Contrast]:
+    out = {}
+    for path in sorted((truth_dir / "contrasts").glob("*.json")):
+        t = read_truth(path)
+        if t.partition == "test":
+            raise SealedError("test truth found")
+        meta = truth_dir / "scenarios" / path.name
+        sub = json.loads(meta.read_text())["subfamily"] if meta.exists() else ""
+        out[t.cid] = Contrast(t, sub)
+    return out
+
+
+def parse_output(e: Mapping | None, error: str | None) -> Output:
+    if e is None:
+        return Output(OutputState.FALHA_DE_EXECUCAO, reason="execution_error" if error else "missing_output")
+    try:
+        return Output.of(e["state"], e.get("families") or (), [tuple(c) for c in e.get("certificates") or ()],
+                         e.get("reason") or "")
+    except (KeyError, ValueError, TypeError):
+        return Output(OutputState.FALHA_DE_EXECUCAO, reason="invalid_output")
+
+
+def load_handles(truth_dir: Path, vid: str | None) -> dict[str, str]:
+    """The view's opaque patch handles -> D members (`views.layout.BrokerSide`, truth side only)."""
+    path = truth_dir / "views" / f"{vid}.json"
+    if not vid or not path.exists():
+        return {}
+    return {h: m for h, m in json.loads(path.read_text())["handles"]}
+
+
+def translate(out: Output, log: Iterable[Iterable[str]], h2m: Mapping[str, str]) -> tuple[Output, list[list[str]]]:
+    """Method outputs and the ledger speak in view handles; the truth speaks in D members."""
+    def tr(S: Iterable[str]) -> frozenset[str]:
+        unknown = [f for f in S if f.startswith("ev:") and f not in h2m]
+        if unknown:
+            raise KeyError(f"patch handles without a broker side: {unknown}")
+        return frozenset(h2m.get(f, f) for f in S)
+
+    fams = tuple(frozenset(tr(S) for S in F) for F in out.families)
+    certs = tuple(Certificate(c.kind, tr(c.subject), c.value) for c in out.certificates)
+    return Output(out.state, fams, certs, out.reason), [sorted(tr(S)) for S in log]
+
+
+def _row(rec: Mapping, c: Contrast, qid: str, **kw) -> dict:
+    return {
+        "method": rec["method"], "view": rec["view"], "capability": rec["capability"], "budget": rec["budget"],
+        "contrast": c.truth.cid, "group": c.group, "scenario_family": c.truth.scenario_family,
+        "subfamily": c.subfamily, "origin": c.truth.origin, "qid": qid, "status": "scored", "cell": "",
+        "state": "", "outcome": "", "reason": "", "families": "", "equivalent_to": "", "detail": "", **kw,
+    }
+
+
+def score_execution(rec: Mapping, c: Contrast, source: Mapping | None = None,
+                    handles: Mapping[str, str] | None = None) -> tuple[list[dict], list[QueryRecord]]:
+    """Rows for one execution file; `source` is the executed record of an equivalent (reported-equal) cell and
+    `handles` the handle -> member map of the executed view."""
+    t = c.truth
+    h2m = handles or {}
+    view, cap = rec["view"], rec["capability"]
+    na = structural_na(t.contrast, view, cap)
+    run = source if source is not None else rec
+    equiv = f"{run['view']}|{run['capability']}" if source is not None else ""
+    rows, recs = [], []
+    exps = run.get("explanations") or {}
+    for q in t.queries:
+        base = {"equivalent_to": equiv}
+        if na:
+            rows.append(_row(rec, c, q.qid, status="na_estrutural", detail=na, **base))
+            continue
+        if not q.eligible:
+            rows.append(_row(rec, c, q.qid, status="inelegivel", detail=f"{q.x0.value}/{q.x1.value}", **base))
+            continue
+        tview, tcap = run["view"], run["capability"]
+        out, log = translate(parse_output(exps.get(q.qid), run.get("error")), run.get("log") or (), h2m)
+        try:
+            s = score_query(t, q.qid, out, CellSpec.of(tview, tcap), budget=int(rec["budget"]), log=log)
+        except KeyError:
+            rows.append(_row(rec, c, q.qid, status="sem_verdade", state=out.state.value,
+                             detail="cell not in the truth package (U not built or not covered)", **base))
+            continue
+        fams = json.dumps([sorted(sorted(S) for S in F) for F in out.families]) if out.families else ""
+        rows.append(_row(rec, c, q.qid, cell=s.cell, state=s.state.value, outcome=s.outcome, reason=s.reason,
+                         families=fams, **base))
+        recs.append(QueryRecord(rec["method"], view, cap, int(rec["budget"]), t.cid, c.group, t.scenario_family,
+                                t.origin, q.qid, s.cell, s.state.value, s.outcome, s.reason, out.families,
+                                q.F_star))
+    return rows, recs
+
+
+def score_batch(runs_dir: Path, truths: Mapping[str, Contrast], truth_dir: Path) -> Scoring:
+    sc = Scoring(subfamily={cid: c.subfamily for cid, c in truths.items()})
+    for cdir in sorted(p for p in runs_dir.iterdir() if p.is_dir()):
+        c = truths.get(cdir.name)
+        if c is None:
+            raise FileNotFoundError(f"no truth for contrast {cdir.name}")
+        check_not_sealed(c.truth.contrast.meds)
+        files = {p.name: json.loads(p.read_text()) for p in sorted(cdir.glob("*.json"))}
+        for name, rec in files.items():
+            src = None
+            if rec.get("equivalent_to"):
+                v, cap = rec["equivalent_to"]
+                src = files.get(f"{v}__{cap}__b{rec['budget']}__{rec['method']}.json")
+                if src is None:
+                    raise FileNotFoundError(f"{cdir.name}/{name}: equivalent source {v}|{cap} missing")
+            run = src if src is not None else rec
+            rows, recs = score_execution(rec, c, src, load_handles(truth_dir, run.get("vid")))
+            sc.rows += rows
+            sc.records += recs
+            if src is None and "meter" in rec:
+                m = rec["meter"]
+                cost = Cost(rec["method"], rec["view"], rec["capability"], int(rec["budget"]), c.truth.cid,
+                            len(c.truth.queries), int(m.get("evaluations", 0)), int(m.get("bytes_read", 0)),
+                            float(m.get("cpu_seconds", 0.0)) + float(m.get("child_cpu_seconds", 0.0)),
+                            int(m.get("peak_rss", 0)), {"wall_seconds": float(m.get("wall_seconds", 0.0)),
+                                                        "error": float(bool(rec.get("error")))})
+                sc.costs.append((cost, c.truth.origin, c.truth.scenario_family))
+    return sc
+
+
+def write_parquet(rows: Sequence[dict], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    cols = list(rows[0]) if rows else ["method"]
+    table = pa.table({k: [r[k] for r in rows] for k in cols})
+    pq.write_table(table, path)
+
+
+# ---------------------------------------------------------------------- ratio metrics with cluster bootstrap
+
+def _cat(r: QueryRecord) -> bool:
+    return r.cell in (*CHANGED_CELLS, "incompleta") and r.state in CATEGORICAL_STATES
+
+
+# per-record (numerator, denominator) predicates; the numerator counts only records in the denominator, and the ratio
+# sum(num) / sum(den) is 0 when the denominator is 0 (SPEC 10.2)
+RATIOS: dict[str, tuple] = {
+    "cobertura": (lambda r: r.outcome == "correto_sustentado", lambda r: r.cell in CHANGED_CELLS),
+    "cobertura_bruta": (lambda r: r.state in CATEGORICAL_STATES, lambda r: r.cell in CHANGED_CELLS),
+    "risco_seletivo": (lambda r: _cat(r) and r.outcome in BAD, _cat),
+    "risco_comprometido": (lambda r: _cat(r) and r.outcome in BAD, lambda r: _cat(r) and r.outcome != "nao_comprometido"),
+    "falha_rate": (lambda r: r.outcome == "falha", lambda r: r.cell in CHANGED_CELLS),
+    "unchanged_coverage": (lambda r: r.outcome == "correto_sustentado", lambda r: r.cell == "inalterado"),
+}
+
+
+def _null_false(r: QueryRecord) -> bool:
+    return r.scenario_family == "N" and r.cell == "inalterado" and r.state in ATTRIBUTIONS
+
+
+def group_arrays(records: Sequence[QueryRecord], groups: Sequence[str]) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    """Per group, the numerator and denominator of every ratio metric (null control included)."""
+    gi = {g: i for i, g in enumerate(groups)}
+    n = len(groups)
+    out = {k: (np.zeros(n), np.zeros(n)) for k in (*RATIOS, "null_group_rate", "null_false_per_contrast")}
+    null_c: dict[int, set] = defaultdict(set)
+    null_hit: dict[int, bool] = defaultdict(bool)
+    for r in records:
+        i = gi[r.group]
+        for k, (num, den) in RATIOS.items():
+            if den(r):
+                out[k][0][i] += bool(num(r))
+                out[k][1][i] += 1
+        if r.scenario_family == "N":
+            null_c[i].add(r.contrast)
+            if _null_false(r):
+                out["null_false_per_contrast"][0][i] += 1
+                null_hit[i] = True
+    for i, cs in null_c.items():
+        out["null_false_per_contrast"][1][i] = len(cs)
+        out["null_group_rate"][1][i] = 1
+        out["null_group_rate"][0][i] = float(null_hit[i])
+    return out
+
+
+def _ratio(num: np.ndarray, den: np.ndarray) -> np.ndarray:
+    return np.divide(num, den, out=np.zeros_like(num, dtype=float), where=den > 0)
+
+
+def bootstrap_index(n: int, B: int, seed: int) -> np.ndarray:
+    """The same draw as `stats.paired_cluster_bootstrap` (PCG64(seed), B × n group indices)."""
+    return np.random.Generator(np.random.PCG64(seed)).integers(0, n, size=(B, n))
+
+
+def ratio_table(records: Sequence[QueryRecord], *, B: int, seed: int) -> dict[str, dict]:
+    """Estimate, 95% percentile CI over the resampled groups, and denominators, for every ratio metric."""
+    groups = sorted({r.group for r in records})
+    if not groups:
+        return {}
+    arrs = group_arrays(records, groups)
+    idx = bootstrap_index(len(groups), B, seed)
+    out = {}
+    for k, (num, den) in arrs.items():
+        est = float(_ratio(np.array([num.sum()]), np.array([den.sum()]))[0])
+        reps = _ratio(num[idx].sum(axis=1), den[idx].sum(axis=1))
+        lo, hi = np.percentile(reps, [2.5, 97.5])
+        out[k] = {"estimate": est, "ci_low": float(lo), "ci_high": float(hi), "numerator": float(num.sum()),
+                  "denominator": float(den.sum()), "n_groups": int((den > 0).sum())}
+    return out
+
+
+# ---------------------------------------------------------------------- tables
+
+
+CONFIG = ("method", "view", "capability", "budget")
+
+
+def strata(items: Iterable, origin, family) -> dict[tuple[str, str], list]:
+    """Every (origin, family) stratum, plus the per-origin and overall margins marked "*"."""
+    out: dict[tuple[str, str], list] = defaultdict(list)
+    for x in items:
+        o, f = origin(x), family(x)
+        for key in ((o, f), (o, ALL), (ALL, ALL)):
+            out[key].append(x)
+    return dict(sorted(out.items()))
+
+
+def metrics_rows(records: Sequence[QueryRecord], *, B: int, seed: int) -> list[dict]:
+    by_cfg: dict[tuple, list] = defaultdict(list)
+    for r in records:
+        by_cfg[tuple(getattr(r, k) for k in CONFIG)].append(r)
+    rows = []
+    for cfg, rs in sorted(by_cfg.items()):
+        for (o, f), srs in strata(rs, lambda r: r.origin, lambda r: r.scenario_family).items():
+            for metric, v in ratio_table(srs, B=B, seed=seed).items():
+                if v["denominator"] == 0:
+                    continue
+                rows.append({**dict(zip(CONFIG, cfg)), "origin": o, "scenario_family": f, "metric": metric, **v})
+    return rows
+
+
+def count_rows(rows: Sequence[dict]) -> list[dict]:
+    """|Q_c|, |Q_inc|, |Q_ind|, |Q_u| and the unscored rows (n/a, ineligible, no truth), per config × stratum."""
+    by_cfg: dict[tuple, list] = defaultdict(list)
+    for r in rows:
+        by_cfg[tuple(r[k] for k in CONFIG)].append(r)
+    out = []
+    for cfg, rs in sorted(by_cfg.items()):
+        for (o, f), srs in strata(rs, lambda r: r["origin"], lambda r: r["scenario_family"]).items():
+            scored = [r for r in srs if r["status"] == "scored"]
+            cnt = Counter(r["status"] for r in srs)
+            out.append({
+                **dict(zip(CONFIG, cfg)), "origin": o, "scenario_family": f,
+                "Q_c": sum(r["cell"] in CHANGED_CELLS for r in scored),
+                "Q_inc": sum(r["cell"] == "incompleta" for r in scored),
+                "Q_ind": sum(r["cell"] == "indeterminado" for r in scored),
+                "Q_u": sum(r["cell"] == "inalterado" for r in scored),
+                "na_estrutural": cnt["na_estrutural"], "inelegivel": cnt["inelegivel"],
+                "sem_verdade": cnt["sem_verdade"], "equivalent": sum(bool(r["equivalent_to"]) for r in srs),
+                "execution_failures": sum(r["state"] == OutputState.FALHA_DE_EXECUCAO.value for r in scored),
+            })
+    return out
+
+
+def abstention_rows(records: Sequence[QueryRecord]) -> list[dict]:
+    """Abstentions by state, reason and adequacy (SPEC 10.3), per config × stratum."""
+    c: Counter = Counter()
+    for r in records:
+        if r.outcome not in ("abstencao_apropriada", "abstencao_desnecessaria"):
+            continue
+        cfg = tuple(getattr(r, k) for k in CONFIG)
+        for o, f in ((r.origin, r.scenario_family), (r.origin, ALL), (ALL, ALL)):
+            c[(*cfg, o, f, r.cell, r.state, r.reason, r.outcome)] += 1
+    keys = (*CONFIG, "origin", "scenario_family", "cell", "state", "reason", "adequacy")
+    return [{**dict(zip(keys, k)), "n": v} for k, v in sorted(c.items(), key=lambda kv: tuple(map(str, kv[0])))]
+
+
+def cost_rows(items: Sequence[tuple[Cost, str, str]]) -> list[dict]:
+    """Raw cost per contrast and amortized per query (SPEC 10.3), per config × stratum."""
+    by_cfg: dict[tuple, list] = defaultdict(list)
+    for cost, o, f in items:
+        by_cfg[tuple(getattr(cost, k) for k in CONFIG)].append((cost, o, f))
+    out = []
+    for cfg, xs in sorted(by_cfg.items()):
+        for (o, f), sx in strata(xs, lambda x: x[1], lambda x: x[2]).items():
+            cs = [x[0] for x in sx]
+            row = {**dict(zip(CONFIG, cfg)), "origin": o, "scenario_family": f, **costs(cs)}
+            row["wall_seconds_per_contrast"] = float(np.mean([c.extra.get("wall_seconds", 0.0) for c in cs]))
+            row["execution_errors"] = int(sum(c.extra.get("error", 0.0) for c in cs))
+            out.append(row)
+    return out
+
+
+# ---------------------------------------------------------------------- H1a / H1b on dev/cal (exploratory)
+
+
+H1A_FAMILIES = ("F", "M", "O", "X")
+H1B_STRATA = {  # stratum -> (arm with the effective evidence, arm without it, capability), SPEC 13.1
+    "divergencia": ("L2-R", "L2-R-A3", "R-A"),
+    "perda_de_replay": ("L2-M", "L2-R", "R-C"),
+}
+
+
+def paired(records: Sequence[QueryRecord], arm_a: tuple, arm_b: tuple, keep) -> list[tuple[QueryRecord, QueryRecord]]:
+    """Queries present in both arms (same method, contrast, query), arm = (view, capability, budget)."""
+    idx = {(r.view, r.capability, r.budget, r.contrast, r.qid): r for r in records}
+    out = []
+    for r in records:
+        if (r.view, r.capability, r.budget) != arm_a or not keep(r):
+            continue
+        o = idx.get((*arm_b, r.contrast, r.qid))
+        if o is not None:
+            out.append((r, o))
+    return out
+
+
+def _delta_bootstrap(pairs: Sequence[tuple], num, den, *, B: int, seed: int) -> tuple[float, np.ndarray, list[str]]:
+    """Δ = ratio(arm A) − ratio(arm B), both pooled per query; groups resampled with the same draw for both arms."""
+    groups = sorted({a.group for a, _ in pairs})
+    gi = {g: i for i, g in enumerate(groups)}
+    n = len(groups)
+    na, da, nb, db = (np.zeros(n) for _ in range(4))
+    for a, b in pairs:
+        i = gi[a.group]
+        na[i] += num(a)
+        da[i] += den(a)
+        nb[i] += num(b)
+        db[i] += den(b)
+    est = float(_ratio(np.array([na.sum()]), np.array([da.sum()]))[0] - _ratio(np.array([nb.sum()]), np.array([db.sum()]))[0])
+    idx = bootstrap_index(n, B, seed)
+    reps = _ratio(na[idx].sum(1), da[idx].sum(1)) - _ratio(nb[idx].sum(1), db[idx].sum(1))
+    return est, reps, groups
+
+
+def _estimand_row(name: str, est: float, reps: np.ndarray, *, test: str, n_pairs: int, n_groups: int, **extra) -> dict:
+    identity = est == 0.0 and bool(np.all(reps == 0.0))
+    p = ni_pvalue(reps, -0.02) if test == "ni" else sup_pvalue(reps)
+    lo, hi = np.percentile(reps, [2.5, 97.5]) if reps.size else (np.nan, np.nan)
+    return {
+        "estimand": name, "label": EXPLORATORY, "estimate": est, "ci_low": float(lo), "ci_high": float(hi),
+        "test": {"ni": "não inferioridade a −0,02", "sup": "superioridade"}[test],
+        "pvalue": "" if identity else p, "identity_by_construction": identity,
+        "note": IDENTITY_NOTE if identity else "", "n_queries": n_pairs, "n_groups": n_groups, **extra,
+    }
+
+
+def _empty_row(name: str, why: str, **extra) -> dict:
+    return {"estimand": name, "label": EXPLORATORY, "estimate": "", "ci_low": "", "ci_high": "", "test": "",
+            "pvalue": "", "identity_by_construction": "", "note": why, "n_queries": 0, "n_groups": 0, **extra}
+
+
+def h1a_rows(records: Sequence[QueryRecord], subfamily: Mapping[str, str], *, B: int, seed: int,
+             method: str = "m") -> list[dict]:
+    """Δa = cob(L2-R) − cob(L2-M), M, R-A, per budget (16 primary); F/M/O/X without X(iii); NI at −0.02."""
+    rows = []
+    for b in (16, 32, 64):
+        rs = [r for r in records if r.method == method and r.scenario_family in H1A_FAMILIES
+              and not subfamily.get(r.contrast, "").startswith("iii")]
+        pairs = paired(rs, ("L2-R", "R-A", b), ("L2-M", "R-A", b), lambda r: r.cell in CHANGED_CELLS)
+        name = f"H1a b={b}" + (" (primário)" if b == 16 else " (secundário)")
+        if not pairs:
+            rows.append(_empty_row(name, "no paired scored queries"))
+            continue
+        est, reps, groups = _delta_bootstrap(pairs, lambda r: r.outcome == "correto_sustentado", lambda r: 1,
+                                             B=B, seed=seed)
+        rows.append(_estimand_row(name, est, reps, test="ni", n_pairs=len(pairs), n_groups=len(groups)))
+    return rows
+
+
+def h1b_rows(records: Sequence[QueryRecord], *, B: int, seed: int, method: str = "m", budget: int = 16) -> list[dict]:
+    """Δb (joint per-query ratio over the two strata, then each stratum), guard on committed risk, |Q_ind| per arm,
+    and the sensitivity that counts `indeterminado` as not covered."""
+    rs = [r for r in records if r.method == method and r.budget == budget]
+    common, sens, qind = [], [], {}
+    for stratum, (a, b, cap) in H1B_STRATA.items():
+        all_pairs = paired(rs, (a, cap, budget), (b, cap, budget), lambda r: r.F_star is not None)
+        both = [(x, y) for x, y in all_pairs if x.cell in CHANGED_CELLS and y.cell in CHANGED_CELLS]
+        common.append((stratum, both))
+        sens.append((stratum, all_pairs))
+        qind[stratum] = (sum(x.cell == "indeterminado" for x, _ in all_pairs),
+                         sum(y.cell == "indeterminado" for _, y in all_pairs))
+    cov = (lambda r: r.outcome == "correto_sustentado", lambda r: 1)
+    rows = []
+    for name, sets in (("H1b conjunto", common), ("H1b sensibilidade: indeterminado não coberto", sens)):
+        pairs = [p for _, ps in sets for p in ps]
+        extra = {"Q_ind_com": sum(v[0] for v in qind.values()), "Q_ind_sem": sum(v[1] for v in qind.values())}
+        if not pairs:
+            rows.append(_empty_row(name, "no paired scored queries in the family-I strata", **extra))
+            continue
+        est, reps, groups = _delta_bootstrap(pairs, *cov, B=B, seed=seed)
+        row = _estimand_row(name, est, reps, test="sup", n_pairs=len(pairs), n_groups=len(groups), **extra)
+        if name == "H1b conjunto":
+            rest, rreps, _ = _delta_bootstrap(
+                pairs, lambda r: _cat(r) and r.outcome in BAD, lambda r: _cat(r) and r.outcome != "nao_comprometido",
+                B=B, seed=seed)
+            p975 = float(np.percentile(rreps, 97.5))
+            row |= {"guard_risk_delta": rest, "guard_p97_5": p975, "guard_ok": p975 <= 0.02}
+        rows.append(row)
+    for stratum, pairs in common:
+        name = f"H1b estrato {stratum} (secundário)"
+        extra = {"Q_ind_com": qind[stratum][0], "Q_ind_sem": qind[stratum][1]}
+        if not pairs:
+            rows.append(_empty_row(name, "no paired scored queries", **extra))
+            continue
+        est, reps, groups = _delta_bootstrap(pairs, *cov, B=B, seed=seed)
+        rows.append(_estimand_row(name, est, reps, test="sup", n_pairs=len(pairs), n_groups=len(groups), **extra))
+    rows.append(_empty_row("H1b sensibilidade K = ∅", "requires runs with K = ∅ (not in this batch)"))
+    rows.append(_empty_row("H2", "not executed on dev/cal: enters Holm with p = 1 (SPEC 13.1)"))
+    return rows
+
+
+# ---------------------------------------------------------------------- CSV and entry point
+
+
+def write_csv(rows: Sequence[dict], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    cols: list[str] = []
+    for r in rows:
+        cols += [k for k in r if k not in cols]
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols or ["empty"], lineterminator="\n")
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: _fmt(v) for k, v in r.items()})
+
+
+def _fmt(v: object) -> object:
+    return f"{v:.6g}" if isinstance(v, float) else v
+
+
+@dataclass(frozen=True)
+class Paths:
+    runs: Path
+    truth: Path
+    parquet: Path
+    tables: Path
+
+
+def paths(partition: str, batch: str, data_dir: Path, repo: Path = REPO) -> Paths:
+    check_partition(partition)
+    return Paths(data_dir / "runs" / partition / batch, data_dir / "truth" / partition,
+                 data_dir / "analysis" / partition / batch / "queries.parquet",
+                 repo / "repro" / "analysis" / f"{partition}_{batch}")
+
+
+def score(partition: str, batch: str, *, data_dir: Path, repo: Path = REPO, B: int = B_DEFAULT,
+          seed: int = DEFAULT_SEED) -> dict:
+    p = paths(partition, batch, data_dir, repo)
+    truths = load_truths(p.truth)
+    sc = score_batch(p.runs, truths, p.truth)
+    write_parquet(sc.rows, p.parquet)
+    write_csv(metrics_rows(sc.records, B=B, seed=seed), p.tables / "metrics.csv")
+    write_csv(count_rows(sc.rows), p.tables / "counts.csv")
+    write_csv(abstention_rows(sc.records), p.tables / "abstentions.csv")
+    write_csv(cost_rows(sc.costs), p.tables / "costs.csv")
+    na = Counter((r["scenario_family"], r["method"]) for r in sc.rows if r["status"] == "na_estrutural")
+    write_csv([{"scenario_family": f, "method": m, "na_estrutural": n} for (f, m), n in sorted(na.items())],
+              p.tables / "na_by_family.csv")
+    est = h1a_rows(sc.records, sc.subfamily, B=B, seed=seed) + h1b_rows(sc.records, B=B, seed=seed)
+    write_csv(est, p.tables / "estimands.csv")
+    summary = {
+        "partition": partition, "batch": batch, "label": EXPLORATORY, "B": B, "seed": seed,
+        "contrasts": len({r["contrast"] for r in sc.rows}), "groups": len({r["group"] for r in sc.rows}),
+        "rows": len(sc.rows), "scored": len(sc.records), "status": dict(Counter(r["status"] for r in sc.rows)),
+        "parquet": str(p.parquet),
+    }
+    (p.tables / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    return summary
+
