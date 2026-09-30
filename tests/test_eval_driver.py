@@ -195,7 +195,9 @@ def test_icc_and_precision_inputs(tmp_path):
     assert precision.icc1([[0, 0], [0, 0]]) is None
     assert precision.icc1([[1, 0], [1, 0], [0, 1]]) < 0
     data = write_batch(tmp_path / "data")
-    doc = precision.run("dev", "b", data_dir=data, replicas=5, B=20, n_grid=(100,), out=tmp_path / "p.json")
+    doc = precision.run("dev", "b", data_dir=data, replicas=5, B=20, n_grid=(100,), sensitivity=(0.1,),
+                        out=tmp_path / "p.json")
+    assert [s["icc"] for s in doc["sensitivity"]] == [0.1] and len(doc["sensitivity"][0]["power"]) == 1
     x = doc["inputs"]
     assert x["group_sizes"] == [1, 1, 1, 1] and x["queries_per_contrast"] == [1, 1, 1, 1]
     assert x["icc"] == 0.0 and x["icc_raw"] is None and x["base_coverage"] == 1.0

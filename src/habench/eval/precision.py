@@ -66,16 +66,22 @@ def inputs(records: Sequence[QueryRecord], subfamily: dict[str, str], method: st
 
 def run(partition: str, batch: str, *, data_dir: Path, repo: Path = driver.REPO, replicas: int = 1000,
         B: int = 500, n_grid: Sequence[int] = tuple(range(100, 601, 50)), seed: int = DEFAULT_SEED,
-        out: Path | None = None) -> dict:
+        sensitivity: Sequence[float] = (0.05, 0.2), out: Path | None = None) -> dict:
+    """`sensitivity`: extra ICC values simulated alongside the estimate (needed when the ICC is undefined)."""
     p = driver.paths(partition, batch, data_dir, repo)
     sc = driver.score_batch(p.runs, driver.load_truths(p.truth), p.truth)
     x = inputs(sc.records, sc.subfamily)
-    res = simulate_power(x["group_sizes"], x["queries_per_contrast"], x["icc"], n_grid=n_grid, replicas=replicas,
-                         alpha_level=ALPHA_LEVEL, base_coverage=x["base_coverage"], seed=seed, B=B)
+    def sim(icc: float):
+        return simulate_power(x["group_sizes"], x["queries_per_contrast"], icc, n_grid=n_grid, replicas=replicas,
+                              alpha_level=ALPHA_LEVEL, base_coverage=x["base_coverage"], seed=seed, B=B)
+
+    res = sim(x["icc"])
+    sens = [{"icc": v, "power": list(r.power), "smallest_n": r.smallest_n} for v in sensitivity for r in [sim(v)]]
     doc = {
         "section": "SPEC 13.6", "source": {"partition": partition, "batch": batch}, "inputs": x,
         "alpha_level": ALPHA_LEVEL, "margin": -0.02, "target_power": 0.80, "replicas": replicas, "B": B,
         "seed": seed, "n_grid": list(res.n_grid), "power": list(res.power), "smallest_n": res.smallest_n,
+        "sensitivity": sens,
         "conclusion": (f"n = {res.smallest_n} grupos de teste" if res.smallest_n is not None
                        else "nenhum n da grade atinge 80%: H1a é declarada estimativa (SPEC 13.6, §4.4)"),
         "date": dt.date.today().isoformat(),
