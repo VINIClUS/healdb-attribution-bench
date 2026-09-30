@@ -225,8 +225,29 @@ def _patch_json(p: Patch) -> dict:
     return {"id": p.id, "edits": [{"med": e.med, "path": list(e.path), "value": e.value} for e in p.edits]}
 
 
+class FrozenDict(dict):
+    """A JSON object usable inside a `Patch` (`Evidence.patched` hashes patches): hashed over its canonical JSON."""
+
+    def __hash__(self) -> int:  # type: ignore[override]
+        return hash(json.dumps(self, sort_keys=True, separators=(",", ":")))
+
+
+class FrozenList(list):
+    def __hash__(self) -> int:  # type: ignore[override]
+        return hash(json.dumps(self, sort_keys=True, separators=(",", ":")))
+
+
+def freeze_value(value: object) -> object:
+    """Lists and dicts replaced, recursively, by hashable subclasses; they still serialize and edit as JSON."""
+    if isinstance(value, dict):
+        return FrozenDict({k: freeze_value(v) for k, v in value.items()})
+    if isinstance(value, list):
+        return FrozenList(freeze_value(v) for v in value)
+    return value
+
+
 def _patch_from(obj: Mapping) -> Patch:
-    return Patch(obj["id"], tuple(JsonEdit(e["med"], tuple(e["path"]), e["value"]) for e in obj["edits"]))
+    return Patch(obj["id"], tuple(JsonEdit(e["med"], tuple(e["path"]), freeze_value(e["value"])) for e in obj["edits"]))
 
 
 def make_contrast(
@@ -249,7 +270,7 @@ def make_contrast(
 ) -> Contrast:
     """Build and validate a contrast. Patches are added to x1 (True) and x0 (False); D is derived:
     bundles, then the remaining executed diff, then patches and prep factors."""
-    patches = tuple(patches)
+    patches = tuple(sorted(patches, key=lambda p: p.id))  # the JSON order, so a reloaded contrast compares equal
     x0 = x0.with_items({p.factor: False for p in patches})
     x1 = x1.with_items({p.factor: True for p in patches})
     bundles = {n: tuple(sorted(c)) for n, c in (bundles or {}).items()}

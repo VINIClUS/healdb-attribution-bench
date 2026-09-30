@@ -8,9 +8,10 @@
   signature of the key (`universe.signature`: keys whose code pools behave alike share one expansion);
   W_lo by lifting each witness into the real group.
 
-Not covered yet (raise `NotImplementedError`; `truth.build_truth` leaves the cell out of the truth):
-without the full response, contrasts with patches, bundles or prep factors, declared replay (no code link
-with R-A/R-B) and the trace component (L2-M with A2).
+Not covered (raise `NotImplementedError`; `truth.build_truth` leaves the cell out of the truth): without the
+full response, contrasts with bundles or prep factors, declared replay (no code link with R-A/R-B) and the trace
+component (L2-M with A2). Patched contrasts without the full response are n/a estrutural (`truth.structural_na`)
+and never reach this module through `build_truth`.
 """
 
 from __future__ import annotations
@@ -151,7 +152,7 @@ def _unsupported(c: Contrast, cell: CellSpec) -> str:
     if cell.full_response:
         return ""
     if any(f.startswith("patch:") for f in c.D):
-        return "histories of patched contrasts without the full response are not defined by SPEC §8"
+        return "n/a estrutural: patched contrast without the full response (SPEC 7.3, v0.2.1)"
     if c.bundles or c.prep_factors:
         return "the expansion over bundles or prep factors is not implemented"
     if cell.runs_hybrids and not cell.code_link:

@@ -86,6 +86,21 @@ class CellSpec:
         return not (full and self.code_link and runs_all and not n_view)
 
 
+def structural_na(contrast: Contrast, view: str, capability: str) -> str:
+    """SPEC 7.3: why the cell is n/a estrutural for this contrast ("" if it is not). Such cells are never scored.
+
+    - L1 × R-A/R-B: L1 keeps no responses.
+    - v0.2.1: with a `patch:*` in D, every cell without the full response (L1, A2, C2, C4 and their L3
+      equivalents), because the view does not expose the patch handle.
+    """
+    base, abl = split_view(view)
+    if base == "L1" and capability != "R-C":
+        return "L1 exists only with R-C"
+    if any(f.startswith("patch:") for f in contrast.D) and (base == "L1" or "A2" in abl):
+        return "patched contrast in a view without the full response"
+    return ""
+
+
 # ---------------------------------------------------------------------- identification
 
 
@@ -330,6 +345,7 @@ def build_truth(
 ) -> ContrastTruth:
     """Truth of one contrast.
 
+    - Cells that are n/a estrutural for the contrast (`structural_na`) are dropped: no identification, no necessity.
     - Identification per cell: singleton `{F*}` when U is not needed (SPEC 8.4); otherwise `ident(q, cell)`
       (habench.oracle.identify). Without `ident`, cells that need U are left out.
     - Necessity per cell: 0 when the capability runs no hybrid; otherwise the joint reference BFS on the
@@ -357,7 +373,7 @@ def build_truth(
             qts.append(QueryTruth(qid, key, x0, x1, r.changed, r.family, r.complete, r.nonmonotone, table))
         else:
             qts.append(QueryTruth(qid, key, x0, x1, False, None, None, None, table))
-    cells = list(cells)
+    cells = [cs for cs in cells if not structural_na(c, cs.view, cs.capability)]  # n/a: never scored (SPEC 7.3)
     has_prep = bool(c.prep_factors)
     final: list[QueryTruth] = []
     for q in qts:
