@@ -1,8 +1,9 @@
 # SPEC — benchmark de atribuição de mudanças por associação (HealDB)
 
-Versão 0.2 (lead β, 2026-09-30). É a revisão da v0.1 após a GATE 2: segue a auditoria
+Versão 0.2.1 (lead β, 2026-09-30). A v0.2 é a revisão da v0.1 após a GATE 2: segue a auditoria
 `docs/auditorias/gate2_spec.md` (A01–A21) e as decisões da sessão principal em `docs/decisoes.md` ("GATE 2"), que
-prevalecem sobre a auditoria. As mudanças estão listadas em §16. Implementa o protocolo v0.2
+prevalecem sobre a auditoria. As mudanças estão listadas em §16; as da v0.2.1 ("SPEC v0.2.1" em `docs/decisoes.md`),
+em §17. Implementa o protocolo v0.2
 (`docs/protocolo/Protocolo_Experimental_HealDB_Revisado_v0_2.md`). As resoluções **R01…R30** são as de
 `docs/analise/00_analise_protocolo.md` §3; os desvios registrados são os D7.x de `docs/deviations.md`.
 
@@ -187,9 +188,9 @@ Entidade sem conceitos não gera candidato, mas seus traços contam para o seu g
 
      Resta um candidato por grupo de `Id`. Como os códigos restantes são distintos, não há outro desempate.
 
-     **Ordem de saída:** os vencedores saem na ordem da **primeira aparição do seu grupo de `Id`**, não na ordem de
-     emissão (`core.py:104-112`; a docstring de `_select` diz "emission order", mas vale o código). Com `sel = all`, a
-     ordem é a de emissão. A ordem importa para `last_upsert` e `first_upsert` (EX-29).
+     **Ordem de saída:** os vencedores saem na ordem do **primeiro candidato do seu grupo de `Id`**, não na ordem de
+     emissão (`core.py:104-112`). Uma entidade sem conceitos não emite candidato e por isso não posiciona o grupo. Com
+     `sel = all`, a ordem é a de emissão. A ordem importa para `last_upsert` e `first_upsert` (EX-29).
 
      A auditoria propôs `(cs desc, code asc, posição asc)` sobre todos os candidatos do grupo. O núcleo difere dela no
      passo 1 (o último candidato de cada código) e na ordenação por colação, e **o núcleo prevalece**.
@@ -202,6 +203,10 @@ Entidade sem conceitos não gera candidato, mas seus traços contam para o seu g
    - `per_entity_any`: um registro por `(eid, code)`. `es`, `cs` e `type` vêm do último candidato do par. Os traços
      são os de **todas** as entidades do grupo de `Id` (inclusive as sem conceitos ou cujos candidatos `sel`
      descartou), com o score do último na ordem do array (upsert da V2 em `(med, Id, nome)`, `core.py:134-139`).
+   - **Nome de traço repetido dentro de uma entidade** (dois traços com o mesmo `Name` no array `Traits`):
+     `first_upsert` usa o **primeiro** score desse nome na entidade; `last_upsert` e `per_entity_any` usam o
+     **último**. Não ocorre em V1 nem em V2, mas o patch `add_trait` (§4.5) pode criá-lo; por isso a regra dummy 3
+     (§4.6) tem uma condição extra.
 5. **Predicados por registro** (`core.py:244-260`, todos avaliados, sem curto-circuito). O registro é aprovado se
    passa em todos:
    - `trait` (tabela de 3.3);
@@ -399,8 +404,9 @@ executado pode ser o declarado ou o seu par, `v1_hyp_le_0.6 ↔ v1`, `last_upser
      emissão e na saída de `top1`. Não usa `rank`: com `Id` duplicado, o candidato pode ser o primeiro da sua entidade
      e não o do grupo (A02, EX-25). A condição de ordem vem da ordem de saída de `top1` (EX-30).
   3. **`occ`:** irrelevante se os candidatos relevantes têm códigos distintos **e** `Id` distintos, **e** cada um
-     desses `Id` pertence a uma única entidade. Então cada registro de `a` tem um só membro e os mesmos traços sob
-     qualquer nível de `occ` (EX-26).
+     desses `Id` pertence a uma única entidade, **sem nome de traço repetido com scores diferentes**. Então cada
+     registro de `a` tem um só membro e os mesmos traços sob qualquer nível de `occ` (EX-26; o nome repetido é o
+     contraexemplo do lead α, 3.2 passo 4).
   4. **`map`:** irrelevante se, para todo código da evidência, "passa no portão e projeta para a chave de `a`" tem o
      mesmo valor nos dois níveis. Inclui `cm_gated` × `who_exact_fb` no espaço OMS (1.3).
   5. **`trait`:** irrelevante se, para todo subconjunto não vazio do pool de entidades (união dos nomes de traço; cada
@@ -620,7 +626,9 @@ Esta é a busca de referência usada para definir a "necessidade de orçamento" 
 - **N1 / N2** (R19) emulam as políticas de preservação V1 e V2 sobre as mesmas execuções, no esquema histórico. Não
   têm vínculo ao código executado. O replay só é permitido para `S` expressável no código histórico:
   - N1: `ent_thr`, `icd_thr`, `trait` ∈ {`v1`, `v1_hyp_le_0.6`, `v1_no_required`}, portão de `map`;
-  - N2: `ent_thr`, `icd_thr`.
+  - N2: `ent_thr`, `icd_thr`;
+  - em N1 e N2, também os `patch:*`: o patch edita a resposta, e o código histórico roda sobre qualquer resposta
+    (v0.2.1). A regra é única e compartilhada pela verdade e pelo broker (`oracle.truth.default_expressible`).
 
   Células N1/N2 × capacidade (A21): em R-A, `evaluate(S)` com `S` não expressável levanta `Unavailable` e custa 0;
   R-B ≡ R-A no núcleo local (7.3); em R-C não há replay.
@@ -653,8 +661,13 @@ item (**EX-22**).
 - **R-C:** o broker não executa nada. `evaluate` levanta `Unavailable`.
 
 As células (R22):
-- **n/a estrutural** (não rodadas, não contam como falha): L1 × R-A e L1 × R-B, porque L1 não guarda respostas.
-  Nessas células L1 só existe com R-C.
+- **n/a estrutural** (não rodadas, não contam como falha):
+  - L1 × R-A e L1 × R-B, porque L1 não guarda respostas. L1 só existe com R-C.
+  - **Contrastes com `patch:*` em `D`** (v0.2.1): toda célula sem a resposta completa, isto é L1, L3 sobre L1 e as
+    ablações top-1 A2, C2 e C4 (inclusive as equivalentes L3), com qualquer capacidade. A vista não expõe o handle do
+    patch, então nenhuma família com o patch é exprimível. Essas células nunca são pontuadas; o runner e a avaliação
+    relatam a sua contagem por família de cenário. As células com a resposta completa dos mesmos contrastes seguem
+    cobertas.
 - **Equivalentes** (rodadas uma vez e reportadas como iguais): R-B ≡ R-A quando `D` não tem fator `prep` nem `acm`
   além de patches. É o caso de todo o núcleo local, exceto EX-13 e a família P. Também L3 ≡ L2 no núcleo
   determinístico.
@@ -767,6 +780,9 @@ U **não** é necessário, e `W = {F*}`, quando valem todas:
 
 Isso cobre L2-R e L2-M em R-A nas famílias N, F, M, O e X. Nos demais casos (L1, R-C, N1/N2 e as ablações da família
 I), `W` é computado sobre U.
+
+Contrastes com `patch:*` em `D` não têm histórias definidas nas células sem a resposta completa (L1, A2, C2, C4 e os
+equivalentes L3): essas células são **n/a estrutural** (7.3, v0.2.1) e U não é construído para elas.
 
 **EX-11 (divergência documentação/código de HYPOTHETICAL).**
 - e1: `es` 0,58, `cs` 0,90, HYPOTHETICAL 0,62, DIAGNOSIS 0,90, C61.
@@ -991,7 +1007,8 @@ O teste confere que a tabela é **total**: todo par (célula, estado) tem exatam
 | `Q_ind` | alteradas em `indeterminado` |
 | `Q_u` | inalteradas |
 
-As inelegíveis ficam fora, com contagem por motivo.
+As inelegíveis ficam fora, com contagem por motivo. As células n/a estrutural (7.3) também ficam fora e são contadas
+por família de cenário (v0.2.1).
 
 **Por que a cobertura primária usa só as alteradas** (R13, A18, D7.1). No núcleo determinístico, os finais de x0 e
 x1 revelam se `a` mudou. Pôr `Q_u` no denominador inflaria a cobertura com casos triviais, e as falsas atribuições em
@@ -1312,3 +1329,17 @@ Uma linha por achado de `docs/auditorias/gate2_spec.md`. Onde a decisão da sess
 | A19 | sem mudança no SPEC; testes diferenciais na β3; a referência de teste segue a semântica v0.2 | `tests/test_spec_examples.py` |
 | A20 | geração e compromisso da lista selada (grade, sorteio, SHA-256); categóricos sem nível de teste; x0 de teste é o preset | 4.1 |
 | A21 | EX-05 "–" explícito; `hier:` + 16 hex; resposta incompleta em `UNAVAILABLE`; células N1/N2; variante real em replay; classe de `map` relativa à chave; remissões fora de escopo; EX-S37–EX-S53; orientação `contrafactual_indisponivel`; referência N confirmada pelo oráculo | cabeçalho, 1.1, 1.4, 3.x, 5.4, 7.1, 8.2, 9.3, 10.2, 12 |
+
+## 17. Mudanças v0.2 → v0.2.1
+
+Decisões da sessão principal em `docs/decisoes.md` ("SPEC v0.2.1"). Nenhuma altera o núcleo nem os resultados já
+verificados.
+
+| origem | mudança | onde |
+|---|---|---|
+| lead α, REQUEST 1 | regra dummy 3 (`occ`) exige também que nenhuma entidade relevante repita um nome de traço com scores diferentes (contraexemplo por propriedade; `semantics.dummy` corrigido em `4eeb200`) | 4.6 |
+| lead α, REQUEST 2 | ordem de saída de `top1`: a do **primeiro candidato** do grupo de `Id`; entidade sem conceitos não posiciona o grupo | 3.2 passo 3 |
+| lead α, REQUEST 3 | nome de traço repetido dentro de uma entidade: primeiro score em `first_upsert`, último em `last_upsert` e `per_entity_any` | 3.2 passo 4 |
+| lead α, REQUEST 4 | removida a nota obsoleta sobre a docstring de `_select` | 3.2 passo 3 |
+| BLOCKED do lead β | células sem a resposta completa (L1, L3 sobre L1, A2, C2, C4 e equivalentes L3) são n/a estrutural para contrastes com `patch:*` em `D`; nunca pontuadas; contagem por família relatada pelo runner e pela avaliação | 7.3, 8.4, 10.1 |
+| lead γ, confirmação | `patch:*` é expressável em N1/N2 (o código histórico roda sobre qualquer resposta); regra única `oracle.truth.default_expressible` | 7.1 |

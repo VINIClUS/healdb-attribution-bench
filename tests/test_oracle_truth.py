@@ -12,6 +12,7 @@ from habench.oracle.truth import (
     build_truth,
     default_expressible,
     read_truth,
+    structural_na,
     write_truth,
 )
 from habench.pipeline.catalog import V1
@@ -42,11 +43,13 @@ def test_ex07_truth():
     assert q1.F_star == frozenset({frozenset({"ent_thr"}), frozenset({"patch:p1"})})
     assert q1.cell("L2-R", "R-A") == "identificado"
     with pytest.raises(KeyError):
-        q1.cell("L1", "R-C")  # U needed and no identification function given
+        q1.cell("L2-M", "R-C")  # U needed and no identification function given
+    with pytest.raises(KeyError):
+        q1.cell("L1", "R-C")  # n/a estrutural: patched contrast without the full response (SPEC 7.3, v0.2.1)
     assert q2.cell("L2-R", "R-A") == "inalterado"
     assert q1.sufficient({"ent_thr", "icd_thr"}) and not q1.sufficient({"icd_thr"})
     assert q1.is_dummy("icd_thr") and not q1.is_dummy("ent_thr")
-    assert t.necessity[("L1", "R-C")] == 0 and t.necessity[("L2-M", "R-C")] == 0
+    assert ("L1", "R-C") not in t.necessity and t.necessity[("L2-M", "R-C")] == 0
     # R50.9 is unchanged; for C61 icd_thr is certified dummy: ∅, D, {ent_thr}, {patch:p1} = 4
     assert t.necessity[("L2-R", "R-A")] == 4
     assert t.budget_abstention_appropriate("L2-R", "R-A", 3)
@@ -59,8 +62,18 @@ def test_identification_function_fills_cells_that_need_u():
         return Identification(frozenset({q.family}), frozenset({q.family, frozenset({frozenset({"icd_thr"})})}), True)
 
     q1 = ex07_truth(ident=ident).queries[0]
-    assert q1.cell("L1", "R-C") == "indeterminado"
+    assert q1.cell("L2-M", "R-C") == "indeterminado"
     assert q1.cell("L2-R", "R-A") == "identificado"
+
+
+def test_structural_na():
+    t = ex07_truth()
+    c = t.contrast
+    assert structural_na(c, "L1", "R-C") and structural_na(c, "L2-M-C2", "R-A") and structural_na(c, "L2-R-A2", "R-C")
+    assert not structural_na(c, "L2-R", "R-A") and not structural_na(c, "N1", "R-A")
+    unpatched = make_contrast("u", "g", [MED], "who", V1, V1.with_(ent_thr=0.58))
+    assert structural_na(unpatched, "L1", "R-A") and not structural_na(unpatched, "L1", "R-C")
+    assert not structural_na(unpatched, "L2-R-A2", "R-C")
 
 
 def test_identification_states():

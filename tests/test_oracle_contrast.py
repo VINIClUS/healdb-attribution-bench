@@ -62,3 +62,36 @@ def test_test_group_is_sealed():
     test_med = splits._manifest()[0]["test"][0]
     with pytest.raises(SealedError):
         make_contrast("c", "g", [test_med], "who", V1, V1.with_(ent_thr=0.55))
+
+
+def test_reloaded_patches_hash_and_apply(tmp_path):
+    """γ's REQUEST: add_trait, remove_trait and swap_entities still apply after Contrast.from_json / read_truth."""
+    from test_scenarios_data import MED as TMED
+    from test_scenarios_data import toy_docs, toy_group
+
+    from habench.oracle import toy
+    from habench.oracle.hybrids import Hybrids
+    from habench.oracle.truth import build_truth, read_truth, write_truth
+    from habench.scenarios import patches as P
+    from habench.types import SYSTEM_ICD10_WHO, AssocKey
+
+    docs = toy_docs()
+    _, ev = toy_group()
+    ps = [P.add_trait(docs, TMED, 1, "HYPOTHETICAL", 0.7), P.remove_trait(docs, TMED, 2, "SYMPTOM"),
+          P.swap_entities(docs, TMED, 0, 3)]
+    plain = [Patch(p.id, tuple(JsonEdit(e.med, e.path, json.loads(json.dumps(e.value))) for e in p.edits)) for p in ps]
+    with pytest.raises(TypeError):
+        hash(plain[0])  # plain JSON values do not hash: the bug being fixed
+    c = make_contrast("cp", "g1", ev.meds, "who", V1, V1, patches=ps, check_sealed=False)
+    back = Contrast.from_json(json.loads(c.canonical()))
+    assert back == c and back.content_hash() == c.content_hash()
+    assert len({*back.patches, *c.patches}) == 3  # hashable, and equal to the in-memory patches
+    hier = toy.hierarchy()
+    key = AssocKey(TMED, SYSTEM_ICD10_WHO, hier.version, "C61")
+    t = build_truth(Hybrids(c, ev, hier), [("q", key)], partition="dev", scenario_family="F")
+    write_truth(t, tmp_path / "t.json")
+    again = read_truth(tmp_path / "t.json").contrast
+    for patches in (back.patches, again.patches):
+        pe = ev.patched(patches)
+        assert pe.extraction_doc(TMED) == ev.patched(c.patches).extraction_doc(TMED) != ev.extraction_doc(TMED)
+    assert Hybrids(again, ev, hier).truth_table(key) == t.query("q").table
