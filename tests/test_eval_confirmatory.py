@@ -260,3 +260,14 @@ def test_h1b_k0_sensitivity_row():
     primary = {r["hypothesis"]: r for r in driver.primary_rows(driver.h1a_rows([], {}, B=50, seed=1)
                                                                 + list(est.values()))}
     assert primary["H1b"]["estimate"] == pytest.approx(1.0)
+
+
+def test_x_i_and_x_iii_are_outside_every_confirmatory_estimand(tmp_path):
+    sub = {"a": "ii_sampled", "b": "v1_to_v2_bundle", "c": "v1_to_v2_components", "d": "iii_ex07", "e": "alt_occ"}
+    assert [cid for cid in sub if driver.confirmatory_contrast(sub, cid)] == ["a", "e"]
+    data = write_batch(tmp_path / "data")
+    for meta in (data / "truth" / "dev" / "scenarios").glob("*.json"):
+        meta.write_text(json.dumps({"subfamily": "v1_to_v2_bundle"}))
+    driver.score("dev", "b", data_dir=data, repo=tmp_path / "repo", B=20)
+    rows = {r["hypothesis"]: r for r in read_csv(tmp_path / "repo" / "repro" / "analysis" / "dev_b" / "primary.csv")}
+    assert rows["H1a"]["forced_p1_reason"].startswith("não executada")

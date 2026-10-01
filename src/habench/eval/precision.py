@@ -1,7 +1,7 @@
 """Precision simulation driver (SPEC 13.6): estimate its inputs from a scored dev/cal batch and size H1a.
 
 Inputs estimated from the H1a pairs of the batch (M, R-A, b = 16, L2-R vs L2-M, changed queries in F/M/O/X without
-X(iii)): contrasts per group, changed queries per contrast, the L2-M coverage, and the intra-group correlation of
+X(i) and X(iii)): contrasts per group, changed queries per contrast, the L2-M coverage, and the intra-group correlation of
 the paired per-query differences (one-way ANOVA ICC(1), clipped to [0, 0.99]). The simulation runs at the Holm
 worst-case level `1 − 0.025/3` (A08, D7.9).
 """
@@ -43,7 +43,7 @@ def icc1(values_by_group: Sequence[Sequence[float]]) -> float | None:
 
 def inputs(records: Sequence[QueryRecord], subfamily: dict[str, str], method: str = driver.STRICT_M) -> dict:
     rs = [r for r in records if r.method == method and r.scenario_family in driver.H1A_FAMILIES
-          and not subfamily.get(r.contrast, "").startswith("iii")]
+          and driver.confirmatory_contrast(subfamily, r.contrast)]
     pairs = driver.paired(rs, ("L2-R", "R-A", 16), ("L2-M", "R-A", 16), lambda r: r.cell in CHANGED_CELLS)
     if not pairs:
         raise ValueError("no H1a pairs in the batch")

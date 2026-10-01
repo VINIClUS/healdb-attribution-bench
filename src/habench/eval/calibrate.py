@@ -1,7 +1,7 @@
 """Calibration of M's rigor knob on cal (SPEC 13.5).
 
 Sweeps the values run on the cal batch (`m` = strict, `m_lenient`), measures coverage and committed risk in the
-H1a region (R-A, b = 16, L2-R and L2-M, families F/M/O/X without X(iii)), and freezes the value with the highest
+H1a region (R-A, b = 16, L2-R and L2-M, families F/M/O/X without X(i) and X(iii)), and freezes the value with the highest
 coverage among those with observed committed risk ≤ 5%. Ties go to the stricter value.
 """
 
@@ -20,12 +20,12 @@ from habench.eval.stats import DEFAULT_SEED
 KNOB = ("m", "m_lenient")  # strict first: ties keep the stricter value
 RISK_TARGET = 0.05
 REGION = {"capability": "R-A", "budget": 16, "views": ("L2-R", "L2-M"), "families": driver.H1A_FAMILIES,
-          "excluded_subfamilies": "iii*"}
+          "excluded_subfamilies": "X(i) v1_to_v2_*, X(iii) iii*"}
 
 
 def in_region(r: QueryRecord, subfamily: dict[str, str]) -> bool:
     return (r.capability == REGION["capability"] and r.budget == REGION["budget"] and r.view in REGION["views"]
-            and r.scenario_family in REGION["families"] and not subfamily.get(r.contrast, "").startswith("iii"))
+            and r.scenario_family in REGION["families"] and driver.confirmatory_contrast(subfamily, r.contrast))
 
 
 def select(records: Sequence[QueryRecord], subfamily: dict[str, str], *, B: int, seed: int) -> dict:

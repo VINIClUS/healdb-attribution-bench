@@ -414,6 +414,13 @@ def cost_rows(items: Sequence[tuple[Cost, str, str]]) -> list[dict]:
 
 
 H1A_FAMILIES = ("F", "M", "O", "X")
+# outside every confirmatory estimand: X(i), the real V1_TO_V2 bundle and its components (D2), and X(iii), the
+# public §7.2 example (D7.10); a crossed copy in the family-I sample keeps its subfamily and is excluded too
+NON_CONFIRMATORY_SUBFAMILIES = ("v1_to_v2_", "iii")
+
+
+def confirmatory_contrast(subfamily: Mapping[str, str], cid: str) -> bool:
+    return not subfamily.get(cid, "").startswith(NON_CONFIRMATORY_SUBFAMILIES)
 H1B_STRATA = {  # stratum -> (arm with the effective evidence, arm without it, capability), SPEC 13.1
     "divergencia": ("L2-R", "L2-R-A3", "R-A"),
     "perda_de_replay": ("L2-M", "L2-R", "R-C"),
@@ -480,7 +487,7 @@ def h1a_rows(records: Sequence[QueryRecord], subfamily: Mapping[str, str], *, B:
     rows = []
     for b in (16, 32, 64):
         rs = [r for r in records if r.method == method and r.scenario_family in H1A_FAMILIES
-              and not subfamily.get(r.contrast, "").startswith("iii")]
+              and confirmatory_contrast(subfamily, r.contrast)]
         pairs = paired(rs, ("L2-R", "R-A", b), ("L2-M", "R-A", b), lambda r: r.cell in CHANGED_CELLS)
         name = H1A_PRIMARY if b == 16 else f"H1a b={b} (secundário)"
         if not pairs:
@@ -527,10 +534,15 @@ def _h1b_joint(name: str, sets: Sequence[tuple[str, list]], qind: Mapping[str, t
 
 
 def h1b_rows(records: Sequence[QueryRecord], *, B: int, seed: int, method: str = STRICT_M, budget: int = 16,
-             label: str = EXPLORATORY, records_k0: Sequence[QueryRecord] | None = None) -> list[dict]:
+             label: str = EXPLORATORY, records_k0: Sequence[QueryRecord] | None = None,
+             subfamily: Mapping[str, str] | None = None) -> list[dict]:
     """Δb (joint per-query ratio over the two strata, then each stratum), guard on committed risk, |Q_ind| per arm,
     the sensitivity that counts `indeterminado` as not covered, and the pre-declared sensitivity K = ∅ (D7.7,
-    DP-11) on `records_k0`, outside Holm."""
+    DP-11) on `records_k0`, outside Holm. With `subfamily`, X(i) and X(iii) contrasts are left out (D2, D7.10)."""
+    if subfamily is not None:
+        records = [r for r in records if confirmatory_contrast(subfamily, r.contrast)]
+        if records_k0 is not None:
+            records_k0 = [r for r in records_k0 if confirmatory_contrast(subfamily, r.contrast)]
     common, sens, qind = _h1b_pairs(records, method, budget)
     rows = [_h1b_joint(H1B_PRIMARY, common, qind, B=B, seed=seed, label=label, guard=True),
             _h1b_joint("H1b sensibilidade: indeterminado não coberto", sens, qind, B=B, seed=seed, label=label,
@@ -657,7 +669,8 @@ def score(partition: str, batch: str, *, data_dir: Path, repo: Path = REPO, B: i
     write_csv([{"scenario_family": f, "method": m, "na_estrutural": n} for (f, m), n in sorted(na.items())],
               p.tables / "na_by_family.csv")
     est = (h1a_rows(sc.records, sc.subfamily, B=B, seed=seed, method=method, label=lab)
-           + h1b_rows(sc.records, B=B, seed=seed, method=method, label=lab, records_k0=sc.records_k0))
+           + h1b_rows(sc.records, B=B, seed=seed, method=method, label=lab, records_k0=sc.records_k0,
+                      subfamily=sc.subfamily))
     write_csv(est, p.tables / "estimands.csv")
     primary = primary_rows(est, label=lab, h1a_estimate_only=estimate_only)
     write_csv(primary, p.tables / "primary.csv")
