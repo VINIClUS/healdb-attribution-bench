@@ -63,17 +63,23 @@ def _real(path: Path | str) -> Path:
 
 
 def default_policy(view_root: Path, truth_root: Path, extra_read: Iterable[Path] = ()) -> Policy:
-    """Build a policy whose read prefixes are the interpreter prefixes and the sys.path entries."""
+    """Build a policy whose read prefixes are the interpreter prefixes and the sys.path entries.
+
+    A prefix that contains the truth or the view root is dropped: a script launched from the data directory puts
+    that directory on sys.path, which would open every other view (and, for Landlock, the truth)."""
+    view, truth = _real(view_root), _real(truth_root)
     candidates = [sys.prefix, sys.base_prefix, sys.exec_prefix, *sys.path, *extra_read, *_DEVICE_READS]
     prefixes: list[Path] = []
     for entry in candidates:
         if str(entry) == "":  # '' means the working directory, which is not a code location
             continue
         real = _real(entry)
+        if truth.is_relative_to(real) or view.is_relative_to(real):
+            continue
         if real not in prefixes:
             prefixes.append(real)
     denied = tuple(_real(p / "habench" / name.split(".")[1]) for p in prefixes for name in FORBIDDEN_MODULES)
-    return Policy(_real(view_root), _real(truth_root), tuple(prefixes), denied_code=denied)
+    return Policy(view, truth, tuple(prefixes), denied_code=denied)
 
 
 def _under(path: Path, roots: Iterable[Path | None]) -> bool:

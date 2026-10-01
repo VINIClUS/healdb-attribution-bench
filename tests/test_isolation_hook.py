@@ -329,3 +329,14 @@ def test_landlock_denies_truth_even_without_the_hook(world):
         pytest.skip("kernel without Landlock")
     del res["abi"]
     assert all(x is True for x in res.values()), res
+
+
+def test_policy_drops_code_prefixes_that_contain_the_data(tmp_path):
+    """A script started from the data dir puts it on sys.path; that prefix must not open other views or truth."""
+    from habench.views.isolation import default_policy
+
+    data = tmp_path / "data"
+    (data / "views" / "v").mkdir(parents=True)
+    (data / "truth").mkdir()
+    p = default_policy(data / "views" / "v", data / "truth", extra_read=[data, data / "views", tmp_path])
+    assert not any(data.is_relative_to(x) or (data / "views").is_relative_to(x) for x in p.read_prefixes)
