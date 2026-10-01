@@ -52,9 +52,10 @@ for i in 0 1 2 3 4 5 6 7; do
     --methods b0,b1,b2,b3,bugdoc,m,m_lenient --shard "$i/8" &
 done; wait
 
-# amostra semeada de 60 grupos de dev
+# opcional, depois do congelamento: amostra semeada de 60 grupos de dev, com o código congelado
+# (orçamento de trabalho padrão, com K = ∅). Não foi executado nesta fase.
 for i in 0 1 2 3 4 5 6 7; do
-  uv run python -u -m habench.runner --partition dev --seed 20260930 --name dev-s60 --ident-budget 2 \
+  uv run python -u -m habench.runner --partition dev --seed 20260930 --name dev-s60 \
     --sample-groups 60 --shard "$i/8" &
 done; wait
 ```
@@ -67,7 +68,7 @@ done; wait
 
 ```
 uv run python -m habench.eval score --partition cal --batch cal-v1
-uv run python -m habench.eval score --partition dev --batch dev-s60
+uv run python -m habench.eval score --partition dev --batch dev-s60   # só se o dev-s60 opcional rodar
 uv run python -m habench.eval calibrate --batch cal-v1        # -> repro/calibration.json
 uv run python -m habench.eval precision --partition cal --batch cal-v1
 ```

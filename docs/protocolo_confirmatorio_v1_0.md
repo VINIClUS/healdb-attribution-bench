@@ -65,12 +65,13 @@ commit não pode conter o próprio id.
 6. `uv run python scripts/freeze/seal_test_levels.py` grava a lista selada e imprime só o SHA-256. Roda **depois** do
    texto final, porque queima os números citados nos documentos.
 7. `uv run python scripts/freeze/write_freeze_manifest.py`, com a árvore limpa, grava `repro/freeze_manifest.json`:
-   hashes dos arquivos normativos e de `repro/`, árvore da verdade de cal e manifestos do `cal-v1`. dev fica fora,
-   porque o `dev-s60` roda depois do congelamento.
+   hashes dos arquivos normativos e de `repro/`, árvore da verdade de cal e manifestos do `cal-v1`. dev fica fora:
+   nenhum resultado de dev informa este protocolo, e um `dev-s60` opcional escreveria em `truth/dev` depois do
+   congelamento.
    Depois: commit do manifesto, tag anotada `freeze-v1.0` e `docs/freeze_record.md` (Dec(2026-10-01) DP-1).
 
-Os resultados do `dev-s60` que chegarem depois do congelamento são exploratórios e não informam este protocolo
-(Dec(2026-10-01)).
+O `dev-s60` não foi executado antes do congelamento. Se rodar depois, com o código congelado, é exploratório e não
+informa este protocolo (Dec(2026-10-01)).
 
 ---
 
@@ -182,8 +183,9 @@ expressável no código histórico (S§7.1, `oracle.truth.default_expressible`).
   - Ordens direta e reversa dão as mesmas 1.936 células.
 - Como antes, qualquer corte conta como não saturado, na direção conservadora: nenhuma célula vira `identificado` por
   causa do corte (S§8.2; A15).
-- **Os lotes `cal-v1` e `dev-s60` usaram um orçamento de 2 s de relógio.** Por isso os números deles ligados a H1b
-  (identificação sobre U, `|Q_ind|`) dependem da carga da máquina e são exploratórios. Isso fica declarado.
+- **O lote `cal-v1` usou um orçamento de 2 s de relógio.** Por isso os números dele ligados a H1b (identificação
+  sobre U, `|Q_ind|`) dependem da carga da máquina e são exploratórios, e a linha `K = ∅` fica indisponível nele.
+  Isso fica declarado.
 
 ### 3.3 Orçamentos
 
