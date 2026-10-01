@@ -1,6 +1,7 @@
 """End to end: a synthetic runner batch through `python -m habench.eval score|calibrate|precision`."""
 
 import csv
+import hashlib
 import json
 
 import pyarrow.parquet as pq
@@ -107,6 +108,47 @@ def test_score_end_to_end(tmp_path):
     assert (data / "analysis" / "dev" / "b" / "queries.parquet").exists()
     summary = json.loads((tmp_path / "repo" / "repro" / "analysis" / "dev_b" / "summary.json").read_text())
     assert summary["rows"] == 28 and summary["status"] == {"na_estrutural": 1, "scored": 21, "sem_verdade": 6}
+
+
+def test_score_records_the_truth_it_read(tmp_path):
+    data = write_batch(tmp_path / "data")
+    args = ["--data-dir", str(data), "--repo", str(tmp_path / "repo"), "--B", "50", "score", "--partition", "dev",
+            "--batch", "b"]
+    assert main(args) == 0
+    manifest = json.loads((data / "analysis" / "dev" / "b" / "manifest.json").read_text())
+    truth = data / "truth" / "dev"
+    assert manifest["truth_files"] and all(
+        hashlib.sha256((truth / rel).read_bytes()).hexdigest() == h for rel, h in manifest["truth_files"].items())
+    assert manifest["parquet_sha256"] == hashlib.sha256(
+        (data / "analysis" / "dev" / "b" / "queries.parquet").read_bytes()).hexdigest()
+    summary_path = tmp_path / "repo" / "repro" / "analysis" / "dev_b" / "summary.json"
+    first = json.loads(summary_path.read_text())["truth_sha256"]
+    path = next((truth / "contrasts").glob("*.json"))
+    path.write_text(path.read_text() + " ")  # same truth, different bytes
+    assert main(args) == 0
+    assert json.loads(summary_path.read_text())["truth_sha256"] != first
+
+
+def test_equivalence_chains_resolve_to_the_executed_cell(tmp_path):
+    data = write_batch(tmp_path / "data")
+    runs = data / "runs" / "dev" / "b"
+    for d in runs.iterdir():
+        (d / "L3-R__R-B__b16__m.json").write_text(json.dumps(
+            {"cid": d.name, "view": "L3-R", "capability": "R-B", "budget": 16, "method": "m",
+             "equivalent_to": ["L2-R", "R-B"]}))
+    truth = data / "truth" / "dev"
+    sc = driver.score_batch(runs, driver.load_truths(truth), truth)
+    l3 = [r for r in sc.rows if r["view"] == "L3-R" and r["capability"] == "R-B"]
+    l2 = [r for r in sc.rows if r["view"] == "L2-R" and r["capability"] == "R-B"]
+    assert l3 and {r["equivalent_to"] for r in l3} == {"L2-R|R-A"}
+    key = lambda r: (r["contrast"], r["qid"])
+    assert sorted((key(r), r["status"], r["state"]) for r in l3) == sorted((key(r), r["status"], r["state"]) for r in l2)
+    d = next(runs.iterdir())
+    (d / "L3-R__R-B__b16__m.json").write_text(json.dumps(
+        {"cid": d.name, "view": "L3-R", "capability": "R-B", "budget": 16, "method": "m",
+         "equivalent_to": ["L3-R", "R-B"]}))
+    with pytest.raises(ValueError, match="cycle"):
+        driver.score_batch(runs, driver.load_truths(truth), truth)
 
 
 def test_score_tables(tmp_path):

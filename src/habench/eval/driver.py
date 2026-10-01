@@ -8,7 +8,9 @@ Outputs:
 - `analysis/<partition>/<batch>/queries.parquet` under the data dir: one row per
   method × view × capability × budget × contrast × query, with its status (scored, n/a, ineligible, no truth);
 - CSV tables in `repro/analysis/<partition>_<batch>/`: metrics with group-cluster bootstrap CIs, counts,
-  abstentions, costs, and the exploratory H1a/H1b estimands.
+  abstentions, costs, and the exploratory H1a/H1b estimands;
+- `analysis/<partition>/<batch>/manifest.json`: the sha256 of every truth file read, of the batch manifests and of
+  the parquet, so an analysis always names the truth it scored. `summary.json` carries the digests.
 
 A missing or failed execution is scored as `falha_de_execucao`, never as absence of an association.
 """
@@ -16,6 +18,7 @@ A missing or failed execution is scored as `falha_de_execucao`, never as absence
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
@@ -67,14 +70,28 @@ def check_partition(partition: str) -> None:
         raise ValueError(f"unknown partition {partition!r}")
 
 
-def load_truths(truth_dir: Path) -> dict[str, Contrast]:
+def file_sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _record(read: dict[str, str] | None, root: Path, path: Path) -> None:
+    if read is not None:
+        read[path.relative_to(root).as_posix()] = file_sha256(path)
+
+
+def load_truths(truth_dir: Path, read: dict[str, str] | None = None) -> dict[str, Contrast]:
+    """All contrasts of a partition's truth; `read` collects relative path -> sha256 of every file read."""
     out = {}
     for path in sorted((truth_dir / "contrasts").glob("*.json")):
         t = read_truth(path)
         if t.partition == "test":
             raise SealedError("test truth found")
+        _record(read, truth_dir, path)
         meta = truth_dir / "scenarios" / path.name
-        sub = json.loads(meta.read_text())["subfamily"] if meta.exists() else ""
+        sub = ""
+        if meta.exists():
+            sub = json.loads(meta.read_text())["subfamily"]
+            _record(read, truth_dir, meta)
         out[t.cid] = Contrast(t, sub)
     return out
 
@@ -89,11 +106,12 @@ def parse_output(e: Mapping | None, error: str | None) -> Output:
         return Output(OutputState.FALHA_DE_EXECUCAO, reason="invalid_output")
 
 
-def load_handles(truth_dir: Path, vid: str | None) -> dict[str, str]:
+def load_handles(truth_dir: Path, vid: str | None, read: dict[str, str] | None = None) -> dict[str, str]:
     """The view's opaque patch handles -> D members (`views.layout.BrokerSide`, truth side only)."""
     path = truth_dir / "views" / f"{vid}.json"
     if not vid or not path.exists():
         return {}
+    _record(read, truth_dir, path)
     return {h: m for h, m in json.loads(path.read_text())["handles"]}
 
 
@@ -156,7 +174,8 @@ def score_execution(rec: Mapping, c: Contrast, source: Mapping | None = None,
     return rows, recs
 
 
-def score_batch(runs_dir: Path, truths: Mapping[str, Contrast], truth_dir: Path) -> Scoring:
+def score_batch(runs_dir: Path, truths: Mapping[str, Contrast], truth_dir: Path,
+                read: dict[str, str] | None = None) -> Scoring:
     sc = Scoring(subfamily={cid: c.subfamily for cid, c in truths.items()})
     for cdir in sorted(p for p in runs_dir.iterdir() if p.is_dir()):
         c = truths.get(cdir.name)
@@ -165,14 +184,19 @@ def score_batch(runs_dir: Path, truths: Mapping[str, Contrast], truth_dir: Path)
         check_not_sealed(c.truth.contrast.meds)
         files = {p.name: json.loads(p.read_text()) for p in sorted(cdir.glob("*.json"))}
         for name, rec in files.items():
-            src = None
-            if rec.get("equivalent_to"):
-                v, cap = rec["equivalent_to"]
-                src = files.get(f"{v}__{cap}__b{rec['budget']}__{rec['method']}.json")
+            # follow the chain of equivalences to a real execution (older batches have L3 -> L2 x R-B -> L2 x R-A)
+            src, seen = None, {name}
+            while link := (src or rec).get("equivalent_to"):
+                v, cap = link
+                key = f"{v}__{cap}__b{rec['budget']}__{rec['method']}.json"
+                if key in seen:
+                    raise ValueError(f"{cdir.name}/{name}: cycle of equivalences through {key}")
+                seen.add(key)
+                src = files.get(key)
                 if src is None:
                     raise FileNotFoundError(f"{cdir.name}/{name}: equivalent source {v}|{cap} missing")
             run = src if src is not None else rec
-            rows, recs = score_execution(rec, c, src, load_handles(truth_dir, run.get("vid")))
+            rows, recs = score_execution(rec, c, src, load_handles(truth_dir, run.get("vid"), read))
             sc.rows += rows
             sc.records += recs
             if src is None and "meter" in rec:
@@ -503,8 +527,9 @@ def paths(partition: str, batch: str, data_dir: Path, repo: Path = REPO) -> Path
 def score(partition: str, batch: str, *, data_dir: Path, repo: Path = REPO, B: int = B_DEFAULT,
           seed: int = DEFAULT_SEED) -> dict:
     p = paths(partition, batch, data_dir, repo)
-    truths = load_truths(p.truth)
-    sc = score_batch(p.runs, truths, p.truth)
+    read: dict[str, str] = {}
+    truths = load_truths(p.truth, read)
+    sc = score_batch(p.runs, truths, p.truth, read)
     write_parquet(sc.rows, p.parquet)
     write_csv(metrics_rows(sc.records, B=B, seed=seed), p.tables / "metrics.csv")
     write_csv(count_rows(sc.rows), p.tables / "counts.csv")
@@ -520,6 +545,18 @@ def score(partition: str, batch: str, *, data_dir: Path, repo: Path = REPO, B: i
         "contrasts": len({r["contrast"] for r in sc.rows}), "groups": len({r["group"] for r in sc.rows}),
         "rows": len(sc.rows), "scored": len(sc.records), "status": dict(Counter(r["status"] for r in sc.rows)),
         "parquet": str(p.parquet),
+    }
+    manifest = {
+        "truth_dir": str(p.truth), "truth_files": dict(sorted(read.items())),
+        "runs_manifests": {f.name: file_sha256(f) for f in sorted(p.runs.glob("manifest*.json"))},
+        "parquet_sha256": file_sha256(p.parquet),
+    }
+    (p.parquet.parent / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
+    summary |= {
+        "truth_files": len(read), "parquet_sha256": manifest["parquet_sha256"],
+        "truth_sha256": hashlib.sha256(json.dumps(manifest["truth_files"], sort_keys=True).encode()).hexdigest(),
+        "runs_manifests_sha256": hashlib.sha256(
+            json.dumps(manifest["runs_manifests"], sort_keys=True).encode()).hexdigest(),
     }
     (p.tables / "summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
     return summary
