@@ -3,8 +3,9 @@
 Records are compared after dropping timing and memory meters, view ids and error texts, and after translating patch
 handles to D members with each side's truth (`truth/<partition>/views/<vid>.json`). Truth files of the compared
 contrasts are compared as JSON; keys present on one side only are reported, not counted as differences. The `ident`
-entries of each query are compared apart: batches run with a wall-clock identification budget (`--ident-budget`)
-may differ there with machine load, so those differences are counted but do not fail the check.
+and `ident_k0` entries of each query are compared apart: batches run with a wall-clock identification budget
+(`--ident-budget`) may differ there with machine load, and only work-budget batches carry `ident_k0` (K = ∅), so
+those differences are counted but do not fail the check.
 
 usage: uv run python scripts/freeze/check_equivalence.py --ref RUNS_DIR --ref-truth TRUTH_DIR \
            --new RUNS_DIR --new-truth TRUTH_DIR
@@ -17,6 +18,7 @@ from collections import Counter
 from pathlib import Path
 
 VOLATILE_METER = ("cpu_seconds", "child_cpu_seconds", "peak_rss", "wall_seconds")
+IDENT_KEYS = ("ident", "ident_k0")
 
 
 def handles(truth_dir: Path, vid: str | None) -> dict[str, str]:
@@ -67,8 +69,10 @@ def main() -> int:
         for k in ta.keys() ^ tb.keys():
             one_sided[f"truth key only in {'ref' if k in ta else 'new'}: {k}"] += 1
         qa, qb = ({q["qid"]: q for q in t.get("queries", [])} for t in (ta, tb))
-        counts["query ident differs"] += sum(qa[q].get("ident") != qb[q].get("ident") for q in qa.keys() & qb.keys())
-        strip = lambda t: t | {"queries": [{k: v for k, v in q.items() if k != "ident"} for q in t.get("queries", [])]}
+        for key in IDENT_KEYS:
+            counts[f"query {key} differs"] += sum(qa[q].get(key) != qb[q].get(key) for q in qa.keys() & qb.keys())
+        strip = lambda t: t | {"queries": [{k: v for k, v in q.items() if k not in IDENT_KEYS}
+                                           for q in t.get("queries", [])]}
         ta, tb = strip(ta), strip(tb)
         diff = [k for k in ta.keys() & tb.keys() if ta[k] != tb[k]]
         counts["truth equal" if not diff else "truth differs"] += 1
