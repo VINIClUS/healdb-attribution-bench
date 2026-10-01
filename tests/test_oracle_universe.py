@@ -157,6 +157,23 @@ def test_work_budget_excludes_the_time_budget(u12):
         expand(hs, alpha, BatchEval(HIER, "who", "C61"), L=1, time_budget=1.0, work_budget=10)
 
 
+def test_k0_restricts_the_hypotheses_and_keeps_h_star(ex12):
+    c, ev = ex12
+    key = AssocKey(MED, SYSTEM_ICD10_WHO, HIER.version, "C61")
+    cells = [CellSpec.of("L2-R", "R-C"), CellSpec.of("L2-R-A2", "R-C")]
+    out = {}
+    for k0 in (False, True):
+        cache = UniverseCache(L=2, max_dev=1, time_budget=None)  # no budget: U_K0 ⊆ U_K exactly
+        t = build_truth(Hybrids(c, ev, HIER), [("q", key)], partition="dev", scenario_family="I", cells=cells,
+                        ident=ident_fn(c, ev, HIER, cache, k0=k0))
+        out[k0], family = t.query("q").ident, t.query("q").family
+        hs = next(e.hyps for e in cache.store.values())
+        assert any(h.variants0 or h.variants1 for h in hs) != k0  # K = ∅: no alt variant (c's h* has none)
+    a2 = ("L2-R-A2", "R-C")
+    assert out[True][a2].W_hi < out[False][a2].W_hi and out[True][a2].W_lo <= out[False][a2].W_lo
+    assert all(family in i.W_lo for i in out[True].values())  # h* stays in W
+
+
 def test_memo_under_a_work_budget_equals_a_fresh_expansion(ex12):
     c, _ = ex12
     mode = _mode(CellSpec.of("L1", "R-C"))

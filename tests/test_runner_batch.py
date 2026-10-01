@@ -143,6 +143,38 @@ def test_manifest_and_truth_record_the_work_budget(tmp_path):
         timed.run([sc])
 
 
+def test_k0_identification_is_written_and_read_back(tmp_path):
+    from habench.oracle.truth import read_truth
+
+    ev, sc = _setup()
+    b = Batch("dev", "t", ev, HIER, {MED: Texts("pt", "en", "en")}, data_dir=tmp_path, methods=("m",),
+              info_fraction=1.0, ident=IdentConfig(None, work_budget=500))
+    meta = b.truth(sc, b.cells_for(sc))
+    q = read_truth(tmp_path / "truth" / "dev" / "contrasts" / "cbatch.json").query("q1")
+    over_u = {cell for cell, i in q.ident.items() if i.note != "U not needed (SPEC 8.4)"}
+    assert over_u and set(q.ident_k0) == over_u
+    assert meta["ident_setting"]["k0"] and "k0" in meta["ident"]["seconds"]
+    assert meta["ident"]["expansions_k0"] and meta["ident"]["expansions_k0"] != meta["ident"]["expansions"]
+
+
+def test_truths_without_k0_keep_their_bytes(tmp_path):
+    ev, sc = _setup()
+    texts = {MED: Texts("pt", "en", "en")}
+    path = tmp_path / "truth" / "dev" / "contrasts" / "cbatch.json"
+    off = Batch("dev", "t", ev, HIER, texts, data_dir=tmp_path, methods=("m",), info_fraction=0.0,
+                ident=IdentConfig(None, work_budget=500))
+    off.truth(sc, off.cells_for(sc))  # not in the sample: no U, no K = ∅
+    none = Batch("dev", "t", ev, HIER, texts, data_dir=tmp_path / "a", methods=("m",), info_fraction=0.0)
+    none.truth(sc, none.cells_for(sc))
+    assert path.read_bytes() == (tmp_path / "a" / "truth" / "dev" / "contrasts" / "cbatch.json").read_bytes()
+    assert "ident_k0" not in path.read_text()
+    timed = Batch("dev", "t2", ev, HIER, texts, data_dir=tmp_path / "b", methods=("m",), info_fraction=1.0,
+                  ident=IdentConfig(5.0))
+    meta = timed.truth(sc, timed.cells_for(sc))  # the time budget reproduces the older truths: no K = ∅
+    assert "ident_k0" not in (tmp_path / "b" / "truth" / "dev" / "contrasts" / "cbatch.json").read_text()
+    assert "expansions_k0" not in meta["ident"] and timed.cache_k0 is None
+
+
 def test_cli_budget_options():
     from habench.runner.__main__ import IDENT_WORK, ident_config, main
 

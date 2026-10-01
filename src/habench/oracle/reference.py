@@ -56,6 +56,12 @@ def true_hypothesis(c: Contrast) -> Hypothesis:
     return Hypothesis(_levels(c.x0), _levels(c.x1), c.variants0, c.variants1, ())
 
 
+def restrict(hyps: list[Hypothesis], *, k0: bool) -> list[Hypothesis]:
+    """K = ∅ (H1b sensitivity, DP-11): only the hypotheses without `alt` variants. h* is added back by the
+    callers whatever its variants, as for K (W over U ∪ {h*})."""
+    return [h for h in hyps if not (h.variants0 or h.variants1)] if k0 else hyps
+
+
 def _same(h: Hypothesis, t: Hypothesis) -> bool:
     return (h.x0, h.x1, h.variants0, h.variants1) == (t.x0, t.x1, t.variants0, t.variants1)
 
@@ -93,7 +99,8 @@ class UniverseCache:
             return self.store[k]
         t = time.perf_counter()
         truth = (th.x0, th.x1, th.variants0, th.variants1)
-        hyps = hypotheses(c.d0, c.d1, code_link=mode.code_link, max_dev=self.max_dev, true=truth)
+        hyps = restrict(hypotheses(c.d0, c.d1, code_link=mode.code_link, max_dev=self.max_dev, true=truth),
+                        k0=mode.k0)
         if not any(_same(h, th) for h in hyps):
             hyps.append(th)
         alpha = alphabet(hyps, hier, c.space, key_code)
@@ -134,11 +141,13 @@ class UniverseCache:
 @dataclass(frozen=True)
 class Mode:
     """How the expansion observes a bundle: `l1` (finals) or `top1` (finals + top-1 view), plus the executed
-    tables when the cell replays the executed levels (R-A/R-B with the code link)."""
+    tables when the cell replays the executed levels (R-A/R-B with the code link); `k0` restricts the hypotheses
+    to K = ∅ (`restrict`)."""
 
     name: str
     code_link: bool
     replay: bool
+    k0: bool = False
 
     def observer(self, hier, space, key_code, alpha):
         top1 = top1_observer(hier, space, key_code, alpha) if self.name == "top1" else None
@@ -150,8 +159,8 @@ class Mode:
         return observe
 
 
-def _mode(cell: CellSpec) -> Mode:
-    return Mode("top1" if cell.evidence else "l1", cell.code_link, cell.runs_hybrids)
+def _mode(cell: CellSpec, k0: bool = False) -> Mode:
+    return Mode("top1" if cell.evidence else "l1", cell.code_link, cell.runs_hybrids, k0)
 
 
 def _unsupported(c: Contrast, cell: CellSpec) -> str:
@@ -178,7 +187,9 @@ def identify_query(
     *,
     cache: UniverseCache,
     runs: dict | None = None,
+    k0: bool = False,
 ) -> Identification:
+    """The identification of `q` in `cell` over U, or over U restricted to K = ∅ with `k0`."""
     why = _unsupported(c, cell)
     if why:
         raise NotImplementedError(why)
@@ -187,7 +198,8 @@ def identify_query(
     true = History(group_ev, c.x0, c.x1, c.variants0, c.variants1, label="true", runs=runs)
     if cell.full_response:
         th = true_hypothesis(c)
-        hyps = hypotheses(c.d0, c.d1, code_link=cell.code_link, true=(th.x0, th.x1, th.variants0, th.variants1))
+        hyps = restrict(hypotheses(c.d0, c.d1, code_link=cell.code_link,
+                                   true=(th.x0, th.x1, th.variants0, th.variants1)), k0=k0)
         universe = [
             History(group_ev, h.x0.with_items({p.factor: False for p in c.patches}),
                     h.x1.with_items({p.factor: True for p in c.patches}), h.variants0, h.variants1,
@@ -195,7 +207,7 @@ def identify_query(
             for i, h in enumerate(hyps)
         ]
         return identify(true, universe, ctx, cell, q.key, saturated=True)
-    return _identify_expanded(c, group_ev, hier, q, cell, ctx, true, cache)
+    return _identify_expanded(c, group_ev, hier, q, cell, _mode(cell, k0), ctx, true, cache)
 
 
 def _true_observation(c: Contrast, hier: Hierarchy, q: QueryTruth, doc: dict | None, exp: Expansion,
@@ -209,8 +221,7 @@ def _true_observation(c: Contrast, hier: Hierarchy, q: QueryTruth, doc: dict | N
     return obs
 
 
-def _identify_expanded(c, group_ev, hier, q, cell, ctx, true, cache: UniverseCache) -> Identification:
-    mode = _mode(cell)
+def _identify_expanded(c, group_ev, hier, q, cell, mode: Mode, ctx, true, cache: UniverseCache) -> Identification:
     exp = cache.get(c, hier, q.key.code, mode)
     F_star = q.family
     doc = group_ev.extraction_doc(q.key.med)
@@ -276,11 +287,13 @@ def _lifted_evidence(group_ev: Evidence, c: Contrast, med: int, doc: dict) -> Ev
 IdentFactory = Callable[[QueryTruth, CellSpec], Identification]
 
 
-def ident_fn(c: Contrast, group_ev: Evidence, hier: Hierarchy, cache: UniverseCache) -> IdentFactory:
-    """An `ident` callback for `truth.build_truth`; uncovered cells raise NotImplementedError and stay out."""
-    runs: dict = {}
+def ident_fn(c: Contrast, group_ev: Evidence, hier: Hierarchy, cache: UniverseCache, *, k0: bool = False,
+             runs: dict | None = None) -> IdentFactory:
+    """An `ident` callback for `truth.build_truth`; uncovered cells raise NotImplementedError and stay out.
+    `runs` (core runs over the group's evidence) may be shared by the K and K = ∅ callbacks of one contrast."""
+    runs = {} if runs is None else runs
 
     def f(q: QueryTruth, cell: CellSpec) -> Identification:
-        return identify_query(c, group_ev, hier, q, cell, cache=cache, runs=runs)
+        return identify_query(c, group_ev, hier, q, cell, cache=cache, runs=runs, k0=k0)
 
     return f

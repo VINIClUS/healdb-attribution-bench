@@ -82,12 +82,20 @@ class IdentConfig:
         if (self.time_budget is None) == (self.work_budget is None):
             raise ValueError("set exactly one of time_budget and work_budget")
 
+    @property
+    def k0(self) -> bool:
+        """The K = ∅ sensitivity (`ident_k0`, DP-11) comes with the work budget; time-budget batches reproduce the
+        truth of the batches built before both."""
+        return self.work_budget is not None
+
     def setting(self) -> dict:
         """The record in truth metas and batch manifests. Without a work budget it is the record of the batches
         built before it existed (cal-v1, dev-s60), so they resume without rebuilding their truth."""
         d = dataclasses.asdict(self)
         if self.work_budget is None:
             del d["work_budget"]
+        else:
+            d["k0"] = True
         return d
 
     def cache(self) -> UniverseCache:
@@ -116,6 +124,7 @@ class Batch:
         self.truth_dir = self.data_dir / "truth" / self.partition
         self.runs_dir = self.data_dir / "runs" / self.partition / self.name
         self.cache = self.ident.cache() if self.ident else None  # one memo per shard process
+        self.cache_k0 = self.ident.cache() if self.ident and self.ident.k0 else None  # K = ∅: its own memo, stats
 
     # ------------------------------------------------------------------ steps
 
@@ -163,27 +172,41 @@ class Batch:
         unsupported: Counter[str] = Counter()
         seconds = {"full_response": 0.0, "expanded": 0.0}
         n_stats = len(self.cache.stats) if self.cache else 0
+        n_k0 = len(self.cache_k0.stats) if self.cache_k0 else 0
+        k0: dict[str, dict] = {}  # qid -> cell -> identification over U restricted to K = ∅
         ident = None
         if setting is not None:
-            base = ident_fn(c, self.evidence.subset(c.meds), self.hier, self.cache)
+            ev, runs = self.evidence.subset(c.meds), {}
+            base = ident_fn(c, ev, self.hier, self.cache, runs=runs)
+            base_k0 = ident_fn(c, ev, self.hier, self.cache_k0, k0=True, runs=runs) if self.cache_k0 else None
+            if base_k0:
+                seconds["k0"] = 0.0
 
             def ident(q, cs):
                 t = time.perf_counter()
                 try:
                     if c.patches:  # `oracle.identify.History.contrast` rebuilds the contrast without its patches
                         raise NotImplementedError(PATCHED_HISTORIES)
-                    return base(q, cs)
+                    i = base(q, cs)
                 except NotImplementedError as e:
                     unsupported[str(e)] += 1
                     raise
                 finally:
                     seconds["full_response" if cs.full_response else "expanded"] += time.perf_counter() - t
+                if base_k0:  # every entry built over U gets its K = ∅ twin (same cell, mode and budget)
+                    t = time.perf_counter()
+                    k0.setdefault(q.qid, {})[(cs.view, cs.capability)] = base_k0(q, cs)
+                    seconds["k0"] += time.perf_counter() - t
+                return i
 
         # dummy and expressibility use β's defaults, which the broker shares (one core path for truth and replay)
         t = build_truth(
             hyb, scenario.queries, partition=self.partition, scenario_family=scenario.family,
             cells=specs, declared_hybrids=declared, ident=ident,
         )
+        if k0:
+            t = dataclasses.replace(t, queries=tuple(dataclasses.replace(q, ident_k0=k0[q.qid]) if q.qid in k0 else q
+                                                     for q in t.queries))
         write_truth(t, path)
         has_prep = bool(c.prep_factors)
         states: Counter[str] = Counter()
@@ -211,6 +234,7 @@ class Batch:
                 "states": dict(sorted(states.items())),
                 "seconds": {k: round(v, 2) for k, v in seconds.items()},
                 "expansions": self.cache.stats[n_stats:] if self.cache else [],
+                **({"expansions_k0": self.cache_k0.stats[n_k0:]} if self.cache_k0 else {}),
             },
             "truth_seconds": round(time.perf_counter() - t0, 2),
         }
@@ -330,6 +354,10 @@ class Batch:
                 exp["memo_hits" if "memo_hit" in e else "computed"] += 1
                 exp["cut"] += bool(e.get("cut"))
                 exp["work"] += e.get("work", 0)
+            for e in mi.get("expansions_k0", []):
+                exp["k0_memo_hits" if "memo_hit" in e else "k0_computed"] += 1
+                exp["k0_work"] += e.get("work", 0)
+            ident["seconds_k0"] += mi["seconds"].get("k0", 0.0)
             ident["truth_seconds"] += meta["truth_seconds"]
             pending = [x for x in run_cells if not self.out_path(sc, x).exists()]
             sides: dict = {}
