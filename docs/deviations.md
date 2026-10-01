@@ -85,3 +85,15 @@ Origem: lead β (R-ids de `docs/analise/00_analise_protocolo.md`), auditoria (A-
 | D7.8 | §11.1 | Calibração a 5% e guarda de H1b sobre o risco das categóricas comprometidas (A04). O risco literal também é relatado. | Uma lista longa de `alternativas` dilui o risco literal. |
 | D7.9 | §2.1, §11.3 | H1a com orçamento primário `b = 16` (A05). Variância zero é relatada como identidade por construção. | Com `b = 64` a não inferioridade é trivial. |
 | D7.10 | §8 | O exemplo público de §7.2 fica restrito a dev/cal (A12). | É público e cairia na região de H1a. |
+
+## D8 — Achados da auditoria final registrados como limitação (2026-10-01)
+
+Fonte: `docs/auditorias/final.md`, branch `audit-final`. As correções de código (B1, B2, I1, I5, m2, m6) entram pelo lead γ. Os itens abaixo ficam como limitação declarada.
+
+| id | achado | o que vale | consequência no relatório |
+|---|---|---|---|
+| D8.1 | m4 | A origem semissintética é inferível por construção. No núcleo determinístico, nenhum contraste real muda a resposta ACM entre x0 e x1. Um handle `ev:` em `factors()`, ou uma resposta de x1 diferente da de x0, equivale a `origin = semisynthetic` (80/80 contra 0/1.261 na medição do auditor). | O flag fica só na verdade, como pedido, mas o método pode condicionar nele. Os resultados são sempre estratificados por origem, e o relatório não afirma cegamento da origem. |
+| D8.2 | m3 | `os.stat` não gera evento de auditoria. Por isso, o processo do método consegue ler tamanho e existência de arquivos da verdade, mas não o conteúdo. | Não há restrição no nível do SO (Landlock ou `bwrap`). O vazamento de metadados fica como limitação. |
+| D8.3 | m7 | Nenhum contraste dev/cal tem fator `prep` ou subconjunto inadmissível. Todas as associações alteradas têm família completa. | A célula `incompleta`, a referência `contrafactual_indisponivel` e a admissibilidade de §5.3 só são exercitadas em casos de brinquedo e em exemplos do SPEC. Não há afirmação empírica sobre esses ramos (coerente com D7.2). |
+| D8.4 | I2 | A análise `smoke5` foi feita antes da reescrita da verdade com identificação sobre U. | `smoke5` e `smoke5b` são lotes de desenvolvimento, substituídos por `cal-v1` e `dev-s60`, que só são pontuados depois do fim do lote. O relatório não usa números do `smoke5`. |
+| D8.5 | §10.1 | Why-Diff não foi reimplementado: não há código público, e o exemplo do artigo só existe em figuras (`docs/status/lead-gamma.md`). | O único comparador publicado executado é o BugDoc. Nenhuma alegação de superioridade sobre Why-Diff. |
