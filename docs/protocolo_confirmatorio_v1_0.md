@@ -401,7 +401,7 @@ SHA-256 ficam no manifesto do congelamento. Este documento os cita **por caminho
 
 - **Produzido por:** `uv run python -m habench.eval calibrate --batch cal-v1` (README, "Análise"; S§13.5).
 - **Procedimento** (`eval/calibrate.py`):
-  - varre `m` (estrito) e `m_lenient` em cal, na região de H1a (R-A, b = 16, L2-R e L2-M, F/M/O/X sem X(iii));
+  - varre `m` (estrito) e `m_lenient` em cal, na região de H1a (R-A, b = 16, L2-R e L2-M, F/M/O/X sem X(i) e sem X(iii), como em §4.2);
   - escolhe o valor de maior cobertura entre os que têm risco comprometido observado ≤ 5%;
   - um empate fica com o estrito.
 - **Uso no teste:**
