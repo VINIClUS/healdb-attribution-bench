@@ -31,7 +31,11 @@
   São 1.054 testes padrão verdes no código congelado. Os 3 `xfail` estritos registram achados de fidelidade do BugDoc. Os 49 testes `dumps` de fidelidade também estão verdes.
 - **Estudo A.** O núcleo rederiva V1 e V2 sem diferenças. O replay SQL do código `405a10c` reproduz `entity`, `trait` e md, com o 1 ULP já descrito em F1. A validação cruzada SQL concorda em 100/100 configurações híbridas.
 - **Estudo B (cal, exploratório).** O `cal-v1` cobre os 200 grupos de cal: 4.254 contrastes, 0 erros. M coincide com o oráculo em 346.971 de 346.971 consultas (L2-M × R-A, b = 64). Com replay e b = 16, M cobre 0,864 com risco comprometido 0, contra 0,810 do B3 (risco 0,177) e 0,668 do BugDoc (risco 0,332). Nenhum método atribui mudança no controle nulo. H1a é identidade por construção; em H1b, a razão conjunta é 0,468. Nada disso é evidência confirmatória.
-- **Estudo C.** Não executado. A conta AWS recusou todas as chamadas: o Comprehend Medical exige assinatura, e o Bedrock aplica uma cota diária efetivamente zero (D6). O harness está pronto e validado em simulação. O ledger soma US$0,50, todo de recusas contabilizadas pelo pior caso.
+- **Estudo C.** Não executado.
+  - Até 2026-10-01 a conta AWS recusou todas as chamadas (D6): o Comprehend Medical exigia assinatura, e o Bedrock aplicava uma cota diária efetivamente zero.
+  - Na sonda de 2026-10-01 (`probe-03`), depois da liberação informada pelo usuário, o Comprehend Medical respondeu. O Bedrock ainda recusou o Nova Lite em us-east-2 por "Too many tokens per day".
+  - O harness está pronto e validado em simulação.
+  - O ledger soma US$0,504406. Só US$0,001 é de chamada atendida; o resto são recusas contabilizadas pelo pior caso.
 - **Congelamento P4.** Feito, com a tag local `freeze-v1.0`. Antes da tag, foram conferidos o código, os parâmetros e a lista selada contra o manifesto, e uma reexecução de 108 contrastes de cal com o código congelado reproduziu o `cal-v1` (§10). O teste continua selado até o pré-registro (`docs/freeze_record.md`).
 
 ## 2. Como foi feito
@@ -154,7 +158,11 @@ Relatório completo: `docs/estudo_a/relatorio_estudo_a.md`. Estados das afirmaç
 
 ## 7. Estudo C — campanha prospectiva
 
-- **Situação.** Bloqueado pela conta AWS (D6; `docs/campanha/execucoes.md`). Nenhuma chamada foi aceita pelo serviço.
+- **Situação.** Bloqueado pela conta AWS (D6; `docs/campanha/execucoes.md`).
+  - Em 2026-10-01 o Comprehend Medical passou a responder: 1 chamada ok, `ModelVersion` 3.3.0.20251001.
+  - O Bedrock continua recusando o Nova Lite em us-east-2 pela cota diária de tokens, com o perfil AWS default.
+  - Pela instrução do usuário, a sessão parou na sonda: nenhum canário, smoke ou piloto.
+  - Os preços do plano foram reconferidos na Price List pública da AWS e batem.
 - **Infraestrutura pronta e testada sem rede:**
   - agendas semeadas: smoke de 20 × 5 e piloto de 60 textos × 3 perfis × 10;
   - papéis 6 + 4 e blocos temporais;
@@ -165,7 +173,9 @@ Relatório completo: `docs/estudo_a/relatorio_estudo_a.md`. Estados das afirmaç
   - ACM isolado: US$2,72, exato;
   - pipeline completo: valor esperado de US$8,16 (proxy);
   - traduções: até US$3,46.
-- **Para retomar** (ação do titular da conta): ativar o Comprehend Medical e liberar a cota diária de tokens do Bedrock. Depois, repetir o smoke e rodar o piloto com os comandos de `docs/campanha/execucoes.md`.
+- **Para retomar** (ação do titular da conta): liberar a cota diária de tokens do Bedrock em us-east-2 para as chamadas on-demand dos modelos do plano.
+  - Demanda do piloto: cerca de 0,6 M tokens no Nova Lite e 0,3 M no Llama 3.3 70B. Se a cota descontar `max_tokens` por requisição, cerca de 5,2 M e 2,6 M.
+  - Depois: sonda, canário, smoke e piloto com os comandos e o watchdog de `docs/campanha/execucoes.md`.
 
 ## 8. Q3 — kit de anotação
 
@@ -287,7 +297,10 @@ Feito em 2026-10-01, na ordem do protocolo confirmatório (§1):
 
 ## 12. Próximos passos que dependem do usuário
 
-1. **Conta AWS, para o Estudo C.** Ativar a assinatura do Comprehend Medical e liberar a cota diária de tokens do Bedrock. Depois, repetir o smoke e rodar o piloto (`docs/campanha/execucoes.md`). O teto de US$30 continua valendo e já tem US$0,50 consumidos em recusas.
+1. **Conta AWS, para o Estudo C.** O Comprehend Medical já responde (2026-10-01). Falta a cota diária de tokens do Bedrock em us-east-2: a sonda de 2026-10-01 ainda foi recusada.
+   - Conferir a região, o tipo de inferência (on-demand na região), se o pedido de aumento foi aprovado e se a conta é a do perfil default (`docs/campanha/execucoes.md`).
+   - Depois, sonda, smoke e piloto.
+   - O teto de US$30 continua valendo, com US$0,50 já consumidos.
 2. **Pré-registro e abertura do teste** (`docs/freeze_record.md`).
    - Pré-registrar `docs/protocolo_confirmatorio_v1_0.md` na versão da tag `freeze-v1.0`, com os hashes do registro.
    - Criar `truth/sealed/unseal.json` e conferir com `uv run python -m habench.seal status`.

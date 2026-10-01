@@ -34,8 +34,11 @@ O esperado total fica abaixo de US$15, dentro do critério de seguir (≤ ~US$25
 | `canary-bedrock-01` | 2026-09-30 17:39 UTC | `canary_bedrock.json` | 3/3 falhas `AccessDeniedException` ("Your account is currently being verified…") | US$0,0050 (pior caso das falhas) |
 | `probe-01` | 2026-09-30 18:10 UTC | `probe.json` | ACM: `SubscriptionRequiredException` de novo. Bedrock (Nova Lite): `ThrottlingException` "Too many tokens per day, please wait before trying again." já na primeira chamada do dia, com 3 tentativas pela política de retentativa | US$0,0040 (pior caso das falhas) |
 | `probe-02` | 2026-10-01 00:01:34–00:01:52 UTC | `probe.json` | ACM: `SubscriptionRequiredException`. Bedrock: `ThrottlingException` "Too many tokens per day" já na primeira chamada do novo dia UTC: a cota diária efetiva da conta é zero | US$0,0040 (pior caso das falhas) |
+| `probe-03` | 2026-10-01 18:48:45–18:49:02 UTC | `probe.json` | ACM: **ok** (HTTP 200, `ModelVersion` 3.3.0.20251001, 986 ms). Bedrock (Nova Lite, perfil AWS default): `ThrottlingException` (HTTP 429) "Too many tokens per day, please wait before trying again." nas 3 tentativas | US$0,0040: US$0,001 do ACM (2 unidades) e US$0,00297 de falhas pelo pior caso |
 
-**Total do ledger:** US$0,500438 (111 pares reserva/conciliação, nenhum pendente; reconferido na auditoria final), todo de falhas conciliadas pelo pior caso (D5). O serviço recusou as requisições antes de processá-las.
+**Total do ledger:** US$0,504406, com 115 pares reserva/conciliação e nenhum pendente.
+- Só US$0,001 vem de uma chamada atendida: o ACM do `probe-03`.
+- O resto é de falhas conciliadas pelo pior caso (D5). O serviço recusou essas requisições antes de processá-las.
 
 **Situação:** a campanha continua bloqueada (D6), por dois motivos.
 - O Comprehend Medical exige assinatura ou ativação da conta.
@@ -55,33 +58,93 @@ Resolver isso exige ação do titular da conta. As opções:
 A autorização do usuário (smoke, piloto e teto de US$30) continua válida. O harness está pronto, e o piloto começa com:
 
 ```
-HAB_PAID_CALLS=1 uv run --extra campaign python -m habench.campaign run --plan repro/campaign_plan.yaml \
+HAB_PAID_CALLS=1 uv run --frozen --extra campaign python -m habench.campaign run --plan repro/campaign_plan.yaml \
   --schedule /home/vinicius/hab-data/campaign/schedules/pilot.json --run-id pilot-01 --paid --budget-usd 29
 ```
 
 Antes disso, repetir o smoke (`smoke.json`, run id novo) e conferir o critério de seguir.
 
+### Retomada de 2026-10-01, depois da liberação informada pelo usuário
+
+**O que o usuário informou.**
+- O Comprehend Medical e o Bedrock foram ativados.
+- A cota diária do Bedrock "já está configurada".
+- O Bedrock deve usar o perfil AWS default, e não a chave de API temporária colada no chat.
+
+**Cuidados com a chave.** A chave não foi usada nem gravada. Antes de cada execução, conferimos que nenhuma variável `AWS_BEARER_TOKEN_*` estava definida: com ela, o botocore 1.43.105 assinaria as chamadas ao Bedrock com bearer em vez do perfil.
+
+**Preços conferidos** (Price List pública da AWS, `pricing.us-east-1.amazonaws.com`, us-east-2, e página de preços do Comprehend Medical). Os valores batem com `repro/campaign_plan.yaml`:
+- `InferICD10CM` síncrono: US$0,0005 por unidade até 2 M unidades, na publicação de 2026-09-11. Uma unidade são 100 caracteres, com mínimo de 1 unidade por requisição.
+- Nova Lite: US$0,00006 por 1K tokens de entrada e US$0,00024 por 1K de saída.
+- Llama 3.3 70B: US$0,00072 por 1K tokens, entrada e saída.
+- As duas cotações do Bedrock são da publicação de 2026-09-30.
+
+O ledger usa esses preços, não a fatura.
+
+**Agendas conferidas.** As quatro agendas carregam o SHA do plano e do `split_manifest.csv` atuais. Os grupos são só de dev e cal; o piloto tem 3.010 chamadas de dev e 1.190 de cal.
+
+**Watchdog.** As execuções longas rodam acompanhadas de `/home/vinicius/hab-data/orchestration/campaign_watchdog.py`, que fica fora do repositório e não muda código congelado. Ele envia SIGTERM ao grupo de processos do runner:
+- no primeiro throttling;
+- em qualquer erro de acesso ou validação;
+- em 2 falhas seguidas no mesmo fluxo;
+- com 5 falhas nas últimas 50 tentativas;
+- numa conciliação acima da reserva.
+
+As regras foram testadas sem custo nos `prov.jsonl` de `probe-02` e `canary-bedrock-01` e em arquivos sintéticos. A parada também foi testada num grupo de processos de teste.
+
+**Resultado do `probe-03`.**
+- O Comprehend Medical está liberado.
+- O Bedrock continua recusando o Nova Lite em us-east-2 pela cota diária de tokens, já na primeira chamada do dia. Com o perfil default, a cota efetiva nessa região ainda é zero.
+
+Pela instrução do usuário (se a sonda ainda desse "Too many tokens per day", parar e avisar), o canário, o smoke e o piloto não foram executados. A demanda de tokens do piloto, para dimensionar a cota, está nesta tabela:
+
+| modelo | chamadas | tokens reais | se a cota descontar `max_tokens` = 4096 por requisição |
+|---|---|---|---|
+| Nova Lite (`commercial` e `commercial_t0`) | 1.200 | ~0,6 M | ~5,2 M |
+| Llama 3.3 70B | 600 | ~0,3 M | ~2,6 M |
+
+O piloto dura cerca de 10 h, então toda essa demanda cai numa única janela de 24 h.
+
 ## Como retomar (quando a conta estiver liberada)
 
 **Ações do titular da conta (us-east-2).** A sessão principal não altera configurações de conta.
-1. **Comprehend Medical.** Resolver o `SubscriptionRequiredException`: concluir a verificação/ativação da conta para o serviço; se persistir, falar com o suporte AWS.
+1. **Comprehend Medical.** Resolvido em 2026-10-01: `probe-03` respondeu com sucesso.
 2. **Bedrock.** Pedir aumento das cotas diárias de tokens on-demand (Service Quotas, Amazon Bedrock) de `amazon.nova-lite-v1:0` e `meta.llama3-3-70b-instruct-v1:0`, ou esperar a conta amadurecer. Com cota zero, até a primeira chamada do dia é recusada.
+
+   Em 2026-10-01 a cota foi dada como configurada, mas o `probe-03` ainda foi recusado. Conferir:
+   - se o aumento foi aplicado em **us-east-2 (Ohio)**, e não em outra região;
+   - se ele vale para chamadas **on-demand na própria região**, e não para inferência entre regiões (perfis `us.`);
+   - se o pedido já foi aprovado ou ainda está pendente no histórico de pedidos de cota;
+   - se foi feito na mesma conta das credenciais do perfil default.
+
+   A demanda do piloto está na tabela acima.
 
 **Comandos, a partir da raiz do repositório e só pela sessão principal:**
 1. **Sonda** (pior caso US$0,002):
 
-   `HAB_PAID_CALLS=1 uv run --extra campaign python -m habench.campaign run --plan repro/campaign_plan.yaml --schedule /home/vinicius/hab-data/campaign/schedules/probe.json --run-id probe-NN --paid --budget-usd 0.01`
+   `HAB_PAID_CALLS=1 uv run --frozen --extra campaign python -m habench.campaign run --plan repro/campaign_plan.yaml --schedule /home/vinicius/hab-data/campaign/schedules/probe.json --run-id probe-NN --paid --budget-usd 0.01`
 2. **Smoke** (100 ACM, pior caso US$0,49), com `--schedule .../smoke.json --run-id smoke-02 --budget-usd 2`. Depois:
-   - `uv run python -m habench.campaign compare --run-id smoke-02`;
+   - `uv run --frozen python -m habench.campaign compare --run-id smoke-02`;
    - comparar com as respostas V2 armazenadas.
 3. **Seguir ou não:**
-   - `uv run python -m habench.campaign estimate --plan repro/campaign_plan.yaml --schedule /home/vinicius/hab-data/campaign/schedules/pilot.json`;
+   - `uv run --frozen python -m habench.campaign estimate --plan repro/campaign_plan.yaml --schedule /home/vinicius/hab-data/campaign/schedules/pilot.json`;
    - o custo medido por chamada no smoke vezes as chamadas do piloto tem de ficar ≤ ~US$25.
 4. **Piloto.** São 4.200 chamadas e no mínimo cerca de 10 h, por causa do espaçamento de 3.600 s entre blocos. Rodar desanexado:
 
-   `setsid nohup env HAB_PAID_CALLS=1 uv run --extra campaign python -m habench.campaign run --plan repro/campaign_plan.yaml --schedule /home/vinicius/hab-data/campaign/schedules/pilot.json --run-id pilot-01 --paid --budget-usd 25 > /home/vinicius/hab-data/campaign/pilot-01.log 2>&1 &`
+   Primeiro o watchdog, que lê `prov.jsonl` e o ledger a partir de onde estão quando ele inicia; depois o runner, que escreve o arquivo pid:
+
+   ```
+   C=/home/vinicius/hab-data/campaign; rm -f $C/pilot-01.pid
+   setsid nohup python3 /home/vinicius/hab-data/orchestration/campaign_watchdog.py --run-dir $C/pilot-01 \
+     --ledger $C/ledger.jsonl --pid-file $C/pilot-01.pid --log $C/pilot-01.watchdog.log > /dev/null 2>&1 < /dev/null &
+   setsid nohup bash -c "echo \$\$ > $C/pilot-01.pid; exec env HAB_PAID_CALLS=1 uv run --frozen --extra campaign \
+     python -m habench.campaign run --plan repro/campaign_plan.yaml --schedule $C/schedules/pilot.json \
+     --run-id pilot-01 --paid --budget-usd 25" > $C/pilot-01.log 2>&1 < /dev/null &
+   ```
 
    A execução retoma pelo mesmo `--run-id` e para no teto cumulativo de US$30 do ledger.
+   - Uma tentativa interrompida pelo watchdog fica como reserva pendente.
+   - Na retomada, ela é conciliada pelo pior caso (`worst_case_orphan`) e conta entre as 3 tentativas da chamada.
 5. **Análise exploratória:**
-   - `uv run python -m habench.campaign compare --run-id pilot-01`;
+   - `uv run --frozen python -m habench.campaign compare --run-id pilot-01`;
    - as funções de referência e avaliação (6 + 4) estão fixadas na agenda.
