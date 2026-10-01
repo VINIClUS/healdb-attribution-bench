@@ -262,7 +262,7 @@ def build_view(
             p.unlink()
     os.utime(view_dir, (CONSTANT_MTIME, CONSTANT_MTIME))
 
-    handles = tuple(sorted((patch_handle(key, contrast.cid, f), f) for f in contrast.D if f.startswith("patch:")))
+    handles = tuple(sorted((patch_handle(key, vid, f), f) for f in contrast.D if f.startswith("patch:")))
     side = BrokerSide(vid, partition, contrast.cid, view, handles)
     side_path = broker_side_path(partition, vid, data_dir)
     side_path.parent.mkdir(parents=True, exist_ok=True)

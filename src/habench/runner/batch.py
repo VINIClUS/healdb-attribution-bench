@@ -46,11 +46,20 @@ from habench.pipeline.mapping import Hierarchy
 from habench.runner.matrix import DEFAULT_METHODS, METHODS, Cell, cells
 from habench.types import SealedError
 from habench.views.build import Texts, build_view
+from habench.views.isolation import scan_leaks
 from habench.views.layout import DATA_DIR, check_partition, hid, load_key, read_manifest, views_root
 
 REPO = Path(__file__).resolve().parents[3]
 BUGDOC_DIR = REPO / "third_party" / "bugdoc"
 PATCHED_HISTORIES = "histories of patched contrasts drop the patches (oracle.identify.History; REQUEST lead β)"
+
+
+class ViewLeak(RuntimeError):
+    """A built view contains a leak term: the contrast fails (counted in the manifest), its cells are not run."""
+
+    def __init__(self, view: str, hits: list[tuple[str, str]]) -> None:
+        super().__init__(f"view {view} leaks {len(hits)} term(s)")
+        self.view, self.hits = view, hits
 
 
 @dataclass(frozen=True)
@@ -191,9 +200,21 @@ class Batch:
         _write_json(meta_path, meta)  # last: its presence marks a complete truth for this setting
         return meta
 
+    def leak_terms(self, contrast: Contrast, view: str) -> list[str]:
+        """Strings no view may contain (audit I1): ids, the view's name, patch members, labels and the batch seed.
+        Terms shorter than 4 characters (view names L1/N1/N2, family letters, toy ids and seeds) are left out:
+        they occur in ordinary text and hex ids."""
+        terms = [contrast.cid, contrast.group, *sorted(f for f in contrast.D if f.startswith("patch:")), "patch:",
+                 "semisynthetic", "scenario_family", "subfamily", str(self.seed), view]
+        return [t for t in terms if len(t) >= 4]
+
     def view(self, contrast: Contrast, view: str):
         view_dir, side = build_view(contrast, view, evidence=self.evidence, hier=self.hier, texts=self.texts,
                                     partition=self.partition, key=self.key, data_dir=self.data_dir)
+        hits = scan_leaks(view_dir, self.leak_terms(contrast, view))
+        if hits:
+            shutil.rmtree(view_dir)
+            raise ViewLeak(view, hits)
         m = read_manifest(view_dir)
         raw = (view_dir / "manifest.json").read_bytes()
         _write_json(self.truth_dir / "view_manifests" / f"{side.vid}.json", {
@@ -203,6 +224,13 @@ class Batch:
             "manifest": json.loads(raw),
         })
         return view_dir, side
+
+    def query_ids(self, vid: str, qids: Sequence[str]) -> dict[str, str]:
+        """Scenario qid → the id shown to the method in view `vid` (HMAC, like view ids). The map is kept on the
+        truth side, `truth/<partition>/query_ids/<vid>.json` (method id → scenario qid); outputs keep scenario qids."""
+        masked = {q: "q" + hid(self.key, "query", vid, q) for q in qids}
+        _write_json(self.truth_dir / "query_ids" / f"{vid}.json", {m: q for q, m in sorted(masked.items())})
+        return masked
 
     def out_path(self, scenario, cell: Cell) -> Path:
         c: Contrast = scenario.contrast
@@ -219,15 +247,19 @@ class Batch:
             record["equivalent_to"] = list(cell.equivalent_to)
         else:
             env = BrokerEnv(side, c, self.evidence, self.hier, view_dir, cell.capability, cell.budget)
-            queries = [Query(qid, key) for qid, key in scenario.queries]
-            random.Random(hid(self.key, "qorder", c.cid, side.vid)).shuffle(queries)  # SPEC 11.1
+            order = list(scenario.queries)
+            random.Random(hid(self.key, "qorder", c.cid, side.vid)).shuffle(order)  # SPEC 11.1
+            # The method sees keyed per-view ids, never the scenario qids (unkeyed hashes of the contrast, audit I5)
+            masked = self.query_ids(side.vid, [qid for qid, _ in order])
+            real = {m: qid for qid, m in masked.items()}
+            queries = [Query(masked[qid], key) for qid, key in order]
             t0 = time.monotonic()
             outcome: RunOutcome = run_isolated(
                 METHODS[cell.method], env, queries, view_dir=view_dir, truth_root=self.data_dir / "truth",
                 extra_read=[BUGDOC_DIR], timeout=self.timeout,
             )
             record |= {
-                "explanations": {q: explanation_json(e) for q, e in sorted(outcome.explanations.items())},
+                "explanations": {real[q]: explanation_json(e) for q, e in sorted(outcome.explanations.items())},
                 "meter": {"evaluations": outcome.meter.evaluations, "bytes_read": outcome.meter.bytes_read,
                           "cpu_seconds": outcome.meter.cpu_seconds, "peak_rss": outcome.meter.peak_rss,
                           "child_cpu_seconds": outcome.child_cpu_seconds, "wall_seconds": time.monotonic() - t0},
@@ -261,6 +293,7 @@ class Batch:
         exp = Counter()
         views = {"built": 0, "deleted": 0, "high_water_bytes": 0}
         sampled = []
+        leaks: list[dict] = []
         for sc in scenarios:
             if sc.contrast.meds and self.partition == "test":  # defensive: generate() already refuses
                 raise SealedError("the test partition is sealed")
@@ -280,14 +313,22 @@ class Batch:
                 exp["memo_hits" if "memo_hit" in e else "computed"] += 1
                 exp["cut"] += bool(e.get("cut"))
             ident["truth_seconds"] += meta["truth_seconds"]
+            pending = [x for x in run_cells if not self.out_path(sc, x).exists()]
             sides: dict = {}
+            try:  # every view is built and scanned before any cell runs
+                for src in sorted({x.equivalent_to[0] if x.equivalent_to else x.view for x in pending}):
+                    sides[src] = self.view(sc.contrast, src)
+            except ViewLeak as e:
+                for view_dir, _ in sides.values():
+                    shutil.rmtree(view_dir)
+                leaks.append({"cid": sc.contrast.cid, "view": e.view, "hits": [list(h) for h in e.hits]})
+                if progress:
+                    progress(f"{counts['contrasts']}/{len(scenarios)} {sc.contrast.cid} FAILED: {e}")
+                continue
             for cell in run_cells:
                 path = self.out_path(sc, cell)
-                if not path.exists():
-                    src = cell.equivalent_to[0] if cell.equivalent_to else cell.view
-                    if src not in sides:
-                        sides[src] = self.view(sc.contrast, src)
-                    view_dir, side = sides[src]
+                if cell in pending:
+                    view_dir, side = sides[cell.equivalent_to[0] if cell.equivalent_to else cell.view]
                     self.run_cell(sc, cell, view_dir, side)
                 counts["cells_run" if cell.runs else "cells_equivalent"] += 1
                 if cell.runs and json.loads(path.read_text()).get("error"):
@@ -309,6 +350,8 @@ class Batch:
             "ident": {k: round(v, 2) for k, v in sorted(ident.items())} | {"expansions": dict(sorted(exp.items()))},
             "ident_sampled_cids": sorted(sampled),
             "views": views,
+            "contrasts_failed_view_leak": len(leaks),
+            "view_leaks": leaks,
             "wall_seconds_batch": round(time.monotonic() - t0, 1),
         }
         self.update_manifest(mpath, counts, status="done")

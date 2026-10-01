@@ -258,3 +258,74 @@ def test_preexisting_pipe_survives_install(world):
         install_first=False,
     )
     assert res == {"got": {"q": [1, 2, 3]}, "back": "pong", "new_pipe_denied": True}
+
+
+def test_dir_fd_and_chdir_exploit_is_denied(world):
+    """Audit B2: the hook resolved paths against the cwd while the kernel used `dir_fd`. With a `chdir` into the
+    interpreter prefix, `"../"*k + truth` passed the check and opened the truth. Now chdir/fchdir and relative
+    paths are denied, so the exploit fails at its first step that the kernel would resolve elsewhere."""
+    v, t = world["view"], world["truth"]
+    res = run_child(
+        world,
+        f"""
+        TRUTH = {str(t / "CANARY_TRUTH")!r}
+        view_dir = {str(v)!r}
+        vfd = os.open(view_dir, os.O_RDONLY)  # allowed: the view itself
+        ups = view_dir.count(os.sep)
+        rel = "/".join([".."] * ups) + TRUTH
+        depth = os.path.realpath(sys.prefix).count(os.sep) + ups
+        cwd = next(d for d, _, _ in os.walk(os.path.realpath(sys.prefix)) if d.count(os.sep) >= depth)
+        results["chdir"] = denied(lambda: os.chdir(cwd))
+        results["fchdir"] = denied(lambda: os.fchdir(vfd))
+        results["dir_fd_open"] = denied(lambda: os.open(rel, os.O_RDONLY, dir_fd=vfd))
+        results["dir_fd_short"] = denied(lambda: os.open("../truth/CANARY_TRUTH", os.O_RDONLY, dir_fd=vfd))
+        results["relative_open"] = denied(lambda: open("a.txt"))
+        results["relative_listdir"] = denied(lambda: os.listdir("."))
+        results["cwd_listdir"] = denied(lambda: os.listdir())
+        results["relative_scandir"] = denied(lambda: os.scandir("x"))
+        import glob
+        results["glob_dir_fd"] = denied(lambda: glob.glob("../truth/*", dir_fd=vfd))
+        results["glob_relative"] = denied(lambda: glob.glob("*"))
+        results["glob_root_dir_escape"] = denied(lambda: glob.glob("../truth/*", root_dir=view_dir))
+        results["glob_root_dir_view"] = ok(lambda: glob.glob("*", root_dir=view_dir))
+        results["absolute_dir_fd_view"] = ok(lambda: os.close(os.open(view_dir + "/a.txt", os.O_RDONLY, dir_fd=vfd)))
+        results["listdir_fd_view"] = ok(lambda: os.listdir(vfd))
+        """,
+    )
+    assert all(x is True for x in res.values()), res
+
+
+def test_landlock_denies_truth_even_without_the_hook(world):
+    """Defense in depth (audit B2): with Landlock only (no audit hook), the kernel refuses the truth, including
+    through the dir_fd + chdir path of the B2 exploit, while the view and the interpreter stay readable."""
+    v, t = world["view"], world["truth"]
+    res = run_child(
+        world,
+        f"""
+        from habench.views.isolation import landlock
+        abi = landlock(policy)
+        results["abi"] = abi
+        if abi:
+            TRUTH = {str(t / "CANARY_TRUTH")!r}
+            view_dir = {str(v)!r}
+            vfd = os.open(view_dir, os.O_RDONLY)
+            os.chdir(os.path.realpath(sys.prefix))
+            rel = "/".join([".."] * view_dir.count(os.sep)) + TRUTH
+            results["truth"] = denied(lambda: open(TRUTH).read())
+            results["dir_fd"] = denied(lambda: os.open(rel, os.O_RDONLY, dir_fd=vfd))
+            results["symlink"] = denied(lambda: open(view_dir + "/link").read())
+            results["home"] = denied(lambda: os.listdir(os.path.expanduser("~")))
+            results["write_view"] = denied(lambda: open(view_dir + "/new", "w"))
+            results["view"] = ok(lambda: open(view_dir + "/a.txt").read())
+            results["stdlib"] = ok(lambda: __import__("decimal"))
+            results["scratch_write"] = ok(lambda: open({str(world["scratch"] / "s.txt")!r}, "w").write("x"))
+            import socket
+            s = socket.socket()
+            results["tcp"] = denied(lambda: s.connect(("127.0.0.1", 9)))
+        """,
+        install_first=False,
+    )
+    if not res["abi"]:
+        pytest.skip("kernel without Landlock")
+    del res["abi"]
+    assert all(x is True for x in res.values()), res

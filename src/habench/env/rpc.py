@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from habench.env.broker import BrokerEnv
-from habench.env.child import child_main, decode_explanation, encode_result
+from habench.env.child import child_main, decode_explanation, encode_result, recv_msg, send_msg
 from habench.methods.base import ArtifactRef, BudgetExhausted, Explanation, Meter, Query, Unavailable, validated
 from habench.types import OutputState
 
@@ -83,15 +83,22 @@ def run_isolated(
                 error = f"child exited with code {proc.exitcode} without a result"
                 break
             try:
-                msg = parent_conn.recv()
+                msg = recv_msg(parent_conn)  # JSON only: the child's bytes never reach an unpickler (audit B1)
             except (EOFError, OSError):
                 proc.join(1)
                 error = f"child exited with code {proc.exitcode} without a result"
                 break
-            if msg[0] == "done":
+            except ValueError as exc:  # not JSON, or longer than MAX_MESSAGE
+                error = f"malformed message from the method: {type(exc).__name__}"
+                break
+            if not (isinstance(msg, list) and len(msg) == 2 and isinstance(msg[0], str)):
+                error = "malformed message from the method"
+            elif msg[0] == "done":
                 payload = msg[1]
             elif msg[0] == "error":
-                error = msg[1]
+                error = str(msg[1])
+            elif not isinstance(msg[1], list):
+                error = "malformed request from the method"
             else:
                 _serve(env, parent_conn, msg)
     finally:
@@ -105,17 +112,24 @@ def run_isolated(
         failed = {q.qid: Explanation(q.qid, OutputState.FALHA_DE_EXECUCAO, reason=reason) for q in queries}
         return RunOutcome(failed, base, 0.0, error)
 
-    explanations: dict[str, Explanation] = {}
-    for q in queries:
-        raw = payload["explanations"].get(q.qid)
-        if raw is None:
-            explanations[q.qid] = Explanation(
-                q.qid, OutputState.FALHA_DE_EXECUCAO, reason="method_error: no explanation returned for the query"
-            )
-        else:
-            explanations[q.qid] = validated(decode_explanation(raw))
-    meter = Meter(base.evaluations, base.bytes_read, base.cpu_seconds + payload["cpu_seconds"], payload["peak_rss"])
-    return RunOutcome(explanations, meter, payload["cpu_seconds"], None)
+    try:
+        explanations: dict[str, Explanation] = {}
+        for q in queries:
+            raw = payload["explanations"].get(q.qid)
+            if raw is None:
+                explanations[q.qid] = Explanation(
+                    q.qid, OutputState.FALHA_DE_EXECUCAO, reason="method_error: no explanation returned for the query"
+                )
+            else:
+                explanations[q.qid] = validated(decode_explanation(raw))
+        cpu, rss = float(payload["cpu_seconds"]), int(payload["peak_rss"])
+    except (AttributeError, KeyError, TypeError, ValueError) as exc:
+        error = f"malformed result from the method: {type(exc).__name__}: {exc}"
+        failed = {q.qid: Explanation(q.qid, OutputState.FALHA_DE_EXECUCAO, reason=f"method_error: {error}")
+                  for q in queries}
+        return RunOutcome(failed, base, 0.0, error)
+    meter = Meter(base.evaluations, base.bytes_read, base.cpu_seconds + cpu, rss)
+    return RunOutcome(explanations, meter, cpu, None)
 
 
 def _reap(proc: Any, conn: Any, *, kill: bool) -> None:
@@ -140,7 +154,7 @@ def _serve(env: BrokerEnv, conn: Any, msg: Sequence[Any]) -> None:
         reply = ("err", "value", "", str(exc))
     except Exception as exc:  # noqa: BLE001 - a broker defect must not hang the child
         reply = ("err", "broker", "", f"{type(exc).__name__}: {exc}")
-    conn.send(reply)
+    send_msg(conn, reply)
 
 
 def _dispatch(env: BrokerEnv, op: str, args: Sequence[Any]) -> Any:
