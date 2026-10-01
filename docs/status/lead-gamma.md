@@ -5,7 +5,7 @@ DONE: γ4
 ## γ4 — correções da auditoria final (`audit-final:docs/auditorias/final.md`)
 
 Branch `lead-gamma`, `main` mesclado antes (fast-forward dos commits da avaliação). Suíte padrão:
-`uv run pytest -q` → **956 passed, 0 failed, 3 xfailed** (os 3 xfail estritos de sempre: Teorema 5 do BugDoc ×2 e
+`uv run pytest -q` → **959 passed, 0 failed, 3 xfailed** (os 3 xfail estritos de sempre: Teorema 5 do BugDoc ×2 e
 zmq). Nada foi escrito sob `runs/{cal,dev}/cal-v1|dev-s60` nem na árvore principal.
 
 - **B1 (bloqueante), 02b6d31.** O canal do broker não usa mais `pickle`. Os dois lados trocam JSON por
@@ -57,8 +57,8 @@ zmq). Nada foi escrito sob `runs/{cal,dev}/cal-v1|dev-s60` nem na árvore princi
   3 716 pares (consulta, fator), em 33 s.
   - **M certifica algo que a referência rejeita: 0.** As regras de M são um subconjunto correto, e **não foram
     alteradas** (cal-v1 continua válido).
-  - **M < ref: 728 pares** (19,6% dos pares; dos 1 669 que a referência certifica, M certifica 941, 56%). Causas,
-    contadas pelo teste:
+  - **Certificações M ⊂ ref, diferença de 728 pares** (19,6% dos pares; dos 1 669 que a referência certifica, M
+    certifica 941, 56%). Causas, contadas pelo teste:
     - `map` 412, `trait` 217, `sel` 45, `occ` 43: M não tem regra dummy para esses fatores. A referência usa as regras
       2/3 de `pipeline.semantics` (traços, ordem de seleção, ocupação, gate de mapeamento), que dependem do núcleo e de
       uma leitura completa dos registros, e o método não importa o núcleo. M trata esses fatores pela irrelevância de
@@ -71,13 +71,44 @@ zmq). Nada foi escrito sob `runs/{cal,dev}/cal-v1|dev-s60` nem na árvore princi
   - Leitura: a necessidade (§9.3) usa as regras de referência e M um subconjunto. É isso que faz M gastar mais
     avaliações que a necessidade em parte dos contrastes (o `M > ref` da auditoria) e abster por orçamento em b = 16.
     A sessão principal registra o desvio.
+  - **Os 15 contrastes `M < ref` da auditoria** (avaliações de M abaixo da necessidade, L2-M × R-A b64, medido
+    somente leitura em `runs/dev/smoke5`) **não são poda extra de M.** Os 15 são contrastes nulos, sem nenhuma
+    consulta alterada: 5 com `D = ∅` (necessidade 1) e 10 com `|D| = 1` (`map` ou `ent_thr`, necessidade 2). Em
+    todos, M decide `ausencia_de_mudanca` pelos finais, que são grátis (`env.final`), e faz 0 avaliações. A
+    necessidade conta ∅ e D porque `truth._necessity` roda a BFS sobre todas as consultas elegíveis, inclusive as
+    inalteradas. É diferença de contabilidade/definição, não de corretude. **Proposta para β/main:** necessidade 0
+    quando nenhuma consulta elegível muda (os finais bastam). Não muda a pontuação de `ausencia_de_mudanca`.
 - **m6 + m2, 6566073.**
   - m6: `patch_handle(key, vid, factor)`. O handle passa a depender da vista, e duas vistas do mesmo contraste têm
-    handles diferentes (teste em `test_views_build.py`). Os lados do broker já gravados guardam o próprio mapa, então
-    a pontuação de lotes antigos não muda.
+    handles diferentes (teste em `test_views_build.py`). **Vale só para vids construídos pela primeira vez com o
+    código novo.**
+    - O `truth/<p>/views/<vid>.json` é compartilhado por todos os lotes da partição, e o vid só depende de (cid,
+      vista). Por isso `build_view` nunca substitui um mapa já gravado: reusa os handles gravados, e recusa se o
+      lado gravado for de outro contraste ou de outro conjunto de patches (b20185d,
+      `test_rebuild_keeps_the_stored_handle_map`).
+    - Sem isso, uma reconstrução trocaria o mapa e quebraria a pontuação de cal-v1/dev-s60: os registros antigos
+      falam nos handles antigos, e `driver.translate` levanta `KeyError`.
   - m2: `_equivalent` aponta L3 × R-B sem prep direto para L2 × R-A, em um salto. O teste exige que toda célula
     equivalente aponte para uma célula executada. Os lotes **já produzidos** (smoke5, cal-v1, dev-s60) continuam com
     o stub de dois saltos: o driver de avaliação (β/main) precisa seguir a cadeia para recuperá-los.
+
+- **I1, nota:** os valores de subfamília ficam fora dos termos. Vários são nomes de fator (`ent_thr`, `map`,
+  `trait`) que aparecem legitimamente nas configs da vista. Os que não são (`ii_sampled`, `iii_ex07`,
+  `alt_threshold_border`) poderiam entrar; ficou para depois, e a varredura real deu 0 acertos com o conjunto atual.
+- **Verificação ponta a ponta em dados reais.** 1 grupo dev, métodos m e bugdoc isolados, `info_fraction` 0,
+  identificação desligada, dir de dados scratch com chave própria, apagado depois. Exercita juntos o canal JSON, o
+  Landlock, o hook novo, os qid mascarados e a varredura de vazamento.
+  - Resultado: 28 contrastes, 652 execuções isoladas, 216 equivalentes, **0 erros**, M = oráculo em **181/181**
+    consultas, 0 vazamentos, 0 vistas restantes.
+  - Achado na 1ª tentativa: o script estava em `/home/vinicius/hab-data`, e o `sys.path[0]` do filho virou um
+    prefixo de código liberado que contém a verdade e todas as vistas. O Landlock recusou (falha fechada: as 652
+    células viraram `falha_de_execucao`). Só com o hook, as outras vistas teriam ficado legíveis.
+  - Correção 2379e06: `default_policy` descarta prefixos que contêm a verdade ou a vista. A produção
+    (`python -m habench.runner` a partir do repo) não era afetada.
+
+**Aviso para a sessão principal:** não mesclar este branch na árvore que roda cal-v1/dev-s60, nem retomar esses
+lotes com ele. Um filho criado com os arquivos novos envia JSON; o pai antigo chama `recv()` (pickle), e o
+`UnpicklingError` não é capturado, então o lote cai. Mesclar só depois que eles terminarem.
 
 ## γ3 (interrompido, sem DONE)
 - Runner com identificação sobre U na amostra da família I, n/a estrutural de patch, vistas sob demanda com
