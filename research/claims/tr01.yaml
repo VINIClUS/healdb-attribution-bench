@@ -237,7 +237,10 @@ claims:
   verificacao: workspace
   evidencias:
   - "out/esquema.json, out/codigo_2026.csv, out/codigo_insert_vs_ddl.json, out/metadados_vs_ddl.json (workspace)"
-  limites: "Os defeitos de metadados vêm dos xlsx, comparados por `xlsx_diff.py`; o pacote não os reabriu."
+  - "research/generated/rederived-values.json: api_response.ds_text_submitted_objeto_json_v2 = 0 (pacote)"
+  limites: >-
+    Os defeitos de metadados vêm dos xlsx, comparados por `xlsx_diff.py`; o pacote não reabriu as planilhas. Do item
+    4, o pacote confere só que nenhum `ds_text_submitted` da V2 é um objeto JSON.
 
 - id: TR1-C18
   rq: RQ1-06

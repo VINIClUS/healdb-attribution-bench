@@ -1,0 +1,21 @@
+\section{Evidências inferidas}\label{tr1:sec:inferidas}
+
+São inferidas as afirmações compatíveis com toda a evidência disponível, mas sem observação direta
+(\estado{inferido\_compativel}). O TR-01 tem duas.
+
+\input{tr01-afirmacoes-inferidas}
+
+\paragraph{A exclusão por decisão (\claimref{TR1-C04}).} F2 afirma que as 11 tabelas exclusivas do Complete ficaram
+fora da versão aberta ``por decisão''. A evidência citada cobre só uma das famílias: a planilha de metadados da V2
+classifica \texttt{hd\_priv\_} como ``must not be shared or published''. Para as \texttt{db\_*}, com dados do
+DrugBank, nenhum artefato lido registra a razão. A ausência das 11 na V1 e na V2 é fato (\claimref{TR1-C03}); que
+ela resulte de uma decisão é compatível com tudo o que foi lido, mas não está registrado para as \texttt{db\_*}
+(pergunta aberta na seção~\ref{tr1:sec:lacunas}).
+
+\paragraph{Gerador não é reprodução (\claimref{TR1-C22}).} A legenda de F2 adverte que ter código em \texttt{src/}
+não garante reproduzir os mesmos dados quando a fonte é externa. Para duas fontes, há evidência direta: as
+respostas do ACM da V2 diferem de todas as da V1 (\claimref{TR1-C08}), e a tradução automática deu textos diferentes
+para o mesmo português (Estudo A §5). Para o portal da ANVISA, o DrugBank e o Wikidata, a afirmação é inferida: o
+pacote não faz chamadas externas e não reconsultou essas fontes. As etapas determinísticas sobre dados armazenados
+reproduzem: o replay de \texttt{405a10c} regenera \texttt{entity}, \texttt{trait} e md das respostas guardadas
+(\claimref{TR1-C15}).

@@ -1,0 +1,27 @@
+% Gerado por `python -m habench.research generate`. Não editar: a fonte está em research/.
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{8.3cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{1.9cm}}
+\caption{Afirmações inferidas, compatíveis com a evidência (TR-02).}\label{tab:tr02-inferidas}\\
+\toprule
+\textbf{ID} & \textbf{Afirmação} & \textbf{Origem} & \textbf{Verificação} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\emph{(continuação)}}\\
+\toprule
+\textbf{ID} & \textbf{Afirmação} & \textbf{Origem} & \textbf{Verificação} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\leavevmode\phantomsection\label{claim:TR2-C04}\texttt{TR2-C04} & \texttt{extend} foi gerada por uma variante do \texttt{link@405a10c} sem o portão, com buscas independentes de categoria e subcategoria e com o contador iniciado em 23.302. & F1 §2.4 & pacote \\
+\leavevmode\phantomsection\label{claim:TR2-C05}\texttt{TR2-C05} & Os ids de \texttt{extend} vão de 23.302 a 67.534, contíguos; 23.301 é exatamente o número de pares cujo código sem ponto existe na hierarquia (5.062 de 3 caracteres e 18.239 de 4). Uma primeira carga com a regra estrita, apagada com DELETE, explicaria o deslocamento. & F1 §2.5 & pacote \\
+\leavevmode\phantomsection\label{claim:TR2-C07}\texttt{TR2-C07} & A diferença de 1 ULP vem da recarga do JSON pelo MySQL: o texto decimal do dump dá, em Python, o double da V1, e o parser do MySQL guarda o double vizinho. & F1 §3.3 & pacote \\
+\leavevmode\phantomsection\label{claim:TR2-C09}\texttt{TR2-C09} & O texto enviado ao ACM na V1 é \texttt{(P + s + \textquotedbl{}\textbackslash{}n\textbackslash{}n\textquotedbl{} + H + s)[:10000]}, com \texttt{s} a indicação traduzida sem espaços nas pontas: os 235.557 trechos com posição das 7.189 respostas com entidades batem com ele. & F1 §4.2 & pacote \\
+\leavevmode\phantomsection\label{claim:TR2-C13}\texttt{TR2-C13} & A fase 1 rodou sem o corte; os textos longos falharam sem deixar registro e foram reenviados com o corte. & F1 §4.5, §8 & relato \\
+\leavevmode\phantomsection\label{claim:TR2-C15}\texttt{TR2-C15} & 3205 e 4139 foram enviados na fase 1 com a tradução antiga e reenviados na fase 3. & F1 §4.5, §4.7 & relato \\
+\leavevmode\phantomsection\label{claim:TR2-C20}\texttt{TR2-C20} & Os 35,6\% medem sobretudo a mudança de desenho (o \texttt{cutoff\_\allowbreak{}audit} guarda um conceito por entidade); o restante reflete a reextração pelo ACM, com outro modelo e outro texto. & F1 §2.6 & relato \\
+\leavevmode\phantomsection\label{claim:TR2-C21}\texttt{TR2-C21} & A md foi esvaziada antes do último \texttt{link} da V1 (limpeza de operador). & F1 §3.3 & git doc \\
+\leavevmode\phantomsection\label{claim:TR2-C26}\texttt{TR2-C26} & A duplicação da indicação dobra as entidades (150.506 na V1 contra 75.913 na V2) e muda quais scores são gravados, porque a ocorrência da segunda cópia vence o upsert. & F1 §6.1 & pacote \\
+\leavevmode\phantomsection\label{claim:TR2-C28}\texttt{TR2-C28} & Intermediários são dispensáveis nesta pipeline só quando a entrada está armazenada, o código está publicado e o replay confere; na V1 isso vale para \texttt{entity}, \texttt{trait} e md, não para \texttt{extend}, o texto enviado nem a resposta do ACM. & F1 §5 & relato \\
+\end{longtable}
+}

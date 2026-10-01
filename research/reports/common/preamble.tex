@@ -1,0 +1,62 @@
+% Preâmbulo comum do TR-01 e do TR-02. Compila com pdflatex -no-shell-escape, offline.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[brazil]{babel}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{array,booktabs,longtable}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\ifdefined\HCode
+  \newenvironment{paisagem}{}{}
+\else
+  \usepackage{pdflscape}
+  \newenvironment{paisagem}{\begin{landscape}}{\end{landscape}}
+\fi
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!35!black,urlcolor=blue!50!black,
+  pdfcreator={},pdfproducer={}]{hyperref}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\DeclareUnicodeCharacter{2205}{\ensuremath{\emptyset}}
+\DeclareUnicodeCharacter{0394}{\ensuremath{\Delta}}
+\DeclareUnicodeCharacter{2714}{\checkmark}
+\DeclareUnicodeCharacter{2713}{\checkmark}
+\DeclareUnicodeCharacter{2026}{\ldots}
+\DeclareUnicodeCharacter{2260}{\ensuremath{\neq}}
+\DeclareUnicodeCharacter{2229}{\ensuremath{\cap}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+
+% Referências cruzadas estáveis: afirmações (TRn-Cnn), perguntas (RQn-nn) e propriedades formais.
+\newcommand{\claimref}[1]{\hyperref[claim:#1]{\texttt{#1}}}
+\newcommand{\extclaim}[1]{\texttt{#1}}
+\newcommand{\rqref}[1]{\hyperref[rq:#1]{#1}}
+\newcommand{\propref}[1]{\hyperref[prop:#1]{\texttt{#1}}}
+\newcommand{\extprop}[1]{\texttt{#1}}
+\newcommand{\estado}[1]{\textsf{#1}}
+% Caminhos: quebra permitida depois de cada barra e hífen; \_ quebra em qualquer texto (nomes de tabelas e colunas).
+\ExplSyntaxOn
+\NewDocumentCommand{\arq}{m}
+  {
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_replace_all:Nnn \l_tmpa_tl { / } { /\allowbreak{} }
+    \tl_replace_all:Nnn \l_tmpa_tl { - } { -\allowbreak{} }
+    \texttt{\tl_use:N \l_tmpa_tl}
+  }
+\ExplSyntaxOff
+\renewcommand{\_}{\textunderscore\allowbreak{}}
+
+% Caixas de texto sóbrias para divergências e perguntas abertas.
+\newenvironment{nota}[1]{\par\medskip\noindent\textbf{#1.}\ }{\par\medskip}
+\newenvironment{perguntaaberta}[1]{\par\medskip\noindent\textbf{OPEN RESEARCH QUESTION — #1.}\ }{\par\medskip}
+
+\setlength{\LTcapwidth}{\textwidth}
+\setlength{\emergencystretch}{3em}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.15}

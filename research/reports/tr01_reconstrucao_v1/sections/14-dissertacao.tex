@@ -1,0 +1,23 @@
+\section{Implicações para a dissertação}\label{tr1:sec:dissertacao}
+
+As afirmações deste relatório podem ser usadas na dissertação com o estado que têm aqui. Elas \emph{confirmam},
+\emph{refinam}, \emph{limitam} ou \emph{contradizem} o que F2 afirmava; nenhuma é apresentada como provada.
+
+\begin{description}
+  \item[Confirmam] A V1 preserva em conteúdo o OpenSource 0605 (\claimref{TR1-C02}); a V2 mantém intactos os
+    arquivos da V1 (\claimref{TR1-C05}); 25 das 30 tabelas em comum têm os mesmos dados na V2, por dois métodos
+    independentes (\claimref{TR1-C06}, \claimref{TR1-C07}); todos os números de F2 §6 recomputados conferem
+    (§\ref{tr1:sec:rederivados}).
+  \item[Refinam] A igualdade dos dumps vale a menos da linha de carimbo; ``sem código'' vale para o \texttt{src/} de
+    2026, e \texttt{extend} é a única tabela da V1 sem código commitado; o exemplo de score de F2 é de traço; os
+    35,6\% de recuperação de \texttt{extend} contam só o top-1.
+  \item[Limitam] A exclusão das \texttt{db\_*} não tem razão registrada (\claimref{TR1-C04}); ter gerador não garante
+    reprodução quando a fonte é externa (\claimref{TR1-C22}); o conteúdo de 2026 das tabelas do Complete é
+    desconhecido (\claimref{TR1-C23}); a composição do xlsx da V1 não foi reverificada (\claimref{TR1-C24}).
+  \item[Contradizem] ``Três tabelas da V1 não têm código nenhum'' é refutada para \texttt{entity} e \texttt{trait}
+    (\claimref{TR1-C16}).
+\end{description}
+
+Para a dissertação, a consequência principal é metodológica: a V1 é uma referência estável e identificada, mas não
+há uma segunda execução comparável dela. O que a V2 mostra sobre a V1 é preservação de arquivos e reextração de
+conteúdo, não repetibilidade.

@@ -1,0 +1,68 @@
+\section{Metodologia de reconstrução}\label{tr1:sec:metodo}
+
+\subsection{O método do levantamento original}\label{tr1:sec:metodo-f2}
+
+F2 §8 descreve o método em camadas. Este relatório mantém a numeração de F2, que vai de 1 a 5 sem descrever uma
+camada 2; a extração aparece antes da camada 1, sem número.
+\begin{description}
+  \item[Extração] \texttt{.zip} com \texttt{unzip}; \texttt{.rar} (RAR5) com \texttt{bsdtar} (libarchive) num contêiner
+    \texttt{alpine:3}, porque o p7zip da imagem \texttt{crazymax/7zip} não abre RAR5.
+  \item[Camada 1 (artefatos)] md5 bruto e md5 normalizado de cada \texttt{.sql}. A normalização remove \emph{apenas}
+    a linha \texttt{-- Dump completed on}.
+  \item[Camada 3 (esquema)] Parser dos \texttt{CREATE TABLE}: colunas, PK, UK, índices, FKs e opções; o
+    \texttt{AUTO\_INCREMENT} é registrado à parte. A consistência foi verificada dentro de cada versão: o dump 0605
+    contra o DDL 0605, a V1 contra o DDL da V1, a V2 contra o DDL da V2 e o DDL da V2 contra o DDL 2026.
+  \item[Camada 4 (dados)] Carga num MySQL 8.0.33, a versão que gerou os dumps: 77 cargas de tabela, todas OK.
+    Impressão digital de cada tabela: a contagem mais a soma do prefixo de 60 bits do MD5 de cada linha, sobre as
+    colunas em comum. Nas tabelas divergentes, diff exato por PK, ou pela chave natural quando a PK é substituta.
+    Verificação cruzada: as linhas \texttt{INSERT} dos arquivos V1 e V2, comparadas sem passar pelo banco.
+  \item[Camada 5 (código)] Varredura estática, por expressões regulares, de \texttt{src/}, \texttt{main.py},
+    \texttt{db\_utils.py} e \texttt{notebooks/} (inclusive as células de código dos \texttt{.ipynb}); as colunas de
+    cada \texttt{INSERT} foram confrontadas com os DDLs de 2026 e da V1.
+\end{description}
+
+F2 declara três limitações, que este relatório mantém: não há dump Complete de 2026, então os dados das 11 tabelas
+\texttt{excl.} não foram comparados em 2026; a varredura estática pode deixar passar SQL montado dinamicamente; a
+impressão digital é probabilística (colisão desprezível), e nas tabelas divergentes os números vêm do diff exato por
+chave.
+
+\subsection{O que o pacote refaz}\label{tr1:sec:metodo-pacote}
+
+O pacote não reexecuta os scripts do levantamento. Ele refaz, de forma independente, as partes que sustentam as
+afirmações centrais:
+\begin{enumerate}
+  \item \textbf{Igualdade dos dumps.} SHA-256 de cada \texttt{.sql} da V1 e do OpenSource 0605, em bruto e sem as
+    linhas que começam por \texttt{-- Dump completed on} (\claimref{TR1-C02}).
+  \item \textbf{Verificação cruzada exata.} Para cada tabela comum à V1 e à V2, o multiconjunto das linhas
+    \texttt{INSERT} nas colunas comuns, lido dos \texttt{.sql} sem MySQL. Diferente da impressão digital, a
+    comparação é exata (\claimref{TR1-C07}).
+  \item \textbf{Números sem saída registrada.} 36 números da seção 6 de F2 não estão em nenhum arquivo do
+    workspace. O pacote os recomputa das tabelas publicadas (snapshots e dumps da V1 e da V2), só como agregados
+    do corpus inteiro, e grava o resultado em \arq{research/generated/rederived-values.json}
+    (Tabela~\ref{tab:tr01-rederivados}).
+  \item \textbf{Cabeçalhos dos dumps.} A versão do \texttt{mysqldump} e do servidor em cada um dos 33 arquivos da V1
+    e da V2 (\claimref{TR1-C18}).
+  \item \textbf{Replay do código histórico.} O código de \texttt{405a10c} reexecutado sem modificação contra a V1
+    (\claimref{TR1-C15}); o método e os resultados estão no TR-02 e no Estudo A §7~\citep{estudo_a}.
+\end{enumerate}
+Os valores tomados do workspace (matrizes, diff por chave, tempos de carga) são extraídos com o hash de cada arquivo
+conferido (§\ref{tr1:sec:bases}).
+
+\subsection{Atribuição de estado}\label{tr1:sec:metodo-estados}
+
+Os estados seguem o protocolo v0.2 (§6.5) e as invariantes de \texttt{habench.prov.claims}:
+\estado{armazenado}, \estado{rederivado\_verificado} e \estado{refutado} exigem evidência;
+\estado{inferido\_compativel} e \estado{nao\_determinado} exigem limites declarados. O registro
+(\arq{research/claims/tr01.yaml}) acrescenta regras verificadas por teste:
+\begin{itemize}
+  \item \estado{rederivado\_verificado} declara o método: \texttt{python\_limpo} (reimplementação limpa),
+    \texttt{replay\_historico} (código histórico sem modificação) ou \texttt{script\_workspace} (saída de script do
+    workspace com hash fixado);
+  \item \estado{inferido\_compativel} pode listar as alternativas conhecidas; com alternativas, corresponde a uma
+    hipótese;
+  \item um modelo formal nunca é a única evidência de \estado{armazenado}, \estado{rederivado\_verificado} ou
+    \estado{refutado};
+  \item uma afirmação ligada ao ledger do Estudo A tem o estado do ledger, ou explica a divergência.
+\end{itemize}
+Um número que só aparece na prosa de F2 e não foi recomputado fica \estado{nao\_determinado} com verificação
+\emph{relato}: o dado existe, mas ninguém o conferiu. Nenhuma das 24 afirmações do TR-01 diverge do ledger.

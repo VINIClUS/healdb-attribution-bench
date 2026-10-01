@@ -1,0 +1,28 @@
+% Gerado por `python -m habench.research generate`. Não editar: a fonte está em research/.
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{8.3cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{1.9cm}}
+\caption{Afirmações observadas em artefatos armazenados, e as refutadas (TR-01).}\label{tab:tr01-confirmadas}\\
+\toprule
+\textbf{ID} & \textbf{Afirmação} & \textbf{Origem} & \textbf{Verificação} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\emph{(continuação)}}\\
+\toprule
+\textbf{ID} & \textbf{Afirmação} & \textbf{Origem} & \textbf{Verificação} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\leavevmode\phantomsection\label{claim:TR1-C01}\texttt{TR1-C01} & A v1.0 de \texttt{doi:10.25824/\allowbreak{}redu/\allowbreak{}24I1FH} foi publicada no REDU em 2025-07-18, com os dumps OpenSource 20250711; os 9 arquivos do depósito conferem com o md5 publicado. & F2 §1, §2 & pacote \\
+\leavevmode\phantomsection\label{claim:TR1-C03}\texttt{TR1-C03} & O OpenSource 0605 é o Complete 0605 menos 11 tabelas (\texttt{db\_\allowbreak{}*}, com dados do DrugBank, e \texttt{hd\_\allowbreak{}priv\_\allowbreak{}*}); as 33 tabelas em comum são idênticas. Nem a V1 nem a V2 contêm as 11. & F2 §1, §5 & workspace \\
+\leavevmode\phantomsection\label{claim:TR1-C05}\texttt{TR1-C05} & A v2.0 (2026-09-08) mantém os 4 arquivos da V1 com os mesmos ids e md5, e acrescenta o dump 20260828. & F2 §1, §2 & pacote \\
+\leavevmode\phantomsection\label{claim:TR1-C06}\texttt{TR1-C06} & Do dump 20260828 contra a V1: 24 das 33 tabelas idênticas, 1 com só o esquema mudado (\texttt{hd\_\allowbreak{}drug\_\allowbreak{}interaction}), 5 com dados divergentes, 3 removidas e substituídas por 3 tabelas novas. & F2 §1, §4, §6 & workspace \\
+\leavevmode\phantomsection\label{claim:TR1-C14}\texttt{TR1-C14} & O \texttt{src/\allowbreak{}} de 2026 tem gerador para 43 das 47 tabelas; 3 desses geradores estão quebrados contra o esquema publicado; \texttt{entity}, \texttt{trait} e \texttt{extend} não têm código; \texttt{hd\_\allowbreak{}wrk\_\allowbreak{}translate\_\allowbreak{}eng\_\allowbreak{}active\_\allowbreak{}ing} só é lida. & F2 §1, §4, §7 & workspace \\
+\leavevmode\phantomsection\label{claim:TR1-C16}\texttt{TR1-C16} & Três tabelas da V1 (\texttt{entity}, \texttt{trait} e \texttt{extend}) não têm código nenhum e só existem nos dumps. & F2 §1, §7 (item 7) & git doc \\
+\leavevmode\phantomsection\label{claim:TR1-C17}\texttt{TR1-C17} & Defeitos: FK órfã na V1 (\texttt{FK\_\allowbreak{}INTERACTION\_\allowbreak{}DRUG} aponta para uma tabela fora do pacote); FK duplicada no Complete 0605; metadados da V1 sem \texttt{extend} (175 de 186 colunas) e com uma coluna inexistente; metadados da V2 com descrições erradas; gerador quebrado (\texttt{nm\_\allowbreak{}active\_\allowbreak{}ingredient} × \texttt{nm\_\allowbreak{}active\_\allowbreak{}ing}); notebook preso ao esquema da V1. & F2 §7 & workspace \\
+\leavevmode\phantomsection\label{claim:TR1-C18}\texttt{TR1-C18} & Os dumps V1 e V2 foram gerados por mysqldump 10.13 contra um servidor MySQL 8.0.33, a mesma versão usada nas cargas. & F2 §8 & pacote \\
+\leavevmode\phantomsection\label{claim:TR1-C19}\texttt{TR1-C19} & A camada de dados carregou 77 tabelas, todas OK. O log registra 154 s somando as cargas; F2 §9 diz que a carga ``leva cerca de 5 min''. & F2 §8–9 & workspace \\
+\leavevmode\phantomsection\label{claim:TR1-C20}\texttt{TR1-C20} & As matrizes das seções 4 e 5 de F2 são geradas por \texttt{scripts/\allowbreak{}matriz.py} a partir de \texttt{relatorio\_\allowbreak{}template.md}; a errata foi acrescentada à mão. Regenerar F2 com o script apagaria a errata. & F2 cabeçalho, §9 & workspace \\
+\leavevmode\phantomsection\label{claim:TR1-C21}\texttt{TR1-C21} & O PNG do modelo da V1 no REDU (1722×1710 pixels) não tem equivalente no git: \texttt{405a10c} tem 1722×1694 e \texttt{4895898}, 1820×1760. & F2 §2 (nota) & git doc \\
+\end{longtable}
+}

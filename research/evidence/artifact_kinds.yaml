@@ -1,0 +1,15 @@
+# Artefatos da matriz de suficiência de F1 §5 e o tipo de artefato correspondente em
+# src/habench/views/profiles.py (as vistas do protocolo v0.2, §6.2). Fonte manual canônica.
+# `na_v1`: a coluna "Na V1" de F1 §5. `tipo`: null quando nenhum tipo do pacote corresponde.
+artefatos:
+- {artefato: "Texto da bula em português", tipo: source_pt, na_v1: armazenado}
+- {artefato: "Tradução para inglês", tipo: translation_en, na_v1: armazenada}
+- {artefato: "Texto enviado ao ACM", tipo: submitted_text, na_v1: "não armazenado"}
+- {artefato: "Resposta do ACM (com modelo, RequestId e data HTTP)", tipo: acm_response, na_v1: "armazenada inteira"}
+- {artefato: "`entity`, `trait`", tipo: trace, na_v1: armazenadas}
+- {artefato: "md", tipo: final, na_v1: armazenada}
+- {artefato: "`extend`", tipo: trace, na_v1: armazenada}
+- {artefato: "Código efetivamente executado", tipo: code_link, na_v1: "não armazenado"}
+- {artefato: "Ações de operador", tipo: ops_actions, na_v1: "não armazenadas"}
+- {artefato: "Ambiente (bibliotecas, região da AWS)", tipo: env_versions, na_v1: "não armazenado"}
+- {artefato: "Data de execução", tipo: acm_response, na_v1: "sem coluna; no cabeçalho HTTP"}

@@ -1,0 +1,23 @@
+\section{Verificações formais}\label{tr1:sec:formal}
+
+O TR-01 não tem modelo formal próprio. Suas perguntas são de identidade de artefatos e de contagem: que arquivos
+compõem a V1, que tabelas são iguais, quantas linhas reaparecem. Elas são respondidas diretamente sobre os dados, e
+um modelo só repetiria a comparação. A única pergunta que envolve o processo que produziu as tabelas é
+\rqref{RQ1-04}: que código gera \texttt{entity}, \texttt{trait} e md. As propriedades \propref{TLA-DER-01} e
+\propref{TLA-DER-03}, do modelo TLA+ \arq{DerivedTables.tla} do TR-02, tratam dela: a primeira pergunta se o
+processo da V1 garante que as tabelas derivadas publicadas correspondem às respostas armazenadas; a segunda, que
+histórias de execução são compatíveis com a md publicada.
+
+\input{tr01-propriedades}
+
+Os resultados dizem respeito ao modelo e aos escopos registrados (Tabela~\ref{tab:tr01-execucoes}). ``Sem violação''
+significa que o TLC não encontrou contraexemplo nesses escopos; não é uma prova. Cada verificação sem violação tem
+ao menos um mutante ou testemunha que precisa produzir um contraexemplo ou um cenário, para mostrar que a propriedade
+não é vácua. Os modelos não substituem evidência: a coerência do snapshot publicado é um fato empírico do replay
+(\claimref{TR1-C15}); o modelo mostra que o processo da V1 não a garantia.
+
+\input{tr01-execucoes}
+
+\paragraph{Lean.} Não foi usado. A única proposição abstrata candidata --- que filtros que decidem cada par
+isoladamente comutam --- é um lema de conjuntos, sem ganho científico em relação à verificação limitada do Alloy
+(TR-02); as demais perguntas são empíricas.

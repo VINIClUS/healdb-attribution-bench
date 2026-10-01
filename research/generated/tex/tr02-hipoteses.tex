@@ -1,0 +1,33 @@
+% Gerado por `python -m habench.research generate`. Não editar: a fonte está em research/.
+{\scriptsize
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{7.2cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{1.8cm}}
+\caption{Hipóteses sobre o texto enviado ao ACM (F1 §4.3), geradas de \texttt{out/acm\_text\_v1\_resumo.json}; 7.189 respostas com entidades e 235.557 trechos.}\label{tab:tr02-hipoteses}\\
+\toprule
+\textbf{Hipótese} & \textbf{Texto candidato} & \textbf{Respostas com todos os trechos} & \textbf{Trechos certos} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\emph{(continuação)}}\\
+\toprule
+\textbf{Hipótese} & \textbf{Texto candidato} & \textbf{Respostas com todos os trechos} & \textbf{Trechos certos} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\texttt{C0} & texto cru ds\_indication\_eng, sem cabeçalho nem strip (código 0e43ed9) & 0 & 78 \\
+\texttt{C1b} & funcionalidade real (ds\_functionality\_eng.strip()) como segunda seção & 9 & 118.951 \\
+\texttt{C2} & só a indicação: (P + s + ``\textbackslash{}n\textbackslash{}n'')[:10000] & 8 & 118.871 \\
+\texttt{V1\_\allowbreak{}reconstruido} & f\_V1 = (P + s + ``\textbackslash{}n\textbackslash{}n'' + H + s)[:10000] (controle) & 7.189 & 235.557 \\
+\texttt{igual\_\allowbreak{}2\_\allowbreak{}espacos} & separador de dois espaços (mesmo comprimento) & 7.189 & 235.557 \\
+\texttt{igual\_\allowbreak{}H\_\allowbreak{}minusculo} & H em minúsculas (mesmo comprimento) & 7.189 & 235.557 \\
+\texttt{igual\_\allowbreak{}crlf} & separador ``\textbackslash{}r\textbackslash{}n'' (mesmo comprimento) & 7.189 & 235.557 \\
+\texttt{regex\_\allowbreak{}V2\_\allowbreak{}aprox} & APROXIMAÇÃO em Python da REGEXP\_REPLACE da V2 (nome do medicamento com \textbackslash{}b, i -> <drug>; with\textbackslash{}s+or\textbackslash{}s+without -> regardless of) aplicada às duas cópias do molde V1 & 3.918 & 131.073 \\
+\texttt{sep\_\allowbreak{}0} & separador de 0 chars & 8 & 118.871 \\
+\texttt{sep\_\allowbreak{}1} & separador de 1 char & 8 & 118.871 \\
+\texttt{sep\_\allowbreak{}3} & separador de 3 chars & 8 & 118.871 \\
+\texttt{sep\_\allowbreak{}4} & separador de 4 chars & 8 & 118.871 \\
+\texttt{strip\_\allowbreak{}lstrip\_\allowbreak{}strip} & cópia 1 com lstrip, cópia 2 com strip & 7.187 & 235.525 \\
+\texttt{strip\_\allowbreak{}sem\_\allowbreak{}ambas} & sem strip nas duas cópias & 7.101 & 234.260 \\
+\texttt{strip\_\allowbreak{}sem\_\allowbreak{}copia1} & cópia 1 sem strip (cru), cópia 2 com strip & 7.101 & 234.260 \\
+\texttt{strip\_\allowbreak{}sem\_\allowbreak{}copia2} & cópia 1 com strip, cópia 2 sem strip (cru) & 7.103 & 234.906 \\
+\end{longtable}
+}

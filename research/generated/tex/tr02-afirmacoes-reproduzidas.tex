@@ -1,0 +1,27 @@
+% Gerado por `python -m habench.research generate`. Não editar: a fonte está em research/.
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{8.3cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{1.9cm}}
+\caption{Afirmações rederivadas e verificadas (TR-02).}\label{tab:tr02-reproduzidas}\\
+\toprule
+\textbf{ID} & \textbf{Afirmação} & \textbf{Origem} & \textbf{Verificação} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\emph{(continuação)}}\\
+\toprule
+\textbf{ID} & \textbf{Afirmação} & \textbf{Origem} & \textbf{Verificação} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\leavevmode\phantomsection\label{claim:TR2-C01}\texttt{TR2-C01} & Funis de \texttt{entity} a md e a \texttt{extend}, na ordem do código: 274.010 → 265.587 (portão de hierarquia) → 259.198 (traços vetados) → 171.713 (HYPOTHETICAL acima de 0,65) → 43.194 (scores) → 43.194 (\texttt{valid\_\allowbreak{}trait}); sem o portão, 274.010 → 267.392 → 177.839 → 44.233 → 44.233. & F1 §2.3 & pacote \\
+\leavevmode\phantomsection\label{claim:TR2-C02}\texttt{TR2-C02} & O conjunto de pares de \texttt{extend} é exatamente o que as regras de md selecionam sem o portão de hierarquia: os 43.194 pares de md mais 1.039 pares com código que só existe na CID-10-CM, todos com grupo, categoria e subcategoria nulos. & F1 §1, §2.2 & pacote \\
+\leavevmode\phantomsection\label{claim:TR2-C06}\texttt{TR2-C06} & O código de \texttt{405a10c} (\texttt{process\_\allowbreak{}disease\_\allowbreak{}data\_\allowbreak{}json.py} e \texttt{link\_\allowbreak{}medications\_\allowbreak{}with\_\allowbreak{}diseases.py}), reexecutado sem modificação contra a V1 num MySQL 8.0.33, regenera \texttt{trait} e md sem diferenças, ids incluídos; em \texttt{entity} sobra um único valor, o \texttt{vl\_\allowbreak{}score} do par (560, C49.9), diferente em 1 ULP. & F1 §3.2, §3.3 & pacote \\
+\leavevmode\phantomsection\label{claim:TR2-C12}\texttt{TR2-C12} & As datas HTTP das respostas dividem a V1 em três fases em 2025-05-29: 7.427, 18 e 2 respostas; os 20 textos com mais de 10.000 caracteres são exatamente os das fases 2 e 3, e a fase 3 corresponde ao filtro commitado \texttt{(3205, 4139)}. & F1 §4.5 & pacote \\
+\leavevmode\phantomsection\label{claim:TR2-C14}\texttt{TR2-C14} & \texttt{ds\_\allowbreak{}indication\_\allowbreak{}eng} é igual em 0327 e na V1 para 7.471 de 7.473 medicamentos; as exceções, 3205 e 4139, tiveram a indicação refeita entre os dumps, e as posições da V1 confirmam o texto novo (199 de 199 e 122 de 122). & F1 §4.7 & pacote \\
+\leavevmode\phantomsection\label{claim:TR2-C17}\texttt{TR2-C17} & Na V2, o SQL commitado em \texttt{4895898} escreve \texttt{'\textbackslash{}\textbackslash{}b'} numa string não-raw; o MySQL recebe um backspace, e a troca do nome do medicamento por \texttt{<drug>} nunca casa. Ele reproduz as 431 respostas da fase B e só 3.649 das 7.016 da fase A; a variante com fronteira de palavra correta reproduz as 7.016. & F1 §4.6 & workspace \\
+\leavevmode\phantomsection\label{claim:TR2-C18}\texttt{TR2-C18} & Os textos da V1 e da V2 diferem (\texttt{ds\_\allowbreak{}text\_\allowbreak{}submitted} é igual à reconstrução da V1 em 0 de 7.447 linhas), e a versão do modelo do ACM também (\texttt{3.0.0.20231001} e \texttt{3.2.0.20251001}). & F1 §4.6, §1 & pacote \\
+\leavevmode\phantomsection\label{claim:TR2-C19}\texttt{TR2-C19} & Partição dos 44.233 pares de \texttt{extend} contra a V2: 15.734 (35,57\%) são top-1 de alguma entidade no \texttt{cutoff\_\allowbreak{}audit}; 38.045 (86,01\%) estão no top-5 de \texttt{entity\_\allowbreak{}icd}; dos 16.621 pares top-1 na V1, 14.807 (89,09\%) continuam top-1. & F1 §2.6 & workspace \\
+\leavevmode\phantomsection\label{claim:TR2-C22}\texttt{TR2-C22} & O snapshot publicado da V1 é coerente: \texttt{entity}, \texttt{trait} e md são as derivações das respostas armazenadas. O processo da V1 não garantia isso; a coerência é fato empírico do replay. & F1 §3.3, §5 & pacote \\
+\leavevmode\phantomsection\label{claim:TR2-C27}\texttt{TR2-C27} & A regra de HYPOTHETICAL executada na V1 é o veto acima de 0,65 do código, não a aceitação até 0,6 documentada no cabeçalho e no PDF v11: a regra documentada daria 39.319 pares e perderia 3.875 pares da md. & F1 §6.2 & pacote \\
+\end{longtable}
+}

@@ -1,0 +1,34 @@
+\section{Ameaças à validade}\label{tr1:sec:ameacas}
+
+\paragraph{Validade de construto.} ``Idêntico'' tem três sentidos neste relatório, e nenhum é igualdade de arquivo
+compactado: SHA-256 igual depois de remover a linha de carimbo (dumps), mesma contagem e mesma impressão digital
+nas colunas em comum (camada de dados) e mesmo multiconjunto de linhas \texttt{INSERT} nas colunas em comum
+(verificação cruzada). Uma coluna que só existe numa das versões fica fora das três comparações; as mudanças de
+esquema são tratadas à parte (§\ref{tr1:sec:esquema}). A impressão digital é probabilística; a verificação cruzada
+exata do pacote concorda com ela nas 30 tabelas em comum. A classificação ``Código 2026'' vem de uma varredura
+estática por expressões regulares, que pode deixar passar SQL montado dinamicamente.
+
+\paragraph{Validade interna.} As saídas do workspace não foram reexecutadas pelo pacote: o hash fixado garante que o
+arquivo é o mesmo, não que o script que o produziu estava correto. Dez saídas não têm produtor registrado
+(§\ref{tr1:sec:lacunas-workspace}). Duas afirmações dependem só do texto de F2 (\claimref{TR1-C23},
+\claimref{TR1-C24}). Comparações por id são frágeis: a PK da md é substituta, foi regenerada na V2, e mesmo o código
+histórico atribui ids na ordem em que lê \texttt{entity}, que depende do plano de consulta (Estudo A §7.3); todas as
+comparações de conteúdo deste relatório usam a chave natural. A primeira execução do replay do pacote falhou em
+silêncio, com rc=0 e zero linhas (Estudo A §7.1): zero linhas não prova ausência, e o replay válido é o que passou
+pela verificação de não vazio.
+
+\paragraph{Validade externa.} As conclusões valem para a versão aberta. O Complete de 2026 não tem dados publicados
+nem guardados (\claimref{TR1-C23}). A V2 não é uma segunda amostra do processo da V1: texto enviado, versão do
+modelo do ACM, sistema de codificação e desenho do pós-processamento mudaram juntos; nenhuma diferença V1--V2 deste
+relatório é atribuída a um desses fatores isoladamente.
+
+\paragraph{Confiabilidade e reprodutibilidade.} Os arquivos do REDU podem ganhar novas versões, mas os ids e md5 das
+versões 1 e 2 estão registrados no manifesto. A camada de dados dependeu de MySQL 8.0.33; a verificação cruzada e as
+rederivações do pacote não dependem de banco. As rederivações rodam sobre o corpus inteiro das tabelas publicadas e
+só gravam agregados, sem saída por medicamento ou associação, como o Estudo A; a partição de teste do protocolo não
+é materializada.
+
+\paragraph{Preparação do relatório.} O texto foi redigido com assistência de um modelo de linguagem. Para limitar
+erros de transcrição, os números das tabelas são gerados de arquivos versionados, e testes conferem que todo número
+digitado no texto existe nas fontes ou numa lista de exceções justificada, e que todo número de F2 reaparece aqui. A
+revisão humana é a salvaguarda restante.

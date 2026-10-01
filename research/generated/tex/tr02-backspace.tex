@@ -1,0 +1,25 @@
+% Gerado por `python -m habench.research generate`. Não editar: a fonte está em research/.
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{1.0cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.6cm}}
+\caption{Variantes do SQL da V2 executadas no MySQL do replay (F1 §4.6), geradas de \texttt{out/v2\_backspace\_check.csv}.}\label{tab:tr02-backspace}\\
+\toprule
+\textbf{Variante do SQL} & \textbf{Fase} & \textbf{Linhas V2} & \textbf{Reproduz exatamente} & \textbf{Difere} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\emph{(continuação)}}\\
+\toprule
+\textbf{Variante do SQL} & \textbf{Fase} & \textbf{Linhas V2} & \textbf{Reproduz exatamente} & \textbf{Difere} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+commit (backspace + troca) & A & 7.016 & 3.649 & 3.367 \\
+commit (backspace + troca) & B & 431 & 431 & 0 \\
+fronteira ok + troca & A & 7.016 & 7.016 & 0 \\
+fronteira ok + troca & B & 431 & 239 & 192 \\
+backspace, sem troca & A & 7.016 & 3.649 & 3.367 \\
+backspace, sem troca & B & 431 & 0 & 431 \\
+fronteira ok, sem troca & A & 7.016 & 7.016 & 0 \\
+fronteira ok, sem troca & B & 431 & 0 & 431 \\
+\end{longtable}
+}

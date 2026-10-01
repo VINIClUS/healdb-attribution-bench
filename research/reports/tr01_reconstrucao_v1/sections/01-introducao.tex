@@ -1,0 +1,35 @@
+\section{Introdução}\label{tr1:sec:intro}
+
+O HealDB é uma base relacional aberta, em português, construída a partir de dados regulatórios brasileiros e de
+bulas de medicamentos~\citep{martins2023linking,martins2024construction}. A \emph{V1} é a versão 1.0 do depósito
+no REDU, o Dataverse da Unicamp: \texttt{doi:10.25824/redu/24I1FH}, publicada em 2025-07-18 com os dumps
+OpenSource de 20250711~\citep{healdb_redu}. A \emph{V2} é a versão 2.0 do mesmo depósito, de 2026-09-08, com o
+dump 20260828.
+
+Este relatório converte o levantamento de 2026-09-29 \texttt{RECONSTRUCAO\_V1\_MATRIZ.md} (aqui, F2) em documento
+científico versionado. F2 continua preservado byte a byte em \arq{research/sources/}, com o SHA-256 registrado pelo
+protocolo; a correspondência entre as seções de F2 e as deste relatório está no
+Apêndice~\ref{tr1:sec:rastreabilidade}. O levantamento complementar sobre a pipeline NLP
+(\texttt{PROVENIENCIA\_NLP\_V1.md}, aqui F1) é o TR-02; este relatório o cita quando trata dos geradores das
+tabelas de NLP, sem repetir sua análise.
+
+\paragraph{Como ler os estados.} Cada afirmação tem um identificador estável (\texttt{TR1-C01} a
+\texttt{TR1-C24}), um estado do protocolo v0.2 (§6.5)~\citep{protocolo_v02} e um eixo de verificação:
+\begin{itemize}
+  \item \estado{armazenado}: lido diretamente de um artefato guardado;
+  \item \estado{rederivado\_verificado}: recomputado e comparado exatamente, com o método registrado;
+  \item \estado{inferido\_compativel}: compatível com toda a evidência, sem observação direta; as alternativas
+    conhecidas ficam listadas;
+  \item \estado{refutado}: contradito pela evidência;
+  \item \estado{nao\_determinado}: nada registrado decide.
+\end{itemize}
+O eixo de verificação diz quem conferiu: \emph{pacote} (este repositório reexecutou), \emph{workspace} (saída de
+script com hash fixado, não reexecutada aqui), \emph{git\_doc} (objetos git dos commits autorizados ou arquivos de
+\texttt{doc/}) ou \emph{relato} (só o texto de F2). Os rótulos do enunciado original desta conversão (OBSERVED,
+REPRODUCED, INFERRED, HYPOTHESIZED, UNKNOWN) correspondem, nessa ordem, a \estado{armazenado},
+\estado{rederivado\_verificado}, \estado{inferido\_compativel} sem e com alternativas, e
+\estado{nao\_determinado}; o relatório usa a taxonomia do protocolo, que é a existente.
+
+\paragraph{Formalização não é validação.} As propriedades formais citadas (Apêndice~\ref{tr1:sec:formal}) são
+verificações limitadas de modelos que abstraem o código histórico. Nenhuma muda o estado de uma afirmação: um
+modelo formal nunca é a única base de \estado{armazenado}, \estado{rederivado\_verificado} ou \estado{refutado}.

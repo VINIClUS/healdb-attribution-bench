@@ -1,0 +1,55 @@
+% Gerado por `python -m habench.research generate`. Não editar: a fonte está em research/.
+{\scriptsize
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{1.6cm}}
+\caption{Execuções do Alloy e do TLC (research/generated/formal-results.json). \checkmark: igual ao esperado em research/formal/properties.yaml.}\label{tab:tr02-execucoes}\\
+\toprule
+\textbf{ID} & \textbf{Papel} & \textbf{Comando ou configuração} & \textbf{Escopo ou constantes} & \textbf{Resultado bruto} & \textbf{Estados} \\
+\midrule
+\endfirsthead
+\multicolumn{6}{l}{\emph{(continuação)}}\\
+\toprule
+\textbf{ID} & \textbf{Papel} & \textbf{Comando ou configuração} & \textbf{Escopo ou constantes} & \textbf{Resultado bruto} & \textbf{Estados} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\hyperref[prop:ALS-NLP-01]{\texttt{ALS-NLP-01}} & verificação & \texttt{FinalSetOrderIndependent} & 4 (8 Snap, 2 Run); seq 4; int 4 & \texttt{UNSAT} \checkmark & — \\
+\hyperref[prop:ALS-NLP-01]{\texttt{ALS-NLP-01}} & verificação & \texttt{FinalSetOrderIndependent\_\allowbreak{}5} & 5 (10 Snap, 2 Run); seq 4; int 4 & \texttt{UNSAT} \checkmark & — \\
+\hyperref[prop:ALS-NLP-01]{\texttt{ALS-NLP-01}} & verificação & \texttt{MdIsExtendMinusGate} & 4 (8 Snap, 2 Run); seq 4; int 4 & \texttt{UNSAT} \checkmark & — \\
+\hyperref[prop:ALS-NLP-01]{\texttt{ALS-NLP-01}} & verificação & \texttt{MdIsExtendMinusGate\_\allowbreak{}5} & 5 (10 Snap, 2 Run); seq 4; int 4 & \texttt{UNSAT} \checkmark & — \\
+\hyperref[prop:ALS-NLP-01]{\texttt{ALS-NLP-01}} & mutante & \texttt{MdIsExtendMinusGateWithTop1} & 4 (8 Snap, 2 Run); seq 4; int 4 & \texttt{SAT} \checkmark & — \\
+\hyperref[prop:ALS-NLP-01]{\texttt{ALS-NLP-01}} & verificação & \texttt{MdIsExtendMinusGateTop1First} & 4 (8 Snap, 2 Run); seq 4; int 4 & \texttt{UNSAT} \checkmark & — \\
+\hyperref[prop:ALS-NLP-01]{\texttt{ALS-NLP-01}} & testemunha & \texttt{WitnessFilters} & 4 (8 Snap, 2 Run); seq 4; int 4 & \texttt{SAT} \checkmark & — \\
+\hyperref[prop:ALS-NLP-02]{\texttt{ALS-NLP-02}} & verificação & \texttt{IntermediateSizesOrderIndependent} & 3 (8 Snap, 2 Run); seq 4; int 4 & \texttt{SAT} \checkmark & — \\
+\hyperref[prop:ALS-NLP-02]{\texttt{ALS-NLP-02}} & testemunha & \texttt{WitnessReorder} & 4 (8 Snap, 2 Run); seq 4; int 4 & \texttt{SAT} \checkmark & — \\
+\hyperref[prop:ALS-NLP-03]{\texttt{ALS-NLP-03}} & verificação & \texttt{EntityOrderPreservesDecision} & 3 (2 Resp); seq 3; int 4 & \texttt{SAT} \checkmark & — \\
+\hyperref[prop:ALS-NLP-03]{\texttt{ALS-NLP-03}} & verificação & \texttt{ConsistentScoresOrderInvariant} & 4 (2 Resp); seq 4; int 5 & \texttt{UNSAT} \checkmark & — \\
+\hyperref[prop:ALS-NLP-03]{\texttt{ALS-NLP-03}} & verificação & \texttt{AttrOrderPreservesDecision} & 4 (2 Resp); seq 4; int 5 & \texttt{UNSAT} \checkmark & — \\
+\hyperref[prop:ALS-NLP-03]{\texttt{ALS-NLP-03}} & verificação & \texttt{AttrOrderPreservesStoredRow} & 3 (2 Resp); seq 3; int 4 & \texttt{SAT} \checkmark & — \\
+\hyperref[prop:ALS-NLP-03]{\texttt{ALS-NLP-03}} & testemunha & \texttt{WitnessReorderedEntities} & 4 (2 Resp); seq 4; int 5 & \texttt{SAT} \checkmark & — \\
+\hyperref[prop:ALS-NLP-03]{\texttt{ALS-NLP-03}} & testemunha & \texttt{WitnessReorderedAttrs} & 4 (2 Resp); seq 4; int 5 & \texttt{SAT} \checkmark & — \\
+\hyperref[prop:ALS-NLP-03]{\texttt{ALS-NLP-03}} & testemunha & \texttt{WitnessDuplicationChangesDecision} & 3 (2 Resp); seq 4; int 5 & \texttt{SAT} \checkmark & — \\
+\hyperref[prop:TLA-ACM-01]{\texttt{TLA-ACM-01}} & verificação & \texttt{AcmRecording\_\allowbreak{}V1\_\allowbreak{}FailuresRecorded} & MaxPhase=3, Policy=V1, Transient=FALSE & \texttt{invariant\_\allowbreak{}violated} \checkmark & 20 distintos; traço de 3 \\
+\hyperref[prop:TLA-ACM-01]{\texttt{TLA-ACM-01}} & verificação & \texttt{AcmRecording\_\allowbreak{}APPEND\_\allowbreak{}FailuresRecorded} & MaxPhase=3, Policy=APPEND, Transient=TRUE & \texttt{no\_\allowbreak{}error} \checkmark & 48.502 distintos \\
+\hyperref[prop:TLA-ACM-01]{\texttt{TLA-ACM-01}} & testemunha & \texttt{AcmRecording\_\allowbreak{}APPEND\_\allowbreak{}NoFailure} & MaxPhase=3, Policy=APPEND, Transient=TRUE & \texttt{invariant\_\allowbreak{}violated} \checkmark & 20 distintos; traço de 3 \\
+\hyperref[prop:TLA-ACM-02]{\texttt{TLA-ACM-02}} & verificação & \texttt{AcmRecording\_\allowbreak{}V1\_\allowbreak{}ResponsesKept} & MaxPhase=3, Policy=V1, Transient=FALSE & \texttt{invariant\_\allowbreak{}violated} \checkmark & 201 distintos; traço de 5 \\
+\hyperref[prop:TLA-ACM-02]{\texttt{TLA-ACM-02}} & verificação & \texttt{AcmRecording\_\allowbreak{}APPEND\_\allowbreak{}ResponsesKept} & MaxPhase=3, Policy=APPEND, Transient=TRUE & \texttt{no\_\allowbreak{}error} \checkmark & 48.502 distintos \\
+\hyperref[prop:TLA-ACM-02]{\texttt{TLA-ACM-02}} & testemunha & \texttt{AcmRecording\_\allowbreak{}APPEND\_\allowbreak{}NoSecondResponse} & MaxPhase=3, Policy=APPEND, Transient=TRUE & \texttt{invariant\_\allowbreak{}violated} \checkmark & 332 distintos; traço de 5 \\
+\hyperref[prop:TLA-ACM-03]{\texttt{TLA-ACM-03}} & verificação & \texttt{AcmRecording\_\allowbreak{}APPEND\_\allowbreak{}AttemptsRecorded} & MaxPhase=3, Policy=APPEND, Transient=TRUE & \texttt{no\_\allowbreak{}error} \checkmark & 48.502 distintos \\
+\hyperref[prop:TLA-ACM-03]{\texttt{TLA-ACM-03}} & mutante & \texttt{AcmRecording\_\allowbreak{}V1\_\allowbreak{}AttemptsRecorded} & MaxPhase=3, Policy=V1, Transient=FALSE & \texttt{property\_\allowbreak{}violated} \checkmark & 6.468 distintos; traço de 9 \\
+\hyperref[prop:TLA-ACM-03]{\texttt{TLA-ACM-03}} & mutante & \texttt{AcmRecording\_\allowbreak{}APPEND\_\allowbreak{}AttemptsRecorded\_\allowbreak{}NoFairness} & MaxPhase=3, Policy=APPEND, Transient=TRUE & \texttt{property\_\allowbreak{}violated} \checkmark & 48.502 distintos; traço de 3 \\
+\hyperref[prop:TLA-ACM-04]{\texttt{TLA-ACM-04}} & testemunha & \texttt{AcmRecording\_\allowbreak{}V1\_\allowbreak{}F1Reading} & MaxPhase=3, Policy=V1, Transient=FALSE & \texttt{invariant\_\allowbreak{}violated} \checkmark & 4.036 distintos; traço de 9 \\
+\hyperref[prop:TLA-ACM-04]{\texttt{TLA-ACM-04}} & testemunha & \texttt{AcmRecording\_\allowbreak{}V1\_\allowbreak{}OnlyStoredAttempts} & MaxPhase=3, Policy=V1, Transient=FALSE & \texttt{invariant\_\allowbreak{}violated} \checkmark & 940 distintos; traço de 7 \\
+\hyperref[prop:TLA-DER-01]{\texttt{TLA-DER-01}} & verificação & \texttt{DerivedTables\_\allowbreak{}MANUAL\_\allowbreak{}NONE\_\allowbreak{}PublishedFresh} & Cleanup=NONE, MaxLinks=3, MaxVersion=1, Orchestration=MANUAL & \texttt{invariant\_\allowbreak{}violated} \checkmark & 8 distintos; traço de 3 \\
+\hyperref[prop:TLA-DER-01]{\texttt{TLA-DER-01}} & verificação & \texttt{DerivedTables\_\allowbreak{}MANUAL\_\allowbreak{}TRUNCATE\_\allowbreak{}PublishedFresh} & Cleanup=TRUNCATE, MaxLinks=3, MaxVersion=1, Orchestration=MANUAL & \texttt{invariant\_\allowbreak{}violated} \checkmark & 8 distintos; traço de 3 \\
+\hyperref[prop:TLA-DER-01]{\texttt{TLA-DER-01}} & verificação & \texttt{DerivedTables\_\allowbreak{}PIPELINE\_\allowbreak{}NONE\_\allowbreak{}PublishedFresh} & Cleanup=NONE, MaxLinks=3, MaxVersion=1, Orchestration=PIPELINE & \texttt{invariant\_\allowbreak{}violated} \checkmark & 85 distintos; traço de 9 \\
+\hyperref[prop:TLA-DER-01]{\texttt{TLA-DER-01}} & verificação & \texttt{DerivedTables\_\allowbreak{}PIPELINE\_\allowbreak{}TRUNCATE\_\allowbreak{}PublishedFresh} & Cleanup=TRUNCATE, MaxLinks=3, MaxVersion=1, Orchestration=PIPELINE & \texttt{no\_\allowbreak{}error} \checkmark & 230 distintos \\
+\hyperref[prop:TLA-DER-01]{\texttt{TLA-DER-01}} & testemunha & \texttt{DerivedTables\_\allowbreak{}PIPELINE\_\allowbreak{}TRUNCATE\_\allowbreak{}NoPublicationAfterRelink} & Cleanup=TRUNCATE, MaxLinks=3, MaxVersion=1, Orchestration=PIPELINE & \texttt{invariant\_\allowbreak{}violated} \checkmark & 83 distintos; traço de 9 \\
+\hyperref[prop:TLA-DER-01]{\texttt{TLA-DER-01}} & testemunha & \texttt{DerivedTables\_\allowbreak{}MANUAL\_\allowbreak{}NONE\_\allowbreak{}NoStaleAfterProcess} & Cleanup=NONE, MaxLinks=3, MaxVersion=1, Orchestration=MANUAL & \texttt{invariant\_\allowbreak{}violated} \checkmark & 74 distintos; traço de 6 \\
+\hyperref[prop:TLA-DER-02]{\texttt{TLA-DER-02}} & verificação & \texttt{DerivedTables\_\allowbreak{}MANUAL\_\allowbreak{}NONE\_\allowbreak{}NoDuplicateRows} & Cleanup=NONE, MaxLinks=3, MaxVersion=1, Orchestration=MANUAL & \texttt{invariant\_\allowbreak{}violated} \checkmark & 46 distintos; traço de 5 \\
+\hyperref[prop:TLA-DER-02]{\texttt{TLA-DER-02}} & verificação & \texttt{DerivedTables\_\allowbreak{}PIPELINE\_\allowbreak{}TRUNCATE\_\allowbreak{}NoDuplicateRows} & Cleanup=TRUNCATE, MaxLinks=3, MaxVersion=1, Orchestration=PIPELINE & \texttt{no\_\allowbreak{}error} \checkmark & 230 distintos \\
+\hyperref[prop:TLA-DER-03]{\texttt{TLA-DER-03}} & verificação & \texttt{DerivedTables\_\allowbreak{}MANUAL\_\allowbreak{}ANY\_\allowbreak{}ObservedExplained} & Cleanup=ANY, MaxLinks=3, MaxVersion=1, Orchestration=MANUAL & \texttt{no\_\allowbreak{}error} \checkmark & 2.424 distintos \\
+\hyperref[prop:TLA-DER-03]{\texttt{TLA-DER-03}} & verificação & \texttt{DerivedTables\_\allowbreak{}MANUAL\_\allowbreak{}ANY\_\allowbreak{}ObservedImpliesSingleLink} & Cleanup=ANY, MaxLinks=3, MaxVersion=1, Orchestration=MANUAL & \texttt{invariant\_\allowbreak{}violated} \checkmark & 59 distintos; traço de 5 \\
+\hyperref[prop:TLA-DER-03]{\texttt{TLA-DER-03}} & verificação & \texttt{DerivedTables\_\allowbreak{}MANUAL\_\allowbreak{}ANY\_\allowbreak{}ObservedImpliesTruncate} & Cleanup=ANY, MaxLinks=3, MaxVersion=1, Orchestration=MANUAL & \texttt{invariant\_\allowbreak{}violated} \checkmark & 20 distintos; traço de 4 \\
+\end{longtable}
+}

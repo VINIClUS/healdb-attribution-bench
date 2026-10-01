@@ -1,0 +1,19 @@
+% Gerado por `python -m habench.research generate`. Não editar: a fonte está em research/.
+{\scriptsize
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{2.6cm}}
+\caption{Propriedades formais citadas pelo TR-01. Sem contraexemplo significa: nenhum nos escopos registrados (tabela de execuções), não uma prova.}\label{tab:tr01-propriedades}\\
+\toprule
+\textbf{ID} & \textbf{Questão} & \textbf{Formalismo} & \textbf{Resultado} & \textbf{Evidência} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\emph{(continuação)}}\\
+\toprule
+\textbf{ID} & \textbf{Questão} & \textbf{Formalismo} & \textbf{Resultado} & \textbf{Evidência} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\leavevmode\phantomsection\label{prop:TLA-DER-01}\texttt{TLA-DER-01} & O processo da V1 garante que o snapshot publicado tenha \texttt{entity}, \texttt{trait} e md derivadas das respostas que ele contém? (F1 §3.3)\par (RQ2-07, \hyperref[rq:RQ1-04]{RQ1-04}) & TLA+ / TLC 2.19 & Contraexemplo com etapas manuais, com ou sem limpeza da md, e com a cadeia de \texttt{c5b0db1} sem limpeza da md. Sem violação só com a cadeia e o TRUNCATE da md antes do \texttt{link}. A coerência da V1 publicada é fato empírico do replay, não garantia do processo.\par\emph{Execuções:} verificação: contraexemplo; verificação: contraexemplo; verificação: contraexemplo; verificação: sem violação; testemunha: cenário alcançável; testemunha: cenário alcançável & \texttt{tla/\allowbreak{}DerivedTables.tla}\par 6 execuções; tabela \ref{tab:tr01-execucoes} \\
+\leavevmode\phantomsection\label{prop:TLA-DER-03}\texttt{TLA-DER-03} & Os ids de md da V1 (1 a 43.194, sem par repetido) mostram que houve limpeza da md antes do \texttt{link}? (F1 §3.3, §5)\par (RQ2-03, \hyperref[rq:RQ1-04]{RQ1-04}) & TLA+ / TLC 2.19 & Sem violação, com qualquer limpeza permitida antes de cada \texttt{link}. Nenhuma das duas alternativas sozinha é implicada (dois contraexemplos): a observação é compatível com a limpeza presumida por F1 e com uma execução única sobre a tabela vazia; exclui reexecução sem limpeza e DELETE seguido de nova execução.\par\emph{Execuções:} verificação: sem violação; verificação: contraexemplo; verificação: contraexemplo & \texttt{tla/\allowbreak{}DerivedTables.tla}\par 3 execuções; tabela \ref{tab:tr01-execucoes} \\
+\end{longtable}
+}

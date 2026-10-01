@@ -1,0 +1,23 @@
+\section{Implicações para o protocolo experimental}\label{tr1:sec:protocolo}
+
+\begin{enumerate}
+  \item \textbf{A referência L0-V1 está identificada.} A V1 é o OpenSource 0605 a menos da linha de carimbo, e os
+    hashes normalizados das 33 tabelas estão registrados (\claimref{TR1-C02}). A premissa do protocolo de que a
+    versão 2 do depósito mantém os arquivos da versão 1 (§1.1) está confirmada pelo pacote (\claimref{TR1-C05}).
+  \item \textbf{V1 e V2 não são réplicas.} A V2 muda o texto enviado, a versão do modelo, o sistema de codificação e o
+    desenho do pós-processamento (\claimref{TR1-C08}, \claimref{TR1-C09}; \extclaim{TR2-C18}). Qualquer contraste
+    V1--V2 é um contraste de vários fatores ao mesmo tempo; atribuí-lo a um fator exige o desenho do protocolo, e não a
+    comparação das versões publicadas.
+  \item \textbf{Comparar pela chave natural.} Ids substitutos não são estáveis entre versões nem entre execuções do
+    mesmo código (§\ref{tr1:sec:ameacas}).
+  \item \textbf{Declarar o nível de normalização dos códigos.} A sobreposição da md vai de 3,7\% (código bruto) a
+    48,5\% (categoria), conforme o nível (Tabela~\ref{tab:tr01-md-sobreposicao}); um número sem o nível não é
+    interpretável.
+  \item \textbf{Verificar não vazio em toda execução.} O código histórico não propaga falhas de inserção
+    (\extclaim{TR2-C23}); o modelo \extprop{TLA-ACM-01} do TR-02 mostra o mesmo para a gravação das respostas.
+  \item \textbf{Citar a fonte canônica.} O protocolo cita F2 como \texttt{RECONSTRUCAO\_V1\_MATRIZ(1).md}; o arquivo
+    local tem outro nome e o mesmo SHA-256 (desvio D1 do repositório). F2 está preservado em \arq{research/sources/}
+    com o hash conferido por teste, e este relatório é a forma citável, com as correções explícitas.
+  \item \textbf{As 11 tabelas do Complete ficam fora de L0.} Nunca foram publicadas, e seu conteúdo de 2026 é
+    desconhecido (\claimref{TR1-C23}).
+\end{enumerate}

@@ -97,10 +97,19 @@ def _trait_scores(response: dict) -> set[tuple[str, str, float]]:
             for e in response.get("Entities", []) for t in e.get("Traits", [])}
 
 
+def _json_object(s: str) -> bool:
+    try:
+        return isinstance(json.loads(s), dict)
+    except ValueError:
+        return False
+
+
 def api_responses() -> dict:
-    """F2 §6, api_response: equality V1 x V2 as JSON, mean length, and the score example 0,9013 -> 0,9214 (a trait score)."""
+    """F2 §6, api_response: equality V1 x V2 as JSON, mean length, and the score example 0,9013 -> 0,9214 (a trait score).
+    F2 §7.4: how many V2 `ds_text_submitted` values are a JSON object (the V2 metadata describes the column as the
+    JSON response)."""
     a1 = _table("v1", "hd_int_med_disease_api_response", ["id_medication", "ds_api_response"])
-    a2 = _table("v2", "hd_int_med_disease_api_response", ["id_medication", "ds_api_response"])
+    a2 = _table("v2", "hd_int_med_disease_api_response", ["id_medication", "ds_api_response", "ds_text_submitted"])
     r2 = dict(zip(a2["id_medication"], a2["ds_api_response"], strict=True))
     equal_json = equal_without_metadata = 0
     example = []
@@ -118,6 +127,7 @@ def api_responses() -> dict:
         "respostas": n,
         "iguais_como_json": equal_json,
         "iguais_sem_response_metadata": equal_without_metadata,
+        "ds_text_submitted_objeto_json_v2": sum(map(_json_object, a2["ds_text_submitted"])),
         "comprimento_medio_caracteres": {"v1": round(sum(map(len, a1["ds_api_response"])) / n, 1),
                                          "v2": round(sum(map(len, a2["ds_api_response"])) / len(a2["ds_api_response"]), 1)},
         "exemplo_0_9013_para_0_9214": {

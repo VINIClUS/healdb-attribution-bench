@@ -1,0 +1,27 @@
+% Gerado por `python -m habench.research generate`. Não editar: a fonte está em research/.
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{8.3cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{1.9cm}}
+\caption{Afirmações observadas em artefatos armazenados, e as refutadas (TR-02).}\label{tab:tr02-confirmadas}\\
+\toprule
+\textbf{ID} & \textbf{Afirmação} & \textbf{Origem} & \textbf{Verificação} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\emph{(continuação)}}\\
+\toprule
+\textbf{ID} & \textbf{Afirmação} & \textbf{Origem} & \textbf{Verificação} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\leavevmode\phantomsection\label{claim:TR2-C03}\texttt{TR2-C03} & Cada passo do \texttt{link} decide um par só com as colunas desse par; por isso o conjunto final não depende da posição do portão, e as contagens intermediárias dos dois funis não são comparáveis passo a passo. & F1 §1, §2.3 & git doc \\
+\leavevmode\phantomsection\label{claim:TR2-C08}\texttt{TR2-C08} & A V1 não é reexecutável de ponta a ponta com o código commitado: \texttt{main.py:10} importa um módulo com erro de digitação; em \texttt{405a10c}, \texttt{main\_\allowbreak{}nlp\_\allowbreak{}extraction.py} só liga o \texttt{link}; a chamada ao ACM traz o filtro de teste \texttt{(3205, 4139)}; a limpeza da md e o código de \texttt{extend} não estão no git. & F1 §3.4 & git doc \\
+\leavevmode\phantomsection\label{claim:TR2-C10}\texttt{TR2-C10} & A indicação foi enviada duas vezes, no lugar de indicação e funcionamento: na linha 52 de \texttt{extract\_\allowbreak{}diseases\_\allowbreak{}from\_\allowbreak{}indications.py@405a10c}, \texttt{ds\_\allowbreak{}functionality\_\allowbreak{}eng = row[1]} repete a coluna da indicação. & F1 §4.1, §4.3 & git doc \\
+\leavevmode\phantomsection\label{claim:TR2-C11}\texttt{TR2-C11} & As alternativas derivadas do histórico estão refutadas: a indicação crua (código de \texttt{0e43ed9}) bate em 0 respostas; a funcionalidade real como segunda seção, em 9; só a indicação, em 8; separadores de 0, 1, 3 ou 4 caracteres, em 8. & F1 §4.3 & pacote \\
+\leavevmode\phantomsection\label{claim:TR2-C16}\texttt{TR2-C16} & Cada resposta preservada traz a versão do modelo (\texttt{3.0.0.20231001} nas 7.447), o RequestId e a data HTTP; nenhum RequestId é comum com a V2. & F1 §4.1, §4.5 & pacote \\
+\leavevmode\phantomsection\label{claim:TR2-C23}\texttt{TR2-C23} & O código histórico não propaga falhas de inserção: na primeira execução do replay do pacote, todas as inserções em \texttt{entity} falharam numa FK, o driver terminou com rc=0 e exportou 0 linhas. & Estudo A §7.1 & pacote \\
+\leavevmode\phantomsection\label{claim:TR2-C24}\texttt{TR2-C24} & Em \texttt{entity}, quando um par aparece mais de uma vez na resposta, vale a última ocorrência (upsert por medicamento e código); os traços do par são a união das ocorrências; \texttt{ds\_\allowbreak{}attributes} guarda o array \texttt{Attributes} da ocorrência gravada. & F1 §2.2, §6.1 & git doc \\
+\leavevmode\phantomsection\label{claim:TR2-C25}\texttt{TR2-C25} & Reordenar \texttt{Entities} pode mudar a decisão de md quando as ocorrências de um par têm scores de lados opostos do limiar; reordenar \texttt{Attributes} não muda a decisão, mas muda o texto gravado em \texttt{ds\_\allowbreak{}attributes}. & F1 §6.1; protocolo §5.2 & git doc \\
+\leavevmode\phantomsection\label{claim:TR2-C29}\texttt{TR2-C29} & Os commits \texttt{0e43ed9}, \texttt{405a10c} e \texttt{4895898} estão em \texttt{marciaj-sp1/\allowbreak{}HealDB}, criado em 2025-05-22; o registro da V1 no REDU não cita repositório de código. & F1 §3.5 & workspace \\
+\leavevmode\phantomsection\label{claim:TR2-C31}\texttt{TR2-C31} & Nas respostas da V1, 227.213 dos 274.010 pares (medicamento, código) aparecem mais de uma vez, e 194.327 têm scores diferentes entre as ocorrências; em 30.355 pares a primeira e a última ocorrência ficam de lados opostos do filtro de scores do \texttt{link} (em 11.128 só a última passa). & medição deste relatório & pacote \\
+\end{longtable}
+}

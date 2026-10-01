@@ -1,0 +1,57 @@
+\section{Evidências confirmadas}\label{tr1:sec:confirmadas}
+
+São confirmadas as afirmações lidas diretamente de um artefato guardado (\estado{armazenado}) e as contraditas
+pela evidência (\estado{refutado}). A Tabela~\ref{tab:tr01-confirmadas} é gerada do registro; a coluna
+``Verificação'' diz quem leu o artefato.
+
+\input{tr01-afirmacoes-confirmadas}
+
+\subsection{Defeitos encontrados no caminho}\label{tr1:sec:defeitos}
+
+F2 §7 lista sete defeitos encontrados durante a comparação (\claimref{TR1-C17}, \estado{armazenado}, workspace). A
+lista é preservada; o item 7 recebe a correção da errata.
+\begin{enumerate}
+  \item \textbf{FK órfã na V1.} O \texttt{hd\_drug\_interaction} da V1 publica
+    \texttt{FK\_INTERACTION\_DRUG → db\_drug\_interaction}, mas \texttt{db\_drug\_interaction} não faz parte do
+    pacote aberto. O dump só carrega porque desliga \texttt{FOREIGN\_KEY\_CHECKS}. A V2 e o DDL 2026 removem a FK.
+  \item \textbf{FK duplicada no Complete 0605.} \texttt{FK\_DB\_DRUG\_INT2} repetia \texttt{FK\_DB\_DRUG\_INT1}: as
+    duas estavam em \texttt{id\_drug}, e \texttt{id\_drug\_2} ficava sem FK. O DDL Complete 2026 corrige, com
+    \texttt{FK\_DB\_DRUG\_INT\_2 (id\_drug\_2)}.
+  \item \textbf{Metadados da V1 incompletos.} O xlsx da V1 não documenta \texttt{hd\_medication\_disease\_extend}
+    (nem a tabela nem as 11 colunas) e documenta uma coluna que não existe,
+    \texttt{hd\_int\_med\_disease\_entity.ds\_traits}. A cobertura é de 175 de 186 colunas; a da V2, de 205 de 205.
+    Esses números estão em \arq{out/metadados\_vs\_ddl.json}, um arquivo que nenhum script do workspace nomeia
+    (§\ref{tr1:sec:lacunas-workspace}).
+  \item \textbf{Metadados da V2 com erros de conteúdo.} \texttt{ds\_text\_submitted} aparece descrito como
+    ``Complete JSON response returned by ACM'', mas guarda o texto enviado (0 de 7.447 valores são JSON; o pacote
+    confere que nenhum valor da V2 é um objeto JSON);
+    \texttt{hd\_medication\_disease.cd\_icd\_full} continua descrito como ``ICD-10-CM'', mas na V2 é CID-10 da OMS sem
+    ponto; os ENUMs estão documentados em minúsculas (\texttt{'low'}, \texttt{'subcat\_exact'}), e o DDL usa
+    maiúsculas.
+  \item \textbf{Gerador quebrado no código 2026.} \texttt{src/repositories/create\_activeingr\_repository.py} grava e
+    lê \texttt{hd\_wrk\_medication\_active\_ing.nm\_active\_ingredient}, mas todos os DDLs publicados (0605, V1, V2 e
+    2026) têm \texttt{nm\_active\_ing}. Isso quebra o \texttt{INSERT} (linha 55) e os \texttt{INSERT…SELECT} que
+    alimentam \texttt{hd\_active\_ingredient} e \texttt{hd\_medication\_active\_ingredient} (linhas 69 e 83). Segundo
+    F2, o arquivo não muda desde 2025-03-27.
+  \item \textbf{Notebook preso ao esquema da V1.} \texttt{notebooks/healdb\_exploratory\_analysis.ipynb} consulta
+    \texttt{hd\_medication\_disease.vl\_score} e \texttt{fl\_low\_confidence}, que não existem na V2 nem no DDL 2026;
+    só roda contra a V1.
+  \item \textbf{Tabelas sem gerador.} Em \texttt{src/} de 2026, nenhum código popula \texttt{entity}, \texttt{trait}
+    e \texttt{extend}, e \texttt{hd\_wrk\_translate\_eng\_active\_ing} só é lida. F2 conclui que o conteúdo da V1 das
+    três primeiras ``só existe nos dumps''; pela errata, \texttt{entity} e \texttt{trait} são deriváveis das respostas
+    armazenadas com o código de \texttt{405a10c} (\claimref{TR1-C15}, \claimref{TR1-C16}), e só \texttt{extend}
+    nunca teve código commitado.
+\end{enumerate}
+
+\subsection{Ambiente que gerou os dumps}\label{tr1:sec:ambiente}
+
+Os cabeçalhos dos 33 arquivos da V1 e dos 33 da V2 registram o mesmo programa e o mesmo servidor:
+\texttt{-- MySQL dump 10.13 Distrib 8.0.33, for Win64 (x86\_64)}, servidor 8.0.33 (\claimref{TR1-C18}). A camada de
+dados de F2 usou essa mesma versão do MySQL, com 77 cargas de tabela, todas OK (\claimref{TR1-C19}).
+
+\subsection{Como F2 foi produzido}\label{tr1:sec:producao-f2}
+
+O texto de F2 é o modelo \arq{scripts/relatorio\_template.md} preenchido por \texttt{matriz.py}, que lê o modelo
+quando recebe um caminho de saída; a errata foi acrescentada depois, à mão (\claimref{TR1-C20}). Regenerar F2 com o
+script apagaria a errata sem aviso. Por isso a fonte canônica passa a ser este relatório, e F2 fica preservado como
+original, com o SHA-256 conferido por teste.

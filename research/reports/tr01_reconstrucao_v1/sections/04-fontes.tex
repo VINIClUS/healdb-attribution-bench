@@ -1,0 +1,79 @@
+\section{Fontes de evidência}\label{tr1:sec:fontes}
+
+\subsection{Artefatos do depósito, do git e de \texttt{doc/}}\label{tr1:sec:artefatos}
+
+F2 §2 (``camada 1'') lista os artefatos de três origens: o depósito no REDU, os blobs do git do HealDB e os arquivos
+locais de \arq{doc/}. Os nove arquivos do REDU foram baixados e conferidos pelo pacote; a
+Tabela~\ref{tab:tr01-redu} é gerada do manifesto de fontes e repete, para cada um, o md5 publicado pela API e o
+recalculado (\claimref{TR1-C01}, \claimref{TR1-C05}). Os nomes \texttt{.tab} são os da ingestão do Dataverse;
+o arquivo baixado é o \texttt{.xlsx} original, e a coluna de bytes é a dele.
+
+\input{tr01-redu}
+
+Os demais artefatos de F2 §2 não foram reconferidos pelo pacote e ficam como relato de F2
+(Tabela~\ref{tab:tr01-artefatos-relato}). As regras deste repositório proíbem abrir arquivos compactados do
+histórico do HealDB; o pacote compara os \texttt{.sql} já extraídos no workspace, e o hash normalizado de cada um
+está em \arq{docs/estudo\_a/dumps\_v1\_0605.json} (\claimref{TR1-C02}). Segundo F2, os arquivos da V2
+\texttt{DDLsHealDBOpenSource\_Structure\_20260828.zip}, \texttt{HealDB\_Metadata\_Open\_Source-1.xlsx} e
+\texttt{Model\_healdb\_open\_source-1.png} são idênticos a \texttt{DDLsHealDBOpenSource\_20260828.zip},
+\texttt{HealDB\_Metadata\_Open\_Source.xlsx} e \texttt{Model\_healdb\_open\_source.png} de \texttt{doc/} (commit
+\texttt{2d1dc7f}).
+
+\begin{table}[htbp]\centering\footnotesize
+\caption{Artefatos de F2 §2 fora do REDU, transcritos de F2 (não reconferidos pelo pacote).}
+\label{tab:tr01-artefatos-relato}
+\begin{tabular}{@{}p{6.0cm}p{1.8cm}p{1.9cm}p{5.0cm}@{}}
+\toprule
+\textbf{Artefato} & \textbf{Bytes} & \textbf{md5} & \textbf{Origem}\\
+\midrule
+\texttt{DumpHealDBComplete20250605.rar} & 92.463.977 & \texttt{83097323\ldots} & git \texttt{405a10c}; 44 tabelas,
+  dados e DDL; removido em \texttt{4895898}\\
+\texttt{DumpHealDBOpenSource20250605.rar} & 53.225.356 & \texttt{24e5b89c\ldots} & git \texttt{405a10c}; 33 tabelas\\
+\texttt{DumpHealDBOpenSourceDDLs20250605.rar} & 28.156 & \texttt{ef8b431c\ldots} & git \texttt{405a10c}; 33 DDLs\\
+\texttt{DDLsHealDBComplete\_20260828.zip} & 42.528 & \texttt{0dcb793c\ldots} & só em \texttt{doc/}; 44 DDLs,
+  \emph{sem dados}\\
+\texttt{HealDB\_Metadata\_Complete.xlsx} & 35.070 & \texttt{ad8437f6\ldots} & só em \texttt{doc/}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+F2 acrescenta três notas sobre os arquivos da V1 que não são dumps:
+\begin{itemize}
+  \item \textbf{xlsx de metadados da V1.} Não há blob idêntico no git. Segundo F2, o conteúdo é o
+    \texttt{doc/HealDB\_Metadata.xlsx} de \texttt{405a10c} \emph{menos} as 37 linhas das tabelas
+    \texttt{db\_*}/\texttt{hd\_priv\_*} e a aba de rascunho \texttt{Planilha1}, \emph{mais} a documentação de
+    \texttt{hd\_wrk\_clinical\_trials} (6 colunas e a linha no Overview); as outras 171 linhas do dicionário são
+    idênticas. A comparação foi feita por \texttt{xlsx\_diff.py}, que não grava saída; a afirmação fica
+    \estado{nao\_determinado} neste relatório (\claimref{TR1-C24}).
+  \item \textbf{PNG do modelo da V1.} Tem 1722×1710 pixels. Nos seis commits que este repositório pode inspecionar,
+    nenhum PNG de modelo tem essas dimensões (\texttt{405a10c}: 1722×1694; \texttt{4895898}: 1820×1760); F2
+    afirma o mesmo para todas as versões do git, o que fica como relato (\claimref{TR1-C21}).
+  \item \textbf{Não existe dump Complete de 2026 com dados.} Para as 11 tabelas exclusivas, 2026 só tem DDL
+    (\claimref{TR1-C23}).
+\end{itemize}
+
+\subsection{Bases de verificação}\label{tr1:sec:bases}
+
+As afirmações deste relatório se apoiam em quatro bases, que dão o eixo \emph{verificação}:
+\begin{description}
+  \item[pacote] Este repositório (\texttt{healdb-attribution-bench}) e suas saídas versionadas: o manifesto de
+    fontes (\arq{repro/sources\_manifest.json}), o replay do código histórico (\arq{repro/replay\_manifest.json}),
+    o relatório e os JSON do Estudo A (\arq{docs/estudo\_a/})~\citep{estudo_a}, o ledger de afirmações
+    (\arq{repro/claims\_study\_a.yaml}) e as rederivações deste relatório
+    (\arq{research/generated/rederived-values.json}).
+  \item[workspace] Saídas dos scripts do levantamento original em \arq{\$HAB\_WORKSPACE/out}, lidas sem
+    modificação. Cada arquivo usado tem o SHA-256 fixado em \arq{research/evidence/workspace\_values.yaml}; o
+    extrator recusa um arquivo com outro hash e grava os valores em
+    \arq{research/generated/evidence-values.json}. O pacote não reexecutou esses scripts.
+  \item[git\_doc] Objetos git dos seis commits autorizados do HealDB (\texttt{0e43ed9}, \texttt{405a10c},
+    \texttt{c5b0db1}, \texttt{4895898}, \texttt{2d1dc7f}, \texttt{8ea0479}) e arquivos de \arq{doc/}.
+  \item[relato] Só o texto de F2.
+\end{description}
+
+\subsection{Restrições de acesso}\label{tr1:sec:restricoes}
+
+Três regras do repositório limitam o que pode ser reverificado: (i)~do histórico do HealDB, só os seis commits
+acima são inspecionados, e nenhum arquivo compactado do histórico é aberto; (ii)~arquivos do workspace com
+\texttt{prehist} no nome nunca são lidos, nem listados; (iii)~nenhuma chamada externa é feita (nem ao REDU, nem
+à AWS). Por isso, fatos de F2 que dependem de outros commits ficam como relato --- por exemplo, a afirmação da
+errata de que os DDLs de 20260106 (git \texttt{429b05a}) ainda têm a \texttt{extend}.

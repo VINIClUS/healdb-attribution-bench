@@ -1,0 +1,33 @@
+% Gerado por `python -m habench.research generate`. Não editar: a fonte está em research/.
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{7.6cm}}
+\caption{Matriz de rastreabilidade da migração (TR-01): cada seção do original, onde está no relatório e o que mudou.}\label{tab:tr01-rastreabilidade}\\
+\toprule
+\textbf{Seção do original} & \textbf{Seção nova} & \textbf{Mudança semântica} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\emph{(continuação)}}\\
+\toprule
+\textbf{Seção do original} & \textbf{Seção nova} & \textbf{Mudança semântica} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Título e cabeçalho & \ref{tr1:sec:intro}, \ref{tr1:sec:producao-f2} & Título reformulado. O cabeçalho diz que só as matrizes das seções 4 e 5 são geradas por \texttt{matriz.py}; o texto inteiro sai de \texttt{relatorio\_\allowbreak{}template.md}, e a errata foi acrescentada à mão (TR1-C20). \\
+§1 Resposta curta & \ref{tr1:sec:resposta} & Cada ponto vira afirmação com estado. ``Byte a byte idênticos'' passa a ``iguais sem a linha de carimbo'' (TR1-C02); a errata entra ao lado do texto original (TR1-C16); ``por decisão'' passa a inferido, compatível (TR1-C04). \\
+§2 Fontes e artefatos & \ref{tr1:sec:artefatos}, \ref{tr1:sec:bases}, \ref{tr1:sec:restricoes} & Os 9 arquivos do REDU passam a tabela gerada do manifesto, com o md5 conferido. Os artefatos do git e de \texttt{doc/\allowbreak{}} ficam como relato. A nota do xlsx da V1 passa a não determinada (TR1-C24); a do PNG fica restrita aos seis commits autorizados (TR1-C21). \\
+§3 Legenda & \ref{tr1:sec:legenda} & Legenda mantida. A frase ``a própria V2 mostra que as respostas do ACM mudam entre execuções'' é reformulada: a V2 não isola variabilidade sob condições fixas (texto e modelo também mudaram). \\
+§4 Matriz da versão aberta & \ref{tr1:sec:matrizes} & Tabela gerada de \texttt{out/\allowbreak{}matriz.csv}, sem mudança de conteúdo. A ressalva da errata sobre os DDLs de 20260106 fica em nota, como relato (commit fora da lista autorizada). \\
+§5 Matriz do Complete & \ref{tr1:sec:matrizes}, \ref{tr1:sec:perguntas-abertas} & Tabela gerada de \texttt{out/\allowbreak{}matriz.csv}, sem mudança. O conteúdo de 2026 das 11 tabelas vira pergunta aberta (TR1-C23). \\
+§6 O que mudou & \ref{tr1:sec:modelo}, \ref{tr1:sec:reproduzidas} & Dividida entre o modelo de dados (esquema) e as evidências reproduzidas (números). Os 36 números sem saída registrada são recomputados pelo pacote, e todos conferem. \\
+§6 Esquema mudou, dados idênticos & \ref{tr1:sec:esquema} & Sem mudança; a igualdade das linhas \texttt{INSERT} é conferida pela verificação cruzada do pacote. \\
+§6 Esquema e dados mudaram & \ref{tr1:sec:esquema}, \ref{tr1:sec:codificacao}, \ref{tr1:sec:md}, \ref{tr1:sec:api}, \ref{tr1:sec:ext-id} & Números recomputados (TR1-C08 a TR1-C10, TR1-C13). O exemplo 0,9013 → 0,9214 é identificado como score de traço; o diff da md pela chave natural é acrescentado. \\
+§6 Só os dados mudaram & \ref{tr1:sec:ext-id}, \ref{tr1:sec:esquema} & Tabela por tipo gerada da rederivação; as somas 12.613 e 3.147 passam a ser explicadas pela tabela (TR1-C12). \\
+§6 Tabelas de NLP & \ref{tr1:sec:nlp}, \ref{tr1:sec:nlp-recuperacao} & Recuperação de \texttt{entity} e \texttt{trait} recomputada; os 35,6\% de \texttt{extend} levam a ressalva da errata (só o top-1; 86,0\% no top-5). \\
+§6 Só no Complete & \ref{tr1:sec:esquema} & Sem mudança. \\
+§7 Defeitos & \ref{tr1:sec:defeitos} & Lista preservada (TR1-C17). O item 3 é ligado a \texttt{out/\allowbreak{}metadados\_\allowbreak{}vs\_\allowbreak{}ddl.json}; no item 4, o pacote confere o JSON; o item 7 recebe a correção da errata (TR1-C16). \\
+§7 Errata & \ref{tr1:sec:resposta}, \ref{tr1:sec:defeitos}, \ref{tr1:sec:matrizes}, \ref{tr1:sec:nlp-recuperacao} & Incorporada nos três pontos que corrige, com o texto original ao lado. O que depende de commits fora da lista autorizada fica como relato. \\
+§8 Método e verificação & \ref{tr1:sec:metodo-f2}, \ref{tr1:sec:metodo-pacote}, \ref{tr1:sec:insert}, \ref{tr1:sec:ambiente}, \ref{tr1:sec:ameacas} & Método mantido; a falta de uma camada 2 é registrada. A verificação cruzada das linhas \texttt{INSERT}, sem script no workspace, é refeita pelo pacote (TR1-C07). As limitações de F2 entram nas ameaças à validade. \\
+§9 Como reproduzir & \ref{tr1:sec:artefatos-repro}, \ref{tr1:sec:inconsistencias}, \ref{tr1:sec:lacunas-workspace} & Substituída pelos comandos do pacote. A lista de scripts incompleta e o ``cerca de 5 min'' (154 s no log) ficam registrados; o workspace continua citado como origem. \\
+\end{longtable}
+}

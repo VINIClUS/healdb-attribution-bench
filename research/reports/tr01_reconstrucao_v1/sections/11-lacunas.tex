@@ -1,0 +1,65 @@
+\section{Ambiguidades e lacunas}\label{tr1:sec:lacunas}
+
+\input{tr01-afirmacoes-lacunas}
+
+\subsection{Inconsistências de redação em F2}\label{tr1:sec:inconsistencias}
+
+As inconsistências abaixo são registradas, e não corrigidas em silêncio: o texto original fica em
+\arq{research/sources/}, e este relatório adota a leitura indicada.
+\begin{enumerate}
+  \item \textbf{``Byte a byte idênticos'' (§1).} Nenhum \texttt{.sql} é igual em bruto; os 33 são iguais sem a linha
+    de carimbo (§\ref{tr1:sec:resposta}, \claimref{TR1-C02}). O protocolo v0.2 já registra a ressalva na referência
+    a F2.
+  \item \textbf{``3 tabelas da V1 não têm código nenhum'' (§1 e §7, item 7).} Refutada pela errata para
+    \texttt{entity} e \texttt{trait}, mas o texto de §1 e de §7 não foi alterado (\claimref{TR1-C16}).
+  \item \textbf{``A própria V2 mostra que as respostas do ACM mudam entre execuções'' (§3).} Sugere variabilidade sob
+    condições fixas, que a V2 não isola (§\ref{tr1:sec:legenda}).
+  \item \textbf{``Leva cerca de 5 min'' (§9).} As 77 cargas do log somam 154 s; o log não registra o tempo total do
+    script, com a subida do contêiner (\claimref{TR1-C19}). Os dois números medem coisas diferentes, e nenhum
+    contradiz o outro.
+  \item \textbf{Lista de scripts incompleta (§9).} A lista ordenada tem oito scripts. Faltam \arq{mysql\_up.sh},
+    citado só no parágrafo seguinte, e o modelo \arq{relatorio\_template.md}, que \texttt{matriz.py} lê para gerar o
+    texto de F2. A verificação cruzada das linhas \texttt{INSERT} de §8 não tem script (§\ref{tr1:sec:insert}).
+  \item \textbf{Camadas.} §8 numera as camadas 1, 3, 4 e 5 e não descreve uma camada 2 (§\ref{tr1:sec:metodo-f2}).
+  \item \textbf{Exemplo de score (§6).} ``0,9013 → 0,9214'' não diz de que score se trata; é um score de traço
+    (§\ref{tr1:sec:api}).
+  \item \textbf{Geração do texto.} O cabeçalho diz que as matrizes das seções 4 e 5 são geradas por \texttt{matriz.py};
+    o texto inteiro sai do modelo, e a errata foi acrescentada à mão (§\ref{tr1:sec:producao-f2}).
+\end{enumerate}
+
+\subsection{Lacunas de rastreabilidade do workspace}\label{tr1:sec:lacunas-workspace}
+
+O inventário do workspace (Apêndice~\ref{tr1:sec:inventario}) registra, para cada saída, os arquivos de
+\arq{scripts/} que citam o nome dela. Dez saídas não são citadas por nenhum:
+\arq{extend\_run1\_as\_described.patch}, \arq{load.log}, \arq{metadados\_vs\_ddl.json},
+\arq{replay\_405a10c.sh.out}, \arq{replay\_405a10c\_extend\_run1.csv}, \arq{replay\_compare.log},
+\arq{replay\_compare\_extend\_run1.log}, \arq{replay\_extend\_run1.log}, \arq{replay\_up.log} e
+\arq{v2\_backspace\_check.log}. Duas sustentam afirmações deste relatório: \arq{load.log} (\claimref{TR1-C19}) e
+\arq{metadados\_vs\_ddl.json} (\claimref{TR1-C17}). Os arquivos existem e têm hash fixado, mas o comando que os
+produziu não está registrado. Uma auditoria anterior contou quatro saídas sem produtor; a diferença vem do critério:
+aqui, uma saída conta como nomeada só se o nome exato do arquivo aparece em algum arquivo de \arq{scripts/}.
+
+\subsection{Limitações de acesso}\label{tr1:sec:limitacoes-acesso}
+
+Três afirmações de F2 não puderam ser reverificadas por regra deste repositório, e não por falta de dados: a
+composição do xlsx de metadados da V1 (\claimref{TR1-C24}; as planilhas não foram reabertas), a ausência do PNG da V1
+em todas as versões do git (\claimref{TR1-C21}; só seis commits podem ser inspecionados) e o estado dos DDLs de
+20260106 (commit \texttt{429b05a}, fora da lista). São limitações deste relatório, não perguntas de pesquisa: a
+evidência existe e resolve cada uma.
+
+\subsection{Perguntas abertas}\label{tr1:sec:perguntas-abertas}
+
+\begin{perguntaaberta}{conteúdo de 2026 das tabelas exclusivas do Complete}
+\emph{O que falta:} os dados de 2026 das 11 tabelas \texttt{db\_*} e \texttt{hd\_priv\_*} (\claimref{TR1-C23}).
+\emph{Por que não se infere:} só existe o DDL Complete de 2026, que descreve o esquema; o código de \texttt{src/} que
+gera essas tabelas lê fontes externas (DrugBank e tradução automática), cujo conteúdo muda entre execuções, e o
+pacote não faz chamadas externas. \emph{O que resolveria:} um dump Complete de 2026 com dados, ou as entradas
+arquivadas (a versão do DrugBank usada) e uma reexecução registrada.
+\end{perguntaaberta}
+
+\begin{perguntaaberta}{razão da exclusão das tabelas \texttt{db\_*}}
+\emph{O que falta:} um registro de por que as tabelas com dados do DrugBank ficaram fora da versão aberta
+(\claimref{TR1-C04}). \emph{Por que não se infere:} a planilha da V2 classifica só \texttt{hd\_priv\_}; a origem dos
+dados sugere uma razão, mas sugestão não é registro. \emph{O que resolveria:} uma declaração dos autores ou dos
+metadados do depósito sobre a exclusão, ou os termos de redistribuição do DrugBank citados por eles.
+\end{perguntaaberta}

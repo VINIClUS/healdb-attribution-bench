@@ -1,0 +1,26 @@
+% Gerado por `python -m habench.research generate`. Não editar: a fonte está em research/.
+{\scriptsize
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.55cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{1.6cm}}
+\caption{Execuções do Alloy e do TLC (research/generated/formal-results.json). \checkmark: igual ao esperado em research/formal/properties.yaml.}\label{tab:tr01-execucoes}\\
+\toprule
+\textbf{ID} & \textbf{Papel} & \textbf{Comando ou configuração} & \textbf{Escopo ou constantes} & \textbf{Resultado bruto} & \textbf{Estados} \\
+\midrule
+\endfirsthead
+\multicolumn{6}{l}{\emph{(continuação)}}\\
+\toprule
+\textbf{ID} & \textbf{Papel} & \textbf{Comando ou configuração} & \textbf{Escopo ou constantes} & \textbf{Resultado bruto} & \textbf{Estados} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\hyperref[prop:TLA-DER-01]{\texttt{TLA-DER-01}} & verificação & \texttt{DerivedTables\_\allowbreak{}MANUAL\_\allowbreak{}NONE\_\allowbreak{}PublishedFresh} & Cleanup=NONE, MaxLinks=3, MaxVersion=1, Orchestration=MANUAL & \texttt{invariant\_\allowbreak{}violated} \checkmark & 8 distintos; traço de 3 \\
+\hyperref[prop:TLA-DER-01]{\texttt{TLA-DER-01}} & verificação & \texttt{DerivedTables\_\allowbreak{}MANUAL\_\allowbreak{}TRUNCATE\_\allowbreak{}PublishedFresh} & Cleanup=TRUNCATE, MaxLinks=3, MaxVersion=1, Orchestration=MANUAL & \texttt{invariant\_\allowbreak{}violated} \checkmark & 8 distintos; traço de 3 \\
+\hyperref[prop:TLA-DER-01]{\texttt{TLA-DER-01}} & verificação & \texttt{DerivedTables\_\allowbreak{}PIPELINE\_\allowbreak{}NONE\_\allowbreak{}PublishedFresh} & Cleanup=NONE, MaxLinks=3, MaxVersion=1, Orchestration=PIPELINE & \texttt{invariant\_\allowbreak{}violated} \checkmark & 85 distintos; traço de 9 \\
+\hyperref[prop:TLA-DER-01]{\texttt{TLA-DER-01}} & verificação & \texttt{DerivedTables\_\allowbreak{}PIPELINE\_\allowbreak{}TRUNCATE\_\allowbreak{}PublishedFresh} & Cleanup=TRUNCATE, MaxLinks=3, MaxVersion=1, Orchestration=PIPELINE & \texttt{no\_\allowbreak{}error} \checkmark & 230 distintos \\
+\hyperref[prop:TLA-DER-01]{\texttt{TLA-DER-01}} & testemunha & \texttt{DerivedTables\_\allowbreak{}PIPELINE\_\allowbreak{}TRUNCATE\_\allowbreak{}NoPublicationAfterRelink} & Cleanup=TRUNCATE, MaxLinks=3, MaxVersion=1, Orchestration=PIPELINE & \texttt{invariant\_\allowbreak{}violated} \checkmark & 83 distintos; traço de 9 \\
+\hyperref[prop:TLA-DER-01]{\texttt{TLA-DER-01}} & testemunha & \texttt{DerivedTables\_\allowbreak{}MANUAL\_\allowbreak{}NONE\_\allowbreak{}NoStaleAfterProcess} & Cleanup=NONE, MaxLinks=3, MaxVersion=1, Orchestration=MANUAL & \texttt{invariant\_\allowbreak{}violated} \checkmark & 74 distintos; traço de 6 \\
+\hyperref[prop:TLA-DER-03]{\texttt{TLA-DER-03}} & verificação & \texttt{DerivedTables\_\allowbreak{}MANUAL\_\allowbreak{}ANY\_\allowbreak{}ObservedExplained} & Cleanup=ANY, MaxLinks=3, MaxVersion=1, Orchestration=MANUAL & \texttt{no\_\allowbreak{}error} \checkmark & 2.424 distintos \\
+\hyperref[prop:TLA-DER-03]{\texttt{TLA-DER-03}} & verificação & \texttt{DerivedTables\_\allowbreak{}MANUAL\_\allowbreak{}ANY\_\allowbreak{}ObservedImpliesSingleLink} & Cleanup=ANY, MaxLinks=3, MaxVersion=1, Orchestration=MANUAL & \texttt{invariant\_\allowbreak{}violated} \checkmark & 59 distintos; traço de 5 \\
+\hyperref[prop:TLA-DER-03]{\texttt{TLA-DER-03}} & verificação & \texttt{DerivedTables\_\allowbreak{}MANUAL\_\allowbreak{}ANY\_\allowbreak{}ObservedImpliesTruncate} & Cleanup=ANY, MaxLinks=3, MaxVersion=1, Orchestration=MANUAL & \texttt{invariant\_\allowbreak{}violated} \checkmark & 20 distintos; traço de 4 \\
+\end{longtable}
+}

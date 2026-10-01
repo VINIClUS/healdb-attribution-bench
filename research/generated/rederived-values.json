@@ -4,6 +4,7 @@
    "v1": 19105.0,
    "v2": 9824.3
   },
+  "ds_text_submitted_objeto_json_v2": 0,
   "exemplo_0_9013_para_0_9214": {
    "definicao": "traços (texto da entidade, nome) do mesmo medicamento com score 0,9013 na V1 e 0,9214 na V2, arredondados a 4 casas",
    "ocorrencias": 824,

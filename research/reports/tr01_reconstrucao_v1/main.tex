@@ -1,0 +1,58 @@
+\documentclass[11pt,a4paper]{article}
+\input{preamble}
+
+\title{TR-01 --- Reconstrução do estado de execução da V1 do HealDB\\[4pt]
+  \large Relatório técnico (\emph{Technical Report})}
+\author{Projeto HealDB --- reconstrução histórica}
+\date{1 de outubro de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+A V1 do HealDB é a versão 1.0 do depósito \texttt{doi:10.25824/redu/24I1FH}~\citep{healdb_redu}. Este relatório
+converte em fonte canônica versionada o levantamento \texttt{RECONSTRUCAO\_V1\_MATRIZ.md}~\citep{f2_original} (F2):
+o que a V1 é, o que ela preserva dos dumps de 2025-06-05 do git, o que a V2 preserva dela, que código gera cada
+tabela e que defeitos a comparação revela. Cada afirmação recebe um estado do protocolo v0.2
+(\estado{armazenado}, \estado{rederivado\_verificado}, \estado{inferido\_compativel}, \estado{refutado},
+\estado{nao\_determinado}) e a indicação de quem a verificou. O pacote deste repositório recomputa os números de
+F2 que não tinham saída registrada; todos conferem. Também registra as correções de redação de F2, sem mudança
+silenciosa: a igualdade dos dumps vale a menos da linha de carimbo, e a errata sobre os geradores históricos é
+incorporada com o texto original ao lado. As propriedades formais citadas (TLA+) tratam da coerência entre as
+tabelas derivadas publicadas e as respostas armazenadas; nenhum resultado de \emph{model checking} é apresentado
+como prova.
+\end{abstract}
+
+\tableofcontents
+
+\input{sections/01-introducao}
+\input{sections/02-motivacao}
+\input{sections/03-perguntas}
+\input{sections/04-fontes}
+\input{sections/05-metodologia}
+\input{sections/06-estado}
+\input{sections/07-modelo-dados}
+\input{sections/08-confirmadas}
+\input{sections/09-reproduzidas}
+\input{sections/10-inferidas}
+\input{sections/11-lacunas}
+\input{sections/12-ameacas}
+\input{sections/13-protocolo}
+\input{sections/14-dissertacao}
+\input{sections/15-artefatos}
+
+\appendix
+\input{sections/A-formal}
+\input{sections/B-rastreabilidade}
+\input{sections/C-matriz-evidencias}
+\input{sections/D-inventario}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\section*{Colofão}
+Preparado com assistência de um modelo de linguagem (Claude Opus 5.5) a partir das fontes listadas, com revisão
+humana prevista antes de qualquer uso na dissertação. Os números vêm de arquivos versionados e de saídas com hash
+fixado; as tabelas marcadas como geradas não são editadas à mão.
+\end{document}

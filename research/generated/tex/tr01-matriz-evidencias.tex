@@ -1,0 +1,41 @@
+% Gerado por `python -m habench.research generate`. Não editar: a fonte está em research/.
+{\scriptsize
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{4.8cm}}
+\caption{Matriz de evidências do TR-01: estado, base e limites de cada afirmação.}\label{tab:tr01-matriz}\\
+\toprule
+\textbf{ID} & \textbf{Estado} & \textbf{Evidências} & \textbf{Limites} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\emph{(continuação)}}\\
+\toprule
+\textbf{ID} & \textbf{Estado} & \textbf{Evidências} & \textbf{Limites} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\hyperref[claim:TR1-C01]{\texttt{TR1-C01}} & armazenado\par ledger: P6 & repro/sources\_manifest.json: redu.files (9 de 9 md5 recalculados e iguais); out/redu\_versions.json (workspace) & As datas e a pertinência às versões vêm da saída registrada da API do REDU; nenhuma chamada nova foi feita. \\
+\hyperref[claim:TR1-C02]{\texttt{TR1-C02}} & rederivado e verificado\par método: python limpo\par ledger: F2-1-bytes & docs/estudo\_a/dumps\_v1\_0605.json (33 iguais sem a linha de carimbo, 0 iguais em bruto); tests/test\_historical\_dumps\_identity.py::test\_v1\_equals\_0605\_except\_stamp & Compara os \texttt{.sql} extraídos, não os arquivos compactados. F2 §1 escreve ``byte a byte idênticos'' e, na mesma frase, ``diferem só na linha \texttt{-- Dump completed on}``: a segunda parte é a correta. \\
+\hyperref[claim:TR1-C03]{\texttt{TR1-C03}} & armazenado & out/matriz.csv, out/inventario\_sql.csv (workspace) & O conteúdo de 2026 dessas 11 tabelas é desconhecido: só há DDL. \\
+\hyperref[claim:TR1-C04]{\texttt{TR1-C04}} & inferido, compatível & HealDB\_Metadata\_Open\_Source-1.xlsx (REDU V2), citado por F2 & A planilha não foi reaberta por este pacote. A classificação cobre \texttt{hd\_\allowbreak{}priv\_\allowbreak{}}; para \texttt{db\_\allowbreak{}*} (dados do DrugBank) os artefatos lidos não registram a razão. \\
+\hyperref[claim:TR1-C05]{\texttt{TR1-C05}} & armazenado\par ledger: P6 & repro/sources\_manifest.json: redu.files & — \\
+\hyperref[claim:TR1-C06]{\texttt{TR1-C06}} & armazenado & out/matriz.csv, out/dados.csv (workspace); research/generated/rederived-values.json: insert\_crosscheck (pacote) & — \\
+\hyperref[claim:TR1-C07]{\texttt{TR1-C07}} & rederivado e verificado\par método: python limpo & research/generated/rederived-values.json: insert\_crosscheck; out/dados.csv (workspace) & — \\
+\hyperref[claim:TR1-C08]{\texttt{TR1-C08}} & rederivado e verificado\par método: python limpo & research/generated/rederived-values.json: api\_response & O exemplo de F2 (0,9013 → 0,9214) é um score de traço; ocorre em 824 traços do mesmo medicamento. \\
+\hyperref[claim:TR1-C09]{\texttt{TR1-C09}} & rederivado e verificado\par método: python limpo\par ledger: F2-6-code-system & docs/estudo\_a/texto\_v1.json: v1\_md\_code\_system; research/generated/rederived-values.json: md\_v2\_codigos & — \\
+\hyperref[claim:TR1-C10]{\texttt{TR1-C10}} & rederivado e verificado\par método: python limpo & research/generated/rederived-values.json: md\_sobreposicao; out/dados.csv: hd\_medication\_disease kept 1.592 (workspace) & — \\
+\hyperref[claim:TR1-C11]{\texttt{TR1-C11}} & rederivado e verificado\par método: python limpo & research/generated/rederived-values.json: nlp\_recuperacao; out/extend\_v2\_particao.csv (workspace; os 35,6\%) & Os 35,6\% contam só o top-1 de cada entidade (errata de F2; TR-02, TR2-C19). \\
+\hyperref[claim:TR1-C12]{\texttt{TR1-C12}} & rederivado e verificado\par método: python limpo & research/generated/rederived-values.json: ext\_id; out/dados.csv (workspace) & — \\
+\hyperref[claim:TR1-C13]{\texttt{TR1-C13}} & rederivado e verificado\par método: python limpo & research/generated/rederived-values.json: ext\_id.wikidata & — \\
+\hyperref[claim:TR1-C14]{\texttt{TR1-C14}} & armazenado & out/codigo\_2026.csv, out/matriz.csv (workspace) & Varredura estática por expressões regulares; SQL montado dinamicamente pode escapar. \\
+\hyperref[claim:TR1-C15]{\texttt{TR1-C15}} & rederivado e verificado\par método: replay historico\par ledger: P1c\par formal: \propref{TLA-DER-01}, \propref{TLA-DER-03} & repro/replay\_manifest.json: compare & — \\
+\hyperref[claim:TR1-C16]{\texttt{TR1-C16}} & refutado & git 405a10c:src/nlp\_extraction/process\_disease\_data\_json.py, link\_medications\_with\_diseases.py; errata de F2 (2026-09-29) & Vale para \texttt{entity} e \texttt{trait}; para \texttt{extend} a afirmação se mantém (TR2-C04). \\
+\hyperref[claim:TR1-C17]{\texttt{TR1-C17}} & armazenado & out/esquema.json, out/codigo\_2026.csv, out/codigo\_insert\_vs\_ddl.json, out/metadados\_vs\_ddl.json (workspace); research/generated/rederived-values.json: api\_response.ds\_text\_submitted\_objeto\_json\_v2 = 0 (pacote) & Os defeitos de metadados vêm dos xlsx, comparados por \texttt{xlsx\_\allowbreak{}diff.py}; o pacote não reabriu as planilhas. Do item 4, o pacote confere só que nenhum \texttt{ds\_\allowbreak{}text\_\allowbreak{}submitted} da V2 é um objeto JSON. \\
+\hyperref[claim:TR1-C18]{\texttt{TR1-C18}} & armazenado & research/generated/rederived-values.json: cabecalhos\_dump (33 de 33 arquivos em cada versão) & — \\
+\hyperref[claim:TR1-C19]{\texttt{TR1-C19}} & armazenado & out/load.log (workspace) & O log não registra o tempo total do script (subida do contêiner e outras etapas). \\
+\hyperref[claim:TR1-C20]{\texttt{TR1-C20}} & armazenado & scripts/matriz.py, scripts/relatorio\_template.md (workspace; hashes no inventário) & Por isso a fonte canônica passa a ser este relatório; F2 fica preservado como original. \\
+\hyperref[claim:TR1-C21]{\texttt{TR1-C21}} & armazenado & git: dimensões dos PNG de modelo em 0e43ed9, 405a10c, c5b0db1, 4895898, 2d1dc7f e 8ea0479 (nenhum com 1722×1710) & O pacote só inspeciona os seis commits autorizados; a afirmação de F2 sobre todas as versões do git fica como relato. As dimensões do PNG do REDU vêm de F2. \\
+\hyperref[claim:TR1-C22]{\texttt{TR1-C22}} & inferido, compatível & TR1-C08 (as respostas do ACM da V2 diferem de todas as da V1); docs/estudo\_a/relatorio\_estudo\_a.md §5 (traduções diferentes para o mesmo português) & Mostrado para o ACM e a tradução; as demais fontes externas não foram reconsultadas (nenhuma chamada externa). As etapas determinísticas sobre dados armazenados reproduzem (TR2-C06). \\
+\hyperref[claim:TR1-C23]{\texttt{TR1-C23}} & não determinado & — & Só existe o DDL Complete de 2026; nenhum dump Complete de 2026 com dados foi publicado ou guardado. \\
+\hyperref[claim:TR1-C24]{\texttt{TR1-C24}} & não determinado & — & Relatado por F2 a partir de \texttt{xlsx\_\allowbreak{}diff.py}, que não grava saída em \texttt{out/\allowbreak{}}; o pacote não reabriu as planilhas. \\
+\end{longtable}
+}

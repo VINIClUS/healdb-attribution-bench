@@ -1,0 +1,40 @@
+# Números da prosa de F2 sem saída registrada no workspace, e onde o pacote os recomputa
+# (research/generated/rederived-values.json). Fonte manual canônica: o valor `f2` é copiado do original e
+# conferido pelo teste de rastreabilidade numérica; `caminho` aponta o valor recomputado.
+alvos:
+- {grandeza: "pares da md V1 na V2, código bruto", secao: "§6", f2: 1592, caminho: md_sobreposicao/niveis/codigo_bruto/na_v2}
+- {grandeza: "pares da md V1, código bruto", secao: "§6", f2: 43194, caminho: md_sobreposicao/niveis/codigo_bruto/pares_v1}
+- {grandeza: "pares da md V1 na V2, normalizados para 4 caracteres", secao: "§6", f2: 7298, caminho: md_sobreposicao/niveis/normalizado_4/na_v2}
+- {grandeza: "pares da md V1, normalizados para 4 caracteres", secao: "§6", f2: 36524, caminho: md_sobreposicao/niveis/normalizado_4/pares_v1}
+- {grandeza: "pares da md V1 na V2, por categoria", secao: "§6", f2: 12496, caminho: md_sobreposicao/niveis/categoria_3/na_v2}
+- {grandeza: "pares da md V1, por categoria", secao: "§6", f2: 25784, caminho: md_sobreposicao/niveis/categoria_3/pares_v1}
+- {grandeza: "medicamentos com associação na V1", secao: "§6", f2: 5808, caminho: md_sobreposicao/medicamentos/v1}
+- {grandeza: "medicamentos com associação na V2", secao: "§6", f2: 6070, caminho: md_sobreposicao/medicamentos/v2}
+- {grandeza: "medicamentos com associação em ambas", secao: "§6", f2: 5322, caminho: md_sobreposicao/medicamentos/ambas}
+- {grandeza: "códigos da md V2 com ponto", secao: "§6", f2: 0, caminho: md_v2_codigos/com_ponto}
+- {grandeza: "códigos da md V2 na hierarquia CID-10", secao: "§6", f2: 27861, caminho: md_v2_codigos/na_hierarquia}
+- {grandeza: "pares da md V2 em cutoff_audit.cd_icd10_nodot", secao: "§6", f2: 27861, caminho: md_v2_codigos/em_cutoff_audit}
+- {grandeza: "pares de entity recuperados em entity_icd", secao: "§6", f2: 192155, caminho: nlp_recuperacao/entity/recuperados}
+- {grandeza: "triplas de trait recuperadas em entity_trait", secao: "§6", f2: 283712, caminho: nlp_recuperacao/trait/recuperadas}
+- {grandeza: "respostas V2 iguais às da V1 como JSON", secao: "§6", f2: 0, caminho: api_response/iguais_como_json}
+- {grandeza: "tamanho médio da resposta V1 (caracteres)", secao: "§6", f2: 19105, caminho: api_response/comprimento_medio_caracteres/v1, arredondar: true}
+- {grandeza: "tamanho médio da resposta V2 (caracteres)", secao: "§6", f2: 9824, caminho: api_response/comprimento_medio_caracteres/v2, arredondar: true}
+- {grandeza: "ext_id ATC mantidos com dt_updated alterado", secao: "§6", f2: 123, caminho: ext_id/ext_id/por_tipo/ATC/mantidos_dt_updated_alterado}
+- {grandeza: "ext_id CAS mantidos com dt_updated alterado", secao: "§6", f2: 190, caminho: ext_id/ext_id/por_tipo/CAS/mantidos_dt_updated_alterado}
+- {grandeza: "ext_id CHEBI na V1", secao: "§6", f2: 1229, caminho: ext_id/ext_id/por_tipo/CHEBI/v1}
+- {grandeza: "ext_id CHEBI na V2", secao: "§6", f2: 1178, caminho: ext_id/ext_id/por_tipo/CHEBI/v2}
+- {grandeza: "ext_id CHEBI mantidos", secao: "§6", f2: 1175, caminho: ext_id/ext_id/por_tipo/CHEBI/mantidos}
+- {grandeza: "ext_id DRUGBANK na V1", secao: "§6", f2: 1275, caminho: ext_id/ext_id/por_tipo/DRUGBANK/v1}
+- {grandeza: "ext_id DRUGBANK_ID na V2", secao: "§6", f2: 2031, caminho: ext_id/ext_id/por_tipo/DRUGBANK_ID/v2}
+- {grandeza: "ext_id DRUGBANK mantidos sob DRUGBANK_ID", secao: "§6", f2: 1242, caminho: ext_id/ext_id/por_tipo/DRUGBANK/mantidos_sob_drugbank_id}
+- {grandeza: "ext_id KEGG_COMP mantidos com dt_updated alterado", secao: "§6", f2: 421, caminho: ext_id/ext_id/por_tipo/KEGG_COMP/mantidos_dt_updated_alterado}
+- {grandeza: "ext_id PUBCHEM_CID na V1", secao: "§6", f2: 2535, caminho: ext_id/ext_id/por_tipo/PUBCHEM_CID/v1}
+- {grandeza: "ext_id PUBCHEM_CID na V2", secao: "§6", f2: 1105, caminho: ext_id/ext_id/por_tipo/PUBCHEM_CID/v2}
+- {grandeza: "ext_id PUBCHEM_CID mantidos", secao: "§6", f2: 1091, caminho: ext_id/ext_id/por_tipo/PUBCHEM_CID/mantidos}
+- {grandeza: "trocas de origem WIKIDATA → KEGG (PUBCHEM_CID)", secao: "§6", f2: 395, caminho: ext_id/ext_id/trocas_wikidata_para_kegg/PUBCHEM_CID}
+- {grandeza: "ext_id RXCUI mantidos", secao: "§6", f2: 1965, caminho: ext_id/ext_id/por_tipo/RXCUI/mantidos}
+- {grandeza: "ext_id SNOMEDCT mantidos", secao: "§6", f2: 2747, caminho: ext_id/ext_id/por_tipo/SNOMEDCT/mantidos}
+- {grandeza: "ext_id UNII_CODE mantidos com dt_updated alterado", secao: "§6", f2: 147, caminho: ext_id/ext_id/por_tipo/UNII_CODE/mantidos_dt_updated_alterado}
+- {grandeza: "wikidata: linhas alteradas de CHEBI", secao: "§6", f2: 1146, caminho: ext_id/wikidata/alteradas_por_tipo/CHEBI}
+- {grandeza: "wikidata: linhas alteradas de PUBCHEM_CID", secao: "§6", f2: 1881, caminho: ext_id/wikidata/alteradas_por_tipo/PUBCHEM_CID}
+- {grandeza: "wikidata: chaves mantidas", secao: "§6", f2: 9078, caminho: ext_id/wikidata/linhas/mesmas_chaves}

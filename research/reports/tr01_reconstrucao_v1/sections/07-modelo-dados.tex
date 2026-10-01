@@ -1,0 +1,70 @@
+\section{Modelo de dados relevante}\label{tr1:sec:modelo}
+
+\subsection{Versões e conjuntos de tabelas}
+
+O Complete 0605 tem 44 tabelas; o OpenSource 0605 e a V1 têm as mesmas 33 delas; o dump 20260828 da V2 tem 33: as
+30 que continuam da V1 e 3 novas. As matrizes da seção~\ref{tr1:sec:matrizes} listam as 36 tabelas da versão aberta
+(as 33 da V1 e as 3 novas) e as 11 exclusivas do Complete, 47 no total. Na V1, a cadeia de NLP é a seguinte (o
+TR-02 a reconstrói):
+\begin{itemize}
+  \item \texttt{hd\_int\_med\_disease\_api\_response}: uma resposta do ACM por medicamento (7.447);
+  \item \texttt{hd\_int\_med\_disease\_entity} e \texttt{hd\_int\_med\_disease\_trait}: os pares (medicamento,
+    código CID-10-CM) e seus traços, extraídos das respostas (274.010 e 469.957 linhas);
+  \item \texttt{hd\_medication\_disease} (md): as associações publicadas, selecionadas por regras sobre
+    \texttt{entity} e \texttt{trait} e cruzadas com a hierarquia CID-10 (43.194 linhas);
+  \item \texttt{hd\_medication\_disease\_extend}: 44.233 linhas, sem código commitado.
+\end{itemize}
+
+\subsection{Mudanças de esquema da V1 para a V2}\label{tr1:sec:esquema}
+
+Segundo a camada de esquema de F2 (§6), confirmada pelas colunas comuns que o pacote encontrou na verificação cruzada
+(Tabela~\ref{tab:tr01-insert}):
+\begin{description}
+  \item[\texttt{hd\_drug\_interaction}] sai a FK \texttt{FK\_INTERACTION\_DRUG → db\_drug\_interaction}; os dados não
+    mudam (775.212 linhas idênticas, também como linhas \texttt{INSERT}).
+  \item[\texttt{hd\_int\_med\_disease\_api\_response}] nova coluna \texttt{ds\_text\_submitted}, com o texto enviado
+    ao ACM.
+  \item[\texttt{hd\_medication\_disease}] saem \texttt{vl\_score} e \texttt{fl\_low\_confidence}; entram
+    \texttt{vl\_icd\_score} e \texttt{tp\_icd\_score ENUM('LOW','MEDIUM','HIGH')}; entra a UK
+    \texttt{(id\_medication, cd\_icd\_full)}; o índice \texttt{FK\_MEDICATION\_ACM} passa a
+    \texttt{FK\_MEDICATION\_ACM\_idx}; o \texttt{AUTO\_INCREMENT} vai de 43195 para 27862. A PK
+    \texttt{id\_med\_disease} é substituta e foi regenerada; por isso as comparações usam a chave natural
+    \texttt{(id\_medication, cd\_icd\_full)}.
+  \item[\texttt{hd\_wrk\_wikidata\_ext\_id}] nova coluna \texttt{fl\_preferred}.
+  \item[\texttt{hd\_type\_ext\_id}] o tipo \texttt{DRUGBANK} passa a \texttt{DRUGBANK\_ID}; as outras 9 linhas são
+    iguais.
+  \item[\texttt{db\_drug\_interaction} (só no Complete)] no DDL 2026, \texttt{FK\_DB\_DRUG\_INT1} vira
+    \texttt{FK\_DB\_DRUG\_INT\_1}, e \texttt{FK\_DB\_DRUG\_INT2} é corrigida (§\ref{tr1:sec:defeitos}).
+\end{description}
+
+\subsection{Sistema de codificação da md}\label{tr1:sec:codificacao}
+
+A mudança de maior consequência não é de esquema: é de conteúdo. Na V1, \texttt{cd\_icd\_full} é CID-10-CM com ponto
+(38.132 dos 43.194 códigos têm ponto; de 3 a 8 caracteres), e só 53,9\% dos códigos existem na hierarquia CID-10 do
+HealDB. Na V2, é CID-10 da OMS sem ponto, com 3 ou 4 caracteres: os 27.861 códigos existem na hierarquia e batem com
+\texttt{cutoff\_audit.cd\_icd10\_nodot} (\claimref{TR1-C09}). A coluna mantém o nome e, nos metadados da V2, a
+descrição ``ICD-10-CM'' (§\ref{tr1:sec:defeitos}), mas muda de sistema: quem compara V1 e V2 pela coluna compara
+códigos de sistemas diferentes.
+
+\subsection{Reestruturação das tabelas de NLP}\label{tr1:sec:nlp}
+
+A V2 remove as três tabelas de NLP derivadas da V1 e acrescenta três tabelas novas, com granularidade por entidade
+(\texttt{nr\_entity\_id}):
+
+\begin{center}\small
+\begin{tabular}{@{}lllrr@{}}
+\toprule
+\textbf{V1} & \textbf{V2} & \textbf{Chave de comparação} & \textbf{Linhas V1} & \textbf{Linhas V2}\\
+\midrule
+\texttt{entity} & \texttt{entity\_icd} & (medicamento, CID-10-CM) & 274.010 & 375.595\\
+\texttt{trait} & \texttt{entity\_trait} & triplas, via \texttt{entity\_icd} & 469.957 & 107.543\\
+\texttt{extend} & \texttt{cutoff\_audit} & (medicamento, CID-10-CM) & 44.233 & 75.119\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Os nomes completos têm o prefixo \texttt{hd\_int\_med\_disease\_}, exceto
+\texttt{hd\_medication\_disease\_extend}. A correspondência é de papel, não de conteúdo: o \texttt{cutoff\_audit}
+guarda um conceito por entidade, enquanto \texttt{extend} guarda pares (medicamento, código). Quanto do conteúdo da
+V1 reaparece em cada substituta está na seção~\ref{tr1:sec:reproduzidas} (\claimref{TR1-C11}); a partição de
+\texttt{extend} contra a V2 é analisada no TR-02.

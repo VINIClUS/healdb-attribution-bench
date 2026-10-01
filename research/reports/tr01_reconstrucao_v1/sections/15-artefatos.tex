@@ -1,0 +1,40 @@
+\section{Artefatos reproduzíveis}\label{tr1:sec:artefatos-repro}
+
+Tudo o que este relatório afirma está em arquivos versionados no diretório \arq{research/} do repositório, ou é
+gerado deles:
+\begin{description}[style=nextline]
+  \item[\arq{research/sources/}] F1 e F2 copiados byte a byte, com \arq{SOURCES.sha256}; um teste confere os hashes
+    contra os registrados pelo protocolo.
+  \item[\arq{research/claims/tr01.yaml}] o registro das 24 afirmações e das 6 perguntas (fonte manual canônica).
+  \item[\arq{research/evidence/}] o que é extraído do workspace, com o SHA-256 de cada arquivo
+    (\arq{workspace\_values.yaml}), e os 36 alvos de F2 recomputados pelo pacote (\arq{f2\_targets.yaml}).
+  \item[\arq{research/generated/}] só arquivos gerados: \arq{evidence-values.json}, \arq{rederived-values.json},
+    \arq{formal-results.json} e as tabelas \arq{tex/*.tex}. Um teste regenera as tabelas num diretório temporário e
+    compara os bytes.
+  \item[\arq{research/migration/traceability.yaml}] a correspondência entre as seções de F2 e as deste relatório.
+  \item[\arq{research/formal/}] os modelos, as configurações do TLC, o registro de propriedades e as versões fixadas das
+    ferramentas.
+\end{description}
+
+\begin{center}\small
+\begin{tabular}{@{}p{3.6cm}p{6.4cm}p{5.2cm}@{}}
+\toprule
+\textbf{Etapa} & \textbf{Comando} & \textbf{Precisa de}\\
+\midrule
+extração & \texttt{python -m habench.research extract} & \texttt{\$HAB\_WORKSPACE} (só leitura)\\
+rederivação & \texttt{python -m habench.research rederive} & snapshots e dumps da V1 e da V2\\
+verificação formal & \texttt{python -m habench.research formal} & Java 21, Alloy 6.2.0, tla2tools v1.7.4\\
+tabelas & \texttt{python -m habench.research generate} & só arquivos versionados\\
+relatórios e HTML & \texttt{make -C research reports site} & TeX Live, \texttt{make4ht}\\
+tudo & \texttt{make -C research research} & todos os anteriores\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+As três primeiras etapas leem dados que não estão no repositório; seus resultados são commitados, e os testes da suíte
+padrão conferem a coerência deles sem os dados. Os testes marcados \texttt{dumps}, \texttt{formal} e \texttt{latex}
+refazem as etapas quando o ambiente as permite. O inventário do workspace, com o hash de cada script e de cada saída,
+está no Apêndice~\ref{tr1:sec:inventario}.
+
+F2 não deve ser regenerado com \texttt{matriz.py}: o modelo não contém a errata (\claimref{TR1-C20}). Para mudar o
+conteúdo, muda-se o registro ou os dados, e as tabelas são regeneradas.

@@ -1,0 +1,99 @@
+# Matriz de rastreabilidade da migração (fonte manual canônica): cada título dos originais em research/sources/, o
+# \label das seções que o substituem e a mudança semântica. Um teste confere que todo título `#`/`##`/`###` dos
+# originais aparece aqui e que todo destino é um \label existente no relatório.
+# `titulo` é o título exato do original, sem os `#`; `secao` é a forma curta mostrada na tabela gerada.
+
+TR-01:
+- titulo: "Reconstrução da V1 do HealDB (REDU `24I1FH`) e matriz de preservação"
+  secao: "Título e cabeçalho"
+  destino: [tr1:sec:intro, tr1:sec:producao-f2]
+  mudanca: >-
+    Título reformulado. O cabeçalho diz que só as matrizes das seções 4 e 5 são geradas por `matriz.py`; o texto
+    inteiro sai de `relatorio_template.md`, e a errata foi acrescentada à mão (TR1-C20).
+- titulo: "1. Resposta curta"
+  secao: "§1 Resposta curta"
+  destino: [tr1:sec:resposta]
+  mudanca: >-
+    Cada ponto vira afirmação com estado. "Byte a byte idênticos" passa a "iguais sem a linha de carimbo" (TR1-C02);
+    a errata entra ao lado do texto original (TR1-C16); "por decisão" passa a inferido, compatível (TR1-C04).
+- titulo: "2. Fontes e artefatos (camada 1)"
+  secao: "§2 Fontes e artefatos"
+  destino: [tr1:sec:artefatos, tr1:sec:bases, tr1:sec:restricoes]
+  mudanca: >-
+    Os 9 arquivos do REDU passam a tabela gerada do manifesto, com o md5 conferido. Os artefatos do git e de `doc/`
+    ficam como relato. A nota do xlsx da V1 passa a não determinada (TR1-C24); a do PNG fica restrita aos seis
+    commits autorizados (TR1-C21).
+- titulo: "3. Legenda"
+  secao: "§3 Legenda"
+  destino: [tr1:sec:legenda]
+  mudanca: >-
+    Legenda mantida. A frase "a própria V2 mostra que as respostas do ACM mudam entre execuções" é reformulada: a V2
+    não isola variabilidade sob condições fixas (texto e modelo também mudaram).
+- titulo: "4. Matriz — tabelas da versão aberta (36)"
+  secao: "§4 Matriz da versão aberta"
+  destino: [tr1:sec:matrizes]
+  mudanca: >-
+    Tabela gerada de `out/matriz.csv`, sem mudança de conteúdo. A ressalva da errata sobre os DDLs de 20260106 fica
+    em nota, como relato (commit fora da lista autorizada).
+- titulo: "5. Matriz — tabelas exclusivas do Complete (11)"
+  secao: "§5 Matriz do Complete"
+  destino: [tr1:sec:matrizes, tr1:sec:perguntas-abertas]
+  mudanca: >-
+    Tabela gerada de `out/matriz.csv`, sem mudança. O conteúdo de 2026 das 11 tabelas vira pergunta aberta (TR1-C23).
+- titulo: "6. O que mudou, tabela a tabela (V1 → V2 / DDL 2026)"
+  secao: "§6 O que mudou"
+  destino: [tr1:sec:modelo, tr1:sec:reproduzidas]
+  mudanca: >-
+    Dividida entre o modelo de dados (esquema) e as evidências reproduzidas (números). Os 36 números sem saída
+    registrada são recomputados pelo pacote, e todos conferem.
+- titulo: "6. Esquema mudou, dados idênticos"
+  secao: "§6 Esquema mudou, dados idênticos"
+  destino: [tr1:sec:esquema]
+  mudanca: "Sem mudança; a igualdade das linhas `INSERT` é conferida pela verificação cruzada do pacote."
+- titulo: "6. Esquema e dados mudaram"
+  secao: "§6 Esquema e dados mudaram"
+  destino: [tr1:sec:esquema, tr1:sec:codificacao, tr1:sec:md, tr1:sec:api, tr1:sec:ext-id]
+  mudanca: >-
+    Números recomputados (TR1-C08 a TR1-C10, TR1-C13). O exemplo 0,9013 → 0,9214 é identificado como score de traço;
+    o diff da md pela chave natural é acrescentado.
+- titulo: "6. Só os dados mudaram"
+  secao: "§6 Só os dados mudaram"
+  destino: [tr1:sec:ext-id, tr1:sec:esquema]
+  mudanca: >-
+    Tabela por tipo gerada da rederivação; as somas 12.613 e 3.147 passam a ser explicadas pela tabela (TR1-C12).
+- titulo: "6. Tabelas de NLP removidas e as que as substituem"
+  secao: "§6 Tabelas de NLP"
+  destino: [tr1:sec:nlp, tr1:sec:nlp-recuperacao]
+  mudanca: >-
+    Recuperação de `entity` e `trait` recomputada; os 35,6% de `extend` levam a ressalva da errata (só o top-1; 86,0%
+    no top-5).
+- titulo: "6. Só no Complete"
+  secao: "§6 Só no Complete"
+  destino: [tr1:sec:esquema]
+  mudanca: "Sem mudança."
+- titulo: "7. Defeitos encontrados no caminho"
+  secao: "§7 Defeitos"
+  destino: [tr1:sec:defeitos]
+  mudanca: >-
+    Lista preservada (TR1-C17). O item 3 é ligado a `out/metadados_vs_ddl.json`; no item 4, o pacote confere o JSON;
+    o item 7 recebe a correção da errata (TR1-C16).
+- titulo: "7. Errata (2026-09-29)"
+  secao: "§7 Errata"
+  destino: [tr1:sec:resposta, tr1:sec:defeitos, tr1:sec:matrizes, tr1:sec:nlp-recuperacao]
+  mudanca: >-
+    Incorporada nos três pontos que corrige, com o texto original ao lado. O que depende de commits fora da lista
+    autorizada fica como relato.
+- titulo: "8. Método e verificação"
+  secao: "§8 Método e verificação"
+  destino: [tr1:sec:metodo-f2, tr1:sec:metodo-pacote, tr1:sec:insert, tr1:sec:ambiente, tr1:sec:ameacas]
+  mudanca: >-
+    Método mantido; a falta de uma camada 2 é registrada. A verificação cruzada das linhas `INSERT`, sem script no
+    workspace, é refeita pelo pacote (TR1-C07). As limitações de F2 entram nas ameaças à validade.
+- titulo: "9. Como reproduzir"
+  secao: "§9 Como reproduzir"
+  destino: [tr1:sec:artefatos-repro, tr1:sec:inconsistencias, tr1:sec:lacunas-workspace]
+  mudanca: >-
+    Substituída pelos comandos do pacote. A lista de scripts incompleta e o "cerca de 5 min" (154 s no log) ficam
+    registrados; o workspace continua citado como origem.
+
+TR-02: []

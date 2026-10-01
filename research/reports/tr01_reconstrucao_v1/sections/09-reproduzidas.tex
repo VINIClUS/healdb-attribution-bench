@@ -1,0 +1,85 @@
+\section{Evidências reproduzidas}\label{tr1:sec:reproduzidas}
+
+São reproduzidas as afirmações recomputadas e comparadas exatamente (\estado{rederivado\_verificado}). O método de
+cada uma está na matriz de evidências (Apêndice~\ref{tr1:sec:matriz}).
+
+\input{tr01-afirmacoes-reproduzidas}
+
+\subsection{Números de F2 sem saída registrada}\label{tr1:sec:rederivados}
+
+Trinta e seis números da seção 6 de F2 não estão em nenhum arquivo do workspace: foram calculados durante o
+levantamento sem que o resultado fosse gravado. O pacote os recomputa das tabelas publicadas da V1 e da V2. A
+Tabela~\ref{tab:tr01-rederivados} compara o valor de F2 com o recomputado; os 36 conferem. Os tamanhos médios das
+respostas são comparados depois de arredondados para inteiro, como F2 os escreve.
+
+\input{tr01-rederivados}
+
+\subsection{A md da V1 não é preservada na V2}\label{tr1:sec:md}
+
+A Tabela~\ref{tab:tr01-md-sobreposicao} mede quantos pares (medicamento, código) da md V1 reaparecem na V2, em três
+níveis de normalização do código (\claimref{TR1-C10}). Medicamentos com associação: 5.808 na V1, 6.070 na V2 e 5.322
+em ambas.
+
+\input{tr01-md-sobreposicao}
+
+Pela chave natural, o diff da camada de dados de F2 (\arq{out/dados.csv}) dá 1.592 pares mantidos, 41.602 removidos e
+26.269 adicionados; dos mantidos, 1.230 mudam em alguma outra coluna comum. Mesmo no nível de categoria, menos da
+metade dos pares da V1 reaparece. A conclusão de F2 se mantém: \textbf{o conteúdo da md V1 não é preservado; o que
+existe é uma reextração}, com outro texto enviado, outra versão do modelo do ACM e outro pós-processamento (TR-02).
+
+\subsection{Respostas do ACM}\label{tr1:sec:api}
+
+As 7.447 respostas do ACM da V2 foram obtidas de novo: nenhuma é igual à da V1 como JSON, nem depois de remover o
+\texttt{ResponseMetadata} (\claimref{TR1-C08}). O tamanho médio cai de 19.105 para 9.824 caracteres (9.824,3 antes de
+arredondar). O exemplo de F2, ``0,9013 → 0,9214'', é um score de traço, não de conceito: o par de scores aparece em
+824 traços (texto da entidade, nome do traço) do mesmo medicamento, 492 deles \texttt{SYMPTOM}, 216
+\texttt{HYPOTHETICAL} e 116 \texttt{DIAGNOSIS}. F2 não diz de que score se trata; a definição usada está em
+\arq{research/generated/rederived-values.json}.
+
+\subsection{Identificadores externos}\label{tr1:sec:ext-id}
+
+\texttt{hd\_active\_ingredient\_ext\_id} passa de 15.386 para 14.661 linhas (\claimref{TR1-C12}). Pela chave
+\texttt{(id\_active\_ingredient, tp\_ext\_id, cd\_ext\_id)}, 12.613 linhas são mantidas, 2.773 removidas e 2.048
+adicionadas; 3.147 das mantidas têm \texttt{dt\_updated} alterado. As 12.613 são a soma da coluna ``Mantidos'' da
+Tabela~\ref{tab:tr01-ext-id} sem os 1.242 identificadores \texttt{DRUGBANK}, que reaparecem sob o novo código e por
+isso não casam pela chave; as 3.147 são a soma da última coluna. Só \texttt{RXCUI} e \texttt{SNOMEDCT} ficam
+idênticos. As 395 trocas de \texttt{fl\_origin\_ext\_id} (WIKIDATA → KEGG) são todas de \texttt{PUBCHEM\_CID}.
+
+\input{tr01-ext-id}
+
+\texttt{hd\_wrk\_wikidata\_ext\_id} mantém as mesmas 9.078 chaves e as mesmas URLs (\claimref{TR1-C13}). As 3.027
+linhas alteradas são exatamente as de \texttt{CHEBI} (1.146) e \texttt{PUBCHEM\_CID} (1.881): em todas,
+\texttt{dt\_updated} mudou e \texttt{fl\_preferred} recebeu \texttt{Y} ou \texttt{N} (977 e 169 em \texttt{CHEBI};
+934 e 947 em \texttt{PUBCHEM\_CID}). Nos demais tipos, \texttt{fl\_preferred} fica nulo e nada muda.
+
+\subsection{Tabelas de NLP}\label{tr1:sec:nlp-recuperacao}
+
+A Tabela~\ref{tab:tr01-nlp} mede quanto do conteúdo das tabelas de NLP removidas reaparece nas substitutas
+(\claimref{TR1-C11}). Os dois primeiros valores são recomputados pelo pacote; o terceiro vem da partição de
+\texttt{extend} do workspace.
+
+\input{tr01-nlp}
+
+\begin{nota}{Ressalva da errata (F2 §6)}
+Os 35,6\% contam só os pares que são o conceito top-1 de alguma entidade, porque o \texttt{cutoff\_audit} guarda um
+conceito por entidade. Contra o top-5 da V2 (\texttt{hd\_int\_med\_disease\_entity\_icd}), 86,0\% dos pares de
+\texttt{extend} reaparecem (38.045 de 44.233; \extclaim{TR2-C19}). A diferença entre os dois números mede sobretudo a
+mudança de desenho, e não a perda de conteúdo; o TR-02 a analisa.
+\end{nota}
+
+\subsection{Verificação cruzada sem MySQL}\label{tr1:sec:insert}
+
+F2 §8 afirma que comparar diretamente as linhas \texttt{INSERT} dos arquivos V1 e V2 dá o mesmo resultado da camada
+de dados nas 30 tabelas em comum. Nenhum script do workspace implementa essa comparação; o pacote a refaz como
+multiconjunto exato das linhas nas colunas comuns (\claimref{TR1-C07}). A Tabela~\ref{tab:tr01-insert} confirma a
+afirmação: 25 tabelas iguais, 5 divergentes, e a mesma conclusão da camada de dados nas 30.
+
+\input{tr01-insert}
+
+\subsection{Igualdade dos dumps e replay do código histórico}
+
+Os 33 \texttt{.sql} da V1 têm o mesmo SHA-256 dos do OpenSource 0605 depois de removida a linha de carimbo; em bruto,
+nenhum é igual (\claimref{TR1-C02}). O código de \texttt{405a10c}, reexecutado sem modificação contra a V1 num MySQL
+8.0.33, regenera \texttt{trait} e md sem diferenças, ids incluídos, e \texttt{entity} com um único valor a 1 ULP
+(\claimref{TR1-C15}; Estudo A §7.2). A causa desse ULP não foi isolada; o TR-02 discute a hipótese de F1
+(\extclaim{TR2-C07}).

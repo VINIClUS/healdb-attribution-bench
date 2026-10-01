@@ -1,0 +1,32 @@
+% Gerado por `python -m habench.research generate`. Não editar: a fonte está em research/.
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{0.6cm}>{\raggedright\arraybackslash}p{7.0cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.6cm}}
+\caption{Funis de \texttt{entity} a md e a \texttt{extend} na ordem do código de \texttt{405a10c} (F1 §2.3), gerados de \texttt{out/extend\_funil.csv}.}\label{tab:tr02-funis}\\
+\toprule
+\textbf{Funil} & \textbf{Passo} & \textbf{Condição} & \textbf{Linhas do código} & \textbf{Restam} & \textbf{Removidos} \\
+\midrule
+\endfirsthead
+\multicolumn{6}{l}{\emph{(continuação)}}\\
+\toprule
+\textbf{Funil} & \textbf{Passo} & \textbf{Condição} & \textbf{Linhas do código} & \textbf{Restam} & \textbf{Removidos} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+md & 0 & linhas de hd\_int\_med\_disease\_entity (PK id\_medication, cd\_icd\_full) & - & 274.010 & – \\
+md & 1 & portão de hierarquia: nodot em category ou subcategory, ou nodot[:3] em category & 111-132 & 265.587 & 8.423 \\
+md & 2 & exclui LOW\_CONFIDENCE, NEGATION e PERTAINS\_TO\_FAMILY & 135 & 259.198 & 6.389 \\
+md & 3 & exclui HYPOTHETICAL com score > 0,65 & 137 & 171.713 & 87.485 \\
+md & 4 & vl\_score >= 0,6 e vl\_entity\_score >= 0,6 & 141/149 & 43.194 & 128.519 \\
+md & 5 & valid\_trait: DIAGNOSIS, SYMPTOM, SIGN ou HYPOTHETICAL <= 0,6 & 142-148 & 43.194 & 0 \\
+md & 6 & chaves naturais únicas (id\_medication, cd\_icd\_full) restantes & - & 43.194 & 0 \\
+md & 7 & linhas reais da tabela no dump V1 (referência) & - & 43.194 & – \\
+\texttt{extend} & 0 & linhas de hd\_int\_med\_disease\_entity (PK id\_medication, cd\_icd\_full) & - & 274.010 & – \\
+\texttt{extend} & 1 & exclui LOW\_CONFIDENCE, NEGATION e PERTAINS\_TO\_FAMILY & 135 & 267.392 & 6.618 \\
+\texttt{extend} & 2 & exclui HYPOTHETICAL com score > 0,65 & 137 & 177.839 & 89.553 \\
+\texttt{extend} & 3 & vl\_score >= 0,6 e vl\_entity\_score >= 0,6 & 141/149 & 44.233 & 133.606 \\
+\texttt{extend} & 4 & valid\_trait: DIAGNOSIS, SYMPTOM, SIGN ou HYPOTHETICAL <= 0,6 & 142-148 & 44.233 & 0 \\
+\texttt{extend} & 5 & chaves naturais únicas (id\_medication, cd\_icd\_full) restantes & - & 44.233 & 0 \\
+\texttt{extend} & 6 & linhas reais da tabela no dump V1 (referência) & - & 44.233 & – \\
+\end{longtable}
+}

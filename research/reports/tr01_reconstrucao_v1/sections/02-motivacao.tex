@@ -1,0 +1,19 @@
+\section{Motivação}\label{tr1:sec:motivacao}
+
+O protocolo experimental v0.2 trata a V1 como \emph{referência nativa} L0-V1: tudo o que o pacote publicado, o
+código histórico e a documentação efetivamente oferecem (§6.1)~\citep{protocolo_v02}. Suas premissas da §1.1
+citam F2 diretamente --- por exemplo, que a versão 2 do depósito mantém os arquivos da versão 1 --- e exigem
+confirmação pelo pacote de reprodução antes do congelamento do experimento. Três razões tornam necessário
+reconstruir o estado da V1 com rastreabilidade:
+
+\begin{enumerate}
+  \item \textbf{A referência precisa ser identificada.} Sem saber que dumps compõem a V1 e de onde vêm, não há
+    como afirmar que um replay ou uma rederivação reproduz ``a V1''.
+  \item \textbf{V1 e V2 não são duas execuções do mesmo processo.} A V2 reextrai as respostas do ACM, muda o
+    sistema de codificação da md e reestrutura as tabelas de NLP (§\ref{tr1:sec:modelo}). Tratar a diferença
+    entre elas como variabilidade sob condições fixas seria um erro de desenho; o protocolo registra isso como
+    premissa.
+  \item \textbf{F2 é um documento gerado em parte por script.} As matrizes das seções 4 e 5 saem de
+    \texttt{scripts/matriz.py} e de um modelo de texto; a errata foi acrescentada à mão. Regenerar F2 com o
+    script apagaria a errata sem aviso (\claimref{TR1-C20}). A fonte canônica precisa ser outra.
+\end{enumerate}
