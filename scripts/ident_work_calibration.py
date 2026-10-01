@@ -113,6 +113,48 @@ def run(a) -> None:
     out.close()
 
 
+def k0cost(a) -> None:
+    """Extra cost of K = ∅: on a seeded subsample, every entry of the stored truth built over U is identified
+    under K and then under K = ∅ (shared core runs, separate memos, as in `Batch.truth`), with the work budget."""
+    sample = json.loads(Path(a.sample).read_text())
+    sample["cids"] = sorted(random.Random(a.seed).sample(sorted(sample["cids"]), a.n))
+    base = {k: v for k, v in sample["ident"].items() if k != "time_budget"}
+    ident = IdentConfig(None, **base, work_budget=a.work)
+    evidence, hier, picked = scenarios(sample)
+    i, n = (int(x) for x in a.part.split("/"))
+    caches = {False: ident.cache(), True: ident.cache()}
+    out = open(a.out, "w", encoding="utf-8")
+    t0 = time.monotonic()
+    for sc in [sc for j, (_, sc) in enumerate(picked) if j % n == i]:
+        c = sc.contrast
+        truth = read_truth(TRUTH / "contrasts" / f"{c.cid}.json")
+        ev, runs = evidence.subset(c.meds), {}
+        sec = {False: 0.0, True: 0.0}
+        n_stats = {k: len(v.stats) for k, v in caches.items()}
+        for q in truth.queries:
+            for (view, cap), old in sorted(q.ident.items()):
+                if old.note == "U not needed (SPEC 8.4)":
+                    continue
+                cs = CellSpec.of(view, cap)
+                got = {}
+                for k0 in (False, True):
+                    t = time.perf_counter()
+                    got[k0] = identify_query(c, ev, hier, q, cs, cache=caches[k0], runs=runs, k0=k0)
+                    sec[k0] += time.perf_counter() - t
+                out.write(json.dumps({"kind": "cell", "cid": c.cid, "qid": q.qid, "view": view, "capability": cap,
+                                      "full_response": cs.full_response, "k": [got[False].state, len(got[False].W_hi)],
+                                      "k0": [got[True].state, len(got[True].W_hi)]}) + "\n")
+        exp = {k: [e for e in v.stats[n_stats[k]:] if "memo_hit" not in e] for k, v in caches.items()}
+        out.write(json.dumps({"kind": "contrast", "cid": c.cid, "seconds_k": round(sec[False], 2),
+                              "seconds_k0": round(sec[True], 2), "expansions_k": len(exp[False]),
+                              "expansions_k0": len(exp[True]), "work_k": sum(e["work"] for e in exp[False]),
+                              "work_k0": sum(e["work"] for e in exp[True])}) + "\n")
+        out.flush()
+        print(f"{time.monotonic() - t0:.0f}s {c.cid} K {sec[False]:.1f}s K0 {sec[True]:.1f}s", file=sys.stderr,
+              flush=True)
+    out.close()
+
+
 def _q(xs: list[float], p: float) -> float:
     xs = sorted(xs)
     return xs[min(len(xs) - 1, int(p * len(xs)))] if xs else float("nan")
@@ -158,6 +200,13 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--reverse", action="store_true")
     r.add_argument("--resume", help="progress log of an interrupted run with the same --out")
     r.add_argument("--out", required=True)
+    k = sub.add_parser("k0cost")
+    k.add_argument("--sample", required=True)
+    k.add_argument("--work", type=int, required=True)
+    k.add_argument("--n", type=int, default=30)
+    k.add_argument("--seed", type=int, default=20260930)
+    k.add_argument("--part", default="0/1")
+    k.add_argument("--out", required=True)
     p = sub.add_parser("report")
     p.add_argument("--sample")
     p.add_argument("outs", nargs="+")
@@ -166,6 +215,8 @@ def main(argv: list[str] | None = None) -> int:
         freeze(a.out)
     elif a.cmd == "run":
         run(a)
+    elif a.cmd == "k0cost":
+        k0cost(a)
     else:
         report(a)
     return 0
