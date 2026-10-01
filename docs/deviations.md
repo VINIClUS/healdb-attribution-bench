@@ -59,9 +59,9 @@ Registro cumulativo. Cada entrada traz data, seção do protocolo, descrição, 
   - Smoke test do ACM (`smoke-01`, 100 chamadas): todas falharam com `SubscriptionRequiredException`.
   - Canário Bedrock (`canary-bedrock-01`, 3 chamadas): todas falharam com `AccessDeniedException`, "account is currently being verified".
   - Nenhuma chamada foi aceita pelo serviço. O ledger conciliou as 103 falhas pelo pior caso (US$0,4925), conforme D5.
-- **Efeito:** o piloto §9.2 não começa até a conta ser liberada.
-  - A sessão principal repete uma sonda de 2 chamadas (pior caso US$0,002) antes de retomar.
-  - Nada que dependa de chamadas pagas entra no relatório enquanto isso.
+- **Atualização (2026-10-01 00:01 UTC, `probe-02`).** O ACM continua com `SubscriptionRequiredException`. O Bedrock recusa por cota diária de tokens logo depois da virada do dia, ou seja, com cota efetivamente zero. O ledger está em US$0,5005.
+- **Efeito:** o piloto §9.2 não foi executado nesta sessão. O harness, o plano e as agendas estão prontos e testados; os passos para retomar estão em `docs/campanha/execucoes.md`.
+  - Estudo C fica sem dados prospectivos: H2 fica não testada e entra no Holm com p = 1 (D7.3). O relatório não afirma nada que dependa de chamadas pagas.
 - **Atualização (2026-10-01 00:02 UTC, `probe-02`).**
   - O ACM continua exigindo assinatura.
   - O Bedrock recusa por cota diária já na primeira chamada do novo dia UTC.
