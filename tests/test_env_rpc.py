@@ -169,6 +169,16 @@ def test_env_errors_cross_the_pipe(world):
     assert out.meter.evaluations == 1 and out.meter.bytes_read == 15
 
 
+def test_pickle_from_the_method_never_runs_in_the_parent(world):
+    """Audit B1: the parent decodes JSON only; a pickled `__reduce__` payload is a malformed message."""
+    import habench.env.rpc as rpc
+
+    out = run(world, TESTING + "PickleExploit")
+    assert not hasattr(rpc, "PWNED")
+    assert out.error and "malformed" in out.error
+    assert all(e.state == FALHA and "reply=" not in repr(e) for e in out.explanations.values())
+
+
 def test_rc_refusal_crosses_the_pipe(world):
     out = run(world, TESTING + "Probe", make_env(world, capability="R-C"))
     n = notes(out)
