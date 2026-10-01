@@ -335,3 +335,15 @@ def test_frozen_input_changed_after_the_freeze_closes_it(setup):
     assert setup.reasons() == []
     calib.write_text('{"value": "m_lenient"}\n', encoding="utf-8")  # a parameter edit is not docs-only
     only(setup.reasons(), "repro/calibration.json is not the file recorded in")
+
+
+def test_hmac_key_other_than_the_frozen_one_closes_it(setup):
+    key = setup.data / "truth" / "hmac.key"
+    key.write_bytes(b"k" * 32)
+    only(setup.reasons(), "is not the key recorded in")
+    manifest = json.loads(setup.manifest.read_text(encoding="utf-8"))
+    setup.write_manifest(manifest | {"hmac_key_sha256": sha(key.read_bytes())})
+    commit_all(setup.repo, "key recorded at the freeze")
+    assert setup.reasons() == []
+    key.write_bytes(b"x" * 32)
+    only(setup.reasons(), "is not the key recorded in")

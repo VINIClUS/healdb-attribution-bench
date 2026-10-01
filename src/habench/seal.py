@@ -10,7 +10,9 @@ monkeypatch opens the gate everywhere). dev and cal are always open. `test` open
 - the code is the manifest's `code_commit`: no committed difference between it and HEAD under `FROZEN_PATHS`, and
   no uncommitted (or untracked, not ignored) change there. Docs-only commits after the freeze keep the gate open;
 - every file of `FROZEN_INPUTS` (parameters the confirmatory run reads, outside the code paths) has the sha256 the
-  manifest records for it under `files`, or is absent from both.
+  manifest records for it under `files`, or is absent from both;
+- the view-id key `<HAB_DATA_DIR>/truth/hmac.key` has the sha256 recorded as `hmac_key_sha256`, or is absent from
+  both.
 
 Without the record nothing else is read: the closed path stats one file. The campaign and the annotation kit do not
 ask the gate; they stay sealed for test whatever the record says.
@@ -55,6 +57,10 @@ def unseal_path() -> Path:
     return sealed_dir() / "unseal.json"
 
 
+def hmac_key_path() -> Path:
+    return sealed_dir().parent / "hmac.key"
+
+
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -96,8 +102,9 @@ def gate_reasons(repo: Path = REPO) -> list[str]:
     record = unseal_path()
     manifest_path = repo / FREEZE_MANIFEST
     levels = sealed_levels_path()
+    inputs = tuple(_stamp(p) for p in (*(repo / p for p in FROZEN_INPUTS), hmac_key_path()))
     return list(_gate_reasons(repo, record, _stamp(record), manifest_path, _stamp(manifest_path), levels,
-                              _stamp(levels), tuple(_stamp(repo / p) for p in FROZEN_INPUTS)))
+                              _stamp(levels), inputs))
 
 
 @functools.lru_cache(maxsize=8)
@@ -150,6 +157,11 @@ def _gate_reasons(repo: Path, record: Path, record_stamp, manifest_path: Path, m
             if files.get(p) != have:
                 out.append(f"{p} is not the file recorded in {FREEZE_MANIFEST} (sha256 {have!r}, "
                            f"recorded {files.get(p)!r})")
+        key = hmac_key_path()
+        have = _sha256(key) if key.exists() else None
+        if manifest.get("hmac_key_sha256") != have:
+            out.append(f"{key} is not the key recorded in {FREEZE_MANIFEST} (sha256 {have!r}, "
+                       f"recorded {manifest.get('hmac_key_sha256')!r})")
     return tuple(out)
 
 
