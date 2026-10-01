@@ -1,6 +1,96 @@
-DONE: γ
+DONE: γ4
 
 # Status — lead γ
+
+## γ4 — correções da auditoria final (`audit-final:docs/auditorias/final.md`)
+
+Branch `lead-gamma`, `main` mesclado antes (fast-forward dos commits da avaliação). Suíte padrão:
+`uv run pytest -q` → **956 passed, 0 failed, 3 xfailed** (os 3 xfail estritos de sempre: Teorema 5 do BugDoc ×2 e
+zmq). Nada foi escrito sob `runs/{cal,dev}/cal-v1|dev-s60` nem na árvore principal.
+
+- **B1 (bloqueante), 02b6d31.** O canal do broker não usa mais `pickle`. Os dois lados trocam JSON por
+  `send_bytes`/`recv_bytes` (`env/child.py`: `send_msg`/`recv_msg`, `bytes` em base64, limite de 256 MiB).
+  O pai valida a forma de cada mensagem e do resultado final. Mensagem que não é JSON, ou malformada, vira
+  `falha_de_execucao` ("malformed message from the method"). Regressão: `PickleExploit` (`env/testing_methods.py`)
+  reproduz o exploit da auditoria (`__reduce__ → exec` e o pedido `leak` em seguida), e
+  `test_pickle_from_the_method_never_runs_in_the_parent` exige que nada rode no pai. Conferi que o teste pega a
+  regressão: com o `recv()` antigo restaurado por monkeypatch, o payload roda no pai (`PWNED` = True).
+- **B2 (bloqueante), 28560aa + a448343.**
+  - Hook: `os.chdir` é negado (o evento também cobre `os.fchdir`).
+  - Hook: todo caminho de `open`, `os.listdir`/`os.scandir` e dos eventos mutantes precisa ser absoluto; com caminho
+    absoluto o kernel ignora o `dir_fd`. `os.listdir()` sem argumento é negado.
+  - Hook: `glob` com `dir_fd` é negado, e o padrão é checado já juntado ao `root_dir` (antes o evento `glob.glob/2`
+    nem era tratado).
+  - Regressão `test_dir_fd_and_chdir_exploit_is_denied`: o exploit da auditoria e variantes (`dir_fd` curto, glob
+    com `dir_fd`, glob escapando do `root_dir`). Os usos legítimos continuam passando.
+  - Defesa em profundidade: **Landlock** (`views/isolation.landlock`, ctypes + syscalls 444–446) é aplicado no
+    filho antes do hook. Libera só leitura/execução na vista, nos prefixos de código, em `/usr`, `/lib*` e `/etc`;
+    nenhuma escrita (salvo scratch); nenhum TCP (ABI ≥ 4); escopo de sinais e sockets abstratos (ABI ≥ 6). Recusa
+    rodar se a verdade estiver sob um caminho liberado. Em kernel sem Landlock devolve 0 e fica só o hook.
+  - `test_landlock_denies_truth_even_without_the_hook`: **sem** o hook, o kernel recusa a verdade, inclusive pelo
+    caminho `dir_fd` + `chdir`, além do symlink, do home, de escrita na vista e de TCP. Kernel 7.0 desta máquina:
+    ativo.
+  - **Limitação (m3):** o Landlock não cobre metadados, então `os.stat` sobre arquivos da verdade continua
+    funcionando (existência e tamanho). Fechar isso exige namespace de montagem (`bwrap`), que não combina barato
+    com o `spawn` do multiprocessing e a passagem de descritores. Fica registrado como limitação.
+- **I5, c5e301a.** O método recebe `"q" + hid(key, "query", vid, qid)`: id HMAC por vista, não reproduzível sem
+  `truth/hmac.key` e não ligável entre vistas. A ordem embaralhada (SPEC 11.1) é a mesma de antes. O runner traduz
+  de volta, então as saídas continuam com os `qid` do cenário. O mapa id do método → qid fica no lado da verdade
+  (`truth/<partição>/query_ids/<vid>.json`).
+  - Pontuação: o `eval.driver` junta por `record["explanations"][qid]` com os qid do cenário, então lotes antigos e
+    novos são pontuados igual.
+  - Conferido explicitamente: `test_eval_scores_a_batch_run_with_keyed_query_ids` roda o runner com ids mascarados e
+    `driver.score_batch` pontua `q1` como `scored`/`explicacao_verificada`. `test_methods_see_keyed_query_ids...`
+    checa o id que o filho viu, a chave e o mapa gravado.
+  - Nenhum método ordena por `qid`, então o mascaramento não muda a busca de M.
+- **I1, 250e6be.** `Batch.view` roda `scan_leaks` em toda vista construída. Termos: `cid`, grupo, membros
+  `patch:*`, `patch:`, `semisynthetic`, `scenario_family`, `subfamily`, a seed do lote e o nome da vista. Termos com
+  menos de 4 caracteres ficam de fora (L1/N1/N2, letras de família, ids toy), porque aparecem em texto comum.
+  - Todas as vistas do contraste são construídas e varridas antes de qualquer célula rodar. Um acerto apaga as
+    vistas, não roda nada (não há saída, logo nada é lido como ausência) e conta em
+    `contrasts_failed_view_leak`/`view_leaks` no manifesto do lote.
+  - Teste: um texto com o `cid` derruba o contraste. Em dados reais (2 grupos dev, todas as 21 vistas por contraste,
+    `info_fraction` 1): 59 contrastes, 1 265 vistas, **0 acertos**.
+- **I3, 3adbc85.** Teste diferencial `tests/test_methods_dummy_differential.py` (`-m dumps`), consulta a consulta e
+  fator a fator. Percorre o caminho real de M: vista L2-M construída, `inventory` e `M._dummies` via `BrokerEnv`,
+  handles traduzidos, comparados com `oracle.dummies.certificate`. Nos 5 grupos do smoke: 138 contrastes,
+  3 716 pares (consulta, fator), em 33 s.
+  - **M certifica algo que a referência rejeita: 0.** As regras de M são um subconjunto correto, e **não foram
+    alteradas** (cal-v1 continua válido).
+  - **M < ref: 728 pares** (19,6% dos pares; dos 1 669 que a referência certifica, M certifica 941, 56%). Causas,
+    contadas pelo teste:
+    - `map` 412, `trait` 217, `sel` 45, `occ` 43: M não tem regra dummy para esses fatores. A referência usa as regras
+      2/3 de `pipeline.semantics` (traços, ordem de seleção, ocupação, gate de mapeamento), que dependem do núcleo e de
+      uma leitura completa dos registros, e o método não importa o núcleo. M trata esses fatores pela irrelevância de
+      par (`pair_irrelevant`) só quando o nível executado está oculto, não como dummy.
+    - `icd_thr` 9, `ent_thr` 2: a regra 1 de M usa a faixa **fechada** `[lo, hi]` sobre um superconjunto dos
+      candidatos relevantes (prefixo do código), para cobrir a variante `>` que a vista não distingue. A referência
+      decide pelo operador realizado, então um score exatamente num extremo, ou um candidato que só o superconjunto
+      inclui, é dummy para a referência e não para M.
+    - patches: M = ref em todos os 394 pares (regra 0).
+  - Leitura: a necessidade (§9.3) usa as regras de referência e M um subconjunto. É isso que faz M gastar mais
+    avaliações que a necessidade em parte dos contrastes (o `M > ref` da auditoria) e abster por orçamento em b = 16.
+    A sessão principal registra o desvio.
+- **m6 + m2, 6566073.**
+  - m6: `patch_handle(key, vid, factor)`. O handle passa a depender da vista, e duas vistas do mesmo contraste têm
+    handles diferentes (teste em `test_views_build.py`). Os lados do broker já gravados guardam o próprio mapa, então
+    a pontuação de lotes antigos não muda.
+  - m2: `_equivalent` aponta L3 × R-B sem prep direto para L2 × R-A, em um salto. O teste exige que toda célula
+    equivalente aponte para uma célula executada. Os lotes **já produzidos** (smoke5, cal-v1, dev-s60) continuam com
+    o stub de dois saltos: o driver de avaliação (β/main) precisa seguir a cadeia para recuperá-los.
+
+## γ3 (interrompido, sem DONE)
+- Runner com identificação sobre U na amostra da família I, n/a estrutural de patch, vistas sob demanda com
+  manifesto de hashes, manifesto do lote (7cd6290, a213ec2). Está em `main` e é usado pelo cal-v1/dev-s60.
+- O smoke5b foi cortado pelo fim da sessão em 85/138 contrastes. Não foi retomado: o lote está em uso pela
+  auditoria, e os lotes grandes já rodam a partir de `main`.
+- **REQUEST (lead β), ainda aberto:**
+  - O ramo de resposta completa de `oracle.reference.identify_query` chama `hypotheses(...)` sem `max_dev`, ou seja,
+    com o padrão 3: 64–607 hipóteses por contraste, contra 8–17 com `max_dev = 1`. Esse ramo foi ≈ 75% do custo de
+    identificação no piloto e não tem orçamento.
+  - `identify.History.contrast` reconstrói o contraste sem os patches, e `make_contrast` levanta "has no patch
+    content" (ex.: `c9bfd41c1760d`). O runner conta essas células como não suportadas
+    (`PATCHED_HISTORIES`), inclusive as de resposta completa.
 
 ## Estado
 Concluído: T9–T15, T21, isolamento e smoke de 5 grupos dev. M = oráculo em 2026/2026 consultas reais
