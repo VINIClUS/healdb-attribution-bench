@@ -61,11 +61,11 @@ def patch_na(view: str, capability: str) -> bool:
 
 
 def _equivalent(view: str, capability: str, has_prep: bool) -> tuple[str, str] | None:
-    if view.startswith("L3-"):
-        return "L2-" + view[3:], capability
-    if capability == "R-B" and not has_prep:
-        return view, "R-A"
-    return None
+    """The executed cell a reported-equal cell points to, in one hop (audit m2: L3 × R-B → L2 × R-A, not to the
+    L2 × R-B stub)."""
+    target = ("L2-" + view[3:]) if view.startswith("L3-") else view
+    cap = "R-A" if capability == "R-B" and not has_prep else capability
+    return None if (target, cap) == (view, capability) else (target, cap)
 
 
 def cells(

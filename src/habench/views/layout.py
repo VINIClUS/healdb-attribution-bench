@@ -66,9 +66,10 @@ def hid(key: bytes, *parts: str, n: int = 16) -> str:
     return hmac.new(key, "\x1f".join(parts).encode("utf-8"), hashlib.sha256).hexdigest()[:n]
 
 
-def patch_handle(key: bytes, cid: str, factor: str) -> str:
-    """Opaque `ev:<hmac8>` handle of a patch factor of a contrast (SPEC 4.5)."""
-    return "ev:" + hid(key, "patch", cid, factor, n=8)
+def patch_handle(key: bytes, vid: str, factor: str) -> str:
+    """Opaque `ev:<hmac8>` handle of a patch factor in one view (SPEC 4.5). Keyed by the view id, so handles do not
+    link views of the same contrast (audit m6); the broker side of each view keeps its own map."""
+    return "ev:" + hid(key, "patch", vid, factor, n=8)
 
 
 @dataclass(frozen=True, slots=True)

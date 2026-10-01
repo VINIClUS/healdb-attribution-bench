@@ -20,3 +20,15 @@ def test_patch_contrast_drops_l1_for_every_method_and_reports_it():
     assert {(x.view, x.capability) for x in na if x.method != "m"} == {("L1", "R-C")}
     assert {x.method for x in na if x.view == "L1"} == set(DEFAULT_METHODS)
     assert not any(x.view == "L1" for x in patched)
+
+
+def test_every_equivalence_points_to_a_cell_that_runs():
+    """Audit m2: one hop always reaches an executed cell (eval resolves a single hop)."""
+    for has_prep in (False, True):
+        cs = cells("I", has_prep=has_prep)
+        run = {(x.view, x.capability, x.budget, x.method) for x in cs if x.runs}
+        for x in cs:
+            if not x.runs:
+                assert (*x.equivalent_to, x.budget, x.method) in run, x
+    l3 = {x.equivalent_to for x in cells("I") if x.view == "L3-M" and x.capability == "R-B"}
+    assert l3 == {("L2-M", "R-A")}
