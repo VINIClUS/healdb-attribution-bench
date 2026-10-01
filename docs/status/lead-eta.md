@@ -1,5 +1,10 @@
 DONE: η
 
+DECISÃO PARA A SESSÃO PRINCIPAL (DP-6): B3 × N1/N2 × R-A/R-C, b = 16, entrou só nos **contrastes cruzados** (família I
+e a amostra `info_fraction`), os únicos cuja verdade tem identificação sobre U, que N1/N2 exigem. Opções:
+(a′) só cruzados, como implementado, alinhado com M em N1/N2; (a) todos os contrastes, construindo U em todos (custo
+e escopo novos); (b) nenhuma célula, com desvio. A opção é um único parâmetro (`native_b3` em `Batch.cells_for`).
+
 # Status — lead η (portão de abertura e caminho de teste)
 
 ## Estado
@@ -102,8 +107,7 @@ Nada.
 
 ## Próximo (sessão principal)
 
-1. Confirmar a leitura de B3 só nos contrastes cruzados. Se o desejado for B3 em N1/N2 em todos os contrastes,
-   registrar como desvio ou decidir o custo de U.
+1. Decidir B3 × N1/N2 (topo deste arquivo).
 2. Fazer a avaliação ler `"confirmatory"` (acima).
 3. Merge com ζ. Em `runner/batch.py` mexi em quatro pontos:
    - os imports `from habench import seal` e `from habench.scenarios.base import is_confirmatory` (saiu o import de
@@ -129,7 +133,7 @@ Nenhum.
 
 ## Perguntas / BLOCKED
 
-Nada BLOCKED. A leitura a confirmar está em "Próximo", item 1.
+Nada BLOCKED. A decisão de B3 × N1/N2 está no topo.
 
 ## Desvios propostos
 
@@ -138,7 +142,12 @@ Nenhum. Se a sessão principal preferir B3 × N1/N2 fora dos contrastes cruzados
 
 ## REQUEST
 
-- **`runner/__main__.py` (dono: ζ).** Ele chama `check_m` só se `"m" in methods`, sempre com o id `m`. Com o
-  calibrado `m_lenient`, a checagem de aceitação de M não roda. Sugestão: `check_m(..., method=matrix.calibrated_id())`
-  quando esse id estiver em `methods`. Isso fica a critério da sessão principal, porque `check_m` lê a verdade de teste.
+- **`runner/__main__.py` (dono: ζ): pular `check_m` quando a partição for selada.**
+  - Hoje `check_m` roda no fim de cada shard sempre que `"m"` está em `methods`. Isso vale também no teste, quando
+    «CAL» = `m` (DP-7).
+  - Ele lê toda a verdade de teste já pronta, inclusive a de outros shards. Imprime até 20 divergências de M contra o
+    oráculo e grava `m_mismatches` no manifesto do shard.
+  - Isso é métrica de teste vista antes de todos os shards terminarem, contra §8.2 e DP-13.
+  - Sugestão: `if a.partition not in seal.SEALED` antes de `check_m`. Não levantar erro dentro de `check.py`: isso
+    derrubaria o shard depois do lote, sem a atualização final do manifesto.
 - Nenhuma dependência nova.
