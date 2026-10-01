@@ -112,6 +112,8 @@ O piloto dura cerca de 10 h, então toda essa demanda cai numa única janela de 
 
 ### Desvio: us-east-1 (2026-10-01)
 
+**Superado em 2026-10-01** pelo plano em us-east-2 (seção seguinte). `repro/campaign_plan_us_east_1.yaml` fica no repositório como registro e não é usado. Os ids reservados para ele (`canary-bedrock-02`, `smoke-02`, `pilot-01`) ficam livres.
+
 **Origem.** Instrução do usuário depois do `probe-03`: "us-east-2 não está disponível on-demand, tente us-east-1".
 
 **O que muda.** O piloto passa a usar o plano `repro/campaign_plan_us_east_1.yaml`. As diferenças para `repro/campaign_plan.yaml`, conferidas campo a campo, são:
@@ -156,6 +158,66 @@ Todo o resto é idêntico: teto, semente, `max_tokens`, retentativas, espaçamen
 - Pelos model cards, o Nova Lite também tem chamada on-demand na região em us-east-2, e us-east-2 é a única região com Llama 3.3 70B na região. A recusa em us-east-2 é, portanto, de cota, e não de disponibilidade.
 
 Pela regra do usuário (parar se a sonda ainda der "Too many tokens per day"), o canário, o smoke e o piloto não foram executados. O perfil geográfico do Llama e as cotas entre regiões não foram exercitados. Os comandos são os de "Como retomar", com `--plan repro/campaign_plan_us_east_1.yaml` e `--schedule .../<agenda>_use1.json`.
+
+### Plano em us-east-2 com perfis geográficos (2026-10-01)
+
+**Instrução do usuário:** "faça o plano em us-east-2 e pode alterar a cota ou usar Global/Geo cross-region".
+
+**Chamadas à AWS fora do runner.** O plano aprovado não previa nenhuma. Todas foram de leitura e gratuitas, com o perfil default e sob a permissão de cota do usuário:
+- Service Quotas, em us-east-2 e us-east-1: `ListServiceQuotas`, `ListAWSDefaultServiceQuotas`, `ListRequestedServiceQuotaChangeHistory`, `GetServiceQuota` e `GetAWSDefaultServiceQuota`;
+- Bedrock, em us-east-2 e us-east-1: `ListFoundationModels` e `ListInferenceProfiles`;
+- Support, em us-east-1: `DescribeSeverityLevels`, para saber se a API de suporte está disponível. A resposta foi `SubscriptionRequiredException`: a conta está no plano Basic.
+
+A sessão não fez nenhum pedido de cota. Os dois pedidos abertos são do usuário.
+
+**O que as cotas mostram** (us-east-2, 2026-10-01 16:26 -03):
+- **Cotas zeradas.** 257 das 265 cotas de inferência do Bedrock estão aplicadas em 0, embora os padrões da AWS sejam positivos. Entre elas estão todas as do Nova Lite e do Llama 3.3 70B: on-demand, entre regiões e as 48 globais. Em us-east-1 vale o mesmo para os dois modelos. É uma restrição da conta.
+- **Cotas positivas.** As únicas cotas de inferência positivas são:
+  - o limite diário entre modelos (`Cross-Model Max Tokens Per Day`, 150 M);
+  - Guardrails;
+  - GPT-5.6 no endpoint bedrock-mantle, que o harness não usa.
+- **Disponibilidade.** Segundo `ListFoundationModels`, em us-east-2 o Nova Lite e o Llama 3.3 70B aceitam `ON_DEMAND` e `INFERENCE_PROFILE`. Ou seja, a recusa em us-east-2 é de cota, e não de disponibilidade.
+- **Perfis geográficos.** `us.amazon.nova-lite-v1:0` e `us.meta.llama3-3-70b-instruct-v1:0` encaminham para us-east-1, us-east-2 e us-west-2.
+
+| código | cota (us-east-2) | aplicada | padrão AWS | ajustável | rota | situação |
+|---|---|---|---|---|---|---|
+| `L-45E0AD92` | Model invocation max tokens per day for Amazon Nova Lite (doubled for cross-region calls) | 0 | 5.760.000.000 | não | as duas | falta pedir ao suporte |
+| `L-7C42E72A` | Cross-region model inference tokens per minute for Amazon Nova Lite | 0 | 8.000.000 | sim | geográfica | pedido do usuário, caso 179088259000052 |
+| `L-89F8391A` | Cross-region model inference requests per minute for Amazon Nova Lite | 0 | 4.000 | não | geográfica | falta pedir ao suporte |
+| `L-0E7AA8B7` | Cross-region model inference tokens per minute for Meta Llama 3.3 70B Instruct | 0 | 600.000 | sim | geográfica | pedido do usuário, caso 179088248700589 |
+| `L-DEDE703C` | Cross-region model inference requests per minute for Meta Llama 3.3 70B Instruct | 0 | 800 | não | geográfica | falta pedir ao suporte |
+| `L-22EF3256` | On-demand model inference requests per minute for Meta Llama 3.3 70B Instruct | 0 | 400 | não | na região | falta pedir ao suporte |
+| `L-372A660C` | On-demand model inference tokens per minute for Meta Llama 3.3 70B Instruct | 0 | 300.000 | não | na região | falta pedir ao suporte |
+
+Para o Nova Lite on-demand em us-east-2 não aparece cota por minuto; só a diária.
+
+**Consequência.**
+- Os dois pedidos abertos, ambos de tokens por minuto entre regiões, não liberam as chamadas sozinhos. As cotas de requisições por minuto e a cota diária do Nova Lite continuam em 0.
+- Essas cotas não aceitam pedido pelo Service Quotas. Precisam entrar nos casos abertos, por resposta do usuário no console; a API de suporte exige plano pago.
+- Global não é opção. Os model cards não oferecem perfil global para esses dois modelos, e as cotas globais estão em 0.
+
+**Escolha do plano na hora de rodar.** A escolha é feita com uma leitura gratuita das cotas, sem sonda paga:
+- **Plano congelado.** Se `L-45E0AD92`, `L-22EF3256` e `L-372A660C` ficarem positivas, usar `repro/campaign_plan.yaml` com as agendas originais: sem desvio e sem roteamento entre regiões.
+- **Plano geográfico.** Se ficarem positivas só as cotas da rota geográfica (`L-45E0AD92`, `L-7C42E72A`, `L-89F8391A`, `L-0E7AA8B7` e `L-DEDE703C`), usar o plano geográfico descrito abaixo.
+- **Nenhum dos dois.** Caso contrário, continuar parado.
+
+**Plano geográfico** (`repro/campaign_plan_us_east_2_geo.yaml`).
+- **Diferenças para o plano congelado**, conferidas campo a campo:
+  - `price_source`;
+  - os ids dos três perfis: `us.amazon.nova-lite-v1:0` no comercial e no comercial com t = 0, e `us.meta.llama3-3-70b-instruct-v1:0` no `open_weights`;
+  - as chaves de preço correspondentes.
+- **O resto é idêntico:** região (us-east-2), teto, semente, `max_tokens`, retentativas, espaçamento, smoke e piloto.
+- **Preços.** São iguais nas três regiões de destino para os dois modelos, conferido na Price List.
+- **Agendas `*_use2geo.json`:**
+  - o smoke e o piloto foram regenerados;
+  - a sonda e o canário são cópias;
+  - as quatro são idênticas às originais exceto pelo `plan_sha256`;
+  - as execuções a seco passam.
+- **Fator de confusão.** O Converse não informa qual região atendeu.
+  - Com o plano geográfico, isso afeta os três perfis de tradução e também mistura o contraste de temperatura (comercial versus comercial com t = 0).
+  - Depois do primeiro canário bem-sucedido, conferir se o corpo bruto traz algum campo de região. Se não trouxer, registrar como limitação de todos os resultados de tradução.
+
+**Smoke.** Como usa só o ACM, que responde em us-east-2, pode rodar com o plano congelado e `smoke.json` em qualquer dos casos.
 
 ## Como retomar (quando a conta estiver liberada)
 

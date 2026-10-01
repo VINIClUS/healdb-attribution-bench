@@ -163,7 +163,10 @@ Relatório completo: `docs/estudo_a/relatorio_estudo_a.md`. Estados das afirmaç
   - Em 2026-10-01 o Comprehend Medical passou a responder: 1 chamada ok, `ModelVersion` 3.3.0.20251001.
   - O Bedrock continua recusando o Nova Lite on-demand pela cota diária de tokens, com o perfil AWS default: em us-east-2 (`probe-03`) e em us-east-1 (`probe-04`).
   - O padrão é o mesmo nas duas regiões e começa na primeira chamada. Isso indica uma restrição da conta.
-  - O desvio para us-east-1, com o Llama pelo perfil geográfico `us.`, está em `docs/campanha/execucoes.md`.
+  - O desvio para us-east-1, com o Llama pelo perfil geográfico `us.`, está em `docs/campanha/execucoes.md`. Foi superado pela volta a us-east-2.
+  - O Service Quotas mostra o motivo: todas as cotas de inferência do Nova Lite e do Llama 3.3 70B estão aplicadas em 0, on-demand, entre regiões e globais, embora os padrões da AWS sejam positivos.
+  - As cotas de requisições por minuto e a diária do Nova Lite não aceitam pedido pelo Service Quotas; só o suporte da AWS pode aumentá-las.
+  - Pronto para rodar em us-east-2: o plano congelado, se a AWS liberar as cotas on-demand, e `repro/campaign_plan_us_east_2_geo.yaml`, com os três perfis pela rota geográfica `us.`, se liberar só as cotas entre regiões.
   - Pela instrução do usuário, a sessão parou na sonda: nenhum canário, smoke ou piloto.
   - Os preços do plano foram reconferidos na Price List pública da AWS e batem.
 - **Infraestrutura pronta e testada sem rede:**
@@ -300,8 +303,10 @@ Feito em 2026-10-01, na ordem do protocolo confirmatório (§1):
 
 ## 12. Próximos passos que dependem do usuário
 
-1. **Conta AWS, para o Estudo C.** O Comprehend Medical já responde (2026-10-01). Falta a cota diária de tokens do Bedrock em us-east-2: a sonda de 2026-10-01 ainda foi recusada.
-   - Conferir a região, o tipo de inferência (on-demand na região), se o pedido de aumento foi aprovado e se a conta é a do perfil default (`docs/campanha/execucoes.md`).
+1. **Conta AWS, para o Estudo C.** O Comprehend Medical já responde (2026-10-01). As cotas de inferência do Bedrock da conta estão aplicadas em 0.
+   - Pedir ao suporte da AWS, nos casos já abertos, as cotas de us-east-2 listadas em `docs/campanha/execucoes.md` ("Plano em us-east-2 com perfis geográficos").
+   - Sem desvio: `L-45E0AD92`, `L-22EF3256` e `L-372A660C`.
+   - Pela rota geográfica: `L-45E0AD92`, `L-89F8391A` e `L-DEDE703C`, além dos pedidos de tokens por minuto já feitos.
    - Depois, sonda, smoke e piloto.
    - O teto de US$30 continua valendo, com US$0,50 já consumidos.
 2. **Pré-registro e abertura do teste** (`docs/freeze_record.md`).
