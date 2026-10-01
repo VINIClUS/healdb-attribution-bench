@@ -110,3 +110,18 @@ Nenhuma dessas mudanças altera o núcleo nem os resultados já verificados. O i
   - Os lotes são `cal-v1` e `dev-s60`, com semente 20260930, 8 shards, orçamento de identificação de 2 s por expansão de U e `info_fraction` 0,2.
 
   As execuções rodam em shards pela sessão principal, a partir de main. As vistas são construídas sob demanda e apagadas depois de cada contraste, com manifesto de hashes (disco).
+
+## 2026-10-01 — Código dos lotes e ordem do congelamento (sessão principal)
+
+- **Código.** O `cal-v1` registra no manifesto o commit `90de134` com árvore limpa. O `src/` é idêntico ao de `e59a191`; depois só mudaram documentação, testes e scripts.
+- **Onde roda o `dev-s60`.** Num worktree destacado nesse mesmo commit (`hab-wt/batch`), não mais em main. Os dois lotes ficam com o mesmo código, e main fica livre para receber as correções da auditoria final.
+- **Por que mudou.** O `cal-v1` está mais lento que o estimado: cerca de 7,4 contrastes por minuto, com as CPUs divididas com outros processos da máquina. A identificação sobre U nos contrastes da família I domina o tempo (mediana de 75 s, máximo de 18 min).
+- **O congelamento P4 depende só do `cal-v1`** (calibração §13.5 e simulação de precisão).
+  - Se o `dev-s60` não tiver terminado no congelamento, os resultados dele entram depois, rotulados como exploratórios.
+  - Nesse caso, eles não informam o protocolo congelado.
+- **Pontuação.** Os dois lotes são pontuados com o código de main depois das correções da auditoria:
+  - m2: cadeia de equivalências;
+  - I4: manifesto da análise.
+
+  As saídas dos métodos guardam os `qid` do cenário (I5), então o pontuador lê lotes antigos e novos da mesma forma.
+- **Equivalência.** Antes de congelar, uma amostra de contrastes de cal é reexecutada com o código final. As saídas são comparadas com as do `cal-v1`, a menos de ids de vista.
