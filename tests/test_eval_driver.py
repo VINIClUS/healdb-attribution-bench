@@ -1,6 +1,7 @@
 """End to end: a synthetic runner batch through `python -m habench.eval score|calibrate|precision`."""
 
 import csv
+import hashlib
 import json
 
 import pyarrow.parquet as pq
@@ -107,6 +108,25 @@ def test_score_end_to_end(tmp_path):
     assert (data / "analysis" / "dev" / "b" / "queries.parquet").exists()
     summary = json.loads((tmp_path / "repo" / "repro" / "analysis" / "dev_b" / "summary.json").read_text())
     assert summary["rows"] == 28 and summary["status"] == {"na_estrutural": 1, "scored": 21, "sem_verdade": 6}
+
+
+def test_score_records_the_truth_it_read(tmp_path):
+    data = write_batch(tmp_path / "data")
+    args = ["--data-dir", str(data), "--repo", str(tmp_path / "repo"), "--B", "50", "score", "--partition", "dev",
+            "--batch", "b"]
+    assert main(args) == 0
+    manifest = json.loads((data / "analysis" / "dev" / "b" / "manifest.json").read_text())
+    truth = data / "truth" / "dev"
+    assert manifest["truth_files"] and all(
+        hashlib.sha256((truth / rel).read_bytes()).hexdigest() == h for rel, h in manifest["truth_files"].items())
+    assert manifest["parquet_sha256"] == hashlib.sha256(
+        (data / "analysis" / "dev" / "b" / "queries.parquet").read_bytes()).hexdigest()
+    summary_path = tmp_path / "repo" / "repro" / "analysis" / "dev_b" / "summary.json"
+    first = json.loads(summary_path.read_text())["truth_sha256"]
+    path = next((truth / "contrasts").glob("*.json"))
+    path.write_text(path.read_text() + " ")  # same truth, different bytes
+    assert main(args) == 0
+    assert json.loads(summary_path.read_text())["truth_sha256"] != first
 
 
 def test_score_tables(tmp_path):
