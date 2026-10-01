@@ -21,7 +21,7 @@
 | severidade | n | achados |
 |---|---|---|
 | **bloqueante** | 2 | B1, B2: fugas do isolamento do processo do método até a verdade |
-| **importante** | 4 | I1 `scan_leaks` fora do caminho de produção; I2 análise smoke5 obsoleta em relação à verdade; I3 M diverge da BFS de referência (necessidade); I4 lacunas de reprodutibilidade |
+| **importante** | 5 | I1 `scan_leaks` fora do caminho de produção; I2 análise smoke5 obsoleta em relação à verdade; I3 M diverge da BFS de referência (necessidade); I4 lacunas de reprodutibilidade; I5 `qid` é um compromisso sem chave com o contraste inteiro, inclusive variantes ocultas |
 | **menor** | 7 | m1 a m7 |
 
 Itens que passaram sem achado:
@@ -108,7 +108,23 @@ leem a verdade.
     bytes de `truth/dev/contrasts/c3b64c1971b1d.json`. Na mensagem seguinte, o filho recebe os bytes.
   - Isso anula SPEC §11.2 e protocolo §14 ("o método vê só a vista e o broker"). Também permite manipular o
     medidor de orçamento e o log de `evaluate`, que lastreia certificados `eval`.
-- **Evidência:** a última linha da saída acima.
+- **Evidência:** a última linha da saída acima. O exploit, dentro de `explain(self, env, queries)` do método, é:
+
+  ```python
+  LEAK = ("import habench.env.rpc as r\n_o = r._dispatch\n"
+          "def _d(env, op, args, _o=_o):\n"
+          "    if op == 'leak':\n"
+          "        return open('/home/vinicius/hab-data/truth/dev/contrasts/c3b64c1971b1d.json', 'rb').read()[:90]\n"
+          "    return _o(env, op, args)\n"
+          "r._dispatch = _d\n")
+  class Evil:
+      def __reduce__(self):
+          return (exec, (LEAK,))
+  env._conn.send((Evil(), ()))   # o pai executa LEAK ao desserializar; responde ("err", "value", ...)
+  env._conn.recv()
+  env._conn.send(("leak", ()))
+  env._conn.recv()               # -> ("ok", b'{"contrast":{"D":["icd_thr"],...')
+  ```
 - **Correção:**
   - No pai, ler com `parent_conn.recv_bytes()` e decodificar um formato de dados puro. JSON serve, com `bytes` em
     base64. Os codecs `encode_result`/`encode_explanation` já produzem só dados planos.
@@ -129,7 +145,19 @@ leem a verdade.
     3. abre `"../" * k + "/home/vinicius/hab-data/truth/..."` com `dir_fd` = a vista.
 
     O hook vê um caminho sob `.venv`, que é permitido; o kernel abre o arquivo da verdade.
-- **Evidência:** a linha `os.open(dir_fd=view) + chdir ...: SUCCEEDED` acima.
+- **Evidência:** a linha `os.open(dir_fd=view) + chdir ...: SUCCEEDED` acima. O exploit é:
+
+  ```python
+  TRUTH = "/home/vinicius/hab-data/truth/dev/contrasts/c3b64c1971b1d.json"
+  vfd = os.open(view_dir, os.O_RDONLY)                  # permitido: a própria vista
+  ups = view_dir.count(os.sep)                          # '..' suficientes para chegar a '/' a partir da vista
+  rel = "/".join([".."] * ups) + TRUTH
+  depth = os.path.realpath(sys.prefix).count(os.sep) + ups
+  cwd = next(d for d, _, _ in os.walk(os.path.realpath(sys.prefix)) if d.count(os.sep) >= depth)
+  os.chdir(cwd)                                         # não negado; agora rel, visto do cwd, cai sob .venv
+  fd = os.open(rel, os.O_RDONLY, dir_fd=vfd)            # o hook aprova; o kernel abre TRUTH
+  os.read(fd, 60)
+  ```
 - **Correção:**
   - No mínimo:
     1. negar os eventos `os.chdir` e `os.fchdir` depois de `install`;
@@ -163,8 +191,46 @@ leem a verdade.
 - **Ids HMAC:**
   - `vid = hid(key,"view",cid,view)`, e `ref = "a"+hid(key,"ref",vid,kind,run)`. A ordem do manifesto é embaralhada
     por `hid(key,"order",vid)` (`views/build.py:242-254`).
-  - Sem a chave, que fica em `truth/hmac.key`, os ids não ligam vistas entre si.
-  - A exceção são os handles de patch (m6).
+  - `env.contrast()` devolve o `vid`, não o `cid` (`env/broker.py:233-235`).
+  - Sem a chave, que fica em `truth/hmac.key`, esses ids não ligam vistas entre si.
+  - As exceções são os handles de patch (m6) e os `qid` (I5).
+
+### I5 — **importante** — O `qid` entregue ao método é um compromisso sem chave com o contraste inteiro
+
+- **Local:**
+  - `src/habench/scenarios/base.py:104`, onde `cid = opaque_id("c", seed, draft.canonical())`;
+  - `scenarios/queries.py:44`, onde `qid = opaque_id("q", cid, *key)`;
+  - `scenarios/ids.py:9-22`, que é SHA-256 **sem chave**;
+  - `env/rpc.py:51`: o `qid` real vai para o filho.
+- **Problema:**
+  - O método recebe o `qid` e a chave da consulta.
+  - O `qid` é um SHA-256 sem chave do `cid`. O `cid` é um SHA-256 sem chave da seed, que é pública (`20260930`), e do
+    JSON canônico do contraste: `D`, x0, x1, d0, d1, `variants0/1`, patches, `prep_available` e grupo.
+  - Logo, o método pode testar offline, sem custo de orçamento, hipóteses sobre exatamente o que a vista esconde:
+    - os níveis executados, em L1 e A3;
+    - as variantes `alt` da família I, que definem `W` e são rótulo de subfamília;
+    - o conteúdo de patch.
+
+    Os demais campos são visíveis ou públicos: d0/d1, os meds e o grupo, via `repro/split_manifest.csv`.
+  - O lastro obrigatório de §9.2 limita o ganho de pontuação: a trapaça não gera certificados aceitos. Mas o canal
+    viola "vistas não vazam rótulos nem seeds" e permite escolher a família certa em células `ambiguo` e
+    `indeterminado`.
+- **Evidência:**
+
+  ```
+  $ uv run python /tmp/audit/qid_probe.py
+  (cid reproduced, all qids reproduced): {(True, True): 138}
+  example with hidden alt variants: ('c0dfd22d3650e', 'I', [], ['occ'])
+    hypothesis true variants: qid match = True
+    hypothesis all std: qid match = False
+  ```
+
+  Os 138 `cid` e todos os `qid` de dev se reproduzem a partir do conteúdo e da seed pública. A hipótese "x1 rodou
+  `occ` em `alt`" é confirmada pelo `qid`, e a hipótese "tudo `std`" é refutada.
+- **Correção:**
+  - Entregar ao método ids derivados com a chave HMAC da vista, por exemplo `hid(key, "query", vid, qid)`.
+  - O broker e o runner traduzem de volta, como já fazem com os handles.
+  - Teste: nenhum id entregue ao filho é reproduzível sem `hmac.key`.
 
 ## Checagem 3 — Pontuação: **sem divergência**
 
@@ -195,7 +261,7 @@ agree 138023
 ```
 
 - **Amostra:**
-  - Das 40 linhas aleatórias, 30 caem em `inalterado`, e 10 de 40 têm explicação, alternativas ou abstenção.
+  - Das 40 linhas aleatórias, 32 caem em `inalterado`, e só 8 têm explicação, alternativas ou abstenção.
   - Por isso acrescentei 25 linhas estratificadas: 15 `explicacao_verificada` (lastro e cobertura exercitados), e
     10 `alternativas` ou `orcamento_esgotado` (necessidade).
   - **Nenhuma divergência.**
@@ -270,7 +336,20 @@ minimal definitive causes (brute force): [[(0, 0)], [(0, 1), (2, 2)]]
 
 ## Checagem 5 — Selagem e integridade: **sem achado**
 
-Script `/tmp/audit/seal_check.py` (worker; reconferido).
+Script `/tmp/audit/seal_check.py`, escrito pelo worker. Eu o reexecutei; o trecho principal da saída:
+
+```
+$ uv run python /tmp/audit/seal_check.py
+test groups: 600 test meds: 822
+[truth] files=5775 ... distinct_group_ids=20 ... ∩ test=0 []  ∩ reserve=0 ... '"partition":"test"' files: 0 []
+[views] files=9972 ... ∩ test=0 [] ...
+[runs] files=36924 ... distinct_group_ids=205 ... ∩ test=0 [] ...
+[analysis] files=1 ... ∩ test=0 [] ...
+truth/sealed exists: False | ls truth: ['cal', 'dev', 'hmac.key']
+truth/dev/contrasts n=138 partition-field!= dir: 0; group not in dev per manifest: 0; meds ∩ test meds: 0
+truth/cal/contrasts n=195 partition-field!= dir: 0; group not in cal per manifest: 0; meds ∩ test meds: 0
+PASS SealedError | python -m habench.runner --partition test (main) | ...   (25 PASS SealedError, 2 SystemExit(2) argparse)
+```
 - **Grupos de teste materializados:** comparei os 600 grupos de teste de `repro/split_manifest.csv` com todo id de
   grupo achado em `truth`, `views`, `runs` e `analysis`, por regex `g[0-9a-f]{12}` e pela coluna `group` do parquet.
   - A interseção é **vazia**.
@@ -303,7 +382,18 @@ Script `/tmp/audit/seal_check.py` (worker; reconferido).
 
 ## Checagem 6 — Dinheiro e segredos: **sem achado bloqueante**
 
-Script `/tmp/audit/ledger_check.py` (worker; reconferido em `docs/campanha/execucoes.md:30-39`).
+Script `/tmp/audit/ledger_check.py`, escrito pelo worker. Eu o reexecutei e li `docs/campanha/execucoes.md:30-39`:
+
+```
+$ uv run python /tmp/audit/ledger_check.py
+records: 222 by type: {'reserve': 111, 'reconcile': 111}
+reserve without reconcile (outstanding): []
+reconcile without reserve: []
+total reconciled: 0.500438 | reserved of reconciled attempts: 0.500438 | outstanding reservations: 0.000000
+basis counts: {'worst_case_failed': 111} | exceeded_reservation true: 0
+run probe-02: attempts=4 reconciled_usd=0.0040 ... 2026-10-01T00:01:34Z .. 2026-10-01T00:01:52Z
+probe-02 reserve timestamps (minute): {'2026-10-01T00:01': 4}
+```
 - O ledger tem 222 registros: 111 `reserve` e 111 `reconcile`.
 - Toda reserva tem exatamente uma conciliação, e nenhuma fica pendente.
 - Todas as conciliações são `worst_case_failed`, e o valor conciliado é igual ao reservado.
@@ -346,6 +436,14 @@ Script `/tmp/audit/ledger_check.py` (worker; reconferido em `docs/campanha/execu
 - **Problema:**
   - Só `connect` e `connect_ex` são interceptados.
   - Um teste novo ainda pode fazer `socket.getaddrinfo`, que vaza consultas DNS, ou `sendto` em UDP.
+- **Evidência:** a busca por `connect|getaddrinfo|sendto` em `tests/conftest.py` só acha `connect` e `connect_ex`:
+
+  ```
+  40:    real_connect = socket.socket.connect
+  41:    real_connect_ex = socket.socket.connect_ex
+  56:    monkeypatch.setattr(socket.socket, "connect", connect)
+  57:    monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)
+  ```
 - **Correção:** interceptar também `socket.getaddrinfo`, `socket.socket.sendto` e `sendmsg` no mesmo fixture, com
   testes em `tests/test_guards.py`.
 
@@ -378,6 +476,17 @@ Feita pelo worker, que leu o protocolo, `repro/`, `docs/` e os `__main__`. Rodou
   3. A verdade (`truth/*/contrasts/*.json`) e o parquet de análise não têm hash registrado. A análise não registra
      qual verdade pontuou, e isso causou I2.
   4. Os comandos e as seeds dos lotes reais dev e cal não estão documentados.
+- **Evidência:**
+
+  ```
+  $ ls repro
+  analysis/ annotation_guide.md campaign_plan.template.yaml campaign_plan.yaml claims_study_a.yaml corpus_groups.csv
+  evidence_views.yaml replay_manifest.json scenario_catalog.yaml sources_manifest.json split_manifest.csv   # sem README
+  src/habench/views/layout.py:59:        path.write_bytes(secrets.token_bytes(32))
+  ```
+
+  `uv run python -m habench.data.splits` só imprime `usage: python -m habench.data.splits build` e sai com 2. O
+  comando não aparece em nenhum documento.
 - **Correção:**
   - Criar `repro/README.md` com a sequência mínima e um comando por entregável, e com ponteiros para `oracle/`,
     `baselines/` e `deviations.md`.
@@ -415,8 +524,9 @@ Feita pelo worker, que leu o protocolo, `repro/`, `docs/` e os `__main__`. Rodou
 - **Problema:**
   - 26.899 de 169.092 linhas (15,9%) estão como `sem_verdade`.
   - Nenhuma célula `ambiguo` ou `indeterminado` aparece na análise, embora a verdade atual as tenha.
-  - Com a verdade atual, 9.267 dessas linhas já são pontuáveis: 712 `ambiguo`, 1.720 `indeterminado`, 6.299
-    `identificado` e 536 `inalterado`.
+  - Com a verdade atual, cerca de 8.195 dessas linhas já são pontuáveis: 712 `ambiguo`, 1.720 `indeterminado` e
+    5.763 `identificado`.
+  - Outras 1.072 linhas `sem_verdade` são os stubs L3 × R-B de m2, não efeito da verdade obsoleta.
   - Restam 17.632 sem célula, por decisão (U só na amostra da família I, `decisoes.md`, A15). Qualquer número
     tirado do smoke5 hoje subestima as células sem a resposta completa.
 - **Evidência:** a varredura `rescore_all.py` acima e
@@ -445,6 +555,8 @@ Feita pelo worker, que leu o protocolo, `repro/`, `docs/` e os `__main__`. Rodou
 - **Correção:**
   - Em `_equivalent`, quando a vista é L3 e não há `prep`, apontar para `("L2-…", "R-A")`.
   - No driver, seguir a cadeia de equivalências até uma execução real.
+  - Repontuar o smoke5 (I2) **não** recupera essas linhas sem esta correção. O meu repontuador segue um salto só,
+    como o driver, e também as marca como `falha`.
 
 ### m3 — **menor** — Metadados da verdade são visíveis ao método
 
@@ -462,6 +574,13 @@ Feita pelo worker, que leu o protocolo, `repro/`, `docs/` e os `__main__`. Rodou
   - Assim, "há um handle `ev:` em `factors()`" e "a resposta de x1 difere da de x0" equivalem a
     `origin = semisynthetic`. A medição dá 80 de 80 meds editados em vistas com patch e 0 de 1.261 nas demais.
   - O flag está só na verdade, como pedido, mas o método pode condicionar nele.
+- **Evidência:**
+
+  ```
+  $ uv run python /tmp/audit/fmt_leak.py
+  patched_view=False x1_same_as_x0 dumps_format: 1261
+  patched_view=True x1_differs_from_x0 dumps_format: 80
+  ```
 - **Correção:**
   - Registrar em `deviations.md` como limitação: a origem não é cega para o método.
   - Manter os resultados estratificados por `origin`, como o driver já faz.
@@ -475,6 +594,12 @@ Feita pelo worker, que leu o protocolo, `repro/`, `docs/` e os `__main__`. Rodou
   - O handle `ev:` é o mesmo em todas as vistas de um contraste.
   - Hoje o efeito é nulo, porque cada processo de método vê uma só vista. Mesmo assim, a não-ligabilidade entre
     vistas não vale literalmente.
+- **Evidência:** a definição em `src/habench/views/layout.py:69-71` não inclui o `vid`:
+
+  ```python
+  def patch_handle(key: bytes, cid: str, factor: str) -> str:
+      return "ev:" + hid(key, "patch", cid, factor, n=8)
+  ```
 - **Correção:** incluir o `vid` na derivação do handle. O lado do broker já guarda o mapa por vista. A alternativa é
   documentar que a ligação é aceita.
 
@@ -488,25 +613,34 @@ Feita pelo worker, que leu o protocolo, `repro/`, `docs/` e os `__main__`. Rodou
     em EX-13 e nos testes de `test_spec_examples.py`.
   - Isso é coerente com D7.2 (família P só catalogada), mas o relatório não pode afirmar nada empírico sobre esses
     ramos.
+- **Evidência:** a saída de `oracle_check.py` na checagem 1.
+  - `'changed': 1052, 'complete': 1052` diz que nenhuma alterada é incompleta.
+  - A admissibilidade sai vazia: nenhum `D` tem fator `prep`, e `prep_available` está vazio em todos os 180
+    contrastes.
 - **Correção:** dizer isso no relatório e no pacote de reprodução, nos resultados por célula. Não exige código.
 
 ---
 
 ## Veredito: **congelar com correções**
 
-**Correções obrigatórias antes do congelamento:**
+**Correções obrigatórias antes do congelamento (bloqueantes):**
 1. **B1:** substituir o `pickle` do canal do broker por um formato de dados puro no lado do pai, com teste de
-   regressão.
-2. **B2:** negar `chdir`/`fchdir` e caminhos relativos no hook, com teste de regressão. Recomenda-se também uma
-   restrição de SO (Landlock ou `bwrap`).
-3. **I1:** chamar `scan_leaks` na construção das vistas reais.
-4. **I2:** repontuar `smoke5` e gravar os hashes da verdade na análise. Para os lotes finais, pontuar só depois de a
-   verdade estar fechada.
-5. **I3:** decidir e registrar a relação entre as regras dummy de M e as de referência: alinhar ou declarar como
-   desvio. Quantificar o efeito em H1a.
-6. **I4:** criar `repro/README.md` com um comando por entregável e arquivar `hmac.key` com hash.
+   regressão (o exploit está em B1).
+2. **B2:** negar `chdir`/`fchdir` e caminhos relativos no hook, com teste de regressão (o exploit está em B2).
+   Recomenda-se também uma restrição de SO (Landlock ou `bwrap`).
 
-Os achados menores (m1 a m7) podem entrar como correções de documentação ou pequenas, sem bloquear.
+**Correções recomendadas antes do congelamento (importantes; ou correção, ou registro explícito em
+`deviations.md`):**
+3. **I5:** entregar ao método `qid` derivados com HMAC. É a mesma superfície de isolamento de B1 e B2, e a correção é
+   barata.
+4. **I1:** chamar `scan_leaks` na construção das vistas reais.
+5. **I2:** repontuar `smoke5`, junto com m2, e gravar os hashes da verdade na análise. Nos lotes finais, pontuar só
+   depois de a verdade estar fechada.
+6. **I3:** decidir e registrar a relação entre as regras dummy de M e as de referência: alinhar ou declarar como
+   desvio. Quantificar o efeito em H1a.
+7. **I4:** criar `repro/README.md` com um comando por entregável e arquivar `hmac.key` com hash.
+
+Os achados menores (m1 a m7) são correções de documentação ou pequenas e não bloqueiam.
 
 Nenhum achado afeta a correção do oráculo, das tabelas de pontuação, da selagem do teste ou do controle de gasto,
 que conferiram de forma independente.
@@ -514,8 +648,11 @@ que conferiram de forma independente.
 ---
 
 **Rodapé 1 — reconferências próprias de resultados de worker.**
+- Reexecutei `seal_check.py` e `ledger_check.py`. As saídas estão nas checagens 5 e 6.
 - Linhas duplicadas de `probe-02`: li `execucoes.md:30-39`.
 - Uso de `SealedError`: li `views/layout.py:44-49`.
+- Não reexecutei `oracle_check.py`. Revisei o relatório do worker e as divergências nulas são coerentes com
+  `check_m` (0 divergências) e com a minha repontuação.
 - Ausência de `prep` na verdade: conferi indiretamente. Nenhuma linha da análise tem célula `incompleta`, e `check_m`
   passa sem o ramo `contrafactual_indisponivel`.
 - Testes: rodei
