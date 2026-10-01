@@ -171,7 +171,17 @@ def test_k0_restricts_the_hypotheses_and_keeps_h_star(ex12):
         assert any(h.variants0 or h.variants1 for h in hs) != k0  # K = ∅: no alt variant (c's h* has none)
     a2 = ("L2-R-A2", "R-C")
     assert out[True][a2].W_hi < out[False][a2].W_hi and out[True][a2].W_lo <= out[False][a2].W_lo
-    assert all(family in i.W_lo for i in out[True].values())  # h* stays in W
+    assert all(family in i.W_lo for i in out[True].values())
+
+
+def test_k0_keeps_h_star_with_its_alt_variants():
+    from habench.oracle.reference import _same, true_hypothesis
+
+    c = make_contrast("calt", "g", [MED], "who", V1, V1.with_(ent_thr=0.55), variants1=["ent_thr"])
+    exp = UniverseCache(L=1, max_dev=1, time_budget=None).get(c, HIER, "C61", _mode(CellSpec.of("L1", "R-C"), k0=True))
+    th = true_hypothesis(c)
+    assert th.variants1 and any(_same(h, th) for h in exp.hyps)  # h* is in U_K0 although it has an alt variant
+    assert all(not (h.variants0 or h.variants1) for h in exp.hyps if not _same(h, th))
 
 
 def test_memo_under_a_work_budget_equals_a_fresh_expansion(ex12):

@@ -42,8 +42,9 @@ Concluído: orçamento de trabalho determinístico calibrado (N = 42 552) e K = 
   - Core runs compartilhados entre K e K0, com memos separados.
   - A meta do cenário ganha `ident.expansions_k0` e `ident.seconds.k0`. O manifesto do lote ganha
     `ident.seconds_k0` e `expansions.k0_*`.
-  - Verdades sem U (fora da amostra) ficam byte a byte iguais às sem identificação, e lotes em modo tempo não
-    ganham `ident_k0`.
+  - Verdades sem U (fora da amostra) ficam byte a byte iguais às sem identificação.
+  - Só calculo K = ∅ com orçamento de trabalho. Lotes em modo tempo não ganham `ident_k0`. É escolha minha, e a
+    pergunta abaixo pede uma decisão sobre ela.
 - `scripts/ident_work_calibration.py`: `freeze`, `run` (`--time` / `--work`, `--resume`), `k0cost`, `report`.
 
 ## Calibração de N (cal, nunca teste)
@@ -99,8 +100,10 @@ Os comandos são `uv run python scripts/ident_work_calibration.py report <arquiv
   - Cada entrada da verdade construída sobre U é identificada sob K e depois sob K = ∅, como em `Batch.truth`:
     core runs compartilhados, memos separados, orçamento N.
 - **Tempo.** K levou 2820 s e K = ∅ levou mais 304 s, **+10,8 %** (mediana por contraste +10,6 %).
-  - A identificação sobre U é ~93 % do tempo de verdade dos contrastes amostrados no `cal-v1`, então o acréscimo
-    na verdade desses contrastes fica perto de +10 %. Contrastes fora da amostra não mudam.
+  - No `cal-v1`, a identificação sobre U ocupa quase todo o tempo de verdade dos contrastes amostrados: 13 007 s
+    de resposta completa mais 1 048 s de expandidas, contra 14 004 s de `truth_seconds`, nos 108 contrastes
+    gravados então (os tempos se sobrepõem um pouco). Por isso o acréscimo na verdade desses contrastes fica perto
+    de +10 %. Contrastes fora da amostra não mudam.
   - Expansões computadas: 116 em K e 116 em K0. Trabalho: 4,47 M em K e 1,93 M em K0. K0 tem menos hipóteses, e
     várias expansões cabem no orçamento.
 - **Estados K → K = ∅ nas 2646 entradas sobre U da subamostra.**
@@ -126,8 +129,8 @@ Os comandos são `uv run python scripts/ident_work_calibration.py report <arquiv
     - orçamento exatamente na fronteira de nível;
     - exclusão mútua;
     - memo sob orçamento igual a expansão nova;
-    - K = ∅ restringe as hipóteses, mantém h* e dá W_hi menor em L2-R-A2 × R-C (15 → 4 famílias sem
-      orçamento).
+    - K = ∅ restringe as hipóteses e dá W_hi menor em L2-R-A2 × R-C (15 → 4 famílias sem orçamento);
+    - h* com variante `alt` (`variants1={ent_thr}`) continua em U_K0, e nenhuma outra hipótese tem variantes.
   - `test_runner_batch.py`:
     - registro do modo tempo idêntico ao do `cal-v1`;
     - manifesto e verdade com `work_budget`;
@@ -138,7 +141,16 @@ Os comandos são `uv run python scripts/ident_work_calibration.py report <arquiv
     - modo tempo sem `ident_k0`.
 
 ## Perguntas / BLOCKED
-Nenhuma.
+- **K = ∅ em lotes de orçamento por tempo (`cal-v1`, `dev-s60`).**
+  - A interface diz que `ident_k0` é preenchido para toda entrada sobre U. Eu o calculo só com
+    `--ident-work`.
+  - Motivo: em modo tempo, K0 seria não determinístico. Além disso, um lote retomado teria `ident_k0` só nos
+    contrastes novos, e o registro `ident_setting` do `cal-v1` não pode mudar sem reconstruir a verdade.
+  - Consequência: pela regra de fallback do θ, `universe="K0"` sobre verdades do `cal-v1`/`dev-s60` usa a entrada
+    padrão. Relataria números de K com o rótulo K0, sem erro.
+  - Recomendação: a avaliação do θ recusa, ou marca como K, o universo K0 em verdades cujo `ident_setting` não
+    traz `k0: true`. Para ter K0 em cal, é preciso um lote novo com `--ident-work`. A alternativa (b) é calcular
+    K0 também em modo tempo, com a não determinação declarada.
 
 ## Desvios propostos
 - A amostra de calibração é toda a amostra I do `cal-v1` congelada (147), não uma subamostra semeada; está
