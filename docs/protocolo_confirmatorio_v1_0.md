@@ -502,11 +502,14 @@ uv run pytest                                         # suíte padrão (addopts 
 uv run pytest -m dumps                                # fidelidade aos dumps históricos
 # o usuário cria <HAB_DATA_DIR>/truth/sealed/unseal.json (§7.2)
 
-# 1. cenários, verdade, vistas e execuções do teste, em 8 shards (gera os cenários internamente)
-for i in 0 1 2 3 4 5 6 7; do
-  uv run python -u -m habench.runner --partition test --seed 20260930 --name test-v1 --ident-work 42552 \
-    --methods b0,b1,b2,b3,bugdoc,«CAL» --shard "$i/8" &
-done; wait
+# 1. cenários, verdade, vistas e execuções do teste, em 24 shards rodados em 3 ondas de 8
+#    (cada shard gera os cenários internamente e roda os contrastes i, i+24, ...)
+for w in 0 1 2; do
+  for i in 0 1 2 3 4 5 6 7; do
+    uv run python -u -m habench.runner --partition test --seed 20260930 --name test-v1 --ident-work 42552 \
+      --methods b0,b1,b2,b3,bugdoc,«CAL» --shard "$((8 * w + i))/24" &
+  done; wait
+done
 
 # 2. pontuação, só depois de todos os shards terminarem (I2)
 uv run python -m habench.eval score --partition test --batch test-v1
@@ -516,6 +519,11 @@ uv run python -m habench.eval score --partition test --batch test-v1
 - `--info-fraction` fica no padrão, o mesmo do `cal-v1` (§3.2). `--max-groups` e `--sample-groups` **não** são
   usados: o teste usa os 600 grupos.
 - O runner é retomável. Uma retomada não refaz contrastes completos (README).
+- **Shards.** O número de shards não altera resultados. Cada contraste é independente, e com o orçamento de trabalho
+  a identificação não depende da ordem dos contrastes (ordens direta e reversa idênticas, §3.2). A memória do processo
+  do runner cresce com os contrastes processados: cerca de 3 GB por shard de 532 contrastes no `cal-v1`. Por isso o
+  teste, com o triplo de grupos de cal, roda em 24 shards de tamanho parecido, em ondas de 8, numa máquina de 15 GB.
+  Com mais memória, menos shards dão o mesmo resultado.
 - `calibrate` e `precision` **não** rodam no teste.
 
 ### 7.4 O que se registra

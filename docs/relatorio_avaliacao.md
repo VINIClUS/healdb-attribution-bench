@@ -187,6 +187,13 @@ Achados e resolução:
   - `K = ∅`;
   - portão de abertura.
 - **X(i) dentro das regiões de H1a/H1b.** Contra D2, porque os filtros só excluíam X(iii). Foi corrigido em todas as regiões confirmatórias e na calibração.
+- **Sensibilidade `K = ∅` com números de K.** Em lotes por relógio não há `ident_k0`, e a pontuação caía na entrada padrão, então a linha K0 de H1b repetiria K sob outro rótulo (pergunta do lead ζ).
+  - A regra agora é por registro: célula identificada sobre U sem o gêmeo K0 torna a linha indisponível, com a contagem.
+  - No teste, a pontuação recusa a verdade nesse caso, porque ela não foi construída com o orçamento congelado.
+  - A primeira versão da regra também contava as células sem U (singletons, S§8.4) e teria esvaziado a linha em todo lote. A auditoria da sessão apontou o problema, que foi conferido em dados reais: zero faltas num lote por trabalho.
+- **Parâmetros congelados fora do código.** O portão conferia só os caminhos de código. Ele passou a conferir também `calibration.json`, `precision_sim.json`, o catálogo de cenários, os splits e a chave HMAC contra o manifesto.
+- **Ordem dos handles de patch (m6, D8.7).** O γ4 renomeou os handles, e com isso a ordem em que algumas vistas apresentam os fatores mudou. O BugDoc depende da ordem e seguiu outro caminho nesses contrastes. A checagem de equivalência passou a explicar cada diferença mecanicamente (§10).
+- **Memória do runner.** O processo cresce com os contrastes processados: cerca de 3 GB por shard de 532 contrastes, com 24 GB de swap em uso no fim do `cal-v1`. O teste, com o triplo de grupos, roda em 24 shards, em ondas de 8 (protocolo §7.3). O resultado não depende dos shards.
 
 ## 10. Congelamento P4 *[pendente]*
 
@@ -198,7 +205,9 @@ Achados e resolução:
   - histórias de contrastes com patch.
 
   Nenhuma célula sem a resposta completa chega a `identificado` (A15). O erro vai na direção conservadora.
-- **Orçamento de U por relógio em dev/cal.** `cal-v1` e `dev-s60` foram executados antes do orçamento determinístico, então os números ligados à identificação sobre U dependem da carga. A calibração (região de H1a, L2 × R-A) não depende disso.
+- **Orçamento de U por relógio no `cal-v1`.** O lote foi executado antes do orçamento determinístico, então os números ligados à identificação sobre U dependem da carga, e a sensibilidade `K = ∅` não existe nele. A calibração (região de H1a, L2 × R-A) não depende disso.
+- **BugDoc no `cal-v1` com a ordem antiga dos handles** (D8.7). Nos contrastes com patch, os números do BugDoc vêm da ordem de fatores anterior ao γ4.
+- **Sem resultados de dev nesta fase.** O `dev-s60` foi retirado para liberar memória para a pontuação do `cal-v1` e o congelamento. Fica como passo opcional, com o código congelado.
 - **Exposição do corpus inteiro no planejamento** (D2), mitigada:
   - o bundle `V1_TO_V2` fica fora do conjunto confirmatório;
   - os níveis citados estão queimados (D7.5).
@@ -213,6 +222,11 @@ Achados e resolução:
 
 ## 12. Próximos passos que dependem do usuário
 
-1. Ação na conta AWS para o Estudo C: assinatura do Comprehend Medical e cota de tokens do Bedrock.
-2. Pré-registro do protocolo confirmatório (`docs/protocolo_confirmatorio_v1_0.md`, *[pendente]*), depois a abertura do teste.
-3. Autorização da campanha de teste (150 × 5) e da anotação humana Q3, se desejadas.
+1. **Conta AWS, para o Estudo C.** Ativar a assinatura do Comprehend Medical e liberar a cota diária de tokens do Bedrock. Depois, repetir o smoke e rodar o piloto (`docs/campanha/execucoes.md`). O teto de US$30 continua valendo e já tem US$0,50 consumidos em recusas.
+2. **Pré-registro e abertura do teste** (`docs/freeze_record.md`).
+   - Pré-registrar `docs/protocolo_confirmatorio_v1_0.md` na versão da tag `freeze-v1.0`, com os hashes do registro.
+   - Criar `truth/sealed/unseal.json` e conferir com `uv run python -m habench.seal status`.
+   - Rodar os comandos do protocolo §7.3. «TEMPO_TESTE»
+3. **Campanha de teste e Q3.** A campanha (150 × 5) e a anotação humana Q3 dependem de nova autorização. Sem elas, H2 entra no Holm com p = 1.
+4. **Opcional: `dev-s60`** com o código congelado (`repro/README.md`), só exploratório.
+5. **Remoto `origin` no repositório do benchmark.** O repositório tem um remoto `origin` no GitHub do usuário. O reflog registra um `git push -u origin main` de `6395cab` (merge do lead γ) em 2026-09-30 às 20:35. Nenhuma sessão desta orquestração criou o remoto nem fez push; os commits seguintes, inclusive o congelamento, estão só no repositório local. Confira se o push foi intencional e se a visibilidade do repositório é a desejada.
