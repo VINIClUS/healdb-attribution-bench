@@ -5,7 +5,8 @@ from habench.oracle.contrast import make_contrast
 from habench.oracle.hybrids import Hybrids
 from habench.oracle.reference import UniverseCache, _mode, ident_fn, identify_query
 from habench.oracle.truth import CellSpec, build_truth
-from habench.oracle.universe import BatchEval, alphabet, hypotheses, symbolize
+from habench.oracle import universe
+from habench.oracle.universe import BatchEval, alphabet, expand, hypotheses, symbolize
 from habench.pipeline.catalog import V1, V2
 from habench.types import SYSTEM_ICD10_WHO, AssocKey
 
@@ -91,3 +92,98 @@ def test_unsupported_cells_stay_out(ex12):
         t.query("q").cell("L2-M-A2", "R-C")  # trace over expanded bundles is not covered
     with pytest.raises(NotImplementedError):
         identify_query(c, ev, HIER, t.query("q"), CellSpec.of("L2-M-A2", "R-C"), cache=UniverseCache())
+
+
+# ---------------------------------------------------------------------- work budget
+
+
+@pytest.fixture(scope="module")
+def u12():
+    hs = hypotheses(V1, V1.with_(ent_thr=0.55, icd_thr=0.55), code_link=False, max_dev=1)
+    alpha = alphabet(hs, HIER, "who", "C61")
+    return hs, alpha, _expand(hs, alpha, None)
+
+
+def _expand(hs, alpha, work, L=2):
+    return expand(hs, alpha, BatchEval(HIER, "who", "C61"), L=L, reps_per_class=1, time_budget=None,
+                  work_budget=work, frontier_by="declared")
+
+
+def _summary(r):
+    levels = [{k: v for k, v in lv.items() if k != "seconds"} for lv in r.levels]
+    return list(r.classes), r.saturated, r.cut, r.work, levels
+
+
+def test_work_budget_ignores_the_clock(u12, monkeypatch):
+    hs, alpha, full = u12
+    w = full.levels[0]["work"] + (full.work - full.levels[0]["work"]) // 2
+    ref = _expand(hs, alpha, w)
+    clock = iter(range(0, 10**9, 1000))
+    monkeypatch.setattr(universe.time, "perf_counter", lambda: float(next(clock)))  # 1000 s per reading
+    assert _summary(_expand(hs, alpha, w)) == _summary(ref)
+    assert ref.cut == "work budget at L=2"
+
+
+def test_work_budget_zero_evaluates_nothing(u12):
+    hs, alpha, _ = u12
+    r = _expand(hs, alpha, 0)
+    assert (r.classes, r.saturated, r.cut, r.work, r.levels) == ({}, False, "work budget at L=1", 0, [])
+
+
+def test_work_budget_cut_inside_a_level(u12):
+    hs, alpha, full = u12
+    assert len(hs) > 1 and full.cut == "L = 2 reached with new classes"
+    w1 = full.levels[0]["work"]
+    w = w1 + (full.work - w1) // 2 + 1  # inside L=2, not on a hypothesis boundary
+    r = _expand(hs, alpha, w)
+    assert r.cut == "work budget at L=2" and not r.saturated and len(r.levels) == 1
+    assert w - max(BatchEval.cost(h) for h in hs) < r.work <= w  # the longest prefix that fits
+    assert set(_expand(hs, alpha, w1).classes) < set(r.classes) <= set(full.classes)
+
+
+def test_work_budget_exactly_at_a_level_boundary(u12):
+    hs, alpha, full = u12
+    w1 = full.levels[0]["work"]
+    r = _expand(hs, alpha, w1)
+    assert (r.cut, r.work, len(r.levels), r.saturated) == ("work budget at L=2", w1, 1, False)
+    one = _expand(hs, alpha, w1, L=1)  # the same budget is enough for L = 1
+    assert one.cut == "L = 1 reached with new classes" and set(one.classes) == set(r.classes)
+    assert _summary(_expand(hs, alpha, full.work)) == _summary(full)  # the whole expansion fits exactly
+
+
+def test_work_budget_excludes_the_time_budget(u12):
+    hs, alpha, _ = u12
+    with pytest.raises(ValueError, match="work budget"):
+        expand(hs, alpha, BatchEval(HIER, "who", "C61"), L=1, time_budget=1.0, work_budget=10)
+
+
+def test_k0_restricts_the_hypotheses_and_keeps_h_star(ex12):
+    c, ev = ex12
+    key = AssocKey(MED, SYSTEM_ICD10_WHO, HIER.version, "C61")
+    cells = [CellSpec.of("L2-R", "R-C"), CellSpec.of("L2-R-A2", "R-C")]
+    out = {}
+    for k0 in (False, True):
+        cache = UniverseCache(L=2, max_dev=1, time_budget=None)  # no budget: U_K0 ⊆ U_K exactly
+        t = build_truth(Hybrids(c, ev, HIER), [("q", key)], partition="dev", scenario_family="I", cells=cells,
+                        ident=ident_fn(c, ev, HIER, cache, k0=k0))
+        out[k0], family = t.query("q").ident, t.query("q").family
+        hs = next(e.hyps for e in cache.store.values())
+        assert any(h.variants0 or h.variants1 for h in hs) != k0  # K = ∅: no alt variant (c's h* has none)
+    a2 = ("L2-R-A2", "R-C")
+    assert out[True][a2].W_hi < out[False][a2].W_hi and out[True][a2].W_lo <= out[False][a2].W_lo
+    assert all(family in i.W_lo for i in out[True].values())  # h* stays in W
+
+
+def test_memo_under_a_work_budget_equals_a_fresh_expansion(ex12):
+    c, _ = ex12
+    mode = _mode(CellSpec.of("L1", "R-C"))
+    full = UniverseCache(L=2, max_dev=0, time_budget=None).get(c, HIER, "E11", mode).result
+    w = full.levels[0]["work"] + (full.work - full.levels[0]["work"]) // 3
+    shared = UniverseCache(L=2, max_dev=0, time_budget=None, work_budget=w)
+    shared.get(c, HIER, "E11", mode)
+    hit = shared.get(c, HIER, "J45", mode).result
+    assert shared.stats[1]["memo_hit"] == "E11" and shared.stats[0]["work"] <= w
+    fresh = UniverseCache(L=2, max_dev=0, time_budget=None, work_budget=w).get(c, HIER, "J45", mode).result
+    assert hit.cut == fresh.cut == "work budget at L=2"
+    assert (set(hit.classes), hit.saturated, hit.work) == (set(fresh.classes), fresh.saturated, fresh.work)
+    assert {cls: b for cls, (b, _) in hit.classes.items()} == {cls: b for cls, (b, _) in fresh.classes.items()}

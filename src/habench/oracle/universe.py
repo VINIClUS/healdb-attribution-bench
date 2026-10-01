@@ -14,6 +14,17 @@ Bundles are evaluated in batches: each bundle becomes one synthetic medication o
 core runs once per realized hybrid config for the whole batch. The expansion grows by one concept per
 level from class representatives and stops at `L` or at the per-query budget; any cut means not saturated.
 
+Budgets (`expand`), exactly one of:
+- **work** (deterministic): work is counted in bundle-runs, one per bundle per core run, so evaluating n bundles
+  under a hypothesis with difference set D_h costs n × |all_subsets(D_h)|. Pairs (bundle, hypothesis) are
+  evaluated in the order level, hypothesis, candidate index; before each hypothesis the longest prefix of the
+  level's candidates that fits the remaining budget is evaluated. If that prefix is not the whole level the
+  expansion stops there ("work budget at L=k"): the evaluated pairs contribute their classes, the level is
+  partial and the result is not saturated. A level that ends exactly at the budget is complete (it may
+  saturate); the next level is then cut before any pair. The work never exceeds the budget.
+- **time** (wall clock, non-deterministic: the cut depends on machine load): checked before each hypothesis,
+  so a hypothesis over a large level can overrun it. Kept to reproduce batches built with it.
+
 Declared simplifications (reported with the results): distinct entity Ids inside a bundle, and trait
 classes merged by single-entity behaviour.
 """
@@ -264,7 +275,13 @@ class BatchEval:
     hier: Hierarchy
     space: str
     key_code: str
-    runs: int = 0
+    runs: int = 0  # core runs
+    work: int = 0  # bundle-runs: each core run over n bundles adds n
+
+    @staticmethod
+    def cost(hyp: Hypothesis) -> int:
+        """Bundle-runs per bundle under `hyp`: one core run per hybrid of its difference set."""
+        return len(all_subsets(sorted(hyp.D())))
 
     def tables(self, bundles: Sequence[Bundle], hyp: Hypothesis) -> list[tuple[tuple, tuple]]:
         """Per bundle: (sorted D_h, truth table as tuple of Presence values over all_subsets(D_h))."""
@@ -280,6 +297,7 @@ class BatchEval:
             cfg = hyp.realized(0, frozenset(S))
             res = core.run(cfg, ev, self.hier, ks)
             self.runs += 1
+            self.work += len(bundles)
             cols.append([res.state(AssocKey(i + 1, system, version, self.key_code)).value for i in range(len(bundles))])
         return [(tuple(D), tuple(col[i] for col in cols)) for i in range(len(bundles))]
 
@@ -291,8 +309,9 @@ class BatchEval:
 class ExpansionResult:
     classes: dict[tuple, tuple[Bundle, Hypothesis]]  # (D_h, table, obs) -> a witness history
     saturated: bool
-    levels: list[dict] = field(default_factory=list)  # per L: bundles evaluated, new classes, seconds
+    levels: list[dict] = field(default_factory=list)  # per complete L: bundles, new classes, work, seconds
     cut: str = ""
+    work: int = 0  # bundle-runs spent
 
 
 def l1_observation(b: Bundle, D: tuple, table: tuple) -> tuple:
@@ -334,34 +353,49 @@ def expand(
     *,
     L: int = L_MAX,
     reps_per_class: int = 2,
-    time_budget: float = 60.0,
+    time_budget: float | None = 60.0,
+    work_budget: int | None = None,
     max_bundles: int = 50_000,
     observe=l1_observation,
     frontier_by: str = "joint",
 ) -> ExpansionResult:
     """Breadth-first by number of concepts. A history class is (D_h, truth table, observation); the frontier
     keeps `reps_per_class` bundles per joint signature (the tuple of classes over all hypotheses), or per class
-    under the first (declared) hypothesis with `frontier_by="declared"`."""
+    under the first (declared) hypothesis with `frontier_by="declared"`. Budgets: see the module docstring;
+    `work_budget` requires `time_budget=None`."""
+    if time_budget is not None and work_budget is not None:
+        raise ValueError("a work budget excludes the time budget (set time_budget=None)")
     t0 = time.perf_counter()
+    w0 = ev.work
     classes: dict[tuple, tuple[Bundle, Hypothesis]] = {}
     frontier: list[Bundle] = [()]
     levels: list[dict] = []
+
+    def cut(reason: str) -> ExpansionResult:
+        return ExpansionResult(classes, False, levels, reason, ev.work - w0)
+
     for k in range(1, L + 1):
         tk = time.perf_counter()
         cand = list(dict.fromkeys(e for b in frontier for e in extensions(b, alpha)))
         if len(cand) > max_bundles:
-            return ExpansionResult(classes, False, levels, f"bundle budget at L={k} ({len(cand)} bundles)")
+            return cut(f"bundle budget at L={k} ({len(cand)} bundles)")
         joint: list[list[tuple]] = [[] for _ in cand]
         new = 0
         for h in hyps:
-            if time.perf_counter() - t0 > time_budget:
-                return ExpansionResult(classes, False, levels, f"time budget at L={k}")
-            for i, (b, (D, tab)) in enumerate(zip(cand, ev.tables(cand, h))):
+            if time_budget is not None and time.perf_counter() - t0 > time_budget:
+                return cut(f"time budget at L={k}")
+            n = len(cand)
+            if work_budget is not None:
+                n = min(n, (work_budget - (ev.work - w0)) // ev.cost(h))
+            part = cand[:n]
+            for i, (b, (D, tab)) in enumerate(zip(part, ev.tables(part, h) if part else [])):
                 cls = (D, tab, observe(b, D, tab))
                 joint[i].append(cls)
                 if cls not in classes:
                     classes[cls] = (b, h)
                     new += 1
+            if n < len(cand):
+                return cut(f"work budget at L={k}")
         sig_rep: dict[tuple, list[Bundle]] = {}
         for b, sig in zip(cand, joint):
             reps = sig_rep.setdefault(tuple(sig) if frontier_by == "joint" else sig[0], [])
@@ -369,10 +403,10 @@ def expand(
                 reps.append(b)
         frontier = [b for reps in sig_rep.values() for b in reps]
         levels.append({"L": k, "bundles": len(cand), "new_classes": new, "classes": len(classes),
-                       "frontier": len(frontier), "seconds": round(time.perf_counter() - tk, 3)})
+                       "frontier": len(frontier), "work": ev.work - w0, "seconds": round(time.perf_counter() - tk, 3)})
         if k > 1 and new == 0:
-            return ExpansionResult(classes, True, levels)
-    return ExpansionResult(classes, False, levels, f"L = {L} reached with new classes")
+            return ExpansionResult(classes, True, levels, "", ev.work - w0)
+    return cut(f"L = {L} reached with new classes")
 
 
 # ---------------------------------------------------------------------- symbolization of h* (class(h*) ∈ U)
