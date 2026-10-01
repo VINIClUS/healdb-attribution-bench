@@ -1,7 +1,10 @@
+DONE: ζ — N = 42 552 bundle-runs por expansão: mediana do trabalho nos cortes de 2 s do `cal-v1`, 147 contrastes
+I, n = 419. K = ∅ custa +10,8 % do tempo de identificação sobre U. Suíte: 991 passed, 49 deselected, 3 xfailed.
+
 # Lead ζ — orçamento determinístico da identificação e K = ∅
 
 ## Estado
-Em andamento: orçamento de trabalho e K = ∅ implementados e testados; medindo o custo extra de K = ∅.
+Concluído: orçamento de trabalho determinístico calibrado (N = 42 552) e K = ∅ (`ident_k0`) implementado e medido.
 
 ## Feito
 - **Orçamento de trabalho** (`oracle/universe.py`, `expand(..., time_budget=None, work_budget=N)`).
@@ -90,9 +93,49 @@ Os comandos são `uv run python scripts/ident_work_calibration.py report <arquiv
   de corte não são diretamente comparáveis às do modo tempo.
 
 ## Custo de K = ∅
-(em medição)
+- **Comando.** `scripts/ident_work_calibration.py k0cost --work 42552 --n 30 --seed 20260930 --part i/2`, com
+  saída em `tmp_zeta/k0_p{0,1}.jsonl`.
+  - Subamostra semeada de 30 dos 147 cids, em 2 processos.
+  - Cada entrada da verdade construída sobre U é identificada sob K e depois sob K = ∅, como em `Batch.truth`:
+    core runs compartilhados, memos separados, orçamento N.
+- **Tempo.** K levou 2820 s e K = ∅ levou mais 304 s, **+10,8 %** (mediana por contraste +10,6 %).
+  - A identificação sobre U é ~93 % do tempo de verdade dos contrastes amostrados no `cal-v1`, então o acréscimo
+    na verdade desses contrastes fica perto de +10 %. Contrastes fora da amostra não mudam.
+  - Expansões computadas: 116 em K e 116 em K0. Trabalho: 4,47 M em K e 1,93 M em K0. K0 tem menos hipóteses, e
+    várias expansões cabem no orçamento.
+- **Estados K → K = ∅ nas 2646 entradas sobre U da subamostra.**
+  - Resposta completa (2350):
+    - K: identificado 1719, indeterminado 541, ambiguo 90.
+    - K0: identificado 1928, indeterminado 362, ambiguo 60.
+    - 209 diferem, sempre com W_hi(K0) ⊂ W_hi(K).
+  - Expandidas (296):
+    - K: indeterminado 245, ambiguo 49, identificado 2.
+    - K0: indeterminado 261, ambiguo 33, identificado 2.
+    - 16 estados diferem.
+    - |W_hi| é menor em K0 em 138 e maior em 39. É maior porque, com menos hipóteses, o mesmo orçamento N
+      explora mais bundles. Sob orçamento, U_K0 não é subconjunto de U_K. Sem orçamento é, e o teste confere.
 
 ## Testes
+- `uv run pytest -q` → `991 passed, 49 deselected, 3 xfailed, 3 warnings in 295.37s` (depois do merge de `integ`
+  e do K = ∅).
+- Novos testes:
+  - `test_oracle_universe.py`:
+    - relógio saltando (`perf_counter` +1000 s por leitura) dá resultado idêntico;
+    - orçamento 0;
+    - corte no meio de um nível (trabalho ≤ N, prefixo máximo, classes entre as de L=1 e as completas);
+    - orçamento exatamente na fronteira de nível;
+    - exclusão mútua;
+    - memo sob orçamento igual a expansão nova;
+    - K = ∅ restringe as hipóteses, mantém h* e dá W_hi menor em L2-R-A2 × R-C (15 → 4 famílias sem
+      orçamento).
+  - `test_runner_batch.py`:
+    - registro do modo tempo idêntico ao do `cal-v1`;
+    - manifesto e verdade com `work_budget`;
+    - retomada com outro orçamento falha;
+    - CLI (padrão, `0`, exclusão mútua);
+    - `ident_k0` gravado e relido;
+    - verdades sem U byte a byte iguais;
+    - modo tempo sem `ident_k0`.
 
 ## Perguntas / BLOCKED
 Nenhuma.
