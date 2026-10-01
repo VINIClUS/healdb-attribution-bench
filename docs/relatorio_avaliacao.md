@@ -1,6 +1,6 @@
 # Relatório de avaliação — Protocolo HealDB v0.2 (análise, implementação e avaliação)
 
-**Estado:** rascunho de 2026-10-01. As seções marcadas *[pendente]* são preenchidas quando terminarem as execuções dev/cal e a auditoria final.
+**Estado:** versão de 2026-10-01, depois do congelamento P4 (tag local `freeze-v1.0`). O teste continua selado.
 
 **Escopo autorizado pelo usuário em 2026-09-30:**
 - repositório novo e local;
@@ -28,11 +28,11 @@
   - harness da campanha com ledger;
   - kit de anotação.
 
-  São 949 testes padrão verdes. Os 3 `xfail` estritos registram achados de fidelidade do BugDoc. Os testes `dumps` de fidelidade também estão verdes.
+  São 1.054 testes padrão verdes no código congelado. Os 3 `xfail` estritos registram achados de fidelidade do BugDoc. Os 49 testes `dumps` de fidelidade também estão verdes.
 - **Estudo A.** O núcleo rederiva V1 e V2 sem diferenças. O replay SQL do código `405a10c` reproduz `entity`, `trait` e md, com o 1 ULP já descrito em F1. A validação cruzada SQL concorda em 100/100 configurações híbridas.
-- **Estudo B (dev/cal).** *[pendente: cal-v1 e dev-s120]*. No smoke de 5 grupos dev, M coincide com o oráculo em 2.026/2.026 consultas (L2-M × R-A).
+- **Estudo B (cal, exploratório).** O `cal-v1` cobre os 200 grupos de cal: 4.254 contrastes, 0 erros. M coincide com o oráculo em 346.971 de 346.971 consultas (L2-M × R-A, b = 64). Com replay e b = 16, M cobre 0,864 com risco comprometido 0, contra 0,810 do B3 (risco 0,177) e 0,668 do BugDoc (risco 0,332). Nenhum método atribui mudança no controle nulo. H1a é identidade por construção; em H1b, a razão conjunta é 0,468. Nada disso é evidência confirmatória.
 - **Estudo C.** Não executado. A conta AWS recusou todas as chamadas: o Comprehend Medical exige assinatura, e o Bedrock aplica uma cota diária efetivamente zero (D6). O harness está pronto e validado em simulação. O ledger soma US$0,50, todo de recusas contabilizadas pelo pior caso.
-- **Congelamento P4.** *[pendente]*
+- **Congelamento P4.** Feito, com a tag local `freeze-v1.0`. Antes da tag, foram conferidos o código, os parâmetros e a lista selada contra o manifesto, e uma reexecução de 108 contrastes de cal com o código congelado reproduziu o `cal-v1` (§10). O teste continua selado até o pré-registro (`docs/freeze_record.md`).
 
 ## 2. Como foi feito
 
@@ -82,7 +82,7 @@ Pontos com efeito no desenho:
 | Núcleo V1/V2 | `src/habench/pipeline/` | `-m dumps`: V1 `entity` 274.010, `trait` 469.957, md 43.194 e `extend` 44.233 (regra inferida); V2 `entity_icd` 375.595, `entity_trait` 107.543, `cutoff_audit` 75.119, md 27.861; tudo exato |
 | Oráculo e identificação | `src/habench/oracle/` | DP × O(3^n) × BFS e núcleo × força bruta, com hypothesis e sem discrepâncias (A19) |
 | Cenários, vistas e isolamento | `src/habench/{scenarios,views}/` | cadeia byte a byte L1 ⊂ L2-R ⊂ L2-M; audit hook; varredura de vazamento |
-| Ambiente e métodos | `src/habench/{env,methods}/` | M = oráculo (L2-M × R-A) em contrastes de brinquedo e em 2.026 consultas reais |
+| Ambiente e métodos | `src/habench/{env,methods}/` | M = oráculo (L2-M × R-A, b = 64) em contrastes de brinquedo e nas 346.971 consultas do `cal-v1` |
 | Pontuação e estatística | `src/habench/eval/` | toda célula estado × verdade testada; bootstrap, NI, Holm e limites exatos conferidos com scipy |
 | Campanha e proveniência | `src/habench/{campaign,prov}/` | dry-run por padrão; ledger com reserva de pior caso; sem rede nos testes |
 | Kit Q3 | `src/habench/annotation/`, `repro/annotation_guide.md` | dados sintéticos; sem anotação humana nesta fase |
@@ -104,14 +104,53 @@ Relatório completo: `docs/estudo_a/relatorio_estudo_a.md`. Estados das afirmaç
   - famílias com 1 a 4 conjuntos mínimos: 8.699 / 3.676 / 946 / 44;
   - 1.302 não monótonas.
 
-## 6. Estudo B — benchmark controlado (dev/cal, exploratório) *[pendente]*
+## 6. Estudo B — benchmark controlado (cal, exploratório)
 
-*[A preencher com `repro/analysis/cal_cal-v1/` e `repro/analysis/dev_dev-s120/`:*
-- *cobertura, cobertura bruta, risco literal e comprometido, controle nulo, abstenções e custos por método × vista × capacidade × orçamento, estratificados por origem e família, com IC bootstrap por grupo;*
-- *estimandos H1a/H1b exploratórios;*
-- *calibração §13.5 (`repro/calibration.json`);*
-- *simulação de precisão §13.6.]*
+**Lote `cal-v1`** (`repro/analysis/cal_cal-v1/`, pontuado uma vez, depois de fechado).
+- Cobre a partição cal inteira: 200 grupos e 4.254 contrastes. Foram 312.783 células executadas e 93.060 equivalentes, com 0 erros de execução, em cerca de 10 h com 8 processos.
+- Código `90de134`, anterior ao γ4. Uma amostra reexecutada com o código congelado reproduz o lote (§10).
+- O orçamento de U foi por relógio (2 s). Por isso os números ligados à identificação sobre U são exploratórios, e a linha `K = ∅` não existe neste lote (§11).
+- Nenhum resultado de dev entra nesta fase (§11).
 
+**Aceitação de M** (L2-M × R-A, b = 64; T13/T21): 346.971 consultas, 0 divergências do oráculo.
+
+**Métodos em L2 × R-A, b = 16.** Valores sobre todas as famílias e origens: 17.695 consultas elegíveis em 189 grupos, com IC bootstrap de 95% por grupo. L2-R dá os mesmos números que L2-M nessas células.
+
+| método | cobertura sustentada | cobertura bruta | risco comprometido | avaliações por contraste |
+|---|---|---|---|---|
+| M (`m`) | 0,864 (0,850–0,878) | 0,864 | 0 (0 de 15.297) | 3,53 |
+| B3 | 0,810 (0,798–0,822) | 0,984 | 0,177 (0,165–0,188) | 3,45 |
+| BugDoc | 0,668 (0,656–0,680) | 0,999 | 0,332 (0,319–0,343) | 1,24 |
+| B2 | 0 | 0,970 | 1 | 0 |
+| B1 | 0 | 0,959 | 1 | 0 |
+| B0 | 0 | 0 | – | 0 |
+
+- **B1 e B2** respondem quase tudo, mas sem lastro verificável. Por isso toda resposta categórica deles conta como risco (S§9).
+- **Por origem.** M cobre 0,922 das consultas reais e 0,691 das semissintéticas, sempre com risco 0. O B3 cai de 0,914 (risco 0,078) para 0,497 (risco 0,483), e o BugDoc de 0,873 (risco 0,125) para 0,045 (risco 0,955). As edições semissintéticas criam as não monotonicidades e interações que separam os métodos.
+- **Controle nulo (família N).** Nenhum método atribuiu mudança em nenhum dos 192 grupos.
+- **Abstenções de M** (L2-M × R-A, b = 16). Foram 2.398, todas por orçamento: 1.348 desnecessárias pela necessidade de S§9.3 e 1.050 apropriadas. As desnecessárias vêm das regras dummy de M (D8.6).
+- **O BugDoc nos contrastes com patch** usou a ordem antiga dos handles (D8.7).
+
+**Sem replay (R-C), b = 16.**
+- M estrito cobre 0,169 em L2-M e 0,188 em L2-R, com risco 0. M leniente cobre 0,769 e 0,714, com risco 0,008 e 0,062.
+- Em L1 × R-C, M estrito se abstém de tudo. O leniente responde 0,685 das consultas, e todas essas respostas contam como risco comprometido.
+
+**Estimandos** (exploratórios, `m`, b = 16; `estimands.csv` e `primary.csv`).
+- **H1a.** Δ ≡ 0 em 12.306 pares de 187 grupos, ou seja, identidade por construção, e p = 1 (DP-8). O mesmo vale em b = 32 e b = 64.
+- **H1b conjunto.** Razão 0,468 (IC 0,458–0,476), com a guarda de risco satisfeita (Δ de risco 0) e |Q_ind| de 458 com o código e 1.959 sem.
+  - Estrato `divergencia`: 0,950 (IC 0,933–0,966).
+  - Estrato `perda_de_replay`: identidade por construção.
+  - Com `indeterminado` contado como não coberto: 0,481.
+- **`K = ∅`:** indisponível neste lote, com 286.719 linhas identificadas sobre U sem o gêmeo.
+- **H2:** p = 1.
+- **Holm a 0,025:** H1b seria rejeitada, e H1a e H2 não. Isso é exploratório: em cal, os dados só informam as entradas congeladas.
+
+**Calibração** (S§13.5; `repro/calibration.json`). O valor congelado é `m`. Na região de H1a, com 48.890 consultas em 187 grupos, `m` e `m_lenient` têm a mesma cobertura (0,889, IC 0,872–0,907) e risco comprometido 0. O botão só atua sem replay (acima), e o empate fica com o estrito.
+
+**Simulação de precisão** (S§13.6; `repro/analysis/precision_sim.json`).
+- `smallest_n` = 100, com poder 0,906, e `expected_test_n` = 561: H1a fica confirmatória.
+- A correlação intragrupo é indefinida em cal, porque Δ ≡ 0, e a estimativa principal usa zero. Com ICC fixa de 0,05 ou 0,2, o poder com 600 grupos fica em 0,715 e 0,26, abaixo do alvo.
+- O modo segue a regra pré-declarada (protocolo §6.2). Sob identidade por construção, H1a entra no Holm com p = 1 de qualquer forma.
 
 ## 7. Estudo C — campanha prospectiva
 
@@ -185,7 +224,37 @@ Achados e resolução:
 - **Ordem dos handles de patch (m6, D8.7).** O γ4 renomeou os handles, e com isso a ordem em que algumas vistas apresentam os fatores mudou. O BugDoc depende da ordem e seguiu outro caminho nesses contrastes. A checagem de equivalência passou a explicar cada diferença mecanicamente (§10).
 - **Memória do runner.** O processo cresce com os contrastes processados: cerca de 3 GB por shard de 532 contrastes, com 24 GB de swap em uso no fim do `cal-v1`. O teste, com o triplo de grupos, roda em 24 shards, em ondas de 8 (protocolo §7.3). O resultado não depende dos shards.
 
-## 10. Congelamento P4 *[pendente]*
+## 10. Congelamento P4
+
+Feito em 2026-10-01, na ordem do protocolo confirmatório (§1):
+1. `cal-v1` completo e pontuado uma vez (§6).
+2. **Equivalência formal.** Uma amostra pré-registrada de 108 contrastes de cal, reexecutada com o código congelado numa worktree e num `HAB_DATA_DIR` novos, reproduz o `cal-v1`.
+   - As verdades são todas iguais.
+   - Dos 10.689 registros, 20 diferem, todos do BugDoc em contrastes com patch e explicados pela ordem dos handles (D8.7).
+   - O caminho `K = ∅` do código congelado roda sem nenhuma falta de gêmeo.
+3. `CAL` = `m`, `PREC` = 100 e `N_H1A` = 561, com H1a confirmatória, escritos no protocolo (§6).
+4. Texto final do protocolo comitado. B1 e B2 estão corrigidos, e os achados importantes estão corrigidos ou registrados (§9).
+5. **Níveis de teste sorteados e selados fora do repositório.** Sobraram 35 candidatos depois de queimar os 16 valores citados nos documentos e os 4 de dev/cal. Os valores não foram lidos.
+6. Manifesto `repro/freeze_manifest.json`, tag anotada local `freeze-v1.0` e `docs/freeze_record.md`.
+
+**Hashes** (também na tag e em `docs/freeze_record.md`):
+- `code_commit`: `720f606`;
+- manifesto: `1c1b3228…`;
+- lista selada: `6556c330…`.
+
+**Verificações no código congelado:**
+- suíte padrão: 1.054 passed, com os 3 `xfail` estritos;
+- `-m dumps`: 49 passed;
+- os caminhos congelados continuam limpos depois da suíte.
+
+**Portão** (`uv run python -m habench.seal status`): `test: closed`, só por falta do registro de abertura. O código, os cinco parâmetros congelados, `hmac.key` e a lista selada conferem com o manifesto.
+
+**Mudanças de código no próprio congelamento**, antes do `code_commit` (§9):
+- regra de `K = ∅` por registro;
+- portão conferindo parâmetros e `hmac.key`;
+- checagem de equivalência mecânica e estrita;
+- manifesto só com cal;
+- teste em 24 shards.
 
 ## 11. Limitações
 
@@ -216,7 +285,7 @@ Achados e resolução:
 2. **Pré-registro e abertura do teste** (`docs/freeze_record.md`).
    - Pré-registrar `docs/protocolo_confirmatorio_v1_0.md` na versão da tag `freeze-v1.0`, com os hashes do registro.
    - Criar `truth/sealed/unseal.json` e conferir com `uv run python -m habench.seal status`.
-   - Rodar os comandos do protocolo §7.3. «TEMPO_TESTE»
+   - Rodar os comandos do protocolo §7.3. Pela escala do `cal-v1` (cerca de 10 h para 4.254 contrastes em 8 processos), o teste, com o triplo de grupos, deve levar de 30 a 35 h de máquina em 3 ondas de 8 shards. A memória fica perto da do `cal-v1`: cerca de 3 GB por processo, com swap.
 3. **Campanha de teste e Q3.** A campanha (150 × 5) e a anotação humana Q3 dependem de nova autorização. Sem elas, H2 entra no Holm com p = 1.
 4. **Opcional: `dev-s60`** com o código congelado (`repro/README.md`), só exploratório.
 5. **Remoto `origin` no repositório do benchmark.** O repositório tem um remoto `origin` no GitHub do usuário. O reflog registra um `git push -u origin main` de `6395cab` (merge do lead γ) em 2026-09-30 às 20:35. Nenhuma sessão desta orquestração criou o remoto nem fez push; os commits seguintes, inclusive o congelamento, estão só no repositório local. Confira se o push foi intencional e se a visibilidade do repositório é a desejada.
