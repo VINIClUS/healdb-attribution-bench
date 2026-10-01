@@ -288,31 +288,48 @@ def test_eval_exclusion_agrees_with_the_scenario_flag():
 
 
 def test_h1b_k0_row_is_unavailable_without_k0_truths():
-    est = {r["estimand"]: r for r in driver.h1b_rows([], B=20, seed=1, records_k0=[])}
-    assert "no ident_k0" in str(est[driver.H1B_K0])
+    est = {r["estimand"]: r for r in driver.h1b_rows([], B=20, seed=1, records_k0=[], k0_missing=3)}
+    assert "3 rows identified over U without their ident_k0 twin" in str(est[driver.H1B_K0])
 
 
 def with_twins(contrasts: Path) -> None:
-    """What the work budget writes: an `ident_k0` twin for every `ident` entry (here equal to it)."""
+    """What the work budget writes: an `ident_k0` twin (here equal) for every `ident` entry built over U, none for
+    the singletons of cells that need no U (SPEC 8.4)."""
     for path in contrasts.glob("*.json"):
         t = read_truth(path)
-        write_truth(replace(t, queries=tuple(replace(x, ident_k0=dict(x.ident)) for x in t.queries)), path)
+        prep = bool(t.contrast.prep_factors)
+        write_truth(replace(t, queries=tuple(
+            replace(x, ident_k0={k: v for k, v in x.ident.items() if CellSpec.of(*k).u_needed(prep)})
+            for x in t.queries)), path)
+
+
+def with_u_cell(path: Path, twin: bool) -> None:
+    """c0/qa identified over U in L1 × R-C (a cell that needs U; the toy truth leaves it out), with or without the
+    `ident_k0` twin the work budget writes."""
+    t = read_truth(path)
+    assert CellSpec.of("L1", "R-C").u_needed(bool(t.contrast.prep_factors))
+    t = replace(t, queries=tuple(
+        replace(x, ident={**x.ident, ("L1", "R-C"): ambiguous(x.F_star)},
+                ident_k0={("L1", "R-C"): ambiguous(x.F_star)} if twin else {}) if x.qid == "qa" else x
+        for x in t.queries), necessity={**t.necessity, ("L1", "R-C"): t.necessity[("L2-M", "R-A")]})
+    write_truth(t, path)
 
 
 def test_k0_is_unavailable_when_a_u_cell_has_no_twin(tmp_path):
     data = write_batch(tmp_path / "data")
-    path = data / "truth" / "dev" / "contrasts" / "c0.json"
-    t = read_truth(path)
     truth = data / "truth" / "dev"
-    # wall-clock budget (cal-v1, dev-s60): the toy truth's U entries have no `ident_k0` twin
+    with_u_cell(truth / "contrasts" / "c0.json", twin=False)  # wall-clock budget (cal-v1, dev-s60)
     sc = driver.score_batch(data / "runs" / "dev" / "b", driver.load_truths(truth), truth)
-    assert sc.k0_missing and len(sc.records_k0) == len(sc.records) - sc.k0_missing
-    # with every twin but one: c0/qa in L2-R × R-A, executed and through the R-B equivalence
-    with_twins(path.parent)
-    cell = ("L2-R", "R-A")
-    t = replace(t, queries=tuple(replace(x, ident={**x.ident, cell: x.ident.get(cell) or ambiguous(x.F_star)},
-                                         ident_k0={k: v for k, v in x.ident.items() if k != cell})
-                                 if x.qid == "qa" else replace(x, ident_k0=dict(x.ident)) for x in t.queries))
-    write_truth(t, path)
+    assert sc.k0_missing == 1 and len(sc.records_k0) == len(sc.records) - 1
+    # the singletons of L2 × R-A cells (no U, SPEC 8.4) never need a twin
+    with_u_cell(truth / "contrasts" / "c0.json", twin=True)
     sc = driver.score_batch(data / "runs" / "dev" / "b", driver.load_truths(truth), truth)
-    assert sc.k0_missing == 2 and len(sc.records_k0) == len(sc.records) - 2
+    assert not sc.k0_missing and len(sc.records_k0) == len(sc.records)
+
+
+def test_score_on_test_refuses_u_entries_without_twin(tmp_path, gate_open):
+    data = write_batch(tmp_path / "data")
+    with_u_cell(data / "truth" / "dev" / "contrasts" / "c0.json", twin=False)
+    as_test(data)
+    with pytest.raises(RuntimeError, match="1 rows identified over U without their ident_k0 twin"):
+        driver.score("test", "b", data_dir=data, repo=tmp_path / "repo", B=20)

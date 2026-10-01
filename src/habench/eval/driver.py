@@ -208,9 +208,9 @@ def score_execution(rec: Mapping, c: Contrast, source: Mapping | None = None,
             k = score_query(t, q.qid, out, CellSpec.of(tview, tcap), budget=int(rec["budget"]), log=log,
                             universe="K0")
             recs_k0.append(replace(r, cell=k.cell, state=k.state.value, outcome=k.outcome, reason=k.reason))
-        elif (tview, tcap) in q.ident:  # identified over U without its twin (time-budget batches: cal-v1, dev-s60)
-            k0_missing += 1
-        else:  # no U behind the cell: K = ∅ changes nothing
+        elif (tview, tcap) in q.ident and CellSpec.of(tview, tcap).u_needed(bool(t.contrast.prep_factors)):
+            k0_missing += 1  # identified over U without its twin (time-budget batches: cal-v1, dev-s60)
+        else:  # no U behind the cell (singleton, SPEC 8.4): K = ∅ changes nothing
             recs_k0.append(r)
     return rows, recs, recs_k0, k0_missing
 
@@ -540,7 +540,7 @@ def _h1b_joint(name: str, sets: Sequence[tuple[str, list]], qind: Mapping[str, t
 
 
 def h1b_rows(records: Sequence[QueryRecord], *, B: int, seed: int, method: str = STRICT_M, budget: int = 16,
-             label: str = EXPLORATORY, records_k0: Sequence[QueryRecord] | None = None,
+             label: str = EXPLORATORY, records_k0: Sequence[QueryRecord] | None = None, k0_missing: int = 0,
              subfamily: Mapping[str, str] | None = None) -> list[dict]:
     """Δb (joint per-query ratio over the two strata, then each stratum), guard on committed risk, |Q_ind| per arm,
     the sensitivity that counts `indeterminado` as not covered, and the pre-declared sensitivity K = ∅ (D7.7,
@@ -558,9 +558,9 @@ def h1b_rows(records: Sequence[QueryRecord], *, B: int, seed: int, method: str =
                                B=B, seed=seed, label=label, guard=False))
     if records_k0 is None:
         rows.append(_empty_row(H1B_K0, "not scored with universe K0", label=label))
-    elif not records_k0:
-        rows.append(_empty_row(H1B_K0, "no K = ∅ identification: truths identified over U with the wall-clock "
-                                       "budget (no ident_k0)", label=label))
+    elif k0_missing:
+        rows.append(_empty_row(H1B_K0, f"K = ∅ unavailable: {k0_missing} rows identified over U without their "
+                                       "ident_k0 twin (wall-clock identification budget)", label=label))
     else:
         k0_common, _, k0_qind = _h1b_pairs(records_k0, method, budget)
         rows.append(_h1b_joint(H1B_K0, k0_common, k0_qind, B=B, seed=seed, label=label, guard=True))
@@ -669,6 +669,9 @@ def score(partition: str, batch: str, *, data_dir: Path, repo: Path = REPO, B: i
     read: dict[str, str] = {}
     truths = load_truths(p.truth, read, partition)
     sc = score_batch(p.runs, truths, p.truth, read)
+    if sc.k0_missing and partition in seal.SEALED:  # the frozen runner builds every U entry with its twin
+        raise RuntimeError(f"{sc.k0_missing} rows identified over U without their ident_k0 twin: the test truth "
+                           "was not built with the frozen work budget")
     write_parquet(sc.rows, p.parquet)
     write_csv(metrics_rows(sc.records, B=B, seed=seed), p.tables / "metrics.csv")
     write_csv(count_rows(sc.rows), p.tables / "counts.csv")
@@ -678,9 +681,8 @@ def score(partition: str, batch: str, *, data_dir: Path, repo: Path = REPO, B: i
     write_csv([{"scenario_family": f, "method": m, "na_estrutural": n} for (f, m), n in sorted(na.items())],
               p.tables / "na_by_family.csv")
     est = (h1a_rows(sc.records, sc.subfamily, B=B, seed=seed, method=method, label=lab)
-           + h1b_rows(sc.records, B=B, seed=seed, method=method, label=lab,
-                      records_k0=[] if sc.k0_missing else sc.records_k0,
-                      subfamily=sc.subfamily))
+           + h1b_rows(sc.records, B=B, seed=seed, method=method, label=lab, records_k0=sc.records_k0,
+                      k0_missing=sc.k0_missing, subfamily=sc.subfamily))
     write_csv(est, p.tables / "estimands.csv")
     primary = primary_rows(est, label=lab, h1a_estimate_only=estimate_only)
     write_csv(primary, p.tables / "primary.csv")
