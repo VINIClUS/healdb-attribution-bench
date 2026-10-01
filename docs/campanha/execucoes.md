@@ -33,10 +33,9 @@ O esperado total fica abaixo de US$15, dentro do critério de seguir (≤ ~US$25
 | `smoke-01` | 2026-09-30 17:37–17:38 UTC | `smoke.json` | 100/100 falhas `SubscriptionRequiredException` ("The AWS Access Key Id needs a subscription for the service") | US$0,4875 (pior caso das falhas) |
 | `canary-bedrock-01` | 2026-09-30 17:39 UTC | `canary_bedrock.json` | 3/3 falhas `AccessDeniedException` ("Your account is currently being verified…") | US$0,0050 (pior caso das falhas) |
 | `probe-01` | 2026-09-30 18:10 UTC | `probe.json` | ACM: `SubscriptionRequiredException` de novo. Bedrock (Nova Lite): `ThrottlingException` "Too many tokens per day, please wait before trying again." já na primeira chamada do dia, com 3 tentativas pela política de retentativa | US$0,0040 (pior caso das falhas) |
-| `probe-02` | 2026-10-01 00:01 UTC | `probe.json` | ACM: `SubscriptionRequiredException`. Bedrock: `ThrottlingException` "Too many tokens per day" logo depois da virada do dia UTC, ou seja, cota diária efetivamente zero e não esgotada | US$0,0040 (pior caso das falhas) |
-| `probe-02` | 2026-10-01 00:02 UTC | `probe.json` | ACM: `SubscriptionRequiredException`. Bedrock: "Too many tokens per day" já na primeira chamada do novo dia UTC: a cota diária efetiva da conta é zero | US$0,0040 (pior caso das falhas) |
+| `probe-02` | 2026-10-01 00:01:34–00:01:52 UTC | `probe.json` | ACM: `SubscriptionRequiredException`. Bedrock: `ThrottlingException` "Too many tokens per day" já na primeira chamada do novo dia UTC: a cota diária efetiva da conta é zero | US$0,0040 (pior caso das falhas) |
 
-**Total do ledger:** US$0,5005, todo de falhas conciliadas pelo pior caso (D5). O serviço recusou as requisições antes de processá-las.
+**Total do ledger:** US$0,500438 (111 pares reserva/conciliação, nenhum pendente; reconferido na auditoria final), todo de falhas conciliadas pelo pior caso (D5). O serviço recusou as requisições antes de processá-las.
 
 **Situação:** a campanha continua bloqueada (D6), por dois motivos.
 - O Comprehend Medical exige assinatura ou ativação da conta.
