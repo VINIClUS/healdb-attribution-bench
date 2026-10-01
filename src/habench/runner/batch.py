@@ -2,22 +2,36 @@
 
 Layout under the data dir (never inside the repo):
 - `truth/<partition>/contrasts/<cid>.json`: the truth package (β's `write_truth`);
-- `truth/<partition>/scenarios/<cid>.json`: family, subfamily, inclusion probabilities, notes (truth side only);
+- `truth/<partition>/scenarios/<cid>.json`: family, subfamily, inclusion probabilities, notes and the
+  identification setting and statistics of the truth (truth side only; written last, it marks the truth complete);
 - `truth/<partition>/views/<vid>.json`: the broker side of each view (`views.layout`);
-- `views/<partition>/<vid>/`: the views mounted for methods;
-- `runs/<partition>/<batch>/<cid>/<view>__<capability>__b<budget>__<method>.json`: one output per cell.
+- `truth/<partition>/view_manifests/<vid>.json`: the manifest of each view with its byte hashes, kept after the
+  view is deleted so the deletion is auditable;
+- `views/<partition>/<vid>/`: the views mounted for methods, built on demand and deleted after the contrast's cells;
+- `runs/<partition>/<batch>/<cid>/<view>__<capability>__b<budget>__<method>.json`: one output per cell;
+- `runs/<partition>/<batch>/manifest.shard-<i>-of-<n>.json`: the batch manifest of one shard, one attempt per run.
 
 Every step skips work whose output already exists, so an interrupted batch resumes where it stopped. The test
 partition is refused before anything is loaded (`SealedError`).
+
+Identification over U (SPEC §8.4, docs/decisoes.md) is built only for the family-I sample (family I plus the
+seeded `info_fraction` of F/M/O/X) and only for the cells that need it, with β's per-query time budget; a cut
+counts as not saturated. Cells β does not cover (`NotImplementedError`) stay out of the truth and are counted.
 """
 
 from __future__ import annotations
 
+import dataclasses
+import hashlib
 import json
 import random
+import shutil
+import subprocess
 import time
+from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 
 from habench.env.broker import BrokerEnv
@@ -25,15 +39,33 @@ from habench.env.rpc import RunOutcome, run_isolated
 from habench.methods.base import Explanation, Query
 from habench.oracle.contrast import Contrast
 from habench.oracle.hybrids import Hybrids
+from habench.oracle.reference import UniverseCache, ident_fn
 from habench.oracle.truth import CellSpec, build_truth, write_truth
 from habench.pipeline.evidence import Evidence
 from habench.pipeline.mapping import Hierarchy
 from habench.runner.matrix import DEFAULT_METHODS, METHODS, Cell, cells
 from habench.types import SealedError
 from habench.views.build import Texts, build_view
-from habench.views.layout import DATA_DIR, check_partition, hid, load_key, views_root
+from habench.views.layout import DATA_DIR, check_partition, hid, load_key, read_manifest, views_root
 
-BUGDOC_DIR = Path(__file__).resolve().parents[3] / "third_party" / "bugdoc"
+REPO = Path(__file__).resolve().parents[3]
+BUGDOC_DIR = REPO / "third_party" / "bugdoc"
+PATCHED_HISTORIES = "histories of patched contrasts drop the patches (oracle.identify.History; REQUEST lead β)"
+
+
+@dataclass(frozen=True)
+class IdentConfig:
+    """Settings of β's `UniverseCache`. L and max_dev follow A15 (larger values do not finish in useful time)."""
+
+    time_budget: float  # seconds per expansion, i.e. per query and observation mode (memo hits are free)
+    L: int = 2
+    max_dev: int = 1
+    max_bundles: int = 50_000
+    reps_per_class: int = 1
+    lift_attempts: int = 5
+
+    def cache(self) -> UniverseCache:
+        return UniverseCache(**dataclasses.asdict(self))
 
 
 @dataclass
@@ -48,6 +80,8 @@ class Batch:
     info_fraction: float = 0.2  # seeded share of F/M/O/X contrasts crossed with every view (family I)
     seed: int = 0
     timeout: float = 600.0
+    ident: IdentConfig | None = None  # None: cells that need U stay out of the truth
+    keep_views: bool = False  # True: views stay on disk after their contrast (tests, debugging)
     log: list[dict] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -55,19 +89,35 @@ class Batch:
         self.key = load_key(self.data_dir, create=True)
         self.truth_dir = self.data_dir / "truth" / self.partition
         self.runs_dir = self.data_dir / "runs" / self.partition / self.name
+        self.cache = self.ident.cache() if self.ident else None  # one memo per shard process
 
     # ------------------------------------------------------------------ steps
 
-    def cells_for(self, scenario) -> list[Cell]:
-        c: Contrast = scenario.contrast
-        cross = None
+    def crossed(self, scenario) -> bool:
+        """Family I, or F/M/O/X in the seeded `info_fraction` sample: crossed with every view, and the only
+        contrasts whose truth carries identification over U."""
         if scenario.family in ("F", "M", "O", "X"):
-            cross = random.Random(hid(self.key, "cross", c.cid)).random() < self.info_fraction
-        return cells(scenario.family, has_prep=bool(c.prep_factors), methods=self.methods, info_cross=cross)
+            return random.Random(hid(self.key, "cross", scenario.contrast.cid)).random() < self.info_fraction
+        return scenario.family == "I"
 
-    def truth(self, scenario, run_cells: Iterable[Cell]) -> Path:
+    def cells_for(self, scenario, na: list[Cell] | None = None) -> list[Cell]:
+        c: Contrast = scenario.contrast
+        has_patch = any(f.startswith("patch:") for f in c.D)
+        return cells(scenario.family, has_prep=bool(c.prep_factors), has_patch=has_patch, methods=self.methods,
+                     info_cross=self.crossed(scenario), na=na)
+
+    def ident_setting(self, scenario) -> dict | None:
+        """What the truth's identification depends on besides the contrast; a mismatch rebuilds the truth."""
+        if self.ident is None or not self.crossed(scenario):
+            return None
+        return dataclasses.asdict(self.ident)
+
+    def truth(self, scenario, run_cells: Iterable[Cell]) -> dict:
+        """Builds (or reuses) the truth of one contrast; returns its truth-side meta record."""
         c: Contrast = scenario.contrast
         path = self.truth_dir / "contrasts" / f"{c.cid}.json"
+        meta_path = self.truth_dir / "scenarios" / f"{c.cid}.json"
+        setting = self.ident_setting(scenario)
         stored = None
         if path.exists():
             try:
@@ -77,29 +127,90 @@ class Batch:
         if stored is not None:
             if stored != c.content_hash():
                 raise RuntimeError(f"stale truth for {c.cid}: the contrast changed since it was written ({path})")
-            return path
+            meta = _read_json(meta_path)
+            if meta is not None and "ident_setting" in meta and meta["ident_setting"] == setting:
+                return meta
+        t0 = time.perf_counter()
         hyb = Hybrids(c, self.evidence, self.hier)
         declared = Hybrids(c, self.evidence, self.hier, levels="declared")
-        specs = sorted({(x.view, x.capability) for x in run_cells if x.runs})
+        specs = [CellSpec.of(v, cap) for v, cap in sorted({(x.view, x.capability) for x in run_cells if x.runs})]
+        unsupported: Counter[str] = Counter()
+        seconds = {"full_response": 0.0, "expanded": 0.0}
+        n_stats = len(self.cache.stats) if self.cache else 0
+        ident = None
+        if setting is not None:
+            base = ident_fn(c, self.evidence.subset(c.meds), self.hier, self.cache)
+
+            def ident(q, cs):
+                t = time.perf_counter()
+                try:
+                    if c.patches:  # `oracle.identify.History.contrast` rebuilds the contrast without its patches
+                        raise NotImplementedError(PATCHED_HISTORIES)
+                    return base(q, cs)
+                except NotImplementedError as e:
+                    unsupported[str(e)] += 1
+                    raise
+                finally:
+                    seconds["full_response" if cs.full_response else "expanded"] += time.perf_counter() - t
+
         # dummy and expressibility use β's defaults, which the broker shares (one core path for truth and replay)
         t = build_truth(
             hyb, scenario.queries, partition=self.partition, scenario_family=scenario.family,
-            cells=[CellSpec.of(v, cap) for v, cap in specs], declared_hybrids=declared,
+            cells=specs, declared_hybrids=declared, ident=ident,
         )
         write_truth(t, path)
-        meta = {"cid": c.cid, "family": scenario.family, "subfamily": scenario.subfamily,
-                "inclusion": scenario.inclusion, "notes": list(scenario.notes)}
-        (self.truth_dir / "scenarios").mkdir(parents=True, exist_ok=True)
-        (self.truth_dir / "scenarios" / f"{c.cid}.json").write_text(json.dumps(meta, sort_keys=True) + "\n")
-        return path
+        has_prep = bool(c.prep_factors)
+        states: Counter[str] = Counter()
+        missing = 0
+        for q in t.queries:
+            if not (q.eligible and q.changed and q.complete):
+                continue
+            for cs in specs:
+                if not cs.u_needed(has_prep):
+                    continue
+                i = q.ident.get((cs.view, cs.capability))
+                if i is None:
+                    missing += 1
+                else:
+                    states[i.state + ("" if i.saturated else " (cut)")] += 1
+        meta = {
+            "cid": c.cid, "family": scenario.family, "subfamily": scenario.subfamily,
+            "inclusion": scenario.inclusion, "notes": list(scenario.notes),
+            "ident_setting": setting,
+            "ident": {
+                "sampled": self.crossed(scenario),
+                "u_cells": sum(states.values()) + missing,
+                "u_cells_out_of_truth": missing,  # unsupported, or not in the sample
+                "unsupported": dict(sorted(unsupported.items())),
+                "states": dict(sorted(states.items())),
+                "seconds": {k: round(v, 2) for k, v in seconds.items()},
+                "expansions": self.cache.stats[n_stats:] if self.cache else [],
+            },
+            "truth_seconds": round(time.perf_counter() - t0, 2),
+        }
+        _write_json(meta_path, meta)  # last: its presence marks a complete truth for this setting
+        return meta
 
     def view(self, contrast: Contrast, view: str):
-        return build_view(contrast, view, evidence=self.evidence, hier=self.hier, texts=self.texts,
-                          partition=self.partition, key=self.key, data_dir=self.data_dir)
+        view_dir, side = build_view(contrast, view, evidence=self.evidence, hier=self.hier, texts=self.texts,
+                                    partition=self.partition, key=self.key, data_dir=self.data_dir)
+        m = read_manifest(view_dir)
+        raw = (view_dir / "manifest.json").read_bytes()
+        _write_json(self.truth_dir / "view_manifests" / f"{side.vid}.json", {
+            "vid": side.vid, "cid": contrast.cid, "view": view,
+            "manifest_sha256": hashlib.sha256(raw).hexdigest(),
+            "bytes": len(raw) + sum((view_dir / e.file).stat().st_size for e in m.entries),
+            "manifest": json.loads(raw),
+        })
+        return view_dir, side
+
+    def out_path(self, scenario, cell: Cell) -> Path:
+        c: Contrast = scenario.contrast
+        return self.runs_dir / c.cid / f"{cell.view}__{cell.capability}__b{cell.budget}__{cell.method}.json"
 
     def run_cell(self, scenario, cell: Cell, view_dir: Path, side) -> Path:
         c: Contrast = scenario.contrast
-        out = self.runs_dir / c.cid / f"{cell.view}__{cell.capability}__b{cell.budget}__{cell.method}.json"
+        out = self.out_path(scenario, cell)
         if out.exists():
             return out
         record = {"cid": c.cid, "vid": side.vid, "view": cell.view, "capability": cell.capability,
@@ -129,29 +240,146 @@ class Batch:
         tmp.replace(out)
         return out
 
-    def run(self, scenarios: Sequence, progress: Callable[[str], None] | None = None) -> dict:
-        counts = {"contrasts": 0, "cells_run": 0, "cells_equivalent": 0, "errors": 0}
+    def run(
+        self,
+        scenarios: Sequence,
+        progress: Callable[[str], None] | None = None,
+        *,
+        shard: tuple[int, int] = (0, 1),
+        groups: Sequence[str] | None = None,
+    ) -> dict:
+        """Runs every contrast; views are built on demand and deleted after the contrast's cells. Writes the
+        shard's manifest at the start (status running) and at the end; returns the counts of this attempt."""
+        t0 = time.monotonic()
+        mpath = self.manifest_path(shard)
+        self._start_manifest(mpath, scenarios, shard, groups)
+        counts: dict = {"contrasts": 0, "cells_run": 0, "cells_equivalent": 0, "errors": 0}
+        na: Counter[str] = Counter()
+        unsupported: Counter[str] = Counter()
+        states: Counter[str] = Counter()
+        ident = Counter()
+        exp = Counter()
+        views = {"built": 0, "deleted": 0, "high_water_bytes": 0}
+        sampled = []
         for sc in scenarios:
             if sc.contrast.meds and self.partition == "test":  # defensive: generate() already refuses
                 raise SealedError("the test partition is sealed")
-            run_cells = self.cells_for(sc)
-            self.truth(sc, run_cells)
-            sides = {}
-            for view in sorted({x.view for x in run_cells if x.runs}):
-                sides[view] = self.view(sc.contrast, view)
+            skipped: list[Cell] = []
+            run_cells = self.cells_for(sc, skipped)
+            na[sc.family] += len(skipped)
+            meta = self.truth(sc, run_cells)
+            mi = meta["ident"]
+            if mi["sampled"]:
+                sampled.append(sc.contrast.cid)
+            unsupported.update(mi["unsupported"])
+            states.update(mi["states"])
+            ident.update({"u_cells": mi["u_cells"], "u_cells_out_of_truth": mi["u_cells_out_of_truth"],
+                          "seconds_full_response": mi["seconds"]["full_response"],
+                          "seconds_expanded": mi["seconds"]["expanded"]})
+            for e in mi["expansions"]:
+                exp["memo_hits" if "memo_hit" in e else "computed"] += 1
+                exp["cut"] += bool(e.get("cut"))
+            ident["truth_seconds"] += meta["truth_seconds"]
+            sides: dict = {}
             for cell in run_cells:
-                src = cell.equivalent_to[0] if cell.equivalent_to else cell.view
-                if src not in sides:
-                    sides[src] = self.view(sc.contrast, src)
-                view_dir, side = sides[src]
-                path = self.run_cell(sc, cell, view_dir, side)
+                path = self.out_path(sc, cell)
+                if not path.exists():
+                    src = cell.equivalent_to[0] if cell.equivalent_to else cell.view
+                    if src not in sides:
+                        sides[src] = self.view(sc.contrast, src)
+                    view_dir, side = sides[src]
+                    self.run_cell(sc, cell, view_dir, side)
                 counts["cells_run" if cell.runs else "cells_equivalent"] += 1
                 if cell.runs and json.loads(path.read_text()).get("error"):
                     counts["errors"] += 1
+            views["built"] += len(sides)
+            live = sum(_dir_bytes(d) for d, _ in sides.values())  # at most one contrast's views exist at a time
+            views["high_water_bytes"] = max(views["high_water_bytes"], live)
+            if not self.keep_views:
+                for view_dir, _ in sides.values():
+                    shutil.rmtree(view_dir)
+                    views["deleted"] += 1
             counts["contrasts"] += 1
             if progress:
                 progress(f"{counts['contrasts']}/{len(scenarios)} {sc.contrast.cid}")
+        counts |= {
+            "na_structural_patch": dict(sorted(na.items())),
+            "ident_unsupported": dict(sorted(unsupported.items())),
+            "ident_states": dict(sorted(states.items())),
+            "ident": {k: round(v, 2) for k, v in sorted(ident.items())} | {"expansions": dict(sorted(exp.items()))},
+            "ident_sampled_cids": sorted(sampled),
+            "views": views,
+            "wall_seconds_batch": round(time.monotonic() - t0, 1),
+        }
+        self.update_manifest(mpath, counts, status="done")
         return counts
+
+    # --------------------------------------------------------------- manifest
+
+    def manifest_path(self, shard: tuple[int, int]) -> Path:
+        return self.runs_dir / f"manifest.shard-{shard[0]}-of-{shard[1]}.json"
+
+    def _start_manifest(self, path: Path, scenarios: Sequence, shard: tuple[int, int],
+                        groups: Sequence[str] | None) -> None:
+        fixed = {
+            "batch": self.name, "partition": self.partition, "seed": self.seed,
+            "groups": sorted(groups if groups is not None else {sc.contrast.group for sc in scenarios}),
+            "contrasts": len(scenarios), "shard": {"index": shard[0], "count": shard[1]},
+            "methods": list(self.methods), "info_fraction": self.info_fraction,
+            "ident": dataclasses.asdict(self.ident) if self.ident else None,
+            "keep_views": self.keep_views,
+        }
+        old = _read_json(path)
+        if old is not None:
+            diff = sorted(k for k in fixed if old.get(k) != fixed[k])
+            if diff:
+                raise RuntimeError(f"batch {self.name} resumed with different settings {diff} ({path})")
+        attempts = (old or {}).get("attempts", [])
+        attempts.append({"start": _now(), "end": None, "status": "running", "code": code_version()})
+        _write_json(path, fixed | {"attempts": attempts})
+
+    def update_manifest(self, path: Path, extra: Mapping, status: str | None = None) -> None:
+        """Merges `extra` into the last attempt (the CLI adds wall, CPU and RSS after `run`)."""
+        obj = _read_json(path)
+        last = obj["attempts"][-1]
+        last.update(extra)
+        if status is not None:
+            last |= {"status": status, "end": _now()}
+        _write_json(path, obj)
+
+
+def code_version() -> dict:
+    """HEAD commit of the repo and whether tracked files differ from it."""
+    try:
+        head = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True,
+                              check=True).stdout.strip()
+        dirty = subprocess.run(["git", "-C", str(REPO), "status", "--porcelain", "--untracked-files=no"],
+                               capture_output=True, text=True, check=True).stdout.strip() != ""
+    except (OSError, subprocess.CalledProcessError):
+        return {"commit": "unknown", "dirty": None}
+    return {"commit": head, "dirty": dirty}
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def _dir_bytes(d: Path) -> int:
+    return sum(p.stat().st_size for p in d.iterdir()) if d.exists() else 0
+
+
+def _read_json(path: Path) -> dict | None:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+
+
+def _write_json(path: Path, obj: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(obj, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.replace(path)
 
 
 def explanation_json(e: Explanation) -> dict:

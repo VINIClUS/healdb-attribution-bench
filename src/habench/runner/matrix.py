@@ -4,14 +4,17 @@
   L2-M under R-C at the primary budget.
 - Information comparisons share the algorithm (M): family I crosses M with every view, ablation and capability,
   over the runs of F/M/O/X and its own divergence runs.
-- Structural n/a cells (L1 × R-A/R-B) are never run. Equivalent cells are run once and reported as equal:
-  R-B ≡ R-A when D has no prep factor (every local contrast), L3 ≡ L2 in the deterministic core.
+- Structural n/a cells (L1 × R-A/R-B; cells without the full response for contrasts with patches) are never run.
+  Equivalent cells are run once and reported as equal: R-B ≡ R-A when D has no prep factor (every local contrast),
+  L3 ≡ L2 in the deterministic core.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass
+
+from habench.oracle.truth import CellSpec
 
 BUDGETS = (16, 32, 64)
 PRIMARY_BUDGET = 16  # H1a (SPEC 7.4, D7.9)
@@ -51,6 +54,12 @@ def structural_na(view: str, capability: str) -> bool:
     return view == "L1" and capability != "R-C"
 
 
+def patch_na(view: str, capability: str) -> bool:
+    """n/a estrutural for contrasts with `patch:*` in D (docs/decisoes.md): every cell without the full response
+    (L1 and the top-1 ablations A2/C2/C4, with their L3 equivalents), since the view hides the patch handle."""
+    return not CellSpec.of(view, capability).full_response
+
+
 def _equivalent(view: str, capability: str, has_prep: bool) -> tuple[str, str] | None:
     if view.startswith("L3-"):
         return "L2-" + view[3:], capability
@@ -60,12 +69,19 @@ def _equivalent(view: str, capability: str, has_prep: bool) -> tuple[str, str] |
 
 
 def cells(
-    family: str, *, has_prep: bool = False, methods: Iterable[str] = DEFAULT_METHODS, info_cross: bool | None = None
+    family: str,
+    *,
+    has_prep: bool = False,
+    has_patch: bool = False,
+    methods: Iterable[str] = DEFAULT_METHODS,
+    info_cross: bool | None = None,
+    na: list[Cell] | None = None,
 ) -> list[Cell]:
     """Cells for one contrast of scenario `family` (N, F, M, O, X or I).
 
     `info_cross` (default: family I only) crosses M with every view and capability; the runner turns it on for a
-    seeded sample of F/M/O/X contrasts, which are family I's "same executions" (SPEC 12).
+    seeded sample of F/M/O/X contrasts, which are family I's "same executions" (SPEC 12). With `has_patch`, the
+    cells skipped by `patch_na` are appended to `na` (for the batch counts).
     """
     methods = tuple(methods)
     wanted: set[tuple[str, str, int, str]] = set()
@@ -85,5 +101,10 @@ def cells(
     for view, cap, b, m in sorted(wanted):
         if structural_na(view, cap):
             continue
-        out.append(Cell(view, cap, b, m, _equivalent(view, cap, has_prep)))
+        cell = Cell(view, cap, b, m, _equivalent(view, cap, has_prep))
+        if has_patch and patch_na(view, cap):
+            if na is not None:
+                na.append(cell)
+            continue
+        out.append(cell)
     return out
