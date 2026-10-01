@@ -30,7 +30,7 @@ Todos os comandos rodam na raiz do repositório.
 | 5 | Estudo A | `docs/estudo_a/relatorio_estudo_a.md`, `repro/claims_study_a.yaml` | os comandos listados no início do relatório | `uv run pytest -m dumps tests/test_pipeline_*.py tests/test_historical_*.py` |
 | 6 | `replay_manifest.json` | `repro/` | `scripts/replay/README.md`: Docker, MySQL 8.0.33 e `HAB_MYSQL_PASSWORD`; depois `uv run python -m habench.historical.xval compare` e `uv run python scripts/replay/write_manifest.py` | hashes internos |
 | 7 | `scenario_catalog.yaml`, `evidence_views.yaml` | `repro/` | escritos à mão, versionados | sha256 em `freeze_manifest.json` |
-| 8 | `oracle/` (verdade) | `<HAB_DATA_DIR>/truth/<partição>/contrasts/*.json`, fora do repo, porque o método não pode lê-la | gerada pelo runner (linha 10) | sha256 da árvore em `freeze_manifest.json` |
+| 8 | `oracle/` (verdade) | `<HAB_DATA_DIR>/truth/<partição>/contrasts/*.json`, fora do repo, porque o método não pode lê-la | gerada pelo runner (linha 10) | sha256 da árvore de cal em `freeze_manifest.json` (dev fica fora: o `dev-s60` roda depois do congelamento e continua escrevendo `truth/dev`) |
 | 9 | `baselines/` | `src/habench/methods/`: `b0`, `b1`, `b2`, `b3`, `bugdoc_adapter` (vendorizado em `third_party/bugdoc/`) e `m` | — | testes `tests/test_methods_*.py` |
 | 10 | `runs/` | `<HAB_DATA_DIR>/runs/<partição>/<lote>/` | ver "Lotes dev/cal" | `manifest.shard-*.json` com `manifest_sha256` |
 | 11 | `analysis/` | `repro/analysis/<partição>_<lote>/` e `<HAB_DATA_DIR>/analysis/` | `uv run python -m habench.eval score --partition P --batch N` | ver "Análise" |
@@ -52,9 +52,10 @@ for i in 0 1 2 3 4 5 6 7; do
     --methods b0,b1,b2,b3,bugdoc,m,m_lenient --shard "$i/8" &
 done; wait
 
-# amostra semeada de 60 grupos de dev
+# opcional, depois do congelamento: amostra semeada de 60 grupos de dev, com o código congelado
+# (orçamento de trabalho padrão, com K = ∅). Não foi executado nesta fase.
 for i in 0 1 2 3 4 5 6 7; do
-  uv run python -u -m habench.runner --partition dev --seed 20260930 --name dev-s60 --ident-budget 2 \
+  uv run python -u -m habench.runner --partition dev --seed 20260930 --name dev-s60 \
     --sample-groups 60 --shard "$i/8" &
 done; wait
 ```
@@ -67,7 +68,7 @@ done; wait
 
 ```
 uv run python -m habench.eval score --partition cal --batch cal-v1
-uv run python -m habench.eval score --partition dev --batch dev-s60
+uv run python -m habench.eval score --partition dev --batch dev-s60   # só se o dev-s60 opcional rodar
 uv run python -m habench.eval calibrate --batch cal-v1        # -> repro/calibration.json
 uv run python -m habench.eval precision --partition cal --batch cal-v1
 ```
