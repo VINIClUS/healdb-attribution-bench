@@ -22,7 +22,7 @@ regra executada na V1 é a do código: a regra documentada daria 39.319 pares e 
 
 \subsection{Limpeza antes do \texttt{link}}\label{tr2:sec:md-limpeza}
 
-O \texttt{link} faz \texttt{INSERT} sem limpar a tabela, e os ids da md da V1 vão de 1 a 43.194, contíguos e sem par
+O \texttt{link} de \texttt{405a10c} faz \texttt{INSERT} sem limpar a tabela, e os ids da md da V1 vão de 1 a 43.194, contíguos e sem par
 repetido. F1 presume que a md foi esvaziada antes do último \texttt{link}. Os ids excluem uma reexecução sem limpeza
 e um DELETE seguido de nova execução, mas não distinguem a limpeza de uma execução única sobre a tabela recém-criada
 (\claimref{TR2-C21}, \estado{inferido\_compativel}; \propref{TLA-DER-02}, \propref{TLA-DER-03}).

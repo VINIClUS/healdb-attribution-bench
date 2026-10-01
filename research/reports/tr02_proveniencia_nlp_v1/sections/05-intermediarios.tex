@@ -60,7 +60,10 @@ A V1 não é reexecutável de ponta a ponta com o código commitado (\claimref{T
   \item \textbf{Chamada ao ACM.} \texttt{extract\_diseases\_from\_indications.py@405a10c} tem o filtro de teste
     \texttt{id\_medication in (3205, 4139)} e o bug de duplicação; a execução principal usou uma versão sem o filtro
     (§\ref{tr2:sec:fases}).
-  \item \textbf{Limpeza da md e \texttt{extend}.} Não estão no código.
+  \item \textbf{Limpeza da md e \texttt{extend}.} Não estão no código de \texttt{405a10c}. Nenhum dos seis commits
+    inspecionáveis tem código de \texttt{extend} (F1 afirma o mesmo para todo o histórico). O \texttt{link} de
+    \texttt{4895898}, a versão de 2026 que escreve a V2, só limpa a md se o parâmetro \texttt{truncate\_final} for
+    verdadeiro, o que nada diz sobre a V1.
   \item \textbf{Ambiente.} Versões de bibliotecas não fixadas; a região da AWS fica num arquivo de configuração fora
     do versionamento (\texttt{.gitignore}).
 \end{itemize}

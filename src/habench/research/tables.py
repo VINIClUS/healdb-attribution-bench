@@ -158,14 +158,17 @@ def _scope(run: dict) -> str:
 
 def properties_table(report: str) -> str:
     rq_prefix = "RQ1-" if report == "TR-01" else "RQ2-"
-    results = json.loads(formal.RESULTS.read_text(encoding="utf-8"))["runs"]
+    doc = json.loads(formal.RESULTS.read_text(encoding="utf-8"))
+    results, tools = doc["runs"], doc["tools"]
+    names = {"alloy": f"Alloy {tools['alloy']['version']}",
+             "tlc": "TLA+ / TLC " + ", ".join(v.split()[0] for v in tools["tla2tools"]["tlc"])}
     rows = []
     for p in formal.load_properties():
         if not any(r.startswith(rq_prefix) for r in p["rq"]):
             continue
         runs = [r for r in results if r["property"] == p["id"]]
         summary = "; ".join(f"{ROLE_NAMES[r['role']]}: {_run_text(r)}" for r in runs)
-        tool = "Alloy 6.2.0" if p["tool"] == "alloy" else "TLA+ / TLC 2.19"
+        tool = names[p["tool"]]
         rqs = ", ".join(rf"\hyperref[rq:{r}]{{{r}}}" if r.startswith(rq_prefix) else r for r in p["rq"])
         rows.append([rf"\leavevmode\phantomsection\label{{prop:{p['id']}}}\texttt{{{p['id']}}}",
                      tex(p["question"]) + rf"\par ({rqs})", tool,

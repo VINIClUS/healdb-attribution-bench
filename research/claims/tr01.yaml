@@ -205,7 +205,7 @@ claims:
   origem: "F2 §7, errata"
   afirmacao: >-
     `entity`, `trait` e a md da V1 têm gerador no histórico git (`405a10c`), que reexecutado sem modificação
-    reproduz `trait` e md sem diferenças e `entity` a menos de 1 ULP; só `extend` nunca teve código commitado.
+    reproduz `trait` e md sem diferenças e `entity` a menos de 1 ULP; só `extend` não tem código nos seis commits inspecionáveis (F1: em nenhum commit).
   estado: rederivado_verificado
   verificacao: pacote
   metodo: replay_historico
