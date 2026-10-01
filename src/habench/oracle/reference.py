@@ -72,14 +72,17 @@ class Expansion:
 
 @dataclass
 class UniverseCache:
-    """Memo of L1 expansions and the A15 measurements."""
+    """Memo of L1 expansions and the A15 measurements. Budgets per expansion (`universe.expand`): wall-clock
+    `time_budget` seconds, or `work_budget` bundle-runs with `time_budget=None` (deterministic: a memo hit then
+    equals a fresh expansion, whatever the order of the queries)."""
 
     L: int = L_MAX
     max_dev: int = 3
-    time_budget: float = 120.0
+    time_budget: float | None = 120.0
     max_bundles: int = 50_000
     reps_per_class: int = 1
     lift_attempts: int = 5
+    work_budget: int | None = None
     store: dict = field(default_factory=dict)
     stats: list[dict] = field(default_factory=list)
 
@@ -101,15 +104,18 @@ class UniverseCache:
             codes = dict(zip(base.alpha.codes, alpha.codes))
             res = base.result
             classes = {cls: (relabel(b, codes), h) for cls, (b, h) in res.classes.items()}
-            self.store[k] = Expansion(hyps, alpha, ExpansionResult(classes, res.saturated, res.levels, res.cut),
+            self.store[k] = Expansion(hyps, alpha, ExpansionResult(classes, res.saturated, res.levels, res.cut,
+                                                                   res.work),
                                       base.families, time.perf_counter() - t, key_code)
             self.stats.append({"key_code": key_code, "mode": mode.name, "memo_hit": base.key_code,
                                "seconds": round(self.store[k].seconds, 2)})
             return self.store[k]
         ev = BatchEval(hier, c.space, key_code)
-        res = expand(hyps, alpha, ev, L=self.L, time_budget=self.time_budget, max_bundles=self.max_bundles,
-                     reps_per_class=self.reps_per_class, frontier_by="declared",
+        cpu = time.process_time()
+        res = expand(hyps, alpha, ev, L=self.L, time_budget=self.time_budget, work_budget=self.work_budget,
+                     max_bundles=self.max_bundles, reps_per_class=self.reps_per_class, frontier_by="declared",
                      observe=mode.observer(hier, c.space, key_code, alpha))
+        cpu = time.process_time() - cpu
         fams = {}
         for cls in res.classes:
             D, tab, _ = cls
@@ -120,7 +126,8 @@ class UniverseCache:
         self.stats.append({"key_code": key_code, "mode": mode.name, "hypotheses": len(hyps),
                            "alphabet": alpha.size(),
                            "levels": res.levels, "saturated": res.saturated, "cut": res.cut,
-                           "core_runs": ev.runs, "seconds": round(sec, 2)})
+                           "core_runs": ev.runs, "work": res.work, "seconds": round(sec, 2),
+                           "cpu_seconds_expand": round(cpu, 3)})
         return self.store[k]
 
 
