@@ -1,0 +1,178 @@
+# Propriedades formais do TR-01 e do TR-02. Fonte manual canônica.
+#
+# Cada execução (`runs`) é um comando do analisador e o resultado bruto esperado:
+#   Alloy: SAT ou UNSAT;
+#   TLC: no_error, invariant_violated ou property_violated.
+# Papel (`role`):
+#   check   — a propriedade enunciada (o resultado esperado pode ser um contraexemplo, quando o
+#             achado é justamente a falha);
+#   mutant  — variante que precisa falhar, para mostrar que a hipótese retirada é necessária;
+#   witness — instância que precisa existir: não vacuidade ou cenário descrito pelos documentos.
+# `python -m habench.research formal` executa tudo e grava research/generated/formal-results.json.
+# Nenhum resultado é prova: "sem contraexemplo" vale só nos escopos registrados.
+
+properties:
+- id: ALS-NLP-01
+  rq: [RQ2-01]
+  tool: alloy
+  file: alloy/nlp_v1.als
+  question: "`extend` é a md sem o portão de hierarquia, qualquer que seja a posição do portão na sequência?"
+  statement: >-
+    Com passos que decidem cada par isoladamente, o conjunto final não depende da ordem dos passos, e md é
+    `extend` menos os pares que o portão descarta.
+  finding: >-
+    Sem contraexemplo até 5 pares. A correção "sem o portão" (no lugar de "sem o último filtro") não depende
+    da posição do portão. O mutante que admite uma seleção do melhor conceito por entidade (como a que F1
+    §2.6 atribui ao `cutoff_audit`) dá contraexemplo quando a seleção vem depois do portão; com a seleção
+    antes de todos os passos, como o fator `sel` do catálogo do HAB, a relação volta a valer.
+  runs:
+  - {command: FinalSetOrderIndependent, role: check, expect: UNSAT}
+  - {command: FinalSetOrderIndependent_5, role: check, expect: UNSAT}
+  - {command: MdIsExtendMinusGate, role: check, expect: UNSAT}
+  - {command: MdIsExtendMinusGate_5, role: check, expect: UNSAT}
+  - {command: MdIsExtendMinusGateWithTop1, role: mutant, expect: SAT}
+  - {command: MdIsExtendMinusGateTop1First, role: check, expect: UNSAT}
+  - {command: WitnessFilters, role: witness, expect: SAT}
+
+- id: ALS-NLP-02
+  rq: [RQ2-01]
+  tool: alloy
+  file: alloy/nlp_v1.als
+  question: "Por que as contagens intermediárias dos funis de md e de `extend` não são comparáveis passo a passo?"
+  statement: "As contagens depois de cada passo independem da ordem dos passos."
+  finding: >-
+    Contraexemplo: com os mesmos passos em outra ordem, as contagens intermediárias mudam, embora o conjunto
+    final não mude (ALS-NLP-01). Confirma a ressalva de F1 §2.3.
+  runs:
+  - {command: IntermediateSizesOrderIndependent, role: check, expect: SAT}
+  - {command: WitnessReorder, role: witness, expect: SAT}
+
+- id: ALS-NLP-03
+  rq: [RQ2-08]
+  tool: alloy
+  file: alloy/nlp_v1.als
+  question: >-
+    Reordenar arrays da resposta do ACM preserva o que `process_disease_data_json` grava e o que o `link`
+    decide? (F1 §2.2 e §6.1; protocolo v0.2 §5.2)
+  statement: >-
+    Com o upsert em que vence a última ocorrência de cada par, reordenar `Entities` preserva a decisão de md;
+    reordenar `Attributes` preserva a decisão e a linha gravada em `entity`.
+  finding: >-
+    Reordenar `Entities` pode mudar a decisão quando as ocorrências de um par têm scores de lados opostos do
+    limiar (contraexemplo); com scores coerentes, não muda. Reordenar `Attributes` não muda a decisão, mas muda
+    `ds_attributes` (contraexemplo). O modelo admite que a cópia duplicada mude a decisão; se isso ocorreu é
+    pergunta de dados.
+  runs:
+  - {command: EntityOrderPreservesDecision, role: check, expect: SAT}
+  - {command: ConsistentScoresOrderInvariant, role: check, expect: UNSAT}
+  - {command: AttrOrderPreservesDecision, role: check, expect: UNSAT}
+  - {command: AttrOrderPreservesStoredRow, role: check, expect: SAT}
+  - {command: WitnessReorderedEntities, role: witness, expect: SAT}
+  - {command: WitnessReorderedAttrs, role: witness, expect: SAT}
+  - {command: WitnessDuplicationChangesDecision, role: witness, expect: SAT}
+
+- id: TLA-ACM-01
+  rq: [RQ2-05]
+  tool: tlc
+  file: tla/AcmRecording.tla
+  question: "Uma chamada ao ACM que falha deixa registro? (F1 §4.5 e §8; `except` + `continue` em `405a10c`)"
+  statement: "Toda tentativa que falha fica registrada no banco."
+  finding: >-
+    Na política V1, contraexemplo: a falha não altera nenhuma variável gravada. Na política de registro
+    por tentativa (protocolo §6.5 e §9.3), sem violação nos estados alcançáveis.
+  runs:
+  - {config: tla/AcmRecording_V1_FailuresRecorded.cfg, role: check, expect: invariant_violated, violated: FailuresRecorded}
+  - {config: tla/AcmRecording_APPEND_FailuresRecorded.cfg, role: check, expect: no_error}
+  - {config: tla/AcmRecording_APPEND_NoFailure.cfg, role: witness, expect: invariant_violated, violated: NoFailure}
+
+- id: TLA-ACM-02
+  rq: [RQ2-05]
+  tool: tlc
+  file: tla/AcmRecording.tla
+  question: "Reenviar um medicamento apaga a resposta anterior? (`ON DUPLICATE KEY UPDATE` em `405a10c`; F1 §4.7)"
+  statement: "Uma resposta gravada não é substituída por outra posterior."
+  finding: >-
+    Na política V1, contraexemplo: a segunda resposta do mesmo medicamento substitui a primeira. Na política
+    de registro por tentativa, sem violação.
+  runs:
+  - {config: tla/AcmRecording_V1_ResponsesKept.cfg, role: check, expect: invariant_violated, violated: ResponsesKept}
+  - {config: tla/AcmRecording_APPEND_ResponsesKept.cfg, role: check, expect: no_error}
+  - {config: tla/AcmRecording_APPEND_NoSecondResponse.cfg, role: witness, expect: invariant_violated, violated: NoSecondResponse}
+
+- id: TLA-ACM-03
+  rq: [RQ2-05]
+  tool: tlc
+  file: tla/AcmRecording.tla
+  question: "Sob execução justa, toda tentativa termina registrada? (protocolo §6.5 e §9.3)"
+  statement: "Todo medicamento selecionado numa fase é tentado e a tentativa acaba registrada."
+  finding: >-
+    Com justiça fraca sobre as chamadas, sem violação na política de registro por tentativa; contraexemplo na
+    política V1 (a falha nunca é registrada). Sem justiça, contraexemplo por espera indefinida, que só mostra a
+    necessidade da hipótese.
+  runs:
+  - {config: tla/AcmRecording_APPEND_AttemptsRecorded.cfg, role: check, expect: no_error}
+  - {config: tla/AcmRecording_V1_AttemptsRecorded.cfg, role: mutant, expect: property_violated}
+  - {config: tla/AcmRecording_APPEND_AttemptsRecorded_NoFairness.cfg, role: mutant, expect: property_violated}
+
+- id: TLA-ACM-04
+  rq: [RQ2-05]
+  tool: tlc
+  file: tla/AcmRecording.tla
+  question: "O `api_response` da V1 distingue a leitura de F1 para a fase 1 de uma história sem tentativas anteriores?"
+  statement: >-
+    Na política V1, a tabela observada (L respondido na fase 2 e R na fase 3, ambos com o corte) é alcançável
+    pela leitura de F1 (L falhou sem corte na fase 1; R respondeu na fase 1 com a tradução antiga e foi
+    sobrescrito) e por uma história em que as linhas gravadas são as únicas tentativas.
+  finding: >-
+    As duas histórias alcançam a mesma tabela. O estado gravado não decide a leitura de F1, que segue
+    compatível com a evidência, mas não identificada. Com registro por tentativa, os registros das duas
+    histórias diferem.
+  runs:
+  - {config: tla/AcmRecording_V1_F1Reading.cfg, role: witness, expect: invariant_violated, violated: NotReachedByF1Reading}
+  - {config: tla/AcmRecording_V1_OnlyStoredAttempts.cfg, role: witness, expect: invariant_violated, violated: NotReachedByOnlyStoredAttempts}
+
+- id: TLA-DER-01
+  rq: [RQ2-07, RQ1-04]
+  tool: tlc
+  file: tla/DerivedTables.tla
+  question: "O processo da V1 garante que o snapshot publicado tenha `entity`, `trait` e md derivadas das respostas que ele contém? (F1 §3.3)"
+  statement: "Todo snapshot publicado é coerente: `entity` vem das respostas gravadas e md vem de `entity`, sem linhas repetidas."
+  finding: >-
+    Contraexemplo com etapas manuais, com ou sem limpeza da md, e com a cadeia de `c5b0db1` sem limpeza da md.
+    Sem violação só com a cadeia e o TRUNCATE da md antes do `link`. A coerência da V1 publicada é fato
+    empírico do replay, não garantia do processo.
+  runs:
+  - {config: tla/DerivedTables_MANUAL_NONE_PublishedFresh.cfg, role: check, expect: invariant_violated, violated: PublishedFresh}
+  - {config: tla/DerivedTables_MANUAL_TRUNCATE_PublishedFresh.cfg, role: check, expect: invariant_violated, violated: PublishedFresh}
+  - {config: tla/DerivedTables_PIPELINE_NONE_PublishedFresh.cfg, role: check, expect: invariant_violated, violated: PublishedFresh}
+  - {config: tla/DerivedTables_PIPELINE_TRUNCATE_PublishedFresh.cfg, role: check, expect: no_error}
+  - {config: tla/DerivedTables_PIPELINE_TRUNCATE_NoPublicationAfterRelink.cfg, role: witness, expect: invariant_violated, violated: NoPublicationAfterRelink}
+  - {config: tla/DerivedTables_MANUAL_NONE_NoStaleAfterProcess.cfg, role: witness, expect: invariant_violated, violated: NoStaleAfterProcess}
+
+- id: TLA-DER-02
+  rq: [RQ2-07]
+  tool: tlc
+  file: tla/DerivedTables.tla
+  question: "Executar o `link` de novo é idempotente? (`INSERT` sem limpeza em `405a10c`)"
+  statement: "A md nunca tem duas linhas do mesmo par."
+  finding: "Contraexemplo sem limpeza: a segunda execução duplica as linhas. Sem violação com o TRUNCATE antes de cada `link`."
+  runs:
+  - {config: tla/DerivedTables_MANUAL_NONE_NoDuplicateRows.cfg, role: check, expect: invariant_violated, violated: NoDuplicateRows}
+  - {config: tla/DerivedTables_PIPELINE_TRUNCATE_NoDuplicateRows.cfg, role: check, expect: no_error}
+
+- id: TLA-DER-03
+  rq: [RQ2-03, RQ1-04]
+  tool: tlc
+  file: tla/DerivedTables.tla
+  question: "Os ids de md da V1 (1 a 43.194, sem par repetido) mostram que houve limpeza da md antes do `link`? (F1 §3.3, §5)"
+  statement: >-
+    Quando a md observada tem ids 1..n e nenhum par repetido, houve uma única execução do `link` que inseriu
+    linhas ou a última foi precedida de TRUNCATE.
+  finding: >-
+    Sem violação, com qualquer limpeza permitida antes de cada `link`. Nenhuma das duas alternativas sozinha é
+    implicada (dois contraexemplos): a observação é compatível com a limpeza presumida por F1 e com uma
+    execução única sobre a tabela vazia; exclui reexecução sem limpeza e DELETE seguido de nova execução.
+  runs:
+  - {config: tla/DerivedTables_MANUAL_ANY_ObservedExplained.cfg, role: check, expect: no_error}
+  - {config: tla/DerivedTables_MANUAL_ANY_ObservedImpliesSingleLink.cfg, role: check, expect: invariant_violated, violated: ObservedImpliesSingleLink}
+  - {config: tla/DerivedTables_MANUAL_ANY_ObservedImpliesTruncate.cfg, role: check, expect: invariant_violated, violated: ObservedImpliesTruncate}

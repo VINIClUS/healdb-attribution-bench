@@ -1,0 +1,826 @@
+{
+ "note": "Raw outcomes of bounded analyses. No counterexample means: none within the scopes or constants recorded here; it is not a proof.",
+ "runs": [
+  {
+   "agrees": true,
+   "command": "FinalSetOrderIndependent",
+   "expect": "UNSAT",
+   "file": "alloy/nlp_v1.als",
+   "property": "ALS-NLP-01",
+   "raw": "UNSAT",
+   "role": "check",
+   "run": 1,
+   "scope": {
+    "bitwidth": 4,
+    "maxseq": 4,
+    "overall": 4,
+    "scopes": [
+     "8 Snap",
+     "2 Run"
+    ]
+   },
+   "tool": "alloy"
+  },
+  {
+   "agrees": true,
+   "command": "FinalSetOrderIndependent_5",
+   "expect": "UNSAT",
+   "file": "alloy/nlp_v1.als",
+   "property": "ALS-NLP-01",
+   "raw": "UNSAT",
+   "role": "check",
+   "run": 2,
+   "scope": {
+    "bitwidth": 4,
+    "maxseq": 4,
+    "overall": 5,
+    "scopes": [
+     "10 Snap",
+     "2 Run"
+    ]
+   },
+   "tool": "alloy"
+  },
+  {
+   "agrees": true,
+   "command": "MdIsExtendMinusGate",
+   "expect": "UNSAT",
+   "file": "alloy/nlp_v1.als",
+   "property": "ALS-NLP-01",
+   "raw": "UNSAT",
+   "role": "check",
+   "run": 3,
+   "scope": {
+    "bitwidth": 4,
+    "maxseq": 4,
+    "overall": 4,
+    "scopes": [
+     "8 Snap",
+     "2 Run"
+    ]
+   },
+   "tool": "alloy"
+  },
+  {
+   "agrees": true,
+   "command": "MdIsExtendMinusGate_5",
+   "expect": "UNSAT",
+   "file": "alloy/nlp_v1.als",
+   "property": "ALS-NLP-01",
+   "raw": "UNSAT",
+   "role": "check",
+   "run": 4,
+   "scope": {
+    "bitwidth": 4,
+    "maxseq": 4,
+    "overall": 5,
+    "scopes": [
+     "10 Snap",
+     "2 Run"
+    ]
+   },
+   "tool": "alloy"
+  },
+  {
+   "agrees": true,
+   "command": "MdIsExtendMinusGateWithTop1",
+   "expect": "SAT",
+   "file": "alloy/nlp_v1.als",
+   "property": "ALS-NLP-01",
+   "raw": "SAT",
+   "role": "mutant",
+   "run": 5,
+   "scope": {
+    "bitwidth": 4,
+    "maxseq": 4,
+    "overall": 4,
+    "scopes": [
+     "8 Snap",
+     "2 Run"
+    ]
+   },
+   "tool": "alloy"
+  },
+  {
+   "agrees": true,
+   "command": "MdIsExtendMinusGateTop1First",
+   "expect": "UNSAT",
+   "file": "alloy/nlp_v1.als",
+   "property": "ALS-NLP-01",
+   "raw": "UNSAT",
+   "role": "check",
+   "run": 6,
+   "scope": {
+    "bitwidth": 4,
+    "maxseq": 4,
+    "overall": 4,
+    "scopes": [
+     "8 Snap",
+     "2 Run"
+    ]
+   },
+   "tool": "alloy"
+  },
+  {
+   "agrees": true,
+   "command": "WitnessFilters",
+   "expect": "SAT",
+   "file": "alloy/nlp_v1.als",
+   "property": "ALS-NLP-01",
+   "raw": "SAT",
+   "role": "witness",
+   "run": 7,
+   "scope": {
+    "bitwidth": 4,
+    "maxseq": 4,
+    "overall": 4,
+    "scopes": [
+     "8 Snap",
+     "2 Run"
+    ]
+   },
+   "tool": "alloy"
+  },
+  {
+   "agrees": true,
+   "command": "IntermediateSizesOrderIndependent",
+   "expect": "SAT",
+   "file": "alloy/nlp_v1.als",
+   "property": "ALS-NLP-02",
+   "raw": "SAT",
+   "role": "check",
+   "run": 1,
+   "scope": {
+    "bitwidth": 4,
+    "maxseq": 4,
+    "overall": 3,
+    "scopes": [
+     "8 Snap",
+     "2 Run"
+    ]
+   },
+   "tool": "alloy"
+  },
+  {
+   "agrees": true,
+   "command": "WitnessReorder",
+   "expect": "SAT",
+   "file": "alloy/nlp_v1.als",
+   "property": "ALS-NLP-02",
+   "raw": "SAT",
+   "role": "witness",
+   "run": 2,
+   "scope": {
+    "bitwidth": 4,
+    "maxseq": 4,
+    "overall": 4,
+    "scopes": [
+     "8 Snap",
+     "2 Run"
+    ]
+   },
+   "tool": "alloy"
+  },
+  {
+   "agrees": true,
+   "command": "EntityOrderPreservesDecision",
+   "expect": "SAT",
+   "file": "alloy/nlp_v1.als",
+   "property": "ALS-NLP-03",
+   "raw": "SAT",
+   "role": "check",
+   "run": 1,
+   "scope": {
+    "bitwidth": 4,
+    "maxseq": 3,
+    "overall": 3,
+    "scopes": [
+     "2 Resp"
+    ]
+   },
+   "tool": "alloy"
+  },
+  {
+   "agrees": true,
+   "command": "ConsistentScoresOrderInvariant",
+   "expect": "UNSAT",
+   "file": "alloy/nlp_v1.als",
+   "property": "ALS-NLP-03",
+   "raw": "UNSAT",
+   "role": "check",
+   "run": 2,
+   "scope": {
+    "bitwidth": 5,
+    "maxseq": 4,
+    "overall": 4,
+    "scopes": [
+     "2 Resp"
+    ]
+   },
+   "tool": "alloy"
+  },
+  {
+   "agrees": true,
+   "command": "AttrOrderPreservesDecision",
+   "expect": "UNSAT",
+   "file": "alloy/nlp_v1.als",
+   "property": "ALS-NLP-03",
+   "raw": "UNSAT",
+   "role": "check",
+   "run": 3,
+   "scope": {
+    "bitwidth": 5,
+    "maxseq": 4,
+    "overall": 4,
+    "scopes": [
+     "2 Resp"
+    ]
+   },
+   "tool": "alloy"
+  },
+  {
+   "agrees": true,
+   "command": "AttrOrderPreservesStoredRow",
+   "expect": "SAT",
+   "file": "alloy/nlp_v1.als",
+   "property": "ALS-NLP-03",
+   "raw": "SAT",
+   "role": "check",
+   "run": 4,
+   "scope": {
+    "bitwidth": 4,
+    "maxseq": 3,
+    "overall": 3,
+    "scopes": [
+     "2 Resp"
+    ]
+   },
+   "tool": "alloy"
+  },
+  {
+   "agrees": true,
+   "command": "WitnessReorderedEntities",
+   "expect": "SAT",
+   "file": "alloy/nlp_v1.als",
+   "property": "ALS-NLP-03",
+   "raw": "SAT",
+   "role": "witness",
+   "run": 5,
+   "scope": {
+    "bitwidth": 5,
+    "maxseq": 4,
+    "overall": 4,
+    "scopes": [
+     "2 Resp"
+    ]
+   },
+   "tool": "alloy"
+  },
+  {
+   "agrees": true,
+   "command": "WitnessReorderedAttrs",
+   "expect": "SAT",
+   "file": "alloy/nlp_v1.als",
+   "property": "ALS-NLP-03",
+   "raw": "SAT",
+   "role": "witness",
+   "run": 6,
+   "scope": {
+    "bitwidth": 5,
+    "maxseq": 4,
+    "overall": 4,
+    "scopes": [
+     "2 Resp"
+    ]
+   },
+   "tool": "alloy"
+  },
+  {
+   "agrees": true,
+   "command": "WitnessDuplicationChangesDecision",
+   "expect": "SAT",
+   "file": "alloy/nlp_v1.als",
+   "property": "ALS-NLP-03",
+   "raw": "SAT",
+   "role": "witness",
+   "run": 7,
+   "scope": {
+    "bitwidth": 5,
+    "maxseq": 4,
+    "overall": 3,
+    "scopes": [
+     "2 Resp"
+    ]
+   },
+   "tool": "alloy"
+  },
+  {
+   "agrees": true,
+   "config": "tla/AcmRecording_V1_FailuresRecorded.cfg",
+   "constants": {
+    "MaxPhase": "3",
+    "Policy": "\"V1\"",
+    "Transient": "FALSE"
+   },
+   "depth": 3,
+   "distinct_states": 20,
+   "exit_code": 12,
+   "expect": "invariant_violated",
+   "file": "tla/AcmRecording.tla",
+   "property": "TLA-ACM-01",
+   "raw": "invariant_violated",
+   "role": "check",
+   "run": 1,
+   "states_generated": 20,
+   "tool": "tlc",
+   "trace_states": 3,
+   "violated": "FailuresRecorded"
+  },
+  {
+   "agrees": true,
+   "config": "tla/AcmRecording_APPEND_FailuresRecorded.cfg",
+   "constants": {
+    "MaxPhase": "3",
+    "Policy": "\"APPEND\"",
+    "Transient": "TRUE"
+   },
+   "depth": 11,
+   "distinct_states": 48502,
+   "exit_code": 0,
+   "expect": "no_error",
+   "file": "tla/AcmRecording.tla",
+   "property": "TLA-ACM-01",
+   "raw": "no_error",
+   "role": "check",
+   "run": 2,
+   "states_generated": 62998,
+   "tool": "tlc",
+   "trace_states": null,
+   "violated": null
+  },
+  {
+   "agrees": true,
+   "config": "tla/AcmRecording_APPEND_NoFailure.cfg",
+   "constants": {
+    "MaxPhase": "3",
+    "Policy": "\"APPEND\"",
+    "Transient": "TRUE"
+   },
+   "depth": 3,
+   "distinct_states": 20,
+   "exit_code": 12,
+   "expect": "invariant_violated",
+   "file": "tla/AcmRecording.tla",
+   "property": "TLA-ACM-01",
+   "raw": "invariant_violated",
+   "role": "witness",
+   "run": 3,
+   "states_generated": 20,
+   "tool": "tlc",
+   "trace_states": 3,
+   "violated": "NoFailure"
+  },
+  {
+   "agrees": true,
+   "config": "tla/AcmRecording_V1_ResponsesKept.cfg",
+   "constants": {
+    "MaxPhase": "3",
+    "Policy": "\"V1\"",
+    "Transient": "FALSE"
+   },
+   "depth": 5,
+   "distinct_states": 201,
+   "exit_code": 12,
+   "expect": "invariant_violated",
+   "file": "tla/AcmRecording.tla",
+   "property": "TLA-ACM-02",
+   "raw": "invariant_violated",
+   "role": "check",
+   "run": 1,
+   "states_generated": 253,
+   "tool": "tlc",
+   "trace_states": 5,
+   "violated": "ResponsesKept"
+  },
+  {
+   "agrees": true,
+   "config": "tla/AcmRecording_APPEND_ResponsesKept.cfg",
+   "constants": {
+    "MaxPhase": "3",
+    "Policy": "\"APPEND\"",
+    "Transient": "TRUE"
+   },
+   "depth": 11,
+   "distinct_states": 48502,
+   "exit_code": 0,
+   "expect": "no_error",
+   "file": "tla/AcmRecording.tla",
+   "property": "TLA-ACM-02",
+   "raw": "no_error",
+   "role": "check",
+   "run": 2,
+   "states_generated": 62998,
+   "tool": "tlc",
+   "trace_states": null,
+   "violated": null
+  },
+  {
+   "agrees": true,
+   "config": "tla/AcmRecording_APPEND_NoSecondResponse.cfg",
+   "constants": {
+    "MaxPhase": "3",
+    "Policy": "\"APPEND\"",
+    "Transient": "TRUE"
+   },
+   "depth": 5,
+   "distinct_states": 332,
+   "exit_code": 12,
+   "expect": "invariant_violated",
+   "file": "tla/AcmRecording.tla",
+   "property": "TLA-ACM-02",
+   "raw": "invariant_violated",
+   "role": "witness",
+   "run": 3,
+   "states_generated": 444,
+   "tool": "tlc",
+   "trace_states": 5,
+   "violated": "NoSecondResponse"
+  },
+  {
+   "agrees": true,
+   "config": "tla/AcmRecording_APPEND_AttemptsRecorded.cfg",
+   "constants": {
+    "MaxPhase": "3",
+    "Policy": "\"APPEND\"",
+    "Transient": "TRUE"
+   },
+   "depth": 11,
+   "distinct_states": 48502,
+   "exit_code": 0,
+   "expect": "no_error",
+   "file": "tla/AcmRecording.tla",
+   "property": "TLA-ACM-03",
+   "raw": "no_error",
+   "role": "check",
+   "run": 1,
+   "states_generated": 62998,
+   "tool": "tlc",
+   "trace_states": null,
+   "violated": null
+  },
+  {
+   "agrees": true,
+   "config": "tla/AcmRecording_V1_AttemptsRecorded.cfg",
+   "constants": {
+    "MaxPhase": "3",
+    "Policy": "\"V1\"",
+    "Transient": "FALSE"
+   },
+   "depth": null,
+   "distinct_states": 6468,
+   "exit_code": 13,
+   "expect": "property_violated",
+   "file": "tla/AcmRecording.tla",
+   "property": "TLA-ACM-03",
+   "raw": "property_violated",
+   "role": "mutant",
+   "run": 2,
+   "states_generated": 7040,
+   "tool": "tlc",
+   "trace_states": 9,
+   "violated": null
+  },
+  {
+   "agrees": true,
+   "config": "tla/AcmRecording_APPEND_AttemptsRecorded_NoFairness.cfg",
+   "constants": {
+    "MaxPhase": "3",
+    "Policy": "\"APPEND\"",
+    "Transient": "TRUE"
+   },
+   "depth": null,
+   "distinct_states": 48502,
+   "exit_code": 13,
+   "expect": "property_violated",
+   "file": "tla/AcmRecording.tla",
+   "property": "TLA-ACM-03",
+   "raw": "property_violated",
+   "role": "mutant",
+   "run": 3,
+   "states_generated": 62998,
+   "tool": "tlc",
+   "trace_states": 3,
+   "violated": null
+  },
+  {
+   "agrees": true,
+   "config": "tla/AcmRecording_V1_F1Reading.cfg",
+   "constants": {
+    "MaxPhase": "3",
+    "Policy": "\"V1\"",
+    "Transient": "FALSE"
+   },
+   "depth": 9,
+   "distinct_states": 4036,
+   "exit_code": 12,
+   "expect": "invariant_violated",
+   "file": "tla/AcmRecording.tla",
+   "property": "TLA-ACM-04",
+   "raw": "invariant_violated",
+   "role": "witness",
+   "run": 1,
+   "states_generated": 4506,
+   "tool": "tlc",
+   "trace_states": 9,
+   "violated": "NotReachedByF1Reading"
+  },
+  {
+   "agrees": true,
+   "config": "tla/AcmRecording_V1_OnlyStoredAttempts.cfg",
+   "constants": {
+    "MaxPhase": "3",
+    "Policy": "\"V1\"",
+    "Transient": "FALSE"
+   },
+   "depth": 7,
+   "distinct_states": 940,
+   "exit_code": 12,
+   "expect": "invariant_violated",
+   "file": "tla/AcmRecording.tla",
+   "property": "TLA-ACM-04",
+   "raw": "invariant_violated",
+   "role": "witness",
+   "run": 2,
+   "states_generated": 1146,
+   "tool": "tlc",
+   "trace_states": 7,
+   "violated": "NotReachedByOnlyStoredAttempts"
+  },
+  {
+   "agrees": true,
+   "config": "tla/DerivedTables_MANUAL_NONE_PublishedFresh.cfg",
+   "constants": {
+    "Cleanup": "\"NONE\"",
+    "MaxLinks": "3",
+    "MaxVersion": "1",
+    "Orchestration": "\"MANUAL\""
+   },
+   "depth": 3,
+   "distinct_states": 8,
+   "exit_code": 12,
+   "expect": "invariant_violated",
+   "file": "tla/DerivedTables.tla",
+   "property": "TLA-DER-01",
+   "raw": "invariant_violated",
+   "role": "check",
+   "run": 1,
+   "states_generated": 12,
+   "tool": "tlc",
+   "trace_states": 3,
+   "violated": "PublishedFresh"
+  },
+  {
+   "agrees": true,
+   "config": "tla/DerivedTables_MANUAL_TRUNCATE_PublishedFresh.cfg",
+   "constants": {
+    "Cleanup": "\"TRUNCATE\"",
+    "MaxLinks": "3",
+    "MaxVersion": "1",
+    "Orchestration": "\"MANUAL\""
+   },
+   "depth": 3,
+   "distinct_states": 8,
+   "exit_code": 12,
+   "expect": "invariant_violated",
+   "file": "tla/DerivedTables.tla",
+   "property": "TLA-DER-01",
+   "raw": "invariant_violated",
+   "role": "check",
+   "run": 2,
+   "states_generated": 12,
+   "tool": "tlc",
+   "trace_states": 3,
+   "violated": "PublishedFresh"
+  },
+  {
+   "agrees": true,
+   "config": "tla/DerivedTables_PIPELINE_NONE_PublishedFresh.cfg",
+   "constants": {
+    "Cleanup": "\"NONE\"",
+    "MaxLinks": "3",
+    "MaxVersion": "1",
+    "Orchestration": "\"PIPELINE\""
+   },
+   "depth": 9,
+   "distinct_states": 85,
+   "exit_code": 12,
+   "expect": "invariant_violated",
+   "file": "tla/DerivedTables.tla",
+   "property": "TLA-DER-01",
+   "raw": "invariant_violated",
+   "role": "check",
+   "run": 3,
+   "states_generated": 94,
+   "tool": "tlc",
+   "trace_states": 9,
+   "violated": "PublishedFresh"
+  },
+  {
+   "agrees": true,
+   "config": "tla/DerivedTables_PIPELINE_TRUNCATE_PublishedFresh.cfg",
+   "constants": {
+    "Cleanup": "\"TRUNCATE\"",
+    "MaxLinks": "3",
+    "MaxVersion": "1",
+    "Orchestration": "\"PIPELINE\""
+   },
+   "depth": 16,
+   "distinct_states": 230,
+   "exit_code": 0,
+   "expect": "no_error",
+   "file": "tla/DerivedTables.tla",
+   "property": "TLA-DER-01",
+   "raw": "no_error",
+   "role": "check",
+   "run": 4,
+   "states_generated": 288,
+   "tool": "tlc",
+   "trace_states": null,
+   "violated": null
+  },
+  {
+   "agrees": true,
+   "config": "tla/DerivedTables_PIPELINE_TRUNCATE_NoPublicationAfterRelink.cfg",
+   "constants": {
+    "Cleanup": "\"TRUNCATE\"",
+    "MaxLinks": "3",
+    "MaxVersion": "1",
+    "Orchestration": "\"PIPELINE\""
+   },
+   "depth": 9,
+   "distinct_states": 83,
+   "exit_code": 12,
+   "expect": "invariant_violated",
+   "file": "tla/DerivedTables.tla",
+   "property": "TLA-DER-01",
+   "raw": "invariant_violated",
+   "role": "witness",
+   "run": 5,
+   "states_generated": 94,
+   "tool": "tlc",
+   "trace_states": 9,
+   "violated": "NoPublicationAfterRelink"
+  },
+  {
+   "agrees": true,
+   "config": "tla/DerivedTables_MANUAL_NONE_NoStaleAfterProcess.cfg",
+   "constants": {
+    "Cleanup": "\"NONE\"",
+    "MaxLinks": "3",
+    "MaxVersion": "1",
+    "Orchestration": "\"MANUAL\""
+   },
+   "depth": 6,
+   "distinct_states": 74,
+   "exit_code": 12,
+   "expect": "invariant_violated",
+   "file": "tla/DerivedTables.tla",
+   "property": "TLA-DER-01",
+   "raw": "invariant_violated",
+   "role": "witness",
+   "run": 6,
+   "states_generated": 135,
+   "tool": "tlc",
+   "trace_states": 6,
+   "violated": "NoStaleAfterProcess"
+  },
+  {
+   "agrees": true,
+   "config": "tla/DerivedTables_MANUAL_NONE_NoDuplicateRows.cfg",
+   "constants": {
+    "Cleanup": "\"NONE\"",
+    "MaxLinks": "3",
+    "MaxVersion": "1",
+    "Orchestration": "\"MANUAL\""
+   },
+   "depth": 5,
+   "distinct_states": 46,
+   "exit_code": 12,
+   "expect": "invariant_violated",
+   "file": "tla/DerivedTables.tla",
+   "property": "TLA-DER-02",
+   "raw": "invariant_violated",
+   "role": "check",
+   "run": 1,
+   "states_generated": 83,
+   "tool": "tlc",
+   "trace_states": 5,
+   "violated": "NoDuplicateRows"
+  },
+  {
+   "agrees": true,
+   "config": "tla/DerivedTables_PIPELINE_TRUNCATE_NoDuplicateRows.cfg",
+   "constants": {
+    "Cleanup": "\"TRUNCATE\"",
+    "MaxLinks": "3",
+    "MaxVersion": "1",
+    "Orchestration": "\"PIPELINE\""
+   },
+   "depth": 16,
+   "distinct_states": 230,
+   "exit_code": 0,
+   "expect": "no_error",
+   "file": "tla/DerivedTables.tla",
+   "property": "TLA-DER-02",
+   "raw": "no_error",
+   "role": "check",
+   "run": 2,
+   "states_generated": 288,
+   "tool": "tlc",
+   "trace_states": null,
+   "violated": null
+  },
+  {
+   "agrees": true,
+   "config": "tla/DerivedTables_MANUAL_ANY_ObservedExplained.cfg",
+   "constants": {
+    "Cleanup": "\"ANY\"",
+    "MaxLinks": "3",
+    "MaxVersion": "1",
+    "Orchestration": "\"MANUAL\""
+   },
+   "depth": 13,
+   "distinct_states": 2424,
+   "exit_code": 0,
+   "expect": "no_error",
+   "file": "tla/DerivedTables.tla",
+   "property": "TLA-DER-03",
+   "raw": "no_error",
+   "role": "check",
+   "run": 1,
+   "states_generated": 5862,
+   "tool": "tlc",
+   "trace_states": null,
+   "violated": null
+  },
+  {
+   "agrees": true,
+   "config": "tla/DerivedTables_MANUAL_ANY_ObservedImpliesSingleLink.cfg",
+   "constants": {
+    "Cleanup": "\"ANY\"",
+    "MaxLinks": "3",
+    "MaxVersion": "1",
+    "Orchestration": "\"MANUAL\""
+   },
+   "depth": 5,
+   "distinct_states": 59,
+   "exit_code": 12,
+   "expect": "invariant_violated",
+   "file": "tla/DerivedTables.tla",
+   "property": "TLA-DER-03",
+   "raw": "invariant_violated",
+   "role": "check",
+   "run": 2,
+   "states_generated": 112,
+   "tool": "tlc",
+   "trace_states": 5,
+   "violated": "ObservedImpliesSingleLink"
+  },
+  {
+   "agrees": true,
+   "config": "tla/DerivedTables_MANUAL_ANY_ObservedImpliesTruncate.cfg",
+   "constants": {
+    "Cleanup": "\"ANY\"",
+    "MaxLinks": "3",
+    "MaxVersion": "1",
+    "Orchestration": "\"MANUAL\""
+   },
+   "depth": 4,
+   "distinct_states": 20,
+   "exit_code": 12,
+   "expect": "invariant_violated",
+   "file": "tla/DerivedTables.tla",
+   "property": "TLA-DER-03",
+   "raw": "invariant_violated",
+   "role": "check",
+   "run": 3,
+   "states_generated": 44,
+   "tool": "tlc",
+   "trace_states": 4,
+   "violated": "ObservedImpliesTruncate"
+  }
+ ],
+ "tools": {
+  "alloy": {
+   "sha256": "6037cbeee0e8423c1c468447ed10f5fcf2f2743a2ffc39cb1c81f2905c0fdb9d",
+   "version": "6.2.0"
+  },
+  "tla2tools": {
+   "sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88",
+   "tlc": [
+    "2.19 (rev 5a47802)"
+   ],
+   "version": "v1.7.4"
+  }
+ }
+}

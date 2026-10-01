@@ -9,7 +9,7 @@ module nlp_v1
  * `hd_medication_disease_extend` as the same filters without the gate. Every one of these is a
  * per-pair predicate. F1 §2.6 describes the V2 `cutoff_audit` as keeping one concept per entity, the
  * best scored one: a selection that depends on which other candidates survive. Step `Top1` models such
- * a selection at any position of the sequence; where V2 applies it is not modelled.
+ * a selection at any position of the sequence (habench.pipeline.catalog applies it first, as `sel`).
  *
  * Part 2 (ALS-NLP-03). `process_disease_data_json` writes `entity` with INSERT ... ON DUPLICATE KEY
  * UPDATE keyed by (medication, code): the last occurrence of a pair in the response wins, and the
@@ -79,10 +79,15 @@ pred withoutGate[md, ext: Run] {
 assert MdIsExtendMinusGate {
   all md, ext: Run | perPair[md] and withoutGate[md, ext] implies final[md] = final[ext] - Gate.drops
 }
--- Mutant for ALS-NLP-01: allow the V2-style Top1 selection among the steps (expected counterexample:
--- with a per-entity selection, removing the gate changes which concept is kept).
+-- Mutant for ALS-NLP-01: allow the per-entity selection Top1 among the steps (expected counterexample:
+-- when the selection follows the gate, removing the gate changes which concept is kept).
 assert MdIsExtendMinusGateWithTop1 {
   all md, ext: Run | withoutGate[md, ext] implies final[md] = final[ext] - Gate.drops
+}
+-- With the selection before every other step (as the `sel` factor of habench.pipeline.catalog applies
+-- it), the relation holds again: the selection then acts on the initial set only.
+assert MdIsExtendMinusGateTop1First {
+  all md, ext: Run | withoutGate[md, ext] and md.order.first = Top1 implies final[md] = final[ext] - Gate.drops
 }
 
 -- ALS-NLP-02: the sizes after each step do depend on the order (expected counterexample). This is
@@ -107,6 +112,7 @@ check MdIsExtendMinusGate for 4 but 8 Snap, 2 Run, 4 seq, 4 int
 check MdIsExtendMinusGate_5 { all md, ext: Run | perPair[md] and withoutGate[md, ext] implies final[md] = final[ext] - Gate.drops }
   for 5 but 10 Snap, 2 Run, 4 seq, 4 int
 check MdIsExtendMinusGateWithTop1 for 4 but 8 Snap, 2 Run, 4 seq, 4 int
+check MdIsExtendMinusGateTop1First for 4 but 8 Snap, 2 Run, 4 seq, 4 int
 check IntermediateSizesOrderIndependent for 3 but 8 Snap, 2 Run, 4 seq, 4 int
 
 ------------------------------------------------------------------------------------------------
