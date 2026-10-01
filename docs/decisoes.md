@@ -170,3 +170,8 @@ Pelo P§14, nada disso pode virar código depois do pré-registro. Por isso entr
   - O digest da verdade de teste é o manifesto da análise gravado por `eval score`.
 - **DP-6, leitura confirmada** (lead η). B3 roda em N1/N2 sem semântica nova: em R-C se abstém; em R-A, faz replay pelo broker, e um `S` não expressável volta `Unavailable`. As células B3 × N1/N2 × R-A/R-C, b = 16, só entram nos contrastes cruzados (família I e amostra `info_fraction`), os mesmos em que M roda nessas vistas. Motivo: N1/N2 exigem U, que só é construído ali. Por isso a comparação de algoritmo em N1/N2 é na mesma vista e nos mesmos contrastes. As células só existem no teste; dev/cal não as têm.
 - **X(i) e X(iii) fora de toda região confirmatória na avaliação** (sessão principal): H1a, estratos de H1b, entradas da simulação de precisão e região de calibração. A regra usa a subfamília (vale para metas antigas), e um teste a amarra à flag `confirmatory` gravada pelo runner.
+- **DP-5 fechado** (lead ζ, `docs/status/lead-zeta.md`). O orçamento de U é de trabalho: **N = 42.552 bundle-runs por expansão**, padrão do runner (`--ident-work`). N é a mediana do trabalho atingido nos 419 cortes de 2 s do `cal-v1`, sobre os 147 contrastes da amostra I.
+  - **Determinismo em dados reais:** ordens direta e reversa dão as mesmas 1.936 células.
+  - **Efeito em cal:** os totais de estado ficam iguais aos do `cal-v1` (291 ambiguo, 1.639 indeterminado, 6 identificado), com 8 células trocadas. É o mesmo número que a simples re-execução por relógio troca, ou seja, o ruído de carga do próprio `cal-v1`.
+  - `--ident-budget` (segundos) fica só para re-rodar lotes antigos, rotulado como não determinístico.
+  - **`K = ∅`:** custa +10,8% na verdade dos contrastes amostrados.
