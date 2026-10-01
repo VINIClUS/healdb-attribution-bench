@@ -94,7 +94,11 @@ As regras foram testadas sem custo nos `prov.jsonl` de `probe-02` e `canary-bedr
 
 **Resultado do `probe-03`.**
 - O Comprehend Medical está liberado.
-- O Bedrock continua recusando o Nova Lite em us-east-2 pela cota diária de tokens, já na primeira chamada do dia. Com o perfil default, a cota efetiva nessa região ainda é zero.
+- O Bedrock continua recusando o Nova Lite em us-east-2 pela cota diária de tokens, já na primeira chamada do dia.
+  - As chamadas foram a `https://bedrock-runtime.us-east-2.amazonaws.com`.
+  - Request ids: `8fa417cc-b073-4c40-ac34-1295c0b11db7`, `6d4be064-2a06-4f5b-8506-0632b3be6787` e `2ebfbbb9-3961-418a-aee1-acbfd94cbba5`.
+  - Isso mostra que a cota diária efetiva, com o perfil default, não comporta nem uma requisição. Uma requisição são ~4,1K tokens: ~30 de entrada mais `max_tokens` = 4096, se a cota descontar `max_tokens` na admissão, como faz a cota por minuto.
+  - Não mostra que a cota seja zero: um aumento pequeno, de poucos milhares de tokens por dia, também recusaria todas as chamadas.
 
 Pela instrução do usuário (se a sonda ainda desse "Too many tokens per day", parar e avisar), o canário, o smoke e o piloto não foram executados. A demanda de tokens do piloto, para dimensionar a cota, está nesta tabela:
 
@@ -115,7 +119,8 @@ O piloto dura cerca de 10 h, então toda essa demanda cai numa única janela de 
    - se o aumento foi aplicado em **us-east-2 (Ohio)**, e não em outra região;
    - se ele vale para chamadas **on-demand na própria região**, e não para inferência entre regiões (perfis `us.`);
    - se o pedido já foi aprovado ou ainda está pendente no histórico de pedidos de cota;
-   - se foi feito na mesma conta das credenciais do perfil default.
+   - se foi feito na mesma conta das credenciais do perfil default;
+   - se o valor aplicado é de pelo menos ~4,2K tokens por requisição e da ordem de 0,6 M por dia para o piloto (5,2 M se a cota descontar `max_tokens`).
 
    A demanda do piloto está na tabela acima.
 
