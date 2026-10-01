@@ -55,8 +55,9 @@ commit não pode conter o próprio id.
 **Pré-condições do congelamento**, na ordem (README "Congelamento"; Dec(2026-10-01, código dos lotes)):
 1. O lote `cal-v1` terminou e foi pontuado depois de fechado (auditoria final, I2; D8.4).
 2. A amostra de contrastes de cal reexecutada com o código final reproduz as saídas do `cal-v1`, a menos de ids de
-   vista (Dec(2026-10-01), "Equivalência"). A reexecução roda numa worktree no `code_commit` candidato e num
-   `HAB_DATA_DIR` novo, para não reaproveitar verdades gravadas.
+   vista (Dec(2026-10-01), "Equivalência"), pelo critério mecânico de `scripts/freeze/check_equivalence.py`
+   (Dec(2026-10-01), "Critério da equivalência"; D8.7). A reexecução roda numa worktree no `code_commit` candidato e
+   num `HAB_DATA_DIR` novo, para não reaproveitar verdades gravadas.
 3. `repro/calibration.json` («CAL») e `repro/analysis/precision_sim.json` («PREC») estão escritos e comitados (§6).
    «N_H1A» e `N_WORK` estão calculados em cal.
 4. Os quatro marcadores estão preenchidos, e o texto final está comitado.
