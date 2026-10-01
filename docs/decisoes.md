@@ -106,6 +106,7 @@ Nenhuma dessas mudanças altera o núcleo nem os resultados já verificados. O i
   - Com isso nenhuma célula sem a resposta completa chega a `identificado` (A15: nenhuma expansão saturou em L ≤ 2). O erro vai na direção conservadora.
 - **Escopo das execuções dev/cal** (sessão principal, pelo custo medido pelo lead γ):
   - cal completo (200 grupos), para a calibração §13.5;
-  - amostra semeada de 120 grupos de dev.
+  - amostra semeada de 120 grupos de dev, reduzida para 60 em 2026-10-01 01:25. O cal medido custa cerca de 16 s por contraste, e o dev tem grupos maiores; 60 grupos bastam para os números de desenvolvimento e encurtam a execução em algumas horas.
+  - Os lotes são `cal-v1` e `dev-s60`, com semente 20260930, 8 shards, orçamento de identificação de 2 s por expansão de U e `info_fraction` 0,2.
 
   As execuções rodam em shards pela sessão principal, a partir de main. As vistas são construídas sob demanda e apagadas depois de cada contraste, com manifesto de hashes (disco).
