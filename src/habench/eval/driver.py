@@ -170,10 +170,11 @@ def _row(rec: Mapping, c: Contrast, qid: str, **kw) -> dict:
 
 def score_execution(rec: Mapping, c: Contrast, source: Mapping | None = None,
                     handles: Mapping[str, str] | None = None
-                    ) -> tuple[list[dict], list[QueryRecord], list[QueryRecord]]:
-    """Rows for one execution file, its scored records, and the same records scored with universe K0 (rescored
-    only where the cell has a K0 entry); `source` is the executed record of an equivalent (reported-equal) cell
-    and `handles` the handle -> member map of the executed view."""
+                    ) -> tuple[list[dict], list[QueryRecord], list[QueryRecord], int]:
+    """Rows for one execution file, its scored records, the same records scored with universe K0 (rescored only
+    where the cell has a K0 entry), and how many records were identified over U without a K0 twin; `source` is the
+    executed record of an equivalent (reported-equal) cell and `handles` the handle -> member map of the executed
+    view."""
     t = c.truth
     h2m = handles or {}
     view, cap = rec["view"], rec["capability"]
