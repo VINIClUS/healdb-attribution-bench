@@ -35,9 +35,10 @@ O esperado total fica abaixo de US$15, dentro do critério de seguir (≤ ~US$25
 | `probe-01` | 2026-09-30 18:10 UTC | `probe.json` | ACM: `SubscriptionRequiredException` de novo. Bedrock (Nova Lite): `ThrottlingException` "Too many tokens per day, please wait before trying again." já na primeira chamada do dia, com 3 tentativas pela política de retentativa | US$0,0040 (pior caso das falhas) |
 | `probe-02` | 2026-10-01 00:01:34–00:01:52 UTC | `probe.json` | ACM: `SubscriptionRequiredException`. Bedrock: `ThrottlingException` "Too many tokens per day" já na primeira chamada do novo dia UTC: a cota diária efetiva da conta é zero | US$0,0040 (pior caso das falhas) |
 | `probe-03` | 2026-10-01 18:48:45–18:49:02 UTC | `probe.json` | ACM: **ok** (HTTP 200, `ModelVersion` 3.3.0.20251001, 986 ms). Bedrock (Nova Lite, perfil AWS default): `ThrottlingException` (HTTP 429) "Too many tokens per day, please wait before trying again." nas 3 tentativas | US$0,0040: US$0,001 do ACM (2 unidades) e US$0,00297 de falhas pelo pior caso |
+| `probe-04` | 2026-10-01 19:13:27–19:13:44 UTC | `probe_use1.json` (us-east-1) | ACM: **ok** (HTTP 200, `comprehendmedical.us-east-1`, `ModelVersion` 3.3.0.20251001). Bedrock (Nova Lite on-demand, `bedrock-runtime.us-east-1`): `ThrottlingException` (HTTP 429) "Too many tokens per day" nas 3 tentativas; request ids `aecfa0c9-85f7-4dca-857e-e609816a866c`, `456f1e0a-96fa-4917-b84e-cc5088bf5019`, `39b24c32-9a8e-4dc3-b796-df042b9c9304` | US$0,0040: US$0,001 do ACM e US$0,00297 de falhas pelo pior caso |
 
-**Total do ledger:** US$0,504406, com 115 pares reserva/conciliação e nenhum pendente.
-- Só US$0,001 vem de uma chamada atendida: o ACM do `probe-03`.
+**Total do ledger:** US$0,508374, com 119 pares reserva/conciliação e nenhum pendente.
+- Só US$0,002 vem de chamadas atendidas: os ACM do `probe-03` e do `probe-04`.
 - O resto é de falhas conciliadas pelo pior caso (D5). O serviço recusou essas requisições antes de processá-las.
 
 **Situação:** a campanha continua bloqueada (D6), por dois motivos.
@@ -146,7 +147,15 @@ Todo o resto é idêntico: teto, semente, `max_tokens`, retentativas, espaçamen
 - as quatro são idênticas às originais, chamada a chamada e na lista de exclusões, exceto pelo `plan_sha256`;
 - as execuções a seco e o `estimate` dão os mesmos valores das agendas originais.
 
-**Ids de execução:** `probe-04`, `canary-bedrock-02`, `smoke-02` e `pilot-01`. Os comandos são os de "Como retomar", com `--plan repro/campaign_plan_us_east_1.yaml` e `--schedule .../<agenda>_use1.json`.
+**Ids de execução:** `probe-04`, `canary-bedrock-02`, `smoke-02` e `pilot-01`.
+
+**Resultado do `probe-04` (us-east-1).**
+- O Comprehend Medical responde em us-east-1.
+- O Nova Lite on-demand em us-east-1 é recusado pela cota diária de tokens já na primeira chamada, como em us-east-2.
+- Nas duas regiões, a cota diária efetiva não comporta nem uma requisição (~4,1K tokens se `max_tokens` contar). O padrão é o mesmo nas duas regiões, o que indica uma restrição da conta, e não falta de disponibilidade regional.
+- Pelos model cards, o Nova Lite também tem chamada on-demand na região em us-east-2, e us-east-2 é a única região com Llama 3.3 70B na região. A recusa em us-east-2 é, portanto, de cota, e não de disponibilidade.
+
+Pela regra do usuário (parar se a sonda ainda der "Too many tokens per day"), o canário, o smoke e o piloto não foram executados. O perfil geográfico do Llama e as cotas entre regiões não foram exercitados. Os comandos são os de "Como retomar", com `--plan repro/campaign_plan_us_east_1.yaml` e `--schedule .../<agenda>_use1.json`.
 
 ## Como retomar (quando a conta estiver liberada)
 

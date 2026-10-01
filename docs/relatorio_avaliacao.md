@@ -33,9 +33,10 @@
 - **Estudo B (cal, exploratório).** O `cal-v1` cobre os 200 grupos de cal: 4.254 contrastes, 0 erros. M coincide com o oráculo em 346.971 de 346.971 consultas (L2-M × R-A, b = 64). Com replay e b = 16, M cobre 0,864 com risco comprometido 0, contra 0,810 do B3 (risco 0,177) e 0,668 do BugDoc (risco 0,332). Nenhum método atribui mudança no controle nulo. H1a é identidade por construção; em H1b, a razão conjunta é 0,468. Nada disso é evidência confirmatória.
 - **Estudo C.** Não executado.
   - Até 2026-10-01 a conta AWS recusou todas as chamadas (D6): o Comprehend Medical exigia assinatura, e o Bedrock aplicava uma cota diária efetivamente zero.
-  - Na sonda de 2026-10-01 (`probe-03`), depois da liberação informada pelo usuário, o Comprehend Medical respondeu. O Bedrock ainda recusou o Nova Lite em us-east-2 por "Too many tokens per day".
+  - Nas sondas de 2026-10-01, depois da liberação informada pelo usuário, o Comprehend Medical respondeu em us-east-2 (`probe-03`) e em us-east-1 (`probe-04`). O Bedrock recusou o Nova Lite on-demand nas duas regiões por "Too many tokens per day", já na primeira chamada.
+  - A troca para us-east-1 é um desvio (`repro/campaign_plan_us_east_1.yaml`). Nele o Llama 3.3 70B roda pelo perfil geográfico `us.`.
   - O harness está pronto e validado em simulação.
-  - O ledger soma US$0,504406. Só US$0,001 é de chamada atendida; o resto são recusas contabilizadas pelo pior caso.
+  - O ledger soma US$0,508374. Só US$0,002 é de chamadas atendidas; o resto são recusas contabilizadas pelo pior caso.
 - **Congelamento P4.** Feito, com a tag local `freeze-v1.0`. Antes da tag, foram conferidos o código, os parâmetros e a lista selada contra o manifesto, e uma reexecução de 108 contrastes de cal com o código congelado reproduziu o `cal-v1` (§10). O teste continua selado até o pré-registro (`docs/freeze_record.md`).
 
 ## 2. Como foi feito
@@ -160,7 +161,9 @@ Relatório completo: `docs/estudo_a/relatorio_estudo_a.md`. Estados das afirmaç
 
 - **Situação.** Bloqueado pela conta AWS (D6; `docs/campanha/execucoes.md`).
   - Em 2026-10-01 o Comprehend Medical passou a responder: 1 chamada ok, `ModelVersion` 3.3.0.20251001.
-  - O Bedrock continua recusando o Nova Lite em us-east-2 pela cota diária de tokens, com o perfil AWS default.
+  - O Bedrock continua recusando o Nova Lite on-demand pela cota diária de tokens, com o perfil AWS default: em us-east-2 (`probe-03`) e em us-east-1 (`probe-04`).
+  - O padrão é o mesmo nas duas regiões e começa na primeira chamada. Isso indica uma restrição da conta.
+  - O desvio para us-east-1, com o Llama pelo perfil geográfico `us.`, está em `docs/campanha/execucoes.md`.
   - Pela instrução do usuário, a sessão parou na sonda: nenhum canário, smoke ou piloto.
   - Os preços do plano foram reconferidos na Price List pública da AWS e batem.
 - **Infraestrutura pronta e testada sem rede:**
