@@ -36,9 +36,10 @@ O esperado total fica abaixo de US$15, dentro do critério de seguir (≤ ~US$25
 | `probe-02` | 2026-10-01 00:01:34–00:01:52 UTC | `probe.json` | ACM: `SubscriptionRequiredException`. Bedrock: `ThrottlingException` "Too many tokens per day" já na primeira chamada do novo dia UTC: a cota diária efetiva da conta é zero | US$0,0040 (pior caso das falhas) |
 | `probe-03` | 2026-10-01 18:48:45–18:49:02 UTC | `probe.json` | ACM: **ok** (HTTP 200, `ModelVersion` 3.3.0.20251001, 986 ms). Bedrock (Nova Lite, perfil AWS default): `ThrottlingException` (HTTP 429) "Too many tokens per day, please wait before trying again." nas 3 tentativas | US$0,0040: US$0,001 do ACM (2 unidades) e US$0,00297 de falhas pelo pior caso |
 | `probe-04` | 2026-10-01 19:13:27–19:13:44 UTC | `probe_use1.json` (us-east-1) | ACM: **ok** (HTTP 200, `comprehendmedical.us-east-1`, `ModelVersion` 3.3.0.20251001). Bedrock (Nova Lite on-demand, `bedrock-runtime.us-east-1`): `ThrottlingException` (HTTP 429) "Too many tokens per day" nas 3 tentativas; request ids `aecfa0c9-85f7-4dca-857e-e609816a866c`, `456f1e0a-96fa-4917-b84e-cc5088bf5019`, `39b24c32-9a8e-4dc3-b796-df042b9c9304` | US$0,0040: US$0,001 do ACM e US$0,00297 de falhas pelo pior caso |
+| `smoke-02` | 2026-10-01 19:41:09–19:43:19 UTC | `smoke.json`, plano congelado (us-east-2), com watchdog | **100/100 ok**, 1 tentativa cada; `ModelVersion` 3.3.0.20251001; latência mediana de 1,07 s | US$0,4875: 975 unidades × US$0,0005, igual ao estimado |
 
-**Total do ledger:** US$0,508374, com 119 pares reserva/conciliação e nenhum pendente.
-- Só US$0,002 vem de chamadas atendidas: os ACM do `probe-03` e do `probe-04`.
+**Total do ledger:** US$0,995874, com 219 pares reserva/conciliação e nenhum pendente.
+- US$0,4895 vem de chamadas atendidas: o `smoke-02` e os ACM do `probe-03` e do `probe-04`.
 - O resto é de falhas conciliadas pelo pior caso (D5). O serviço recusou essas requisições antes de processá-las.
 
 **Situação:** a campanha continua bloqueada (D6), por dois motivos.
@@ -218,6 +219,42 @@ Para o Nova Lite on-demand em us-east-2 não aparece cota por minuto; só a diá
   - Depois do primeiro canário bem-sucedido, conferir se o corpo bruto traz algum campo de região. Se não trouxer, registrar como limitação de todos os resultados de tradução.
 
 **Smoke.** Como usa só o ACM, que responde em us-east-2, pode rodar com o plano congelado e `smoke.json` em qualquer dos casos.
+
+### Resultado do smoke (`smoke-02`, 2026-10-01)
+
+O usuário autorizou rodar o smoke só com ACM enquanto as cotas do Bedrock estão zeradas. A execução usou o plano congelado e `smoke.json`, sem desvio, com o watchdog. O watchdog viu as 100 tentativas e saiu sem intervir.
+
+**Critério de seguir para o piloto, parte ACM, atendido:**
+- 100 de 100 chamadas ok;
+- custo igual a 975 × US$0,0005;
+- nenhuma reserva pendente.
+
+O piloto continua bloqueado só pelas cotas do Bedrock.
+
+**Repetibilidade na execução** (`smoke-02/compare.json`): 20 textos × 5 repetições em cerca de 2 minutos.
+- Em todos os 20 grupos, o corpo HTTP bruto é idêntico nas 5 repetições (nível 1). Nenhum dos 200 pares difere no nível 2.
+- `ModelVersion` é 3.3.0.20251001 em todas as respostas.
+- Nessa escala não há variação detectável para entrada idêntica. O limite de detecção é o de 5 repetições por texto, numa janela curta.
+
+**Comparação com a V2 armazenada** (`smoke-02/compare_v2.json`, script `docs/campanha/compare_v2.py`, exploratória):
+
+| medida | resultado |
+|---|---|
+| texto enviado igual ao `ds_text_submitted` da V2 | 20/20 |
+| resposta igual à da V2 no nível 2 (JSON canônico sem `ResponseMetadata`) | **0/20** |
+| `ModelVersion` | V2: 3.2.0.20251001; agora: 3.3.0.20251001 |
+| conjunto de entidades igual (texto, categoria, tipo, posições) | 12/20 (Jaccard médio 0,947) |
+| códigos CID-10-CM do conceito principal iguais | 16/20 (Jaccard médio 0,971) |
+| todos os códigos listados iguais | 13/20 (Jaccard médio 0,970) |
+| entidades no total | 386 na V2 e 386 agora |
+| diferença absoluta média de score nas entidades presentes nas duas | 0,142 |
+
+As 5 repetições de cada texto dão a mesma comparação com a V2.
+
+**Leitura (exploratória).**
+- Para entrada idêntica, o ACM foi determinístico na janela do smoke.
+- Entre a coleta da V2 e hoje, a versão do modelo mudou, e as respostas mudaram com ela: os scores em todas as respostas, as entidades em 8 de 20 textos e o conjunto de códigos principais em 4 de 20.
+- Chamar o serviço de novo não reproduz as respostas da V2. A resposta armazenada é a única evidência do que a V2 recebeu.
 
 ## Como retomar (quando a conta estiver liberada)
 
