@@ -39,7 +39,7 @@ def icc1(values_by_group: Sequence[Sequence[float]]) -> float | None:
     return None if den <= 0 else float((msb - msw) / den)
 
 
-def inputs(records: Sequence[QueryRecord], subfamily: dict[str, str], method: str = "m") -> dict:
+def inputs(records: Sequence[QueryRecord], subfamily: dict[str, str], method: str = driver.STRICT_M) -> dict:
     rs = [r for r in records if r.method == method and r.scenario_family in driver.H1A_FAMILIES
           and not subfamily.get(r.contrast, "").startswith("iii")]
     pairs = driver.paired(rs, ("L2-R", "R-A", 16), ("L2-M", "R-A", 16), lambda r: r.cell in CHANGED_CELLS)
@@ -70,7 +70,8 @@ def run(partition: str, batch: str, *, data_dir: Path, repo: Path = driver.REPO,
     """`sensitivity`: extra ICC values simulated alongside the estimate (needed when the ICC is undefined)."""
     p = driver.paths(partition, batch, data_dir, repo)
     sc = driver.score_batch(p.runs, driver.load_truths(p.truth), p.truth)
-    x = inputs(sc.records, sc.subfamily)
+    method = driver.calibrated_method(repo)
+    x = inputs(sc.records, sc.subfamily, method)
     def sim(icc: float):
         return simulate_power(x["group_sizes"], x["queries_per_contrast"], icc, n_grid=n_grid, replicas=replicas,
                               alpha_level=ALPHA_LEVEL, base_coverage=x["base_coverage"], seed=seed, B=B)
@@ -78,7 +79,7 @@ def run(partition: str, batch: str, *, data_dir: Path, repo: Path = driver.REPO,
     res = sim(x["icc"])
     sens = [{"icc": v, "power": list(r.power), "smallest_n": r.smallest_n} for v in sensitivity for r in [sim(v)]]
     doc = {
-        "section": "SPEC 13.6", "source": {"partition": partition, "batch": batch}, "inputs": x,
+        "section": "SPEC 13.6", "source": {"partition": partition, "batch": batch}, "method": method, "inputs": x,
         "alpha_level": ALPHA_LEVEL, "margin": -0.02, "target_power": 0.80, "replicas": replicas, "B": B,
         "seed": seed, "n_grid": list(res.n_grid), "power": list(res.power), "smallest_n": res.smallest_n,
         "sensitivity": sens,

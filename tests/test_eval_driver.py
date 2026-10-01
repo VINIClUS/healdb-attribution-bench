@@ -212,10 +212,15 @@ def test_bootstrap_ci_matches_stats_module(tmp_path):
 def test_sealed_and_unknown_partitions(tmp_path):
     with pytest.raises(SealedError):
         driver.paths("test", "b", tmp_path)
+    with pytest.raises(SealedError):
+        driver.paths("test", "b", tmp_path, confirmatory=True)
     with pytest.raises(ValueError):
         driver.paths("reserve", "b", tmp_path)
+    with pytest.raises(SealedError):  # the gate is closed: no unseal record
+        main(["--data-dir", str(tmp_path), "--repo", str(tmp_path / "repo"), "score", "--partition", "test",
+              "--batch", "b"])
     with pytest.raises(SystemExit):
-        main(["--data-dir", str(tmp_path), "score", "--partition", "test", "--batch", "b"])
+        main(["--data-dir", str(tmp_path), "precision", "--partition", "test", "--batch", "b"])
 
 
 def test_calibrate_prefers_the_value_within_risk(tmp_path):
@@ -237,8 +242,9 @@ def test_icc_and_precision_inputs(tmp_path):
     assert precision.icc1([[0, 0], [0, 0]]) is None
     assert precision.icc1([[1, 0], [1, 0], [0, 1]]) < 0
     data = write_batch(tmp_path / "data")
-    doc = precision.run("dev", "b", data_dir=data, replicas=5, B=20, n_grid=(100,), sensitivity=(0.1,),
-                        out=tmp_path / "p.json")
+    doc = precision.run("dev", "b", data_dir=data, repo=tmp_path / "repo", replicas=5, B=20, n_grid=(100,),
+                        sensitivity=(0.1,), out=tmp_path / "p.json")
+    assert doc["method"] == "m"  # no calibration file: strict M (DP-7)
     assert [s["icc"] for s in doc["sensitivity"]] == [0.1] and len(doc["sensitivity"][0]["power"]) == 1
     x = doc["inputs"]
     assert x["group_sizes"] == [1, 1, 1, 1] and x["queries_per_contrast"] == [1, 1, 1, 1]
@@ -274,3 +280,4 @@ def test_h1b_joint_estimator_guard_and_q_ind():
     assert sens["n_queries"] == 12 and sens["estimate"] == pytest.approx(12 / 12 - 4 / 12)
     assert est["H1b estrato perda_de_replay (secundário)"]["identity_by_construction"] is True
     assert est["H2"]["note"].startswith("not executed")
+    assert est[driver.H1B_K0]["note"] == "not scored with universe K0"
