@@ -109,6 +109,45 @@ Pela instrução do usuário (se a sonda ainda desse "Too many tokens per day", 
 
 O piloto dura cerca de 10 h, então toda essa demanda cai numa única janela de 24 h.
 
+### Desvio: us-east-1 (2026-10-01)
+
+**Origem.** Instrução do usuário depois do `probe-03`: "us-east-2 não está disponível on-demand, tente us-east-1".
+
+**O que muda.** O piloto passa a usar o plano `repro/campaign_plan_us_east_1.yaml`. As diferenças para `repro/campaign_plan.yaml`, conferidas campo a campo, são:
+- `region` = `us-east-1`;
+- o texto de `price_source`;
+- o modelo do perfil `open_weights` e a chave dele em `token_prices`.
+
+Todo o resto é idêntico: teto, semente, `max_tokens`, retentativas, espaçamento, smoke e piloto.
+
+**O que não muda.** `repro/campaign_plan.yaml` continua igual: tem hash no manifesto do congelamento e é o plano registrado no congelamento. Qual plano uma futura campanha de teste vai usar é decisão do usuário no pré-registro.
+
+**O Comprehend Medical também muda de região.** Uma única `region` do plano cria os dois clientes (`habench.campaign.aws.real_clients`), e o código congelado não permite separar as regiões.
+- O sucesso do ACM em us-east-2 (`probe-03`) não vale para us-east-1.
+- Regra de parada: se o ACM falhar em us-east-1 com o Bedrock funcionando, parar e relatar.
+
+**Llama 3.3 70B via perfil geográfico.** Segundo a tabela de disponibilidade regional do model card da AWS (consultada em 2026-10-01), o modelo não tem chamada on-demand na região em us-east-1.
+- Lá ele só roda pelo perfil de inferência geográfico dos EUA, `us.meta.llama3-3-70b-instruct-v1:0`, cujas regiões de destino são us-east-1, us-east-2 e us-west-2.
+- O Converse não informa qual região atendeu. Para o estudo de repetibilidade, isso é um fator de confusão só no perfil `open_weights`, registrado como limitação desses resultados.
+- O custo não muda: US$0,00072 por 1K tokens nas três regiões, conferido na Price List.
+- O perfil geográfico usa as cotas de inferência entre regiões, que podem não ser as que o usuário aumentou. O canário é a primeira verificação do Llama.
+
+**Nova Lite.** Tem chamada on-demand na região em us-east-1 (`amazon.nova-lite-v1:0`), segundo o model card.
+
+**Preços em us-east-1.** Iguais aos de us-east-2:
+- `InferICD10CM`: US$0,0005 por unidade (publicação de 2026-09-11);
+- Nova Lite: US$0,00006 por 1K tokens de entrada e US$0,00024 por 1K de saída;
+- Llama 3.3 70B: US$0,00072 por 1K tokens, entrada e saída;
+- as duas cotações do Bedrock são da publicação de 2026-09-30T23:02:55Z.
+
+**Agendas `*_use1.json`** (em `/home/vinicius/hab-data/campaign/schedules/`):
+- `smoke_use1.json` e `pilot_use1.json` foram regenerados com `plan-smoke`/`plan-pilot` a partir do novo plano;
+- `probe_use1.json` e `canary_bedrock_use1.json` são cópias com o novo `plan_sha256`;
+- as quatro são idênticas às originais, chamada a chamada e na lista de exclusões, exceto pelo `plan_sha256`;
+- as execuções a seco e o `estimate` dão os mesmos valores das agendas originais.
+
+**Ids de execução:** `probe-04`, `canary-bedrock-02`, `smoke-02` e `pilot-01`. Os comandos são os de "Como retomar", com `--plan repro/campaign_plan_us_east_1.yaml` e `--schedule .../<agenda>_use1.json`.
+
 ## Como retomar (quando a conta estiver liberada)
 
 **Ações do titular da conta (us-east-2).** A sessão principal não altera configurações de conta.

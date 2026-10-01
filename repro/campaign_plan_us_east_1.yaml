@@ -1,0 +1,73 @@
+# Campaign plan for the §9.2 pilot in us-east-1: a deviation from repro/campaign_plan.yaml (2026-10-01, user's
+# direction: us-east-2 is not available on-demand for this account). That file is hashed in the freeze manifest and
+# stays unchanged. Differences: region; price_source; the open_weights model id, which in us-east-1 is the US geo
+# inference profile (the model card lists no in-region Llama 3.3 70B there) and its token_prices key.
+# Everything else is identical. Record: docs/campanha/execucoes.md ("Desvio: us-east-1").
+
+region: us-east-1
+
+price_source: >-
+  InferICD10CM: AWS Price List for Comprehend Medical, us-east-1, version 2026-09-11 (first 2M units/month).
+  Bedrock: AWS Price List, AmazonBedrock, us-east-1, publication 2026-09-30T23:02:55Z, checked 2026-10-01
+  (Nova Lite 0.00006/0.00024 USD per 1K input/output tokens; Llama 3.3 70B 0.00072 per 1K both, the same in
+  us-east-1, us-east-2 and us-west-2, the destinations of the US geo inference profile).
+
+acm_price:
+  usd_per_unit: 0.0005   # one unit = 100 characters, minimum 1 unit per request
+  unit_chars: 100
+  min_units: 1
+
+# Price per million tokens, keyed by the exact Bedrock model id used in profiles.
+token_prices:
+  amazon.nova-lite-v1:0:
+    input_usd_per_mtok: 0.06
+    output_usd_per_mtok: 0.24
+  us.meta.llama3-3-70b-instruct-v1:0:
+    input_usd_per_mtok: 0.72
+    output_usd_per_mtok: 0.72
+
+# §9.2: a commercial model; the same with lower randomness; an open-weights model with identified weights.
+# temperature null = service default (not sent).
+profiles:
+  - name: commercial
+    model_id: amazon.nova-lite-v1:0
+    temperature: null
+  - name: commercial_t0
+    model_id: amazon.nova-lite-v1:0
+    temperature: 0.0
+  - name: open_weights
+    model_id: us.meta.llama3-3-70b-instruct-v1:0
+    temperature: null
+
+max_tokens: 4096   # fixed for every translation call; worst-case output cost uses it
+
+cap_usd: 30.0      # hard cumulative cap over the whole ledger, smoke test included (docs/decisoes.md)
+
+retry:
+  max_attempts: 3  # attempts per scheduled call, each with its own record and reservation
+  backoff_s: 5.0
+  retryable:
+    - ThrottlingException
+    - TooManyRequestsException
+    - ServiceUnavailableException
+    - InternalServerException
+    - InternalServerError
+    - ModelNotReadyException
+    - ModelTimeoutException
+    - ReadTimeoutError
+    - ConnectTimeoutError
+    - EndpointConnectionError
+
+block_spacing_s: 3600   # minimum time between the starts of consecutive temporal blocks
+
+seed: 20260930
+
+smoke:
+  texts: 20
+  repetitions: 5
+
+pilot:
+  texts: 60
+  repetitions: 10   # total executions per text/profile
+  references: 6     # the other 4 are evaluation realizations (§9.2)
+  blocks: 10        # temporal blocks (§9.3)
