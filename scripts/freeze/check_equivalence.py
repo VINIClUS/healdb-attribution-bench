@@ -13,11 +13,15 @@ identification budget (`--ident-budget`) may differ there with machine load, and
 A record that still differs is explained only if its view presents D in another order on the two sides: patch handles
 carry the view id since γ4 (m6), so their sort order, and with it the order a method meets the factors, can change.
 Order-dependent methods (BugDoc) may then take another path. The check fails on any truth difference, on any
-unexplained record difference, and on any difference in the explanations of M (`m`, `m_lenient`), whose records
-feed the frozen calibration and precision inputs.
+unexplained record difference, on any difference in the explanations of M (`m`, `m_lenient`), whose records feed the
+frozen calibration and precision inputs, on a contrast or record present on one side only, and when the new batch is
+incomplete: fewer contrast directories than its shard manifests declare, or a shard whose last attempt did not end.
+
+With `--require-k0` the new batch (work budget) is also scored with `habench.eval`, and the check fails if any record
+identified over U lacks its K = ∅ twin (`k0_missing`): the real-data run of the frozen path of the H1b sensitivity.
 
 usage: uv run python scripts/freeze/check_equivalence.py --ref RUNS_DIR --ref-truth TRUTH_DIR \
-           --new RUNS_DIR --new-truth TRUTH_DIR
+           --new RUNS_DIR --new-truth TRUTH_DIR [--require-k0]
 """
 
 import argparse
@@ -71,6 +75,24 @@ def normalize(rec: dict, h: dict[str, str]) -> dict:
     return out
 
 
+def incomplete(runs: Path) -> list[str]:
+    """Why the batch under `runs` is not complete according to its shard manifests (empty when it is)."""
+    manifests = sorted(runs.glob("manifest*.json"))
+    if not manifests:
+        return [f"no shard manifest in {runs}"]
+    out, declared = [], 0
+    for m in manifests:
+        doc = json.loads(m.read_text())
+        declared += int(doc.get("contrasts", 0))
+        last = (doc.get("attempts") or [{}])[-1]
+        if last.get("status") != "done" or not last.get("end"):
+            out.append(f"{m.name}: last attempt {last.get('status')!r}, end {last.get('end')!r}")
+    found = sum(1 for p in runs.iterdir() if p.is_dir())
+    if found != declared:
+        out.append(f"{found} contrast directories, {declared} declared by the shard manifests")
+    return out
+
+
 def differing_keys(a: dict, b: dict) -> list[str]:
     return sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k))
 
@@ -80,6 +102,7 @@ def main() -> int:
     for side in ("ref", "new"):
         ap.add_argument(f"--{side}", type=Path, required=True, help="runs/<partition>/<batch>")
         ap.add_argument(f"--{side}-truth", type=Path, required=True, help="truth/<partition>")
+    ap.add_argument("--require-k0", action="store_true", help="score the new batch; fail on any k0_missing")
     args = ap.parse_args()
     counts: Counter = Counter()
     by_method: Counter = Counter()
@@ -145,9 +168,22 @@ def main() -> int:
         print(f"{k} ({v} contrasts)")
     for e in examples:
         print("  diff", e)
+    gaps = incomplete(args.new)
+    for g in gaps:
+        print(f"incomplete new batch: {g}")
+    if args.require_k0:
+        from habench.eval import driver
+
+        sc = driver.score_batch(args.new, driver.load_truths(args.new_truth), args.new_truth)
+        moved = sum(a.cell != b.cell for a, b in zip(sc.records, sc.records_k0)) if not sc.k0_missing else None
+        print(f"K = ∅ on the new batch: {len(sc.records)} records, {sc.k0_missing} without twin, "
+              f"{moved} with another cell under K0")
+        if sc.k0_missing or not sc.records:
+            gaps.append("K = ∅ unavailable on the new batch")
     failed = sum(counts[k] for k in ("truth differs", "record differs (executed cell)",
-                                     "record differs (M explanations)", "record differs (unexplained)"))
-    return 0 if not failed and counts["record equal"] else 1
+                                     "record differs (M explanations)", "record differs (unexplained)",
+                                     "contrast missing in ref", "record only in ref", "record only in new"))
+    return 0 if not failed and not gaps and counts["record equal"] else 1
 
 
 if __name__ == "__main__":
