@@ -53,5 +53,23 @@ def _no_cloud_no_network(monkeypatch):
         _check(self, address)
         return real_connect_ex(self, address)
 
+    real_sendto = socket.socket.sendto
+
+    def sendto(self, data, *args):
+        _check(self, args[-1])  # sendto(data, address) or sendto(data, flags, address)
+        return real_sendto(self, data, *args)
+
+    def _resolver(real):
+        def guarded(host, *args, **kwargs):
+            name = host.decode() if isinstance(host, bytes) else host
+            if name is not None and not _is_loopback((name,)):
+                raise RuntimeError(f"DNS resolution blocked in tests: {name!r}")
+            return real(host, *args, **kwargs)
+
+        return guarded
+
     monkeypatch.setattr(socket.socket, "connect", connect)
     monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)
+    monkeypatch.setattr(socket.socket, "sendto", sendto)
+    for name in ("getaddrinfo", "gethostbyname", "gethostbyname_ex"):
+        monkeypatch.setattr(socket, name, _resolver(getattr(socket, name)))
