@@ -42,14 +42,15 @@ desvios e invalidação (§7, §8).
 Motivo: `write_freeze_manifest.py` calcula o hash deste documento. Escrever os valores aqui mudaria esse hash, e um
 commit não pode conter o próprio id.
 
-**Valores que a sessão principal preenche neste documento no congelamento**, antes de `seal_test_levels.py`. São os
-únicos marcadores restantes:
+**Valores preenchidos pela sessão principal no congelamento** (2026-10-01), antes de `seal_test_levels.py`, a partir de
+`repro/calibration.json` e `repro/analysis/precision_sim.json` do `cal-v1`. No resto do texto, os nomes `CAL`, `PREC`
+e `N_H1A` se referem a estes valores:
 
 | marcador | o que é | seção |
 |---|---|---|
-| «CAL» | id do método M calibrado (`value` de `repro/calibration.json`) | §3.4, §6.1 |
-| «PREC» | `smallest_n` de `repro/analysis/precision_sim.json` | §4.2, §6.2 |
-| «N_H1A» | n esperado de grupos de teste com pares H1a (inteiro) | §4.2 |
+| `CAL` = **`m`** | id do método M calibrado (`value` de `repro/calibration.json`) | §3.4, §6.1 |
+| `PREC` = **100** | `smallest_n` de `repro/analysis/precision_sim.json` | §4.2, §6.2 |
+| `N_H1A` = **561** | n esperado de grupos de teste com pares H1a (inteiro) | §4.2 |
 | `N_WORK` (preenchido: 42552) | orçamento de trabalho da expansão de U, em *bundle-runs* (inteiro), calibrado em cal pelo lead ζ | §3.2, §7.3 |
 
 **Pré-condições do congelamento**, na ordem (README "Congelamento"; Dec(2026-10-01, código dos lotes)):
@@ -58,8 +59,8 @@ commit não pode conter o próprio id.
    vista (Dec(2026-10-01), "Equivalência"), pelo critério mecânico de `scripts/freeze/check_equivalence.py`
    (Dec(2026-10-01), "Critério da equivalência"; D8.7). A reexecução roda numa worktree no `code_commit` candidato e
    num `HAB_DATA_DIR` novo, para não reaproveitar verdades gravadas.
-3. `repro/calibration.json` («CAL») e `repro/analysis/precision_sim.json` («PREC») estão escritos e comitados (§6).
-   «N_H1A» e `N_WORK` estão calculados em cal.
+3. `repro/calibration.json` (`CAL`) e `repro/analysis/precision_sim.json` (`PREC`) estão escritos e comitados (§6).
+   `N_H1A` e `N_WORK` estão calculados em cal.
 4. Os quatro marcadores estão preenchidos, e o texto final está comitado.
 5. Os bloqueantes B1 e B2 da auditoria final estão corrigidos (D8, cabeçalho). Os importantes estão corrigidos ou
    registrados (§8.1).
@@ -204,18 +205,18 @@ expressável no código histórico (S§7.1, `oracle.truth.default_expressible`).
 | `b2` | B2, primeira divergência | P§10 |
 | `b3` | B3, referência nativa com replay | P§10 |
 | `bugdoc` | adaptação do BugDoc (vendorizado em `third_party/bugdoc/`) | P§10.1; README, entregável 9 |
-| «CAL» | M com o valor calibrado do botão de rigor (`m` = estrito, `m_lenient` = leniente) | S§13.5; §6 |
+| `m` (`CAL`) | M com o valor calibrado do botão de rigor (`m` = estrito, `m_lenient` = leniente) | S§13.5; §6 |
 
 - Why-Diff não foi reimplementado: não há código público. Não há alegação de superioridade sobre ele (D8.5).
 - **Só o valor calibrado de M roda no teste** ("congela-se o valor", S§13.5). O outro valor do botão não é rodado,
-  para que não haja escolha posterior. Em todo este documento, "M" é o método «CAL».
+  para que não haja escolha posterior. Em todo este documento, "M" é o método `CAL` = `m`.
 
-**Requisito.** O id «CAL» substitui `m` em três lugares:
+**Requisito.** O id `CAL` substitui `m` em três lugares:
 - no cruzamento da família I, `matrix.cells`, que hoje só cruza quando `"m"` está na lista;
 - em `h1a_rows` e `h1b_rows`, `eval/driver.py`;
 - nas análises de §4.
 
-Se «CAL» for `m`, nada muda.
+Se `CAL` for `m`, nada muda. No congelamento, `CAL` = `m`.
 
 **B3 nas vistas nativas** (Dec(2026-10-01) DP-6): a matriz ganha as células **B3 × N1/N2 × R-A/R-C, b = 16**. B3
 "usa todas as evidências disponíveis em N1/N2" (P§10) e é o comparador nativo forte (P§13). A decisão vale se B3
@@ -271,14 +272,18 @@ S§13.2. Todo estimando é calculado sobre os contrastes de teste, com o mesmo m
   família de Holm continua com três hipóteses.
 
 **Modo de H1a, fixado no congelamento** (S§13.6; P§4.4; Dec(2026-10-01) DP-9):
-- O n esperado de grupos de teste com pares H1a é **«N_H1A»** = 600 × a fração dos grupos de cal com pares H1a,
+- O n esperado de grupos de teste com pares H1a é **`N_H1A` = 561** = 600 × a fração dos grupos de cal com pares H1a,
   calculada no `cal-v1`. Só o inteiro resultante é escrito aqui, antes de `seal_test_levels.py`; a fração decimal
   não é escrita (regra de números).
-- H1a é **confirmatória** de não inferioridade se «PREC» (`smallest_n`) ≤ «N_H1A».
+- H1a é **confirmatória** de não inferioridade se `PREC` (`smallest_n`) ≤ `N_H1A`.
 - Senão, ou se `smallest_n` for nulo, H1a é declarada **estimativa**: relata o efeito e o IC, sem alegação de não
   inferioridade, e entra no Holm com p = 1.
 - O modo não é revisto depois de contar os pares do teste. A simulação conta só grupos com pares H1a
-  (`precision.inputs`), por isso a comparação é com «N_H1A», não com 600.
+  (`precision.inputs`), por isso a comparação é com `N_H1A`, não com 600.
+- **Modo fixado no congelamento: H1a é confirmatória**, porque `PREC` = 100 ≤ `N_H1A` = 561. A correlação
+  intragrupo é indefinida em cal, porque as diferenças pareadas são todas nulas (identidade por construção), e a
+  estimativa principal usa zero (§6.2). Sob identidade por construção no teste, H1a entra no Holm com p = 1
+  (Dec(2026-10-01) DP-8).
 
 **Descritivos pré-declarados de H1a**, sem limiar de sucesso (S§13.1; P§11.4):
 - razão de bytes deduplicados L2-R/L2-M por contraste, agregada por grupo, com IC bootstrap de 95%;
@@ -410,7 +415,7 @@ Os dois arquivos estão sob os globs de `write_freeze_manifest.py` (`repro/*.jso
 SHA-256 ficam no manifesto do congelamento. Este documento os cita **por caminho e hash**, sem copiar decimais
 (regra de números).
 
-### 6.1 «CAL» — botão de rigor de M (`repro/calibration.json`)
+### 6.1 `CAL` — botão de rigor de M (`repro/calibration.json`)
 
 - **Produzido por:** `uv run python -m habench.eval calibrate --batch cal-v1` (README, "Análise"; S§13.5).
 - **Procedimento** (`eval/calibrate.py`):
@@ -418,14 +423,16 @@ SHA-256 ficam no manifesto do congelamento. Este documento os cita **por caminho
   - escolhe o valor de maior cobertura entre os que têm risco comprometido observado ≤ 5%;
   - um empate fica com o estrito.
 - **Uso no teste:**
-  - o campo `value` («CAL») é o id do método M em todas as células e análises (§3.4);
+  - o campo `value` (`CAL`) é o id do método M em todas as células e análises (§3.4);
   - nada mais do arquivo é usado no teste;
   - no teste, relatar cobertura, risco comprometido e risco literal observados, com IC, mesmo acima da meta (S§13.5;
     P§11.1).
 - `value = null`: M estrito (§3.4; Dec(2026-10-01) DP-7).
+- **Valor congelado: `m`.** Na região de H1a, `m` e `m_lenient` tiveram em cal a mesma cobertura e risco
+  comprometido nulo; o empate fica com o estrito.
 - θ de variabilidade (S§13.5) só existe na campanha e não é calibrado nesta versão (§9).
 
-### 6.2 «PREC» — simulação de precisão (`repro/analysis/precision_sim.json`)
+### 6.2 `PREC` — simulação de precisão (`repro/analysis/precision_sim.json`)
 
 - **Produzido por:** `uv run python -m habench.eval precision --partition cal --batch cal-v1` (README; S§13.6).
 - **Procedimento** (`eval/precision.py`, `precision_sim.py`):
@@ -434,12 +441,15 @@ SHA-256 ficam no manifesto do congelamento. Este documento os cita **por caminho
   - simula a grade de 100 a 600 grupos com `Δ = 0` verdadeiro, no nível `1 − 0,025/3` (pior caso de Holm);
   - o alvo é poder de 80% para o limite inferior acima de −0,02 (S§13.6; A08).
 - **Uso no teste:**
-  - o campo `smallest_n` («PREC») fixa o **modo de H1a** (confirmatório ou estimativa), comparado com «N_H1A»
+  - o campo `smallest_n` (`PREC`) fixa o **modo de H1a** (confirmatório ou estimativa), comparado com `N_H1A`
     no congelamento (§4.2; Dec(2026-10-01) DP-9);
   - o arquivo não altera margem, α, `B` nem tamanho do teste. O teste tem 600 grupos fixos, e não se completa nem se
     descarta grupo depois (P§4.3).
 - Se a correlação intragrupo for indefinida, o arquivo traz uma sensibilidade com valores fixos. O modo segue
   `smallest_n` da estimativa principal, e a sensibilidade é relatada.
+- **Valor congelado: `smallest_n` = 100**, com `expected_test_n` = 561. A correlação intragrupo é indefinida em cal,
+  e a estimativa principal usa zero. Com os valores fixos da sensibilidade, nenhum n da grade atinge o alvo de poder;
+  isso é relatado (relatório, §6), e o modo segue a estimativa principal, como acima.
 
 ---
 
@@ -462,7 +472,7 @@ mas inerte enquanto não houver registro de abertura (Dec(2026-10-01), "Achado d
 - a geração com os níveis selados (§2.3), sem X(iii), com X(i) marcado como fora do confirmatório;
 - a aceitação de `test` no runner, nas vistas, na verdade e na pontuação;
 - a pontuação confirmatória: rótulo "confirmatório", Holm com `p_H2 = 1`, guarda de H1b, as regras de p = 1 de §4.2 e
-  §4.3, o modo de H1a e o id «CAL» (§3.4);
+  §4.3, o modo de H1a e o id `CAL` (§3.4);
 - o orçamento de trabalho de U (§3.2), as células B3 × N1/N2 (§3.4) e `ident_k0` com `universe="K0"` (§4.3).
 
 **Requisito 2: o portão central `habench.seal`** (Dec(2026-10-01) DP-12; implementado pelo lead η):
@@ -507,7 +517,7 @@ uv run pytest -m dumps                                # fidelidade aos dumps his
 for w in 0 1 2; do
   for i in 0 1 2 3 4 5 6 7; do
     uv run python -u -m habench.runner --partition test --seed 20260930 --name test-v1 --ident-work 42552 \
-      --methods b0,b1,b2,b3,bugdoc,«CAL» --shard "$((8 * w + i))/24" &
+      --methods b0,b1,b2,b3,bugdoc,m --shard "$((8 * w + i))/24" &
   done; wait
 done
 
@@ -629,10 +639,10 @@ nova exige nova versão e um teste não consultado (P§14).
 ## 10. Checklist de quem abre o teste
 
 Antes do pré-registro:
-- [ ] «CAL», «PREC», «N_H1A» e `N_WORK` estão preenchidos e não há outra escolha aberta no texto final.
+- [ ] `CAL`, `PREC`, `N_H1A` e `N_WORK` estão preenchidos e não há outra escolha aberta no texto final.
 - [ ] As pré-condições de §1 estão cumpridas, na ordem dada.
 - [ ] `repro/freeze_manifest.json`, a tag anotada `freeze-v1.0` e `docs/freeze_record.md` existem (§1).
-- [ ] Os arquivos de «CAL» e «PREC» têm os hashes conferidos no manifesto. O modo de H1a está fixado (§4.2).
+- [ ] Os arquivos de `CAL` e `PREC` têm os hashes conferidos no manifesto. O modo de H1a está fixado (§4.2).
 - [ ] Os desvios de §8.1 estão registrados em `docs/deviations.md`.
 
 Na abertura:
