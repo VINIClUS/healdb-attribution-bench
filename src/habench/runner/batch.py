@@ -1,4 +1,4 @@
-"""Resumable batch over dev or cal (T21): scenarios → truth → views → isolated method runs.
+"""Resumable batch over dev, cal or (with the gate open) test (T21): scenarios → truth → views → isolated method runs.
 
 Layout under the data dir (never inside the repo):
 - `truth/<partition>/contrasts/<cid>.json`: the truth package (β's `write_truth`);
@@ -12,7 +12,8 @@ Layout under the data dir (never inside the repo):
 - `runs/<partition>/<batch>/manifest.shard-<i>-of-<n>.json`: the batch manifest of one shard, one attempt per run.
 
 Every step skips work whose output already exists, so an interrupted batch resumes where it stopped. The test
-partition is refused before anything is loaded (`SealedError`).
+partition is refused before anything is loaded (`SealedError`) unless the central gate `habench.seal` is open; on
+test the crossed contrasts also run B3 on N1/N2 (DP-6).
 
 Identification over U (SPEC §8.4, docs/decisoes.md) is built only for the family-I sample (family I plus the
 seeded `info_fraction` of F/M/O/X) and only for the cells that need it, with β's per-query time budget; a cut
@@ -34,6 +35,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from habench import seal
 from habench.env.broker import BrokerEnv
 from habench.env.rpc import RunOutcome, run_isolated
 from habench.methods.base import Explanation, Query
@@ -44,7 +46,7 @@ from habench.oracle.truth import CellSpec, build_truth, write_truth
 from habench.pipeline.evidence import Evidence
 from habench.pipeline.mapping import Hierarchy
 from habench.runner.matrix import DEFAULT_METHODS, METHODS, Cell, cells
-from habench.types import SealedError
+from habench.scenarios.base import is_confirmatory
 from habench.views.build import Texts, build_view
 from habench.views.isolation import scan_leaks
 from habench.views.layout import DATA_DIR, check_partition, hid, load_key, read_manifest, views_root
@@ -113,7 +115,8 @@ class Batch:
         c: Contrast = scenario.contrast
         has_patch = any(f.startswith("patch:") for f in c.D)
         return cells(scenario.family, has_prep=bool(c.prep_factors), has_patch=has_patch, methods=self.methods,
-                     info_cross=self.crossed(scenario), na=na)
+                     info_cross=self.crossed(scenario), na=na,
+                     native_b3=self.partition in seal.SEALED)  # B3 × N1/N2 on test only (DP-6)
 
     def ident_setting(self, scenario) -> dict | None:
         """What the truth's identification depends on besides the contrast; a mismatch rebuilds the truth."""
@@ -185,6 +188,7 @@ class Batch:
         meta = {
             "cid": c.cid, "family": scenario.family, "subfamily": scenario.subfamily,
             "inclusion": scenario.inclusion, "notes": list(scenario.notes),
+            "confirmatory": is_confirmatory(scenario.family, scenario.subfamily),  # False for X(i) (D2)
             "ident_setting": setting,
             "ident": {
                 "sampled": self.crossed(scenario),
@@ -295,8 +299,8 @@ class Batch:
         sampled = []
         leaks: list[dict] = []
         for sc in scenarios:
-            if sc.contrast.meds and self.partition == "test":  # defensive: generate() already refuses
-                raise SealedError("the test partition is sealed")
+            if sc.contrast.meds:  # defensive: generate() already asks the gate
+                seal.require_open(self.partition)
             skipped: list[Cell] = []
             run_cells = self.cells_for(sc, skipped)
             na[sc.family] += len(skipped)
