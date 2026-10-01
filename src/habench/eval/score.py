@@ -8,7 +8,7 @@ that any method-side schema can be adapted with `Output.of(...)`.
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from habench.oracle.families import subsets
 from habench.oracle.truth import CellSpec, ContrastTruth, QueryTruth, split_view
@@ -20,6 +20,7 @@ OUTCOMES = (
     "abstencao_apropriada", "abstencao_desnecessaria", "falha", "excluido",
 )
 CERT_KINDS = ("final", "eval", "trace", "dummy")
+UNIVERSES = ("K", "K0")  # identification universe: default, and without `alt` variants (H1b sensitivity)
 
 
 @dataclass(frozen=True)
@@ -212,9 +213,18 @@ def score_query(
     *,
     budget: int,
     log: Iterable[Iterable[str]] = (),
+    universe: str = "K",
 ) -> Scored:
-    """Validate, back and score one output of one execution (method × view × capability × budget)."""
+    """Validate, back and score one output of one execution (method × view × capability × budget).
+
+    `universe="K0"` scores against the identification without `alt` variants (D7.7, DP-11): the cell's
+    `ident_k0` entry replaces its `ident` entry, and a cell without a K0 entry keeps the default one."""
+    if universe not in UNIVERSES:
+        raise ValueError(f"unknown universe {universe!r}")
     q = truth.query(qid)
+    k0 = q.ident_k0.get((cell.view, cell.capability)) if universe == "K0" else None
+    if k0 is not None:
+        q = replace(q, ident={**q.ident, (cell.view, cell.capability): k0})
     out = validate(raw)
     c = q.cell(cell.view, cell.capability)
     ident = q.ident.get((cell.view, cell.capability))

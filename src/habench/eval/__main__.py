@@ -1,4 +1,8 @@
-"""`uv run python -m habench.eval {score,calibrate,precision}` (dev/cal only; the test partition is sealed)."""
+"""`uv run python -m habench.eval {score,calibrate,precision}`.
+
+`score` accepts the test partition, which the central gate (`habench.seal`) keeps closed until the user's unseal
+record exists; `calibrate` runs on cal and `precision` on dev/cal only.
+"""
 
 from __future__ import annotations
 
@@ -17,7 +21,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--B", type=int, default=B_DEFAULT)
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("score", help="score a runner batch and write the analysis tables (SPEC 9, 10, 13)")
-    s.add_argument("--partition", choices=("dev", "cal"), required=True)
+    s.add_argument("--partition", choices=("dev", "cal", "test"), required=True)
     s.add_argument("--batch", required=True)
     c = sub.add_parser("calibrate", help="sweep M's rigor knob on a cal batch (SPEC 13.5)")
     c.add_argument("--batch", required=True)
