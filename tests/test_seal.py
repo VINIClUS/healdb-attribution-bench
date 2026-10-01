@@ -323,3 +323,15 @@ def test_write_truth_test_partition(gate_closed, tmp_path, monkeypatch):
     monkeypatch.setattr(seal, "gate_reasons", lambda repo=seal.REPO: [])
     write_truth(sealed, out)
     assert out.exists()
+
+
+def test_frozen_input_changed_after_the_freeze_closes_it(setup):
+    calib = setup.repo / "repro" / "calibration.json"
+    calib.write_text('{"value": "m"}\n', encoding="utf-8")
+    only(setup.reasons(), "repro/calibration.json is not the file recorded in")  # absent from the manifest
+    manifest = json.loads(setup.manifest.read_text(encoding="utf-8"))
+    setup.write_manifest(manifest | {"files": {"repro/calibration.json": sha(calib.read_bytes())}})
+    commit_all(setup.repo, "calibration recorded at the freeze")
+    assert setup.reasons() == []
+    calib.write_text('{"value": "m_lenient"}\n', encoding="utf-8")  # a parameter edit is not docs-only
+    only(setup.reasons(), "repro/calibration.json is not the file recorded in")

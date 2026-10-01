@@ -8,7 +8,9 @@ monkeypatch opens the gate everywhere). dev and cal are always open. `test` open
 - `freeze_manifest_sha256` is the sha256 of `repro/freeze_manifest.json`;
 - `sealed_levels_sha256` is the sha256 of the sealed list, which is also the one recorded in the manifest;
 - the code is the manifest's `code_commit`: no committed difference between it and HEAD under `FROZEN_PATHS`, and
-  no uncommitted (or untracked, not ignored) change there. Docs-only commits after the freeze keep the gate open.
+  no uncommitted (or untracked, not ignored) change there. Docs-only commits after the freeze keep the gate open;
+- every file of `FROZEN_INPUTS` (parameters the confirmatory run reads, outside the code paths) has the sha256 the
+  manifest records for it under `files`, or is absent from both.
 
 Without the record nothing else is read: the closed path stats one file. The campaign and the annotation kit do not
 ask the gate; they stay sealed for test whatever the record says.
@@ -34,6 +36,8 @@ from habench.types import SealedError
 SEALED = ("test",)
 REPO = Path(__file__).resolve().parents[2]
 FROZEN_PATHS = ("src", "tests", "scripts", "third_party", "pyproject.toml", "uv.lock")
+FROZEN_INPUTS = ("repro/calibration.json", "repro/analysis/precision_sim.json", "repro/scenario_catalog.yaml",
+                 "repro/split_manifest.csv", "repro/corpus_groups.csv")
 UNSEAL_FIELDS = ("preregistration", "date", "freeze_manifest_sha256", "sealed_levels_sha256")
 FREEZE_MANIFEST = Path("repro") / "freeze_manifest.json"
 
@@ -93,12 +97,12 @@ def gate_reasons(repo: Path = REPO) -> list[str]:
     manifest_path = repo / FREEZE_MANIFEST
     levels = sealed_levels_path()
     return list(_gate_reasons(repo, record, _stamp(record), manifest_path, _stamp(manifest_path), levels,
-                              _stamp(levels)))
+                              _stamp(levels), tuple(_stamp(repo / p) for p in FROZEN_INPUTS)))
 
 
 @functools.lru_cache(maxsize=8)
 def _gate_reasons(repo: Path, record: Path, record_stamp, manifest_path: Path, manifest_stamp, levels: Path,
-                  levels_stamp) -> tuple[str, ...]:
+                  levels_stamp, inputs_stamp) -> tuple[str, ...]:
     """Cached per process on the files' stats: every candidate contrast of a test batch asks the gate."""
     if record_stamp is None:
         return (f"no unseal record at {record}",)
@@ -140,6 +144,12 @@ def _gate_reasons(repo: Path, record: Path, record_stamp, manifest_path: Path, m
             out.append(f"{FREEZE_MANIFEST} has no code_commit")
         else:
             out += code_reasons(repo, commit)
+        files = manifest.get("files") or {}
+        for p in FROZEN_INPUTS:
+            have = _sha256(repo / p) if (repo / p).exists() else None
+            if files.get(p) != have:
+                out.append(f"{p} is not the file recorded in {FREEZE_MANIFEST} (sha256 {have!r}, "
+                           f"recorded {files.get(p)!r})")
     return tuple(out)
 
 

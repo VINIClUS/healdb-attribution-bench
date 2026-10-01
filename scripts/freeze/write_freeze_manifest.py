@@ -1,8 +1,9 @@
 """Write repro/freeze_manifest.json at the P4 freeze (protocol §14, §15.1).
 
-Records the code commit and the sha256 of every normative and reproduction file, digests of the dev/cal truth trees
-and of the runner batch manifests, and the sha256 of the sealed test-level list and of the HMAC key (never their
-contents). Refuses a dirty tree, and refuses to run before the sealed list exists unless --dry-run.
+Records the code commit and the sha256 of every normative and reproduction file, the digest of the cal truth tree
+and of the cal-v1 batch manifests (the calibration basis), and the sha256 of the sealed test-level list and of the
+HMAC key (never their contents). dev is left out: dev-s60 runs after the freeze, exploratory, and keeps writing
+truth/dev. Refuses a dirty tree, and refuses to run before the sealed list exists unless --dry-run.
 
 usage: uv run python scripts/freeze/write_freeze_manifest.py [--dry-run]
 """
@@ -25,8 +26,8 @@ FILES = (
     "pyproject.toml", "uv.lock",
 )
 GLOBS = ("repro/*.csv", "repro/*.yaml", "repro/*.json", "repro/analysis/**/*", "third_party/bugdoc/**/*")
-PARTITIONS = ("dev", "cal")
-BATCHES = (("cal", "cal-v1"), ("dev", "dev-s60"))
+PARTITIONS = ("cal",)
+BATCHES = (("cal", "cal-v1"),)
 
 
 def sha256(path: Path) -> str:
