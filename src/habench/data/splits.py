@@ -13,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
+from habench import seal
 from habench.types import SealedError
 
 SEED = 20260930
@@ -176,21 +177,24 @@ def partition_of_med(med: int) -> str:
 
 
 def meds_in(partition: str) -> tuple[int, ...]:
-    if partition == "test":
-        raise SealedError("the test partition is sealed")
+    seal.require_open(partition)
     if partition not in PARTITIONS:
         raise ValueError(f"unknown partition {partition!r}")
     return _manifest()[0][partition]
 
 
-def check_not_sealed(meds: Iterable[int]) -> None:
+def check_not_sealed(meds: Iterable[int], *, partition: str | None = None) -> None:
+    """SealedError for medications of a partition the central gate keeps closed. With an open `partition` (dev,
+    cal), sealed medications are refused even with the gate open: a dev/cal batch never mixes in test."""
     part_of = _manifest()[1]
-    if any(part_of.get(m) == "test" for m in meds):
-        raise SealedError("medications from the sealed test partition")
+    for p in sorted({part_of.get(m) for m in meds} & set(seal.SEALED)):
+        if partition is not None and partition != p:
+            raise SealedError(f"medications from the sealed {p} partition in a {partition} generation")
+        seal.require_open(p)
 
 
 def evidence_for(partition: str, snap: str = "v1"):
-    meds = meds_in(partition)  # raises SealedError for "test" before anything is loaded
+    meds = meds_in(partition)  # SealedError for a closed test partition before anything is loaded
     from habench.pipeline.evidence import load_evidence
 
     return load_evidence(snap, meds)
