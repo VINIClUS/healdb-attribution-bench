@@ -163,3 +163,8 @@ Pelo P§14, nada disso pode virar código depois do pré-registro. Por isso entr
 - `ident_k0` é preenchido para toda entrada de `ident` construída sobre U (nota diferente de "U not needed"). As hipóteses são as mesmas, sem variantes `alt`.
 - A pontuação ganha `universe="K0"`, que lê `ident_k0`. Sem entrada K0, usa-se a entrada padrão.
 - H1b é relatada também com `ident_k0`.
+- **DP-16** (achado na aplicação das decisões). O orçamento de H1b é `b = 16`, o primário (a): é o único em que a matriz cruza a família I. No estrato R-C, o orçamento não atua.
+- **Revisão do texto do ε.**
+  - O portão confere que o código é o do `code_commit`, e não `HEAD == code_commit`, porque o commit do manifesto vem depois.
+  - A suíte padrão é `uv run pytest`: passar `-m` sobrescreve o `addopts` e inclui `dumps`.
+  - O digest da verdade de teste é o manifesto da análise gravado por `eval score`.
