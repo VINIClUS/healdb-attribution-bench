@@ -56,6 +56,7 @@ ALL = "*"
 class Contrast:
     truth: ContrastTruth
     subfamily: str
+    k0: bool = False  # the truth was built with the K = ∅ twin (`ident_setting.k0`, work-budget batches only)
 
     @property
     def group(self) -> str:
@@ -118,11 +119,12 @@ def load_truths(truth_dir: Path, read: dict[str, str] | None = None,
             raise ValueError(f"{path.name}: truth of partition {t.partition!r} under {partition!r}")
         _record(read, truth_dir, path)
         meta = truth_dir / "scenarios" / path.name
-        sub = ""
+        sub, k0 = "", False
         if meta.exists():
-            sub = json.loads(meta.read_text())["subfamily"]
+            m = json.loads(meta.read_text())
+            sub, k0 = m["subfamily"], bool((m.get("ident_setting") or {}).get("k0"))
             _record(read, truth_dir, meta)
-        out[t.cid] = Contrast(t, sub)
+        out[t.cid] = Contrast(t, sub, k0)
     return out
 
 
@@ -207,7 +209,8 @@ def score_execution(rec: Mapping, c: Contrast, source: Mapping | None = None,
             k = score_query(t, q.qid, out, CellSpec.of(tview, tcap), budget=int(rec["budget"]), log=log,
                             universe="K0")
             r = replace(r, cell=k.cell, state=k.state.value, outcome=k.outcome, reason=k.reason)
-        recs_k0.append(r)
+        if c.k0:  # a truth built without K = ∅ never stands in for it (time-budget batches: cal-v1, dev-s60)
+            recs_k0.append(r)
     return rows, recs, recs_k0
 
 
@@ -552,6 +555,9 @@ def h1b_rows(records: Sequence[QueryRecord], *, B: int, seed: int, method: str =
                                B=B, seed=seed, label=label, guard=False))
     if records_k0 is None:
         rows.append(_empty_row(H1B_K0, "not scored with universe K0", label=label))
+    elif not records_k0:
+        rows.append(_empty_row(H1B_K0, "no truth built with K = ∅ (wall-clock identification budget: "
+                                       "ident_setting without k0)", label=label))
     else:
         k0_common, _, k0_qind = _h1b_pairs(records_k0, method, budget)
         rows.append(_h1b_joint(H1B_K0, k0_common, k0_qind, B=B, seed=seed, label=label, guard=True))

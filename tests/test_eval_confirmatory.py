@@ -233,6 +233,11 @@ def test_score_batch_rescores_only_the_k0_cells(tmp_path):
     write_truth(t, path)
     truth = data / "truth" / "dev"
     sc = driver.score_batch(data / "runs" / "dev" / "b", driver.load_truths(truth), truth)
+    assert sc.records and not sc.records_k0  # truths built without K = ∅ never stand in for it
+    for meta in (truth / "scenarios").glob("*.json"):
+        m = json.loads(meta.read_text())
+        meta.write_text(json.dumps(m | {"ident_setting": {"work_budget": 42552, "k0": True}}))
+    sc = driver.score_batch(data / "runs" / "dev" / "b", driver.load_truths(truth), truth)
     assert len(sc.records_k0) == len(sc.records)
     diff = [(a, b) for a, b in zip(sc.records, sc.records_k0) if a != b]
     # c0/qa in L2-R × R-A, executed and through the R-B equivalence: a V answer is unduly exclusive under K = ∅
@@ -282,3 +287,8 @@ def test_eval_exclusion_agrees_with_the_scenario_flag():
         family = "X" if sub.startswith(("v1_to_v2", "ii")) else ("I" if sub.startswith("alt") else "F")
         assert driver.confirmatory_contrast({"c": sub}, "c") == is_confirmatory(family, sub), sub
     assert not driver.confirmatory_contrast({"c": "iii_ex07"}, "c")
+
+
+def test_h1b_k0_row_is_unavailable_without_k0_truths():
+    est = {r["estimand"]: r for r in driver.h1b_rows([], B=20, seed=1, records_k0=[])}
+    assert "without k0" in str(est[driver.H1B_K0])
