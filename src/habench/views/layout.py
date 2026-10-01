@@ -25,10 +25,10 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from habench.types import SealedError
+from habench import seal
 
 DATA_DIR = Path(os.environ.get("HAB_DATA_DIR", "/home/vinicius/hab-data"))
-PARTITIONS = ("dev", "cal")  # the only partitions that may be materialized before the freeze
+PARTITIONS = ("dev", "cal", "test")  # test only once `habench.seal` opens it
 CONSTANT_MTIME = 946684800  # 2000-01-01T00:00:00Z
 MANIFEST = "manifest.json"
 
@@ -42,8 +42,7 @@ def truth_root(data_dir: Path = DATA_DIR) -> Path:
 
 
 def check_partition(partition: str) -> str:
-    if partition == "test":
-        raise SealedError("views of the test partition are never materialized before the freeze")
+    seal.require_open(partition)  # test views only through the central gate
     if partition not in PARTITIONS:
         raise ValueError(f"unknown partition {partition!r}")
     return partition

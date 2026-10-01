@@ -1,10 +1,12 @@
 """Scenario generation (SPEC 12, T9): contrasts plus sampled queries for the families N, F, M, O, X and I.
 
 `generate(partition, seed=...)` returns the scenarios; `generate_with_report` also returns the
-`GenerationReport` (counts produced, dropped by reason, ineligible queries, generation errors). Only dev and cal
-are generated: any request for "test" raises `SealedError` before evidence is touched. Family P is catalogued
-only (repro/scenario_catalog.yaml) and never generated; the crossing of I(a) with views and capabilities is the
-runner's job.
+`GenerationReport` (counts produced, dropped by reason, ineligible queries, generation errors). dev and cal are
+always generated; "test" raises `SealedError` before evidence is touched unless the central gate (`habench.seal`)
+is open. On test the generator is the same with three changes (confirmatory protocol v1.0 §2.3): the groups are
+the test groups, every threshold draw uses the sealed list (DP-2) and X(iii) is not generated (D7.10). Family P is
+catalogued only (repro/scenario_catalog.yaml) and never generated; the crossing of I(a) with views and
+capabilities is the runner's job.
 
 Determinism: the seed and stable sha256 hashes drive every choice; groups are processed in group-id order, so
 the same seed gives identical scenarios (compare `scenarios_canonical`).
@@ -66,7 +68,8 @@ def _group(ctx: Ctx, quota: xfamily.ShapeQuota) -> list[Scenario]:
     acc += take(ctx, xfamily.x_bundle(ctx), int(X["i_bundle"]))
     acc += take(ctx, xfamily.x_components(ctx), int(X["i_components"]))
     acc += xfamily.sample_x_ii(ctx, quota, int(X["ii"]))
-    acc += take(ctx, xfamily.x_ex07(ctx), int(X["iii"]))
+    if not ctx.sealed:  # the public SPEC 7.2 example never enters the test partition (D7.10)
+        acc += take(ctx, xfamily.x_ex07(ctx), int(X["iii"]))
     I = cfg.family("I")
     for kind in list(I["declared_kinds"])[: int(I["declared_per_group"])]:
         acc += take(ctx, fam.i_declared(ctx, kind), 1)
@@ -85,13 +88,13 @@ def generate_with_report(
     max_groups: int | None = None,
     config: ScenarioConfig | None = None,
 ) -> tuple[list[Scenario], GenerationReport]:
-    check_partition(partition)  # SealedError for "test", before any data is touched
-    cfg = config or load_config()
+    check_partition(partition)  # SealedError for a closed "test", before any data is touched
+    cfg = config or load_config(partition=partition)
     chosen = sorted(groups if groups is not None else manifest_groups(partition), key=lambda g: g[0])
     if max_groups is not None:
         chosen = chosen[:max_groups]
     meds = sorted({m for _, ms in chosen for m in ms})
-    splits.check_not_sealed(meds)
+    splits.check_not_sealed(meds, partition=partition)
     if evidence is None:
         from habench.pipeline.evidence import load_evidence
 

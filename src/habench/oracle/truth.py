@@ -19,9 +19,10 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from habench import seal
 from habench.oracle import families as fam_mod
 from habench.oracle.contrast import Contrast, canonical_json
-from habench.types import AssocKey, Family, Presence, SealedError
+from habench.types import AssocKey, Family, Presence
 
 IDENT_STATES = ("identificado", "ambiguo", "indeterminado")
 CELLS = ("identificado", "ambiguo", "indeterminado", "incompleta", "inalterado")
@@ -304,8 +305,7 @@ def _query_from(obj: Mapping) -> QueryTruth:
 
 
 def write_truth(t: ContrastTruth, path: Path) -> None:
-    if t.partition == "test":
-        raise SealedError("test truth is never materialized before the freeze")
+    seal.require_open(t.partition)  # test truth only through the central gate
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(canonical_json(t.to_json()) + "\n", encoding="utf-8")
 
@@ -374,8 +374,7 @@ def build_truth(
         from habench.oracle import dummies
 
         dummy = dummies.certificate
-    if partition == "test":
-        raise SealedError("the test partition is sealed")
+    seal.require_open(partition)
     c: Contrast = hybrids.contrast
     D = frozenset(hybrids.D)
     qts: list[QueryTruth] = []

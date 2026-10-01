@@ -1,5 +1,6 @@
 """Family X (SPEC 12): (i) the V1_TO_V2 bundle and its components, (ii) oracle-guided rejection sampling with
-shape quotas, (iii) the SPEC 7.2 example as a semisynthetic case. Dev/cal only.
+shape quotas, (iii) the SPEC 7.2 example as a semisynthetic case, dev/cal only (never generated for test, D7.10).
+On test, X(ii) draws its thresholds from the sealed list (DP-2).
 
 Reading of "sem efeito verificado" and "par oposto" (the SPEC leaves them open), both checked on the sampled
 queries with the truth table of the contrast:
@@ -22,8 +23,7 @@ from habench.pipeline import catalog
 from habench.pipeline.catalog import V1, V2
 from habench.scenarios import patches as P
 from habench.scenarios.base import Assessed, Candidate, Ctx, take
-from habench.scenarios.families import entity_rows, others_pass, trait_ok
-from habench.scenarios.levels import DEV_CAL_THRESHOLDS
+from habench.scenarios.families import NO_SEALED_LEVEL, entity_rows, others_pass, trait_ok
 
 SHAPES = ("unitary", "several", "interaction", "nonmonotone")
 
@@ -137,7 +137,11 @@ def _draw(ctx: Ctx, rng, X) -> Candidate | None:
     k = int(rng.choice(list(X["k"])))
     thr = rng.choice(["ent_thr", "icd_thr"])
     t0 = float(V1[thr])
-    t1 = float(rng.choice([t for t in DEV_CAL_THRESHOLDS[thr] if t > t0]))
+    ups = [t for t in ctx.thresholds(thr) if t > t0]
+    if not ups:  # only possible with the sealed list
+        ctx.report.drop("X", f"{NO_SEALED_LEVEL}:{thr}")
+        return None
+    t1 = float(rng.choice(ups))
     gadget = _raise_patch(ctx, rng, thr, t0, t1, float(X["patch_value_margin"]))
     if gadget is None:
         ctx.report.drop("X", "no_cancellation_gadget")
@@ -148,7 +152,11 @@ def _draw(ctx: Ctx, rng, X) -> Candidate | None:
     pool = [other, "trait", "occ", "sel", "map", "patch"]
     for slot in rng.sample(pool, k - 2):
         if slot == other:
-            x1 = x1.with_(**{other: float(rng.choice([t for t in DEV_CAL_THRESHOLDS[other] if t != V1[other]]))})
+            opts = [t for t in ctx.thresholds(other) if t != V1[other]]
+            if not opts:  # only possible with the sealed list
+                ctx.report.drop("X", f"{NO_SEALED_LEVEL}:{other}")
+                return None
+            x1 = x1.with_(**{other: float(rng.choice(opts))})
         elif slot == "trait":
             x1 = x1.with_(trait=rng.choice([t for t in catalog.TRAIT_RULES if t != V1["trait"]]))
         elif slot == "occ":

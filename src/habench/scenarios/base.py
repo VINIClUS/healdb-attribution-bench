@@ -12,16 +12,26 @@ from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
+from habench import seal
 from habench.oracle.contrast import Contrast, canonical_json, make_contrast
 from habench.oracle.hybrids import Hybrids
 from habench.pipeline.catalog import Config
 from habench.pipeline.evidence import STATUS_FAILED, STATUS_MISSING, Evidence
 from habench.pipeline.mapping import Hierarchy
+from habench.scenarios import levels
 from habench.scenarios.config import ScenarioConfig
 from habench.scenarios.ids import opaque_id, rng_for
 from habench.scenarios.queries import QuerySample, sample_queries
 from habench.types import AssocKey
 
+# X(i), the real V1_TO_V2 bundle in both granularities: generated and reported apart, outside every confirmatory set
+# (D2; confirmatory protocol v1.0 §2.2).
+NON_CONFIRMATORY = frozenset({("X", "v1_to_v2_bundle"), ("X", "v1_to_v2_components")})
+
+
+def is_confirmatory(family: str, subfamily: str) -> bool:
+    """False for X(i); the runner writes it as `"confirmatory"` in the scenario meta the evaluation reads."""
+    return (family, subfamily) not in NON_CONFIRMATORY
 
 @dataclass(frozen=True)
 class Scenario:
@@ -44,6 +54,10 @@ class Scenario:
 
     def canonical(self) -> str:
         return canonical_json(self.to_json())
+
+    @property
+    def confirmatory(self) -> bool:
+        return is_confirmatory(self.family, self.subfamily)
 
 
 @dataclass(frozen=True)
@@ -95,6 +109,15 @@ class Ctx:
 
     def rng(self, *label: object) -> random.Random:
         return rng_for(self.seed, self.group, *label)
+
+    @property
+    def sealed(self) -> bool:
+        """The test partition: threshold draws use the sealed list, X(iii) is not generated (DP-2, D7.10)."""
+        return self.partition in seal.SEALED
+
+    def thresholds(self, factor: str) -> tuple[float, ...]:
+        """The levels a threshold draw of this partition may use (`levels.thresholds`)."""
+        return levels.thresholds(self.partition)[factor]
 
     def contrast(self, x0: Config, x1: Config, *, space: str = "who", **kw) -> Contrast:
         """make_contrast with the sealed check on, and an opaque cid hashed from the contrast content."""
