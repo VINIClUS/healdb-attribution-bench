@@ -5,7 +5,7 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
-from habench.research import claims, formal, tables
+from habench.research import claims, formal, numbers, tables
 
 
 def problems() -> list[str]:
@@ -21,4 +21,4 @@ def problems() -> list[str]:
                 out.append(f"research/generated/tex/{path.name}: desatualizado (rode `make -C research generate`)")
         stale = {p.name for p in tables.TEX_DIR.glob("*.tex")} - {p.name for p in Path(tmp).glob("*.tex")}
     out += [f"research/generated/tex/{n}: não é mais gerado" for n in sorted(stale)]
-    return out
+    return out + numbers.problems()

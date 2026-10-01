@@ -1,6 +1,6 @@
 % Gerado por `python -m habench.research generate`. Não editar: a fonte está em research/.
 {\footnotesize
-\begin{longtable}{>{\raggedright\arraybackslash}p{6.0cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{2.4cm}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{7.4cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.4cm}>{\raggedright\arraybackslash}p{2.4cm}}
 \caption{Partição dos pares de \texttt{extend} contra a V2 (F1 §2.6), gerada de \texttt{out/extend\_v2\_particao.csv}.}\label{tab:tr02-particao}\\
 \toprule
 \textbf{Categoria} & \textbf{Pares} & \textbf{\%} & \textbf{Medicamentos} \\
@@ -13,11 +13,14 @@
 \endhead
 \bottomrule
 \endlastfoot
-resposta v2 vazia & 39 & 0,09 & 20 \\
-recuperado & 15.734 & 35,57 & 5.388 \\
-estrutural & 20.837 & 47,11 & 4.082 \\
-reordenacao & 1.474 & 3,33 & 1.141 \\
-fora top5 & 6.149 & 13,9 & 2.592 \\
-total & 44.233 & 100,0 & 5.859 \\
+Recuperados: o par é o conceito top-1 de alguma entidade no \texttt{cutoff\_\allowbreak{}audit} & 15.734 & 35,57 & 5.388 \\
+Estruturais: na V2 só nas posições 2–5, e nunca top-1 na V1 & 20.837 & 47,11 & 4.082 \\
+Reordenados pelo ACM: top-1 na V1, na V2 só nas posições 2–5 & 1.474 & 3,33 & 1.141 \\
+Fora do top-5 da V2 & 6.149 & 13,9 & 2.592 \\
+— a mesma entidade foi detectada na V2, com outros códigos & 5.318 & 12,02 & 2.389 \\
+— o trecho, dentro do texto da V2, não foi extraído como entidade & 814 & 1,84 & 454 \\
+— o trecho passa do fim do texto da V2 & 17 & 0,04 & 8 \\
+Resposta da V2 vazia & 39 & 0,09 & 20 \\
+Total & 44.233 & 100,0 & 5.859 \\
 \end{longtable}
 }

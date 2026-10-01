@@ -1,6 +1,7 @@
-# Números da prosa de F2 sem saída registrada no workspace, e onde o pacote os recomputa
-# (research/generated/rederived-values.json). Fonte manual canônica: o valor `f2` é copiado do original e
-# conferido pelo teste de rastreabilidade numérica; `caminho` aponta o valor recomputado.
+# Números da seção 6 de F2 que o pacote recomputa (research/generated/rederived-values.json). Quase todos não têm
+# saída registrada no workspace; 1592, 43194 e 9078 também estão em out/dados.csv e servem de controle.
+# Fonte manual canônica: o valor `f2` é copiado do original e conferido pelo teste de rastreabilidade numérica;
+# `caminho` aponta o valor recomputado.
 alvos:
 - {grandeza: "pares da md V1 na V2, código bruto", secao: "§6", f2: 1592, caminho: md_sobreposicao/niveis/codigo_bruto/na_v2}
 - {grandeza: "pares da md V1, código bruto", secao: "§6", f2: 43194, caminho: md_sobreposicao/niveis/codigo_bruto/pares_v1}

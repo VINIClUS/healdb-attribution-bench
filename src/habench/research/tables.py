@@ -263,8 +263,8 @@ def f2_targets() -> str:
         shown = round(got) if t.get("arredondar") else got
         rows.append([tex(t["grandeza"]), num(t["f2"]), num(got), r"\checkmark" if shown == t["f2"] else r"\textbf{não}"])
     return longtable(r"p{8.4cm}p{1.8cm}p{1.8cm}p{1.4cm}", ["Grandeza (F2 §6)", "F2", "Pacote", "Confere"], rows,
-                     "Números de F2 sem saída registrada no workspace, recomputados pelo pacote "
-                     "(\\texttt{research/generated/rederived-values.json}).", "tab:tr01-rederivados")
+                     "Números de F2 §6 recomputados pelo pacote (\\texttt{research/generated/rederived-values.json}); "
+                     "quase todos sem saída registrada no workspace.", "tab:tr01-rederivados")
 
 
 def _pct(part: int, whole: int) -> str:
@@ -344,11 +344,30 @@ def funnels() -> str:
                      "(F1 §2.3), gerados de \\texttt{out/extend\\_funil.csv}.", "tab:tr02-funis")
 
 
+PARTITION_LABELS = {
+    "recuperado": "Recuperados: o par é o conceito top-1 de alguma entidade no `cutoff_audit`",
+    "estrutural": "Estruturais: na V2 só nas posições 2–5, e nunca top-1 na V1",
+    "reordenacao": "Reordenados pelo ACM: top-1 na V1, na V2 só nas posições 2–5",
+    "fora_top5": "Fora do top-5 da V2",
+    "mesma_entidade_outro_codigo": "— a mesma entidade foi detectada na V2, com outros códigos",
+    "trecho_dentro_do_texto_v2_sem_entidade": "— o trecho, dentro do texto da V2, não foi extraído como entidade",
+    "todos_os_trechos_alem_do_texto_v2": "— o trecho passa do fim do texto da V2",
+    "resposta_v2_vazia": "Resposta da V2 vazia",
+    "total": "Total",
+}
+
+
 def partition() -> str:
-    rows = [[tex(r["categoria"].replace("_", " ")), num(int(r["pares"])), tex(r["pct"].replace(".", ",")),
-             num(int(r["medicamentos"])) if r["medicamentos"] else "–"]
-            for r in _evidence()["extend_v2_particao.csv"]["valores"] if r["secao"] == "particao"]
-    return longtable(r"p{6.0cm}p{2.0cm}p{1.6cm}p{2.4cm}", ["Categoria", "Pares", r"\%", "Medicamentos"], rows,
+    """F1's rows: the partition of the CSV, with the pairs outside the top-5 split as in its section of offsets mapped
+    from the second copy (the one F1 uses)."""
+    csv = _evidence()["extend_v2_particao.csv"]["valores"]
+    top = {r["categoria"]: r for r in csv if r["secao"] == "particao"}
+    split = [r for r in csv if r["secao"] == "fora_top5_offsets_mapeados_da_copia_2"]
+    ordered = [top["recuperado"], top["estrutural"], top["reordenacao"], top["fora_top5"], *split,
+               top["resposta_v2_vazia"], top["total"]]
+    rows = [[tex(PARTITION_LABELS[r["categoria"]]), num(int(r["pares"])), tex(r["pct"].replace(".", ",")),
+             num(int(r["medicamentos"])) if r["medicamentos"] else "–"] for r in ordered]
+    return longtable(r"p{7.4cm}p{1.6cm}p{1.4cm}p{2.4cm}", ["Categoria", "Pares", r"\%", "Medicamentos"], rows,
                      "Partição dos pares de \\texttt{extend} contra a V2 (F1 §2.6), gerada de "
                      "\\texttt{out/extend\\_v2\\_particao.csv}.", "tab:tr02-particao")
 

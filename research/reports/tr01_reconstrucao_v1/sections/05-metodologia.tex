@@ -36,10 +36,11 @@ afirmações centrais:
   \item \textbf{Verificação cruzada exata.} Para cada tabela comum à V1 e à V2, o multiconjunto das linhas
     \texttt{INSERT} nas colunas comuns, lido dos \texttt{.sql} sem MySQL. Diferente da impressão digital, a
     comparação é exata (\claimref{TR1-C07}).
-  \item \textbf{Números sem saída registrada.} 36 números da seção 6 de F2 não estão em nenhum arquivo do
-    workspace. O pacote os recomputa das tabelas publicadas (snapshots e dumps da V1 e da V2), só como agregados
-    do corpus inteiro, e grava o resultado em \arq{research/generated/rederived-values.json}
-    (Tabela~\ref{tab:tr01-rederivados}).
+  \item \textbf{Números de F2.} O pacote recomputa 36 números da seção 6 de F2 das tabelas
+    publicadas (snapshots e dumps da V1 e da V2), só como agregados do corpus inteiro, e grava o resultado em
+    \arq{research/generated/rederived-values.json} (Tabela~\ref{tab:tr01-rederivados}). Três deles (1.592, 43.194
+    e 9.078) também estão em \arq{out/dados.csv} e servem de controle; os demais não têm saída registrada no
+    workspace.
   \item \textbf{Cabeçalhos dos dumps.} A versão do \texttt{mysqldump} e do servidor em cada um dos 33 arquivos da V1
     e da V2 (\claimref{TR1-C18}).
   \item \textbf{Replay do código histórico.} O código de \texttt{405a10c} reexecutado sem modificação contra a V1

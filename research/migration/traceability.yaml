@@ -2,6 +2,7 @@
 # \label das seções que o substituem e a mudança semântica. Um teste confere que todo título `#`/`##`/`###` dos
 # originais aparece aqui e que todo destino é um \label existente no relatório.
 # `titulo` é o título exato do original, sem os `#`; `secao` é a forma curta mostrada na tabela gerada.
+# Os blocos em negrito de F2 §6 e a errata de F2 §7 entram como `N. <texto em negrito>` (N: a seção que os contém).
 
 TR-01:
 - titulo: "Reconstrução da V1 do HealDB (REDU `24I1FH`) e matriz de preservação"

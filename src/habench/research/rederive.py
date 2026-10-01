@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import struct
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -16,8 +17,12 @@ import pyarrow.parquet as pq
 
 from habench.data import dumps, store
 from habench.pipeline import catalog
+from habench.research import evidence
 
-OUT_PATH = Path(__file__).resolve().parents[3] / "research" / "generated" / "rederived-values.json"
+REPO = Path(__file__).resolve().parents[3]
+OUT_PATH = REPO / "research" / "generated" / "rederived-values.json"
+MANIFEST = REPO / "repro" / "sources_manifest.json"
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
 def _table(snap: str, table: str, columns: list[str]) -> dict[str, list]:
@@ -268,6 +273,20 @@ def dump_headers() -> dict:
     return out
 
 
+def redu_png_sizes() -> dict:
+    """F2 §2: pixel size of the model PNG of each REDU version, read from the IHDR chunk of the downloaded file
+    ($HAB_WORKSPACE/src/redu, read-only), whose md5 must be the one published by the REDU API."""
+    files = json.loads(MANIFEST.read_text(encoding="utf-8"))["redu"]["files"]
+    out = {}
+    for f in sorted((f for f in files if f["name"].endswith(".png")), key=lambda f: f["dataverse_file_id"]):
+        data = (evidence.workspace() / "src" / "redu" / f["local"]["name"]).read_bytes()
+        if hashlib.md5(data).hexdigest() != f["md5_stated"] or data[:8] != PNG_SIGNATURE:
+            raise SystemExit(f"{f['local']['name']}: not the REDU file of the manifest")
+        width, height = struct.unpack(">II", data[16:24])
+        out[f["name"]] = {"id": f["dataverse_file_id"], "versoes": f["dataset_versions"], "pixels": [width, height]}
+    return out
+
+
 def compute() -> dict:
     return {
         "escopo": ("Agregados descritivos do corpus inteiro, das tabelas publicadas V1 e V2 (protocolo §3, Estudo A). "
@@ -280,6 +299,7 @@ def compute() -> dict:
         "ext_id": ext_ids(),
         "insert_crosscheck": insert_crosscheck(),
         "cabecalhos_dump": dump_headers(),
+        "png_redu": redu_png_sizes(),
     }
 
 

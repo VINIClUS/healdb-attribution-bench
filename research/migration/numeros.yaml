@@ -1,0 +1,15 @@
+# Exceções da rastreabilidade numérica (`habench.research.numbers`, tests/test_research_reports.py). Fonte manual.
+# Números normalizados: sem separador de milhar, com ponto decimal ("43194", "35.6").
+#   ausentes_no_relatorio: números do original que o relatório não reproduz, com o motivo.
+#   sem_fonte: números do relatório que nenhuma fonte registra (originais, documentos e JSON do pacote,
+#     research/generated/*.json), com o motivo. Uma exceção que deixa de ser necessária falha o teste.
+TR-01:
+  ausentes_no_relatorio:
+    "7.2": "F2 §5 remete à sua seção 7.2 (\"ver 7.2\"); o TR-01 usa uma referência cruzada"
+  sem_fonte:
+    "25": "contagem das 30 tabelas de insert_crosscheck (rederived-values.json) com linhas_iguais; F2 §1 dá 24 idênticas e 1 só com o esquema mudado"
+    "5.5": "versão do modelo de linguagem citado no colofão (Claude Opus 5.5)"
+TR-02:
+  ausentes_no_relatorio: {}
+  sem_fonte:
+    "5.5": "versão do modelo de linguagem citado no colofão (Claude Opus 5.5)"

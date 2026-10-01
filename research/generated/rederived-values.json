@@ -391,5 +391,28 @@
   "definicao": "pares (medicamento, código) da resposta V1; primeira e última ocorrência na ordem do array; filtro de scores do link@405a10c, sem os demais filtros",
   "ocorrencias_com_scores_diferentes": 194327,
   "pares": 274010
+ },
+ "png_redu": {
+  "Model_healdb_open_source-1.png": {
+   "id": 38264,
+   "pixels": [
+    1726,
+    1903
+   ],
+   "versoes": [
+    2
+   ]
+  },
+  "Model_healdb_open_source.png": {
+   "id": 17946,
+   "pixels": [
+    1722,
+    1710
+   ],
+   "versoes": [
+    1,
+    2
+   ]
+  }
  }
 }

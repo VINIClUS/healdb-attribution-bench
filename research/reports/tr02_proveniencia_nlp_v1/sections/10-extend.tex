@@ -132,14 +132,12 @@ A matriz do TR-01 compara \texttt{extend} com \texttt{hd\_int\_med\_disease\_cut
 
 \input{tr02-particao}
 
-As categorias são: recuperados (o par é o conceito top-1 de alguma entidade no \texttt{cutoff\_audit}); estruturais
-(na V2 só nas posições 2--5, e nunca top-1 na V1); reordenados pelo ACM (top-1 na V1, na V2 só nas posições 2--5);
-fora do top-5 (5.318 com a mesma entidade detectada na V2 e outros códigos; 831 cujo trecho não foi extraído como
-entidade na V2); resposta da V2 vazia (39 pares de 20 medicamentos). 38.045 pares (86,01\%) estão no top-5 da V2;
-dos 16.621 pares que eram top-1 na V1, 14.807 (89,09\%) continuam top-1. Nos 831, a partição casa o texto do trecho da
-V1, com os offsets da segunda cópia mapeados para a indicação, contra as entidades da V2 do mesmo medicamento: 814
-trechos ficam dentro do texto da V2, e 17 passam do fim em 1 a 20 caracteres, porque a troca do nome do medicamento
-por \texttt{<drug>} encurta o texto da V2.
+As categorias são as de F1. Os 6.149 pares fora do top-5 são, em F1, 5.318 (12,02\%) com a mesma entidade
+detectada na V2 e outros códigos e 831 (1,88\%) cujo trecho não foi extraído como entidade na V2; o CSV divide os 831
+em 814 trechos dentro do texto da V2 e 17 que passam do fim dele em 1 a 20 caracteres, porque a troca do nome do
+medicamento por \texttt{<drug>} encurta o texto da V2. Nos 831, a partição casa o texto do trecho da V1, com os offsets
+da segunda cópia mapeados para a indicação, contra as entidades da V2 do mesmo medicamento. 38.045 pares (86,01\%)
+estão no top-5 da V2; dos 16.621 pares que eram top-1 na V1, 14.807 (89,09\%) continuam top-1.
 
 Os 35,6\% medem sobretudo a mudança de desenho; a contraparte de conteúdo de \texttt{extend} é \texttt{entity\_icd},
 contra a qual 86,0\% dos pares reaparecem. O restante reflete a reextração pelo ACM, com outro modelo e outro texto

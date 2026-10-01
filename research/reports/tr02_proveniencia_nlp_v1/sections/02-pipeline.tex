@@ -8,7 +8,9 @@ Em \texttt{c5b0db1}, \texttt{main\_nlp\_extraction.py} liga cinco etapas, nesta 
 a precede, fica fora de F1 (§8) e deste relatório. As demais, e a tabela sem gerador, são:
 \begin{enumerate}
   \item \textbf{Tradução} (\texttt{translate\_leaflet\_sections.py}). A indicação da bula em português é traduzida
-    para o inglês por tradução automática externa (\texttt{ds\_indication\_eng}).
+    para o inglês por tradução automática externa e gravada em
+    \texttt{hd\_translate\_eng\_leaflet\_section.ds\_indication\_eng}. Em \texttt{405a10c}, o módulo configura um
+    cliente da API da OpenAI; que serviço e que configuração produziram as traduções da V1 não está registrado.
   \item \textbf{Chamada ao ACM} (\texttt{extract\_diseases\_from\_indications.py}). Um texto montado a partir da
     tradução é enviado a \texttt{infer\_icd10\_cm}; a resposta é gravada inteira em
     \texttt{hd\_int\_med\_disease\_api\_response}, com o \texttt{ResponseMetadata}. O texto enviado não é gravado.

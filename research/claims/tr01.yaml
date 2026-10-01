@@ -284,10 +284,11 @@ claims:
   estado: armazenado
   verificacao: git_doc
   evidencias:
+  - "research/generated/rederived-values.json: png_redu (1722×1710 no arquivo 17946, com o md5 publicado; pacote)"
   - "git: dimensões dos PNG de modelo em 0e43ed9, 405a10c, c5b0db1, 4895898, 2d1dc7f e 8ea0479 (nenhum com 1722×1710)"
   limites: >-
     O pacote só inspeciona os seis commits autorizados; a afirmação de F2 sobre todas as versões do git fica como
-    relato. As dimensões do PNG do REDU vêm de F2.
+    relato.
 
 - id: TR1-C22
   rq: RQ1-04
