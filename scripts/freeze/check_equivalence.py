@@ -1,11 +1,20 @@
 """Compare two runner batches contrast by contrast (P4 check: the frozen code reproduces cal-v1).
 
-Records are compared after dropping timing and memory meters, view ids and error texts, and after translating patch
-handles to D members with each side's truth (`truth/<partition>/views/<vid>.json`). Truth files of the compared
-contrasts are compared as JSON; keys present on one side only are reported, not counted as differences. The `ident`
-and `ident_k0` entries of each query are compared apart: batches run with a wall-clock identification budget
-(`--ident-budget`) may differ there with machine load, and only work-budget batches carry `ident_k0` (K = ∅), so
-those differences are counted but do not fail the check.
+Records are compared after dropping timing and memory meters, view ids and error texts, after translating patch
+handles to D members with each side's truth (`truth/<partition>/views/<vid>.json`), with the evaluation log as a
+multiset (its order follows the order the view presents D), and with `equivalent_to` followed to the executed record
+on each side (older batches chain L3 × R-B -> L2 × R-B -> L2 × R-A; the runner now points straight to L2 × R-A).
+
+Truth files of the compared contrasts are compared as JSON; keys present on one side only are reported, not counted
+as differences. The `ident` and `ident_k0` entries of each query are compared apart: batches run with a wall-clock
+identification budget (`--ident-budget`) may differ there with machine load, and only work-budget batches carry
+`ident_k0` (K = ∅), so those differences are counted but do not fail the check.
+
+A record that still differs is explained only if its view presents D in another order on the two sides: patch handles
+carry the view id since γ4 (m6), so their sort order, and with it the order a method meets the factors, can change.
+Order-dependent methods (BugDoc) may then take another path. The check fails on any truth difference, on any
+unexplained record difference, and on any difference in the explanations of M (`m`, `m_lenient`), whose records
+feed the frozen calibration and precision inputs.
 
 usage: uv run python scripts/freeze/check_equivalence.py --ref RUNS_DIR --ref-truth TRUTH_DIR \
            --new RUNS_DIR --new-truth TRUTH_DIR
@@ -19,6 +28,7 @@ from pathlib import Path
 
 VOLATILE_METER = ("cpu_seconds", "child_cpu_seconds", "peak_rss", "wall_seconds")
 IDENT_KEYS = ("ident", "ident_k0")
+M_IDS = ("m", "m_lenient")
 
 
 def handles(truth_dir: Path, vid: str | None) -> dict[str, str]:
@@ -26,18 +36,33 @@ def handles(truth_dir: Path, vid: str | None) -> dict[str, str]:
     return dict(json.loads(path.read_text())["handles"]) if vid and path.exists() else {}
 
 
-def normalize(rec: dict, truth_dir: Path) -> dict:
-    h = handles(truth_dir, rec.get("vid"))
+def member_order(h: dict[str, str]) -> list[str]:
+    """The order in which the view presents the patch factors: by handle name."""
+    return [h[k] for k in sorted(h)]
 
+
+def executed(cdir: Path, rec: dict) -> dict:
+    """Follow `equivalent_to` to the executed record of the same method and budget."""
+    seen = set()
+    while link := rec.get("equivalent_to"):
+        name = f"{link[0]}__{link[1]}__b{rec['budget']}__{rec['method']}.json"
+        if name in seen or not (cdir / name).exists():
+            return rec
+        seen.add(name)
+        rec = json.loads((cdir / name).read_text())
+    return rec
+
+
+def normalize(rec: dict, h: dict[str, str]) -> dict:
     def tr(S):
         return sorted(h.get(x, x) for x in S)
 
-    out = {k: v for k, v in rec.items() if k not in ("vid", "meter", "error")}
+    out = {k: v for k, v in rec.items() if k not in ("vid", "meter", "error", "equivalent_to", "view", "capability")}
     out["failed"] = rec.get("error") is not None
     if "meter" in rec:
         out["meter"] = {k: v for k, v in rec["meter"].items() if k not in VOLATILE_METER}
     if "log" in rec:
-        out["log"] = [tr(S) for S in rec["log"]]
+        out["log"] = sorted(tr(S) for S in rec["log"])
     if "explanations" in rec:
         out["explanations"] = {
             q: e | {"families": sorted(sorted(tr(S) for S in fam) for fam in e.get("families") or []),
@@ -57,6 +82,7 @@ def main() -> int:
         ap.add_argument(f"--{side}-truth", type=Path, required=True, help="truth/<partition>")
     args = ap.parse_args()
     counts: Counter = Counter()
+    by_method: Counter = Counter()
     examples: list[str] = []
     one_sided: Counter = Counter()
     for cdir in sorted(p for p in args.new.iterdir() if p.is_dir()):
@@ -84,14 +110,28 @@ def main() -> int:
             if not (a.exists() and b.exists()):
                 counts[f"record only in {'ref' if a.exists() else 'new'}"] += 1
                 continue
-            ra = normalize(json.loads(a.read_text()), args.ref_truth)
-            rb = normalize(json.loads(b.read_text()), args.new_truth)
+            ea, eb = executed(rdir, json.loads(a.read_text())), executed(cdir, json.loads(b.read_text()))
+            if (ea["view"], ea["capability"]) != (eb["view"], eb["capability"]):
+                counts["record differs (executed cell)"] += 1
+                examples.append(f"{cdir.name}/{name}: executed {ea['view']}|{ea['capability']} vs "
+                                f"{eb['view']}|{eb['capability']}")
+                continue
+            ha, hb = handles(args.ref_truth, ea.get("vid")), handles(args.new_truth, eb.get("vid"))
+            ra, rb = normalize(ea, ha), normalize(eb, hb)
             if ra == rb:
                 counts["record equal"] += 1
                 continue
-            counts["record differs"] += 1
-            if len(examples) < 10:
-                keys = differing_keys(ra, rb)
+            method = ea.get("method")
+            keys = differing_keys(ra, rb)
+            if method in M_IDS and "explanations" in keys:
+                kind = "record differs (M explanations)"
+            elif member_order(ha) != member_order(hb):
+                kind = "record differs, explained (patch handle order changed, m6)"
+            else:
+                kind = "record differs (unexplained)"
+            counts[kind] += 1
+            by_method[(kind, method)] += 1
+            if len(examples) < 20 and not kind.endswith("m6)"):
                 if "explanations" in keys:
                     qs = [q for q in ra["explanations"].keys() | rb["explanations"].keys()
                           if ra["explanations"].get(q) != rb["explanations"].get(q)]
@@ -99,11 +139,15 @@ def main() -> int:
                 examples.append(f"{cdir.name}/{name}: {keys}")
     for k, v in sorted(counts.items()):
         print(f"{k}: {v}")
+    for (kind, method), v in sorted(by_method.items()):
+        print(f"  {kind} [{method}]: {v}")
     for k, v in sorted(one_sided.items()):
         print(f"{k} ({v} contrasts)")
     for e in examples:
         print("  diff", e)
-    return 0 if counts["record differs"] == counts["truth differs"] == 0 and counts["record equal"] else 1
+    failed = sum(counts[k] for k in ("truth differs", "record differs (executed cell)",
+                                     "record differs (M explanations)", "record differs (unexplained)"))
+    return 0 if not failed and counts["record equal"] else 1
 
 
 if __name__ == "__main__":
