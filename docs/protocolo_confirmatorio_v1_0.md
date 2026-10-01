@@ -654,7 +654,7 @@ Na abertura:
 - [ ] A campanha e o Q3 continuam selados.
 
 Execução:
-- [ ] O runner roda com os argumentos exatos de §7.3; os manifestos dos 8 shards estão completos.
+- [ ] O runner roda com os argumentos exatos de §7.3; os manifestos dos 24 shards estão completos.
 - [ ] Toda retomada está registrada (§8.3); nenhuma métrica foi olhada antes do fim (§8.2).
 - [ ] O manifesto da análise registra os hashes da verdade lida, dos manifestos do lote e do parquet (§7.4).
 
