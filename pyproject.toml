@@ -35,10 +35,12 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-m 'not docker and not paid and not dumps'"
+addopts = "-m 'not docker and not paid and not dumps and not formal and not latex'"
 markers = [
     "dumps: needs the extracted HealDB dumps (HAB_DUMPS_DIR) or snapshots (HAB_DATA_DIR)",
     "docker: needs Docker and the throwaway MySQL replay container",
     "slow: long-running",
     "paid: makes paid external API calls; never run by tests",
+    "formal: runs the Alloy/TLC checks of research/formal (needs Java and HAB_ALLOY_JAR / HAB_TLA_JAR)",
+    "latex: compiles the research/ technical reports (needs pdflatex, bibtex; make4ht for HTML)",
 ]

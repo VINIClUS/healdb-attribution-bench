@@ -186,3 +186,10 @@ Pelo P§14, nada disso pode virar código depois do pré-registro. Por isso entr
   - 4 registros do BugDoc com outro caminho, num contraste com patch cujos handles, renomeados pelo m6, ordenam os fatores ao contrário (D8.7).
 
   O critério de "a menos de ids de vista" ficou mecânico em `scripts/freeze/check_equivalence.py`. O log é comparado como multiconjunto, e as cadeias são seguidas até o registro executado. Uma diferença só é explicada quando a ordem dos membros da vista difere entre os lados. A checagem falha com qualquer diferença de verdade, qualquer diferença não explicada ou qualquer diferença nas explicações de M. Depois do refinamento, a checagem prévia passa (2.472 iguais, 4 explicados). A checagem formal roda depois, numa worktree no `code_commit` candidato e num `HAB_DATA_DIR` novo.
+
+## 2026-10-01 — Relatórios técnicos TR-01 e TR-02 (usuário)
+
+- **Local.** A conversão de F2 (`RECONSTRUCAO_V1_MATRIZ.md`) e F1 (`PROVENIENCIA_NLP_V1.md`) em relatórios técnicos LaTeX, com modelos Alloy/TLA+ e verificações, mora em `research/` deste repositório (branch `research-tr-v1`). O ThesisBench continua intocado.
+- **Originais.** F1 e F2 são copiados byte a byte para `research/sources/`. Um teste exige o SHA-256 de `docs/protocolo/SHA256SUMS`. Os arquivos de `HealDB/doc/` não são alterados.
+- **Fora dos globs do congelamento.** Nada de `research/` entra em `docs/**/*.md`, `repro/*.yaml` ou `tests/data/*.json`. Um teste confere que `research/` não cita limiar da grade do scanner que o corpus dele ainda não cite.
+- **Marcadores `formal` e `latex`** (sessão principal, `pyproject.toml`): testes que executam Alloy/TLC ou compilam LaTeX ficam fora do `addopts` padrão, como `docker` e `dumps`.
