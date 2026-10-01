@@ -87,8 +87,8 @@ claims:
   - "out/replay_405a10c.csv: patch de F1 §2.4 aplicado ao código histórico, 0 diferenças (workspace)"
   limites: >-
     A regra de hierarquia e o deslocamento do id foram ajustados aos próprios dados; reproduzir a tabela não
-    identifica o programa. Nenhum dos seis commits inspecionáveis tem código de `extend`; que nenhum outro o tenha
-    é relato de F1.
+    identifica o programa. Nenhum arquivo de texto dos seis commits inspecionáveis cita `extend` (os compactados
+    não foram abertos); que nenhum outro commit tenha o código é relato de F1.
   alternativas:
   - "outro programa (por exemplo, SQL direto sobre `entity` e `trait`) com o mesmo resultado"
   - "outra regra de hierarquia que coincida nas 44.233 linhas observadas"
@@ -159,7 +159,7 @@ claims:
   evidencias:
   - "git 405a10c:main.py:10; git 405a10c:src/nlp_extraction/main_nlp_extraction.py; git c5b0db1:src/nlp_extraction/main_nlp_extraction.py"
   - "git 405a10c:src/nlp_extraction/extract_diseases_from_indications.py (SELECT com o filtro de teste)"
-  - "git grep nos seis commits autorizados: nenhum arquivo .py contém `extend`"
+  - "git grep -I nos seis commits autorizados: nenhum arquivo de texto cita `hd_medication_disease_extend` (nenhum dos seis tem arquivo .sql; os arquivos compactados não foram abertos)"
   - "out/replay_main_import.txt (workspace)"
   limites: >-
     A falha do ponto de entrada foi registrada com `python -c 'import main'`, não com `python main.py`, como F1

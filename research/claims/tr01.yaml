@@ -211,6 +211,7 @@ claims:
   metodo: replay_historico
   evidencias:
   - "repro/replay_manifest.json: compare"
+  - "git grep -I nos seis commits autorizados: nenhum arquivo de texto cita `hd_medication_disease_extend` (nenhum dos seis tem arquivo .sql; os arquivos compactados não foram abertos)"
   ledger: P1c
   formal: [TLA-DER-01, TLA-DER-03]
 
