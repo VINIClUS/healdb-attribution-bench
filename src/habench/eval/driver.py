@@ -56,7 +56,6 @@ ALL = "*"
 class Contrast:
     truth: ContrastTruth
     subfamily: str
-    k0: bool = False  # the truth was built with the K = ∅ twin (`ident_setting.k0`, work-budget batches only)
 
     @property
     def group(self) -> str:
@@ -68,6 +67,7 @@ class Scoring:
     rows: list[dict] = field(default_factory=list)  # every (execution, query), whatever its status
     records: list[QueryRecord] = field(default_factory=list)  # scored rows only
     records_k0: list[QueryRecord] = field(default_factory=list)  # the same rows scored with universe K0
+    k0_missing: int = 0  # rows identified over U without their K = ∅ twin (wall-clock budget): K0 unavailable
     costs: list[tuple[Cost, str, str]] = field(default_factory=list)  # (cost, origin, family) per execution run
     subfamily: dict[str, str] = field(default_factory=dict)  # cid -> subfamily
 
@@ -119,12 +119,11 @@ def load_truths(truth_dir: Path, read: dict[str, str] | None = None,
             raise ValueError(f"{path.name}: truth of partition {t.partition!r} under {partition!r}")
         _record(read, truth_dir, path)
         meta = truth_dir / "scenarios" / path.name
-        sub, k0 = "", False
+        sub = ""
         if meta.exists():
-            m = json.loads(meta.read_text())
-            sub, k0 = m["subfamily"], bool((m.get("ident_setting") or {}).get("k0"))
+            sub = json.loads(meta.read_text())["subfamily"]
             _record(read, truth_dir, meta)
-        out[t.cid] = Contrast(t, sub, k0)
+        out[t.cid] = Contrast(t, sub)
     return out
 
 
@@ -181,7 +180,7 @@ def score_execution(rec: Mapping, c: Contrast, source: Mapping | None = None,
     na = structural_na(t.contrast, view, cap)
     run = source if source is not None else rec
     equiv = f"{run['view']}|{run['capability']}" if source is not None else ""
-    rows, recs, recs_k0 = [], [], []
+    rows, recs, recs_k0, k0_missing = [], [], [], 0
     exps = run.get("explanations") or {}
     for q in t.queries:
         base = {"equivalent_to": equiv}
@@ -208,10 +207,12 @@ def score_execution(rec: Mapping, c: Contrast, source: Mapping | None = None,
         if (tview, tcap) in q.ident_k0:
             k = score_query(t, q.qid, out, CellSpec.of(tview, tcap), budget=int(rec["budget"]), log=log,
                             universe="K0")
-            r = replace(r, cell=k.cell, state=k.state.value, outcome=k.outcome, reason=k.reason)
-        if c.k0:  # a truth built without K = ∅ never stands in for it (time-budget batches: cal-v1, dev-s60)
+            recs_k0.append(replace(r, cell=k.cell, state=k.state.value, outcome=k.outcome, reason=k.reason))
+        elif (tview, tcap) in q.ident:  # identified over U without its twin (time-budget batches: cal-v1, dev-s60)
+            k0_missing += 1
+        else:  # no U behind the cell: K = ∅ changes nothing
             recs_k0.append(r)
-    return rows, recs, recs_k0
+    return rows, recs, recs_k0, k0_missing
 
 
 def score_batch(runs_dir: Path, truths: Mapping[str, Contrast], truth_dir: Path,
@@ -236,10 +237,12 @@ def score_batch(runs_dir: Path, truths: Mapping[str, Contrast], truth_dir: Path,
                 if src is None:
                     raise FileNotFoundError(f"{cdir.name}/{name}: equivalent source {v}|{cap} missing")
             run = src if src is not None else rec
-            rows, recs, recs_k0 = score_execution(rec, c, src, load_handles(truth_dir, run.get("vid"), read))
+            rows, recs, recs_k0, k0_missing = score_execution(rec, c, src,
+                                                              load_handles(truth_dir, run.get("vid"), read))
             sc.rows += rows
             sc.records += recs
             sc.records_k0 += recs_k0
+            sc.k0_missing += k0_missing
             if src is None and "meter" in rec:
                 m = rec["meter"]
                 cost = Cost(rec["method"], rec["view"], rec["capability"], int(rec["budget"]), c.truth.cid,
@@ -556,8 +559,8 @@ def h1b_rows(records: Sequence[QueryRecord], *, B: int, seed: int, method: str =
     if records_k0 is None:
         rows.append(_empty_row(H1B_K0, "not scored with universe K0", label=label))
     elif not records_k0:
-        rows.append(_empty_row(H1B_K0, "no truth built with K = ∅ (wall-clock identification budget: "
-                                       "ident_setting without k0)", label=label))
+        rows.append(_empty_row(H1B_K0, "no K = ∅ identification: truths identified over U with the wall-clock "
+                                       "budget (no ident_k0)", label=label))
     else:
         k0_common, _, k0_qind = _h1b_pairs(records_k0, method, budget)
         rows.append(_h1b_joint(H1B_K0, k0_common, k0_qind, B=B, seed=seed, label=label, guard=True))
@@ -675,7 +678,8 @@ def score(partition: str, batch: str, *, data_dir: Path, repo: Path = REPO, B: i
     write_csv([{"scenario_family": f, "method": m, "na_estrutural": n} for (f, m), n in sorted(na.items())],
               p.tables / "na_by_family.csv")
     est = (h1a_rows(sc.records, sc.subfamily, B=B, seed=seed, method=method, label=lab)
-           + h1b_rows(sc.records, B=B, seed=seed, method=method, label=lab, records_k0=sc.records_k0,
+           + h1b_rows(sc.records, B=B, seed=seed, method=method, label=lab,
+                      records_k0=[] if sc.k0_missing else sc.records_k0,
                       subfamily=sc.subfamily))
     write_csv(est, p.tables / "estimands.csv")
     primary = primary_rows(est, label=lab, h1a_estimate_only=estimate_only)

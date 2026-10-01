@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 from test_eval_driver import read_csv, write_batch
@@ -228,17 +229,14 @@ def test_score_batch_rescores_only_the_k0_cells(tmp_path):
     data = write_batch(tmp_path / "data")
     path = data / "truth" / "dev" / "contrasts" / "c0.json"
     t = read_truth(path)
-    t = replace(t, queries=tuple(replace(x, ident_k0={("L2-R", "R-A"): ambiguous(x.F_star)}) if x.qid == "qa"
-                                 else x for x in t.queries))
+    # work budget: every entry built over U has its K = ∅ twin; only c0/qa in L2-R × R-A changes under K = ∅
+    with_twins(path.parent)
+    t = replace(t, queries=tuple(replace(x, ident_k0={**x.ident, ("L2-R", "R-A"): ambiguous(x.F_star)})
+                                 if x.qid == "qa" else replace(x, ident_k0=dict(x.ident)) for x in t.queries))
     write_truth(t, path)
     truth = data / "truth" / "dev"
     sc = driver.score_batch(data / "runs" / "dev" / "b", driver.load_truths(truth), truth)
-    assert sc.records and not sc.records_k0  # truths built without K = ∅ never stand in for it
-    for meta in (truth / "scenarios").glob("*.json"):
-        m = json.loads(meta.read_text())
-        meta.write_text(json.dumps(m | {"ident_setting": {"work_budget": 42552, "k0": True}}))
-    sc = driver.score_batch(data / "runs" / "dev" / "b", driver.load_truths(truth), truth)
-    assert len(sc.records_k0) == len(sc.records)
+    assert len(sc.records_k0) == len(sc.records) and not sc.k0_missing
     diff = [(a, b) for a, b in zip(sc.records, sc.records_k0) if a != b]
     # c0/qa in L2-R × R-A, executed and through the R-B equivalence: a V answer is unduly exclusive under K = ∅
     assert {(a.view, a.capability) for a, _ in diff} == {("L2-R", "R-A"), ("L2-R", "R-B")}
@@ -291,4 +289,30 @@ def test_eval_exclusion_agrees_with_the_scenario_flag():
 
 def test_h1b_k0_row_is_unavailable_without_k0_truths():
     est = {r["estimand"]: r for r in driver.h1b_rows([], B=20, seed=1, records_k0=[])}
-    assert "without k0" in str(est[driver.H1B_K0])
+    assert "no ident_k0" in str(est[driver.H1B_K0])
+
+
+def with_twins(contrasts: Path) -> None:
+    """What the work budget writes: an `ident_k0` twin for every `ident` entry (here equal to it)."""
+    for path in contrasts.glob("*.json"):
+        t = read_truth(path)
+        write_truth(replace(t, queries=tuple(replace(x, ident_k0=dict(x.ident)) for x in t.queries)), path)
+
+
+def test_k0_is_unavailable_when_a_u_cell_has_no_twin(tmp_path):
+    data = write_batch(tmp_path / "data")
+    path = data / "truth" / "dev" / "contrasts" / "c0.json"
+    t = read_truth(path)
+    truth = data / "truth" / "dev"
+    # wall-clock budget (cal-v1, dev-s60): the toy truth's U entries have no `ident_k0` twin
+    sc = driver.score_batch(data / "runs" / "dev" / "b", driver.load_truths(truth), truth)
+    assert sc.k0_missing and len(sc.records_k0) == len(sc.records) - sc.k0_missing
+    # with every twin but one: c0/qa in L2-R × R-A, executed and through the R-B equivalence
+    with_twins(path.parent)
+    cell = ("L2-R", "R-A")
+    t = replace(t, queries=tuple(replace(x, ident={**x.ident, cell: x.ident.get(cell) or ambiguous(x.F_star)},
+                                         ident_k0={k: v for k, v in x.ident.items() if k != cell})
+                                 if x.qid == "qa" else replace(x, ident_k0=dict(x.ident)) for x in t.queries))
+    write_truth(t, path)
+    sc = driver.score_batch(data / "runs" / "dev" / "b", driver.load_truths(truth), truth)
+    assert sc.k0_missing == 2 and len(sc.records_k0) == len(sc.records) - 2
