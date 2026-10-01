@@ -55,7 +55,8 @@ commit não pode conter o próprio id.
 **Pré-condições do congelamento**, na ordem (README "Congelamento"; Dec(2026-10-01, código dos lotes)):
 1. O lote `cal-v1` terminou e foi pontuado depois de fechado (auditoria final, I2; D8.4).
 2. A amostra de contrastes de cal reexecutada com o código final reproduz as saídas do `cal-v1`, a menos de ids de
-   vista (Dec(2026-10-01), "Equivalência").
+   vista (Dec(2026-10-01), "Equivalência"). A reexecução roda numa worktree no `code_commit` candidato e num
+   `HAB_DATA_DIR` novo, para não reaproveitar verdades gravadas.
 3. `repro/calibration.json` («CAL») e `repro/analysis/precision_sim.json` («PREC») estão escritos e comitados (§6).
    «N_H1A» e `N_WORK` estão calculados em cal.
 4. Os quatro marcadores estão preenchidos, e o texto final está comitado.
@@ -63,7 +64,9 @@ commit não pode conter o próprio id.
    registrados (§8.1).
 6. `uv run python scripts/freeze/seal_test_levels.py` grava a lista selada e imprime só o SHA-256. Roda **depois** do
    texto final, porque queima os números citados nos documentos.
-7. `uv run python scripts/freeze/write_freeze_manifest.py`, com a árvore limpa, grava `repro/freeze_manifest.json`.
+7. `uv run python scripts/freeze/write_freeze_manifest.py`, com a árvore limpa, grava `repro/freeze_manifest.json`:
+   hashes dos arquivos normativos e de `repro/`, árvore da verdade de cal e manifestos do `cal-v1`. dev fica fora,
+   porque o `dev-s60` roda depois do congelamento.
    Depois: commit do manifesto, tag anotada `freeze-v1.0` e `docs/freeze_record.md` (Dec(2026-10-01) DP-1).
 
 Os resultados do `dev-s60` que chegarem depois do congelamento são exploratórios e não informam este protocolo
@@ -477,7 +480,8 @@ mas inerte enquanto não houver registro de abertura (Dec(2026-10-01), "Achado d
   - que os parâmetros lidos pela execução confirmatória fora dos caminhos de código têm o SHA-256 que o manifesto
     registra em `files`: `repro/calibration.json`, `repro/analysis/precision_sim.json`,
     `repro/scenario_catalog.yaml`, `repro/split_manifest.csv` e `repro/corpus_groups.csv`
-    (`habench.seal.FROZEN_INPUTS`).
+    (`habench.seal.FROZEN_INPUTS`);
+  - que `<HAB_DATA_DIR>/truth/hmac.key` tem o SHA-256 registrado em `hmac_key_sha256` (§8.4).
 - Sem registro, todos os testes atuais de `SealedError` continuam passando.
 - A campanha (`campaign/schedule.py`) e o Q3 continuam selados mesmo com o registro, porque não estão autorizados
   (§9).
