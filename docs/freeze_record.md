@@ -82,3 +82,14 @@ teste").
   `--repo` apontando para outro diretório.
 - `eval score` em dev/cal escreve em `repro/analysis/<partição>_<lote>/`, fora dos parâmetros congelados. O
   manifesto registra os arquivos de `cal_cal-v1`, mas o portão não os confere.
+
+## Errata (2026-10-01)
+
+Correções a documentos registrados no manifesto. Por isso ficam aqui, sem editar esses arquivos.
+
+- **`docs/decisoes.md`, entrada "Critério da equivalência".** A checagem prévia informal do `cal-eq` rodou com o código
+  `688b0c1`, conforme `manifest.shard-0-of-120.json` do lote, e não com o `7dcdfa5` citado na entrada. Ela não entra em
+  nenhuma conclusão: a equivalência formal rodou depois, numa worktree com o código do `code_commit`.
+- **Campo `commit` de `repro/calibration.json`.** O campo vale `3e74555`, o HEAD quando o arquivo foi gravado, e não o
+  `code_commit`. Entre os dois só mudou documentação: os caminhos congelados são idênticos
+  (`git diff --quiet 3e74555 720f606 -- src tests scripts third_party pyproject.toml uv.lock`).

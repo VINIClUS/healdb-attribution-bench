@@ -247,6 +247,11 @@ Feito em 2026-10-01, na ordem do protocolo confirmatório (§1):
 - `-m dumps`: 49 passed;
 - os caminhos congelados continuam limpos depois da suíte.
 
+**Smoke das células só de teste.** As células B3 × N1/N2 × R-A/R-C (DP-6) não existem em dev/cal, então nem o `cal-v1` nem a equivalência as rodaram. O smoke usou o código congelado, um `HAB_DATA_DIR` descartável e um script externo que força `native_b3` na matriz, sem tocar no código congelado. Rodou em 10 contrastes cruzados de um grupo de cal:
+- 40 execuções, 0 erros;
+- 472 linhas pontuadas sem erro: só respostas corretas sustentadas e abstenções, e 8 linhas sem verdade;
+- nenhuma linha sem o gêmeo `K = ∅`.
+
 **Portão** (`uv run python -m habench.seal status`): `test: closed`, só por falta do registro de abertura. O código, os cinco parâmetros congelados, `hmac.key` e a lista selada conferem com o manifesto.
 
 **Mudanças de código no próprio congelamento**, antes do `code_commit` (§9):
@@ -278,6 +283,7 @@ Feito em 2026-10-01, na ordem do protocolo confirmatório (§1):
   - família incompleta.
 - **Regras dummy de M são um subconjunto das de referência** (D8.6). Isso gera abstenções desnecessárias em b = 16.
 - **Why-Diff indisponível** como comparador executável (D8.5).
+- **Geração do teste só exercitada com dados de brinquedo.** A geração com os níveis selados (DP-2) só foi testada com uma lista selada falsa e o portão aberto por monkeypatch, porque rodá-la em dados reais exigiria abrir o teste. Uma falha nesse caminho só apareceria na execução confirmatória.
 
 ## 12. Próximos passos que dependem do usuário
 
