@@ -144,6 +144,9 @@ class QueryTruth:
     nonmonotone: bool | None
     table: Mapping[frozenset[str], Presence]  # admissible S only
     ident: Mapping[Cell, Identification] = field(default_factory=dict)
+    # H1b sensitivity K = ∅ (D7.7, DP-11): identification over U without `alt` variants, for the cells whose
+    # `ident` entry was built over U
+    ident_k0: Mapping[Cell, Identification] = field(default_factory=dict)
 
     @property
     def eligible(self) -> bool:
@@ -248,8 +251,26 @@ def _family_from(obj: list | None) -> Family | None:
     return None if obj is None else frozenset(frozenset(S) for S in obj)
 
 
-def _query_json(q: QueryTruth) -> dict:
+def _ident_json(ident: Mapping[Cell, Identification]) -> list[dict]:
+    return [
+        {"view": v, "capability": c, "W_lo": sorted(_family_json(F) for F in i.W_lo),
+         "W_hi": sorted(_family_json(F) for F in i.W_hi), "saturated": i.saturated, "note": i.note}
+        for (v, c), i in sorted(ident.items())
+    ]
+
+
+def _ident_from(entries: Iterable[Mapping]) -> dict[Cell, Identification]:
     return {
+        (i["view"], i["capability"]): Identification(
+            frozenset(_family_from(F) for F in i["W_lo"]), frozenset(_family_from(F) for F in i["W_hi"]),
+            i["saturated"], i["note"],
+        )
+        for i in entries
+    }
+
+
+def _query_json(q: QueryTruth) -> dict:
+    out = {
         "qid": q.qid,
         "key": [q.key.med, q.key.system, q.key.version, q.key.code],
         "x0": q.x0.value,
@@ -259,12 +280,11 @@ def _query_json(q: QueryTruth) -> dict:
         "complete": q.complete,
         "nonmonotone": q.nonmonotone,
         "table": sorted([sorted(S), st.value] for S, st in q.table.items()),
-        "ident": [
-            {"view": v, "capability": c, "W_lo": sorted(_family_json(F) for F in i.W_lo),
-             "W_hi": sorted(_family_json(F) for F in i.W_hi), "saturated": i.saturated, "note": i.note}
-            for (v, c), i in sorted(q.ident.items())
-        ],
+        "ident": _ident_json(q.ident),
     }
+    if q.ident_k0:  # omitted when empty: truths without the sensitivity keep their bytes
+        out["ident_k0"] = _ident_json(q.ident_k0)
+    return out
 
 
 def _query_from(obj: Mapping) -> QueryTruth:
@@ -278,13 +298,8 @@ def _query_from(obj: Mapping) -> QueryTruth:
         complete=obj["complete"],
         nonmonotone=obj["nonmonotone"],
         table={frozenset(S): Presence(st) for S, st in obj["table"]},
-        ident={
-            (i["view"], i["capability"]): Identification(
-                frozenset(_family_from(F) for F in i["W_lo"]), frozenset(_family_from(F) for F in i["W_hi"]),
-                i["saturated"], i["note"],
-            )
-            for i in obj["ident"]
-        },
+        ident=_ident_from(obj["ident"]),
+        ident_k0=_ident_from(obj.get("ident_k0", ())),
     )
 
 
