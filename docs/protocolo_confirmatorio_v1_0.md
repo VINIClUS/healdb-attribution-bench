@@ -50,14 +50,14 @@ commit não pode conter o próprio id.
 | «CAL» | id do método M calibrado (`value` de `repro/calibration.json`) | §3.4, §6.1 |
 | «PREC» | `smallest_n` de `repro/analysis/precision_sim.json` | §4.2, §6.2 |
 | «N_H1A» | n esperado de grupos de teste com pares H1a (inteiro) | §4.2 |
-| 42552 | orçamento de trabalho da expansão de U, em *bundle-runs* (inteiro), calibrado em cal pelo lead ζ | §3.2, §7.3 |
+| `N_WORK` (preenchido: 42552) | orçamento de trabalho da expansão de U, em *bundle-runs* (inteiro), calibrado em cal pelo lead ζ | §3.2, §7.3 |
 
 **Pré-condições do congelamento**, na ordem (README "Congelamento"; Dec(2026-10-01, código dos lotes)):
 1. O lote `cal-v1` terminou e foi pontuado depois de fechado (auditoria final, I2; D8.4).
 2. A amostra de contrastes de cal reexecutada com o código final reproduz as saídas do `cal-v1`, a menos de ids de
    vista (Dec(2026-10-01), "Equivalência").
 3. `repro/calibration.json` («CAL») e `repro/analysis/precision_sim.json` («PREC») estão escritos e comitados (§6).
-   «N_H1A» e 42552 estão calculados em cal.
+   «N_H1A» e `N_WORK` estão calculados em cal.
 4. Os quatro marcadores estão preenchidos, e o texto final está comitado.
 5. Os bloqueantes B1 e B2 da auditoria final estão corrigidos (D8, cabeçalho). Os importantes estão corrigidos ou
    registrados (§8.1).
@@ -610,7 +610,7 @@ nova exige nova versão e um teste não consultado (P§14).
 ## 10. Checklist de quem abre o teste
 
 Antes do pré-registro:
-- [ ] «CAL», «PREC», «N_H1A» e 42552 estão preenchidos e não há outra escolha aberta no texto final.
+- [ ] «CAL», «PREC», «N_H1A» e `N_WORK` estão preenchidos e não há outra escolha aberta no texto final.
 - [ ] As pré-condições de §1 estão cumpridas, na ordem dada.
 - [ ] `repro/freeze_manifest.json`, a tag anotada `freeze-v1.0` e `docs/freeze_record.md` existem (§1).
 - [ ] Os arquivos de «CAL» e «PREC» têm os hashes conferidos no manifesto. O modo de H1a está fixado (§4.2).
