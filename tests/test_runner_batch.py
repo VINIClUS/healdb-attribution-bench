@@ -9,6 +9,8 @@ from habench.oracle.truth import CellSpec
 from habench.pipeline.catalog import V1
 from habench.pipeline.evidence import JsonEdit, Patch
 from habench.runner.batch import PATCHED_HISTORIES, Batch, IdentConfig
+from habench.runner.matrix import METHODS
+from habench.views.layout import hid
 from habench.types import SYSTEM_ICD10_WHO, AssocKey, SealedError
 from habench.views.build import Texts
 
@@ -135,6 +137,42 @@ def test_patched_contrast_identification_is_counted_as_unsupported(tmp_path):
               info_fraction=1.0, ident=IdentConfig(1.0))
     mi = b.truth(sc, b.cells_for(sc))["ident"]
     assert mi["u_cells"] > 0 and mi["unsupported"] == {PATCHED_HISTORIES: mi["u_cells"]} and not mi["states"]
+
+
+def test_methods_see_keyed_query_ids_and_outputs_keep_scenario_qids(tmp_path, monkeypatch):
+    """Audit I5: the scenario qid is an unkeyed hash of the contrast; the method gets an HMAC id per view."""
+    monkeypatch.setitem(METHODS, "echo", "habench.env.testing_methods:EchoQids")
+    ev, sc = _setup()
+    b = Batch("dev", "t", ev, HIER, {MED: Texts("pt", "en", "en")}, data_dir=tmp_path, methods=("echo",))
+    b.keep_views = True
+    b.run([sc])
+    seen = {}
+    for p in (tmp_path / "runs" / "dev" / "t" / "cbatch").glob("*.json"):
+        rec = json.loads(p.read_text())
+        if "explanations" not in rec:
+            continue
+        assert set(rec["explanations"]) == {"q1"}  # eval joins on the stored scenario qids
+        shown = rec["explanations"]["q1"]["notes"][0].removeprefix("seen=")
+        assert shown != "q1" and shown == "q" + hid(b.key, "query", rec["vid"], "q1")
+        assert shown != "q" + hid(b"\0" * 32, "query", rec["vid"], "q1")  # not reproducible without the key
+        stored = json.loads((tmp_path / "truth" / "dev" / "query_ids" / f"{rec['vid']}.json").read_text())
+        assert stored == {shown: "q1"}
+        seen[rec["vid"]] = shown
+    assert len(seen) > 1 and len(set(seen.values())) == len(seen)  # unlinkable across views
+
+
+def test_eval_scores_a_batch_run_with_keyed_query_ids(tmp_path):
+    """Audit I5, the scoring side: eval joins on the stored scenario qids and still scores every cell."""
+    from habench.eval import driver
+
+    ev, sc = _setup()
+    b = Batch("dev", "t", ev, HIER, {MED: Texts("pt", "en", "en")}, data_dir=tmp_path, methods=("m",))
+    b.run([sc])
+    truth_dir = tmp_path / "truth" / "dev"
+    scoring = driver.score_batch(tmp_path / "runs" / "dev" / "t", driver.load_truths(truth_dir), truth_dir)
+    rows = [r for r in scoring.rows if r["view"] == "L2-M" and r["capability"] == "R-A" and r["budget"] == 64]
+    assert [(r["qid"], r["status"], r["state"]) for r in rows] == [("q1", "scored", "explicacao_verificada")]
+    assert {r["qid"] for r in scoring.rows} == {"q1"} and scoring.records
 
 
 def test_test_partition_is_sealed(tmp_path):

@@ -204,6 +204,13 @@ class Batch:
         })
         return view_dir, side
 
+    def query_ids(self, vid: str, qids: Sequence[str]) -> dict[str, str]:
+        """Scenario qid → the id shown to the method in view `vid` (HMAC, like view ids). The map is kept on the
+        truth side, `truth/<partition>/query_ids/<vid>.json` (method id → scenario qid); outputs keep scenario qids."""
+        masked = {q: "q" + hid(self.key, "query", vid, q) for q in qids}
+        _write_json(self.truth_dir / "query_ids" / f"{vid}.json", {m: q for q, m in sorted(masked.items())})
+        return masked
+
     def out_path(self, scenario, cell: Cell) -> Path:
         c: Contrast = scenario.contrast
         return self.runs_dir / c.cid / f"{cell.view}__{cell.capability}__b{cell.budget}__{cell.method}.json"
@@ -219,15 +226,19 @@ class Batch:
             record["equivalent_to"] = list(cell.equivalent_to)
         else:
             env = BrokerEnv(side, c, self.evidence, self.hier, view_dir, cell.capability, cell.budget)
-            queries = [Query(qid, key) for qid, key in scenario.queries]
-            random.Random(hid(self.key, "qorder", c.cid, side.vid)).shuffle(queries)  # SPEC 11.1
+            order = list(scenario.queries)
+            random.Random(hid(self.key, "qorder", c.cid, side.vid)).shuffle(order)  # SPEC 11.1
+            # The method sees keyed per-view ids, never the scenario qids (unkeyed hashes of the contrast, audit I5)
+            masked = self.query_ids(side.vid, [qid for qid, _ in order])
+            real = {m: qid for qid, m in masked.items()}
+            queries = [Query(masked[qid], key) for qid, key in order]
             t0 = time.monotonic()
             outcome: RunOutcome = run_isolated(
                 METHODS[cell.method], env, queries, view_dir=view_dir, truth_root=self.data_dir / "truth",
                 extra_read=[BUGDOC_DIR], timeout=self.timeout,
             )
             record |= {
-                "explanations": {q: explanation_json(e) for q, e in sorted(outcome.explanations.items())},
+                "explanations": {real[q]: explanation_json(e) for q, e in sorted(outcome.explanations.items())},
                 "meter": {"evaluations": outcome.meter.evaluations, "bytes_read": outcome.meter.bytes_read,
                           "cpu_seconds": outcome.meter.cpu_seconds, "peak_rss": outcome.meter.peak_rss,
                           "child_cpu_seconds": outcome.child_cpu_seconds, "wall_seconds": time.monotonic() - t0},

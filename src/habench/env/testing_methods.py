@@ -100,7 +100,17 @@ class Report:
                     "main_file=" + str(getattr(sys.modules.get("__main__"), "__file__", None)))
 
 
-PICKLE_PAYLOAD = "import habench.env.rpc as r\nr.PWNED = True\n"
+class EchoQids:
+    """Reports the query id it was given, in each query's notes."""
+
+    name = "test_echo_qids"
+
+    def explain(self, env: Env, queries: Sequence[Query]) -> Mapping[str, Explanation]:
+        return {q.qid: abstain(q.qid, OutputState.INFORMACAO_INSUFICIENTE, "report", "seen=" + q.qid)
+                for q in queries}
+
+
+PICKLE_PAYLOAD ="import habench.env.rpc as r\nr.PWNED = True\n"
 
 
 class _Evil:
