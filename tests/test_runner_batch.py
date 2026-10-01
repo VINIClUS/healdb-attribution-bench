@@ -8,7 +8,7 @@ from habench.oracle.contrast import make_contrast
 from habench.oracle.truth import CellSpec
 from habench.pipeline.catalog import V1
 from habench.pipeline.evidence import JsonEdit, Patch
-from habench.runner.batch import Batch, IdentConfig
+from habench.runner.batch import PATCHED_HISTORIES, Batch, IdentConfig
 from habench.types import SYSTEM_ICD10_WHO, AssocKey, SealedError
 from habench.views.build import Texts
 
@@ -124,6 +124,17 @@ def test_patch_contrast_skips_cells_without_the_full_response(tmp_path):
     assert all(not CellSpec.of(x.view, x.capability).full_response for x in na)
     assert all(CellSpec.of(x.view, x.capability).full_response for x in run)
     assert len(run) + len(na) == len(b.cells_for(sc))
+
+
+def test_patched_contrast_identification_is_counted_as_unsupported(tmp_path):
+    ev, sc = _setup()
+    c = make_contrast("cpatch", "g", [MED], "who", V1, V1.with_(ent_thr=0.55),
+                      patches=[Patch("p1", (JsonEdit(MED, ("Entities", 0, "Score"), 0.62),))], check_sealed=False)
+    sc = replace(sc, contrast=c)
+    b = Batch("dev", "t", ev, HIER, {MED: Texts("pt", "en", "en")}, data_dir=tmp_path, methods=("m",),
+              info_fraction=1.0, ident=IdentConfig(1.0))
+    mi = b.truth(sc, b.cells_for(sc))["ident"]
+    assert mi["u_cells"] > 0 and mi["unsupported"] == {PATCHED_HISTORIES: mi["u_cells"]} and not mi["states"]
 
 
 def test_test_partition_is_sealed(tmp_path):

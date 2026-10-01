@@ -50,6 +50,7 @@ from habench.views.layout import DATA_DIR, check_partition, hid, load_key, read_
 
 REPO = Path(__file__).resolve().parents[3]
 BUGDOC_DIR = REPO / "third_party" / "bugdoc"
+PATCHED_HISTORIES = "histories of patched contrasts drop the patches (oracle.identify.History; REQUEST lead β)"
 
 
 @dataclass(frozen=True)
@@ -143,6 +144,8 @@ class Batch:
             def ident(q, cs):
                 t = time.perf_counter()
                 try:
+                    if c.patches:  # `oracle.identify.History.contrast` rebuilds the contrast without its patches
+                        raise NotImplementedError(PATCHED_HISTORIES)
                     return base(q, cs)
                 except NotImplementedError as e:
                     unsupported[str(e)] += 1
