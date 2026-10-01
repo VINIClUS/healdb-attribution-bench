@@ -473,7 +473,11 @@ mas inerte enquanto não houver registro de abertura (Dec(2026-10-01), "Achado d
   - que o código em HEAD é o do `code_commit` do manifesto: nenhuma diferença em `src`, `tests`, `scripts`,
     `third_party`, `pyproject.toml` e `uv.lock`, e nenhuma mudança não commitada nesses caminhos. Commits só de
     documentação depois do congelamento (o próprio commit do manifesto, `docs/freeze_record.md`) não fecham o
-    portão.
+    portão;
+  - que os parâmetros lidos pela execução confirmatória fora dos caminhos de código têm o SHA-256 que o manifesto
+    registra em `files`: `repro/calibration.json`, `repro/analysis/precision_sim.json`,
+    `repro/scenario_catalog.yaml`, `repro/split_manifest.csv` e `repro/corpus_groups.csv`
+    (`habench.seal.FROZEN_INPUTS`).
 - Sem registro, todos os testes atuais de `SealedError` continuam passando.
 - A campanha (`campaign/schedule.py`) e o Q3 continuam selados mesmo com o registro, porque não estão autorizados
   (§9).
