@@ -186,3 +186,8 @@ Pelo P§14, nada disso pode virar código depois do pré-registro. Por isso entr
   - 4 registros do BugDoc com outro caminho, num contraste com patch cujos handles, renomeados pelo m6, ordenam os fatores ao contrário (D8.7).
 
   O critério de "a menos de ids de vista" ficou mecânico em `scripts/freeze/check_equivalence.py`. O log é comparado como multiconjunto, e as cadeias são seguidas até o registro executado. Uma diferença só é explicada quando a ordem dos membros da vista difere entre os lados. A checagem falha com qualquer diferença de verdade, qualquer diferença não explicada ou qualquer diferença nas explicações de M. Depois do refinamento, a checagem prévia passa (2.472 iguais, 4 explicados). A checagem formal roda depois, numa worktree no `code_commit` candidato e num `HAB_DATA_DIR` novo.
+- **Amostra da equivalência formal** (sessão principal, registrada antes de rodar).
+  - **Amostra:** shards 1, 2 e 3 de 120 da partição cal, ou seja, os contrastes de índice global ≡ 1, 2, 3 (mod 120) na ordem do runner, reconstruída dos logs do `cal-v1`. São disjuntos do shard 0/120 da checagem prévia.
+  - **Composição:** 108 contrastes, sendo F 17, I 22, M 14, N 19, O 16 e X 20; 39 cruzados (com identificação sobre U) e 18 com patch.
+  - **Como roda:** com o código congelado, numa worktree destacada sem `repro/calibration.json` (como o `cal-v1`), em `HAB_DATA_DIR` novo (`hab-data-eq2`, com a mesma `hmac.key`) e com o orçamento de trabalho padrão (`/home/vinicius/hab-data/orchestration/run_eqf.sh`).
+  - **Critério:** `scripts/freeze/check_equivalence.py --require-k0` com saída 0. Se falhar, o congelamento para.
