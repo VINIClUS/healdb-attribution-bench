@@ -4,7 +4,7 @@ DONE: ε
 
 ## Estado
 
-Pronto: `docs/protocolo_confirmatorio_v1_0.md` está escrito. Ele tem 15 decisões pendentes (DP-1 a DP-15) para a
+Pronto: `docs/protocolo_confirmatorio_v1_0.md` está escrito. Ele tem 16 decisões pendentes (DP-1 a DP-16) para a
 sessão principal.
 
 ## Feito
@@ -21,7 +21,7 @@ Nada.
 
 ## Próximo (sessão principal)
 
-1. Resolver DP-1 a DP-15 no documento.
+1. Resolver DP-1 a DP-16 no documento.
 2. Preencher «CAL» e «PREC» pelos arquivos, quando o `cal-v1` terminar.
 3. Seguir a ordem de pré-condições de §1 do documento.
 
@@ -72,8 +72,8 @@ Nenhum teste foi rodado. É uma tarefa só de documentação, e as CPUs estão o
 | `campaign/cli.py:340` | converte `SealedError` em erro de CLI |
 | `scripts/freeze/write_freeze_manifest.py:28` | `PARTITIONS = ("dev", "cal")`: o manifesto não cobre verdade de teste |
 
-Bate com as 28 entradas da auditoria final, checagem 5: 25 levantam `SealedError`, e 3 são recusadas pelo argparse
-ou por serem fixas em cal.
+Consistente com a auditoria final, checagem 5: 28 entradas, das quais 25 levantam `SealedError` e 3 são recusadas
+pelo argparse ou por serem fixas em cal. Não mapeei linha a linha.
 
 **O que falta para o caminho de teste, além da selagem** (não basta abrir o portão):
 - `scenarios/families.py:127, 289` e `scenarios/xfamily.py:140, 151` sorteiam limiares só de `DEV_CAL_THRESHOLDS`.
@@ -91,8 +91,9 @@ ou por serem fixas em cal.
      usuário.
    - O registro de abertura traz: o id do pré-registro, a data, o SHA-256 de `repro/freeze_manifest.json` e o
      SHA-256 da lista selada.
-   - O portão confere esses dois hashes, e confere que `git rev-parse HEAD` é o `code_commit` do manifesto, com a
-     árvore limpa.
+   - O portão confere esses dois hashes. Confere também que HEAD é o commit da tag `freeze-v1.0`, e que
+     `git diff --name-only <code_commit> HEAD` lista só o manifesto. O manifesto grava o HEAD de antes do seu
+     próprio commit. A checagem considera só arquivos rastreados (`--untracked-files=no`).
 2. **Ligação.** Todos os pontos da tabela acima chamam o portão, no lugar do teste literal `partition == "test"`.
    - `check_not_sealed` passa a recusar os medicamentos de teste só se o portão estiver fechado.
    - Exceções, que continuam sempre seladas: `campaign/schedule.py` (campanha não autorizada) e o caminho do Q3.
@@ -130,6 +131,7 @@ Nada BLOCKED. As escolhas abertas estão no documento como `[DECISÃO PENDENTE]`
 | DP-13 | regras de parada | sem análise interina; parar só por violação de integridade |
 | DP-14 | repetição após `falha_de_execucao` | só retomar por falha de infraestrutura; não refazer erro de método |
 | DP-15 | como H2 entraria depois | pré-registro próprio, sem revisitar o Holm de H1a/H1b |
+| DP-16 | orçamento de H1b (S§13.1 não fixa) | b = 16, o único em que a família I é cruzada |
 
 ## Desvios propostos
 

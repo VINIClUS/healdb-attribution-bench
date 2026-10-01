@@ -194,8 +194,8 @@ a limitação declarada.]`
 | «CAL» | M com o valor calibrado do botão de rigor (`m` = estrito, `m_lenient` = leniente) | S§13.5; §6 |
 
 - Why-Diff não foi reimplementado: não há código público. Não há alegação de superioridade sobre ele (D8.5).
-- **Só o valor calibrado de M roda no teste.** O outro valor do botão não é rodado, para que não haja escolha
-  posterior. Em todo este documento, "M" é o método «CAL».
+- **Só o valor calibrado de M roda no teste** ("congela-se o valor", S§13.5). O outro valor do botão não é rodado,
+  para que não haja escolha posterior. Em todo este documento, "M" é o método «CAL».
 
 **Requisito.** O id «CAL» substitui `m` em três lugares:
 - no cruzamento da família I, `matrix.cells`, que hoje só cruza quando `"m"` está na lista;
@@ -268,7 +268,8 @@ com "não se relata 1/(B+1) como rejeição" e com o FWER fixado antes do teste.
 
 **DP-9.** `[DECISÃO PENDENTE: com que n do teste comparar o smallest_n de «PREC». A simulação usa só grupos com pares
 H1a (precision.inputs), e nem todo grupo de teste terá pares. Opções: (a) n esperado = 600 × fração de grupos de cal
-com pares H1a, calculada em cal e escrita aqui antes da abertura; (b) os 600 grupos. Recomendação: (a). O modo fica
+com pares H1a, calculada em cal. Só o n inteiro resultante é escrito aqui, antes de seal_test_levels.py, nunca a
+fração decimal (regra de números); (b) os 600 grupos. Recomendação: (a). O modo fica
 fixado no congelamento e não se revê depois de contar os pares do teste. Se smallest_n for null, o modo é estimativa
 (precision.py, campo conclusion).]`
 
@@ -292,8 +293,12 @@ necessidade é ≤ 16 (auditoria final, I3, "Correção"). O registro do desvio 
 | denominador | consultas alteradas com família completa e fora de `indeterminado` **nos dois** braços | S§13.1 |
 | margem e direção | superioridade, `Δb > 0` | S§13.1 |
 | guarda | percentil 97,5 dos `Δrisco*_b` (risco comprometido, com − sem) ≤ +0,02. Uma reamostra em que um braço não tem categóricas comprometidas dá risco 0 a esse braço | S§13.1; D7.8 |
-| orçamento | `b = 16` | S§7.4; `matrix.PRIMARY_BUDGET` |
+| orçamento | `b = 16`. S§13.1 não fixa o orçamento de H1b; ele é forçado porque a família I só é cruzada no orçamento primário (S§7.4; §3.2) | S§7.4; DP-16 |
 | secundários | cada estrato isolado; cada ablação isolada | S§13.1 |
+
+**DP-16.** `[DECISÃO PENDENTE: orçamento de H1b. S§13.1 não o fixa, e o estrato "perda de replay" está em R-C, onde o
+orçamento não atua. Opções: (a) b = 16, o primário de S§7.4, que é o único em que a matriz cruza a família I; (b)
+cruzar a família I também em 32 e 64 e escolher um, o que exige código novo. Recomendação: (a).]`
 
 - **Regra de decisão:** H1b é sustentada só se for rejeitada no Holm **e** a guarda passar. Se a guarda falhar, H1b
   não é sustentada (S§13.1).
@@ -467,7 +472,11 @@ mas inerte enquanto não houver registro de abertura. Ele inclui:
   - o SHA-256 da lista selada.
 - O portão confere que:
   - o hash do manifesto confere;
-  - `git rev-parse HEAD` é o `code_commit` do manifesto, com a árvore limpa;
+  - HEAD é o commit da tag `freeze-v1.0`, e `git diff --name-only <code_commit> HEAD` lista só
+    `repro/freeze_manifest.json` (e o registro de DP-1, se ficar no repositório). O manifesto é gravado sobre o
+    `code_commit` e comitado depois, então HEAD é filho dele;
+  - nenhum arquivo rastreado está modificado (`--untracked-files=no`, como no script do manifesto). As tabelas
+    não rastreadas que a pontuação escreve não fecham o portão;
   - o hash da lista selada confere.
 - Sem registro, todos os testes atuais de `SealedError` continuam passando.
 - A campanha (`campaign/schedule.py`) e o Q3 continuam selados mesmo com o registro, porque não estão autorizados
@@ -482,7 +491,8 @@ P§14 sem interpretação.]`
 ### 7.3 Comandos
 
 Os comandos seguem a forma do README ("Lotes dev/cal", "Análise"), com a partição `test`. Rodam na raiz do
-repositório, no `code_commit` congelado e com a árvore limpa.
+repositório, no commit da tag `freeze-v1.0` (o `code_commit` mais o manifesto), sem arquivo rastreado
+modificado.
 
 ```
 # 0. conferências antes de abrir
@@ -492,7 +502,7 @@ uv run pytest -m "not docker and not paid"            # suíte padrão verde no 
 
 # 1. cenários, verdade, vistas e execuções do teste, em 8 shards (gera os cenários internamente)
 for i in 0 1 2 3 4 5 6 7; do
-  uv run python -u -m habench.runner --partition test --seed <DP-4> --name test-v1 --ident-budget 2 \
+  uv run python -u -m habench.runner --partition test --seed 20260930 --name test-v1 --ident-budget 2 \
     --methods b0,b1,b2,b3,bugdoc,«CAL» --shard "$i/8" &
 done; wait
 
@@ -500,6 +510,7 @@ done; wait
 uv run python -m habench.eval score --partition test --batch test-v1
 ```
 
+- A semente segue DP-4; o valor no comando é a recomendação.
 - `--info-fraction` fica no padrão, o mesmo do `cal-v1` (§3.2). `--max-groups` e `--sample-groups` **não** são
   usados: o teste usa os 600 grupos.
 - O runner é retomável. Uma retomada não refaz contrastes completos (README).
@@ -612,7 +623,7 @@ nova exige nova versão e um teste não consultado (P§14).
 ## 10. Checklist de quem abre o teste
 
 Antes do pré-registro:
-- [ ] Todas as DP-1 a DP-15 estão resolvidas no texto final deste documento.
+- [ ] Todas as DP-1 a DP-16 estão resolvidas no texto final deste documento.
 - [ ] As pré-condições de §1 estão cumpridas, na ordem dada.
 - [ ] `repro/freeze_manifest.json` e a tag `freeze-v1.0` existem; o registro de DP-1 está preenchido.
 - [ ] «CAL» e «PREC» têm os hashes conferidos no manifesto. O modo de H1a está escrito (DP-9).
@@ -620,7 +631,8 @@ Antes do pré-registro:
 
 Na abertura:
 - [ ] O usuário registrou o pré-registro e criou o registro de abertura (§7.1, §7.2).
-- [ ] `git rev-parse HEAD` é o `code_commit`, com a árvore limpa; `sha256sum` de `freeze_manifest.json`, da lista
+- [ ] HEAD é a tag `freeze-v1.0` e difere do `code_commit` só pelo manifesto (§7.2), sem arquivo rastreado
+      modificado; `sha256sum` de `freeze_manifest.json`, da lista
       selada e de `hmac.key` conferem.
 - [ ] A suíte padrão está verde (§7.3, passo 0).
 - [ ] Sem registro de abertura, `--partition test` ainda levanta `SealedError`. Com registro, abre.
