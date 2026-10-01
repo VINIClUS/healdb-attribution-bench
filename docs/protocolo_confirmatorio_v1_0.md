@@ -190,7 +190,7 @@ expressável no código histórico (S§7.1, `oracle.truth.default_expressible`).
 | `b1` | B1, configurações divergentes | P§10 |
 | `b2` | B2, primeira divergência | P§10 |
 | `b3` | B3, referência nativa com replay | P§10 |
-| `bugdoc` | adaptação do BugDoc (vendorizado em `third_party/bugdoc/`) | P§10.1; README linha 9 |
+| `bugdoc` | adaptação do BugDoc (vendorizado em `third_party/bugdoc/`) | P§10.1; README, entregável 9 |
 | «CAL» | M com o valor calibrado do botão de rigor (`m` = estrito, `m_lenient` = leniente) | S§13.5; §6 |
 
 - Why-Diff não foi reimplementado: não há código público. Não há alegação de superioridade sobre ele (D8.5).
@@ -287,12 +287,10 @@ necessidade é ≤ 16 (auditoria final, I3, "Correção"; D8.6).
 | denominador | consultas alteradas com família completa e fora de `indeterminado` **nos dois** braços | S§13.1 |
 | margem e direção | superioridade, `Δb > 0` | S§13.1 |
 | guarda | percentil 97,5 dos `Δrisco*_b` (risco comprometido, com − sem) ≤ +0,02. Uma reamostra em que um braço não tem categóricas comprometidas dá risco 0 a esse braço | S§13.1; D7.8 |
-| orçamento | `b = 16`. S§13.1 não fixa o orçamento de H1b; ele é forçado porque a família I só é cruzada no orçamento primário (S§7.4; §3.2) | S§7.4; DP-16 |
+| orçamento | `b = 16`. S§13.1 não fixa o orçamento de H1b; vale o primário, o único em que a matriz cruza a família I (S§7.4; §3.2) | S§7.4; Dec(2026-10-01) DP-16 |
 | secundários | cada estrato isolado; cada ablação isolada | S§13.1 |
 
-**DP-16.** `[DECISÃO PENDENTE: orçamento de H1b. S§13.1 não o fixa, e o estrato "perda de replay" está em R-C, onde o
-orçamento não atua. Opções: (a) b = 16, o primário de S§7.4, que é o único em que a matriz cruza a família I; (b)
-cruzar a família I também em 32 e 64 e escolher um, o que exige código novo. Recomendação: (a).]`
+**Orçamento de H1b** (Dec(2026-10-01) DP-16): `b = 16`. No estrato "perda de replay" (R-C) o orçamento não atua.
 
 - **Regra de decisão:** H1b é sustentada só se for rejeitada no Holm **e** a guarda passar. Se a guarda falhar, H1b
   não é sustentada (S§13.1).
@@ -465,7 +463,10 @@ mas inerte enquanto não houver registro de abertura (Dec(2026-10-01), "Achado d
 - O portão confere:
   - o SHA-256 do manifesto;
   - o SHA-256 da lista selada;
-  - que HEAD é o `code_commit` do manifesto, com a árvore limpa.
+  - que o código em HEAD é o do `code_commit` do manifesto: nenhuma diferença em `src`, `tests`, `scripts`,
+    `third_party`, `pyproject.toml` e `uv.lock`, e nenhuma mudança não commitada nesses caminhos. Commits só de
+    documentação depois do congelamento (o próprio commit do manifesto, `docs/freeze_record.md`) não fecham o
+    portão.
 - Sem registro, todos os testes atuais de `SealedError` continuam passando.
 - A campanha (`campaign/schedule.py`) e o Q3 continuam selados mesmo com o registro, porque não estão autorizados
   (§9).
@@ -479,7 +480,8 @@ repositório, com o portão de §7.2 satisfeito e **depois** de o registro de ab
 ```
 # 0. conferências antes de abrir
 cd docs/protocolo && sha256sum -c SHA256SUMS && cd -
-uv run pytest -m "not docker and not paid"            # suíte padrão verde no code_commit
+uv run pytest                                         # suíte padrão (addopts excluem docker, paid e dumps)
+uv run pytest -m dumps                                # fidelidade aos dumps históricos
 # o usuário cria <HAB_DATA_DIR>/truth/sealed/unseal.json (§7.2)
 
 # 1. cenários, verdade, vistas e execuções do teste, em 8 shards (gera os cenários internamente)
@@ -502,11 +504,11 @@ uv run python -m habench.eval score --partition test --batch test-v1
 
 - O registro de abertura (§7.2).
 - `runs/test/test-v1/manifest.shard-*.json`, com `manifest_sha256`, a semente e as contagens, inclusive
-  `na_structural_patch`, uma tentativa por run e os erros (README linha 10).
+  `na_structural_patch`, uma tentativa por run e os erros (README, entregável 10).
 - O relatório de geração: produzidos, descartados por motivo (inclusive "sem nível selado admissível", §2.3),
   inelegíveis e erros de geração (`GenerationReport`).
-- A árvore da verdade de teste com digest (`tree_sha256`, como `write_freeze_manifest.tree_digest`), gravado num
-  manifesto de execução do teste antes da pontuação.
+- O SHA-256 de cada arquivo de verdade lido, dos manifestos do lote e do parquet, no manifesto da análise
+  (`analysis/test/test-v1/manifest.json`, gravado por `eval score`; os digests vão também para `summary.json`).
 - `queries.parquet` e as tabelas `repro/analysis/test_test-v1/`: métricas, contagens, abstenções, custos, n/a por
   família, estimandos e `summary.json`.
 - O SHA-256 de `hmac.key`, que tem de ser igual ao do manifesto do congelamento (README, "Chaves e segredos").
@@ -587,7 +589,7 @@ nova exige nova versão e um teste não consultado (P§14).
 ### 9.2 Q3 — anotação humana
 
 - **Estado:** sem anotação humana nesta fase. Só o kit está pronto: guia `repro/annotation_guide.md`, amostrador,
-  planilhas cegas e métricas de concordância (Dec(2026-09-30, sessão principal); README linha 13).
+  planilhas cegas e métricas de concordância (Dec(2026-09-30, sessão principal); README, entregável 13).
 - **Se for autorizada:**
   - 130 textos do teste, 50 com dupla anotação independente; o piloto de 20 textos sai de dev/cal (P§12; D7.6);
   - amostragem com probabilidades de inclusão registradas, só depois da abertura do teste. As saídas congeladas
@@ -618,7 +620,7 @@ Na abertura:
 Execução:
 - [ ] O runner roda com os argumentos exatos de §7.3; os manifestos dos 8 shards estão completos.
 - [ ] Toda retomada está registrada (§8.3); nenhuma métrica foi olhada antes do fim (§8.2).
-- [ ] O digest da árvore da verdade de teste está gravado antes da pontuação (§7.4).
+- [ ] O manifesto da análise registra os hashes da verdade lida, dos manifestos do lote e do parquet (§7.4).
 
 Análise:
 - [ ] A pontuação roda uma vez, no lote fechado.
