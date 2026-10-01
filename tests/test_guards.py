@@ -70,3 +70,5 @@ def test_udp_to_external_addresses_is_blocked():
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
         with pytest.raises(RuntimeError, match="network access blocked"):
             s.sendto(b"x", ("192.0.2.1", 53))
+        with pytest.raises(RuntimeError, match="network access blocked"):
+            s.sendmsg([b"x"], [], 0, ("192.0.2.1", 53))

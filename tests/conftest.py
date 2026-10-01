@@ -59,6 +59,13 @@ def _no_cloud_no_network(monkeypatch):
         _check(self, args[-1])  # sendto(data, address) or sendto(data, flags, address)
         return real_sendto(self, data, *args)
 
+    real_sendmsg = socket.socket.sendmsg
+
+    def sendmsg(self, buffers, *args):
+        if len(args) >= 3:  # sendmsg(buffers, ancdata, flags, address)
+            _check(self, args[2])
+        return real_sendmsg(self, buffers, *args)
+
     def _resolver(real):
         def guarded(host, *args, **kwargs):
             name = host.decode() if isinstance(host, bytes) else host
@@ -71,5 +78,6 @@ def _no_cloud_no_network(monkeypatch):
     monkeypatch.setattr(socket.socket, "connect", connect)
     monkeypatch.setattr(socket.socket, "connect_ex", connect_ex)
     monkeypatch.setattr(socket.socket, "sendto", sendto)
+    monkeypatch.setattr(socket.socket, "sendmsg", sendmsg)
     for name in ("getaddrinfo", "gethostbyname", "gethostbyname_ex"):
         monkeypatch.setattr(socket, name, _resolver(getattr(socket, name)))
