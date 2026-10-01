@@ -112,16 +112,6 @@ Relatório completo: `docs/estudo_a/relatorio_estudo_a.md`. Estados das afirmaç
 - *calibração §13.5 (`repro/calibration.json`);*
 - *simulação de precisão §13.6.]*
 
-**Smoke de 5 grupos dev** (`repro/analysis/dev_smoke5/`, exploratório). Em `b = 16` com R-A:
-
-| método | cobertura | risco comprometido |
-|---|---|---|
-| M | 0,852 (IC 0,790–0,885) | 0 |
-| B3 | 0,783 | 0,203 |
-| BugDoc | 0,670 | 0,329 |
-| B0 | 0 | – |
-
-H1a: Δ ≡ 0 em 734 pares, identidade por construção.
 
 ## 7. Estudo C — campanha prospectiva
 
@@ -179,7 +169,7 @@ Achados e resolução:
 | m3, m4, m7 | Limitações declaradas (D8.2, D8.1, D8.3). |
 
 **Achados da sessão principal e do lead ε antes do congelamento:**
-- **Orçamento de U por relógio.** Em `cal-v1`, 78% das expansões calculadas foram cortadas por tempo. Por isso o estado `ambiguo`/`indeterminado` das células de U dependia da carga da máquina. Ele passou a ser um orçamento de trabalho determinístico (DP-5, lead ζ). Os números de H1b de dev/cal continuam dependentes da carga e são exploratórios.
+- **Orçamento de U por relógio.** No `cal-v1` completo, 1.356 das 1.740 expansões calculadas (78%) foram cortadas por tempo; as outras 14.208 vieram do memo. Por isso o estado `ambiguo`/`indeterminado` das células de U dependia da carga da máquina. Ele passou a ser um orçamento de trabalho determinístico (DP-5, lead ζ). Os números de H1b de dev/cal continuam dependentes da carga e são exploratórios.
 - **Caminho de teste inexistente.** O código não executava o confirmatório nem com o selo aberto. Entraram no código congelado (DP-2, DP-11, DP-12; leads η e θ):
   - geração com os níveis selados;
   - Holm;
@@ -190,7 +180,7 @@ Achados e resolução:
 - **Sensibilidade `K = ∅` com números de K.** Em lotes por relógio não há `ident_k0`, e a pontuação caía na entrada padrão, então a linha K0 de H1b repetiria K sob outro rótulo (pergunta do lead ζ).
   - A regra agora é por registro: célula identificada sobre U sem o gêmeo K0 torna a linha indisponível, com a contagem.
   - No teste, a pontuação recusa a verdade nesse caso, porque ela não foi construída com o orçamento congelado.
-  - A primeira versão da regra também contava as células sem U (singletons, S§8.4) e teria esvaziado a linha em todo lote. A auditoria da sessão apontou o problema, que foi conferido em dados reais: zero faltas num lote por trabalho.
+  - A primeira versão da regra também contava as células sem U (singletons, S§8.4) e teria esvaziado a linha em todo lote. A própria sessão principal achou o erro ao revisar a regra e corrigiu antes do congelamento. Em dados reais, um lote por trabalho tem zero faltas.
 - **Parâmetros congelados fora do código.** O portão conferia só os caminhos de código. Ele passou a conferir também `calibration.json`, `precision_sim.json`, o catálogo de cenários, os splits e a chave HMAC contra o manifesto.
 - **Ordem dos handles de patch (m6, D8.7).** O γ4 renomeou os handles, e com isso a ordem em que algumas vistas apresentam os fatores mudou. O BugDoc depende da ordem e seguiu outro caminho nesses contrastes. A checagem de equivalência passou a explicar cada diferença mecanicamente (§10).
 - **Memória do runner.** O processo cresce com os contrastes processados: cerca de 3 GB por shard de 532 contrastes, com 24 GB de swap em uso no fim do `cal-v1`. O teste, com o triplo de grupos, roda em 24 shards, em ondas de 8 (protocolo §7.3). O resultado não depende dos shards.
