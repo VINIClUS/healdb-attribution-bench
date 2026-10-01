@@ -29,6 +29,7 @@ _DENIED_EVENTS = frozenset(
         "os.fork",
         "os.forkpty",
         "pty.spawn",
+        "os.chdir",  # also raised by os.fchdir (with the descriptor)
     }
 )
 _DENIED_EVENT_PREFIXES = ("socket.", "ctypes.")  # sockets and native-code bypass vectors
@@ -105,13 +106,17 @@ class _Hook:
             raise PermissionError(f"isolation: write outside scratch: {path}")
 
     def __call__(self, event: str, args: tuple) -> None:
+        # Paths are checked against the policy after `realpath`, which resolves a relative path against the cwd,
+        # while the kernel resolves it against a `dir_fd` the event does not carry (audit B2). So the cwd is
+        # frozen (`os.chdir`, also raised by `os.fchdir`, is denied) and every path argument must be absolute;
+        # an absolute path makes the kernel ignore `dir_fd`.
         if event == "open":
             path, mode, flags = args[0], args[1], args[2]
             # File descriptors and None are allowed: a descriptor was opened earlier, through this
             # hook or before install (the broker pipe), so its target was already decided.
             if path is None or isinstance(path, int):
                 return
-            real = _real(os.fsdecode(path))
+            real = _absolute(path, "open")
             if _is_write(mode, flags):
                 self._check_write(real)
             else:
@@ -120,20 +125,31 @@ class _Hook:
             target = args[0]
             if isinstance(target, int):  # directory descriptor, see the `open` rule
                 return
-            self._check_read(_real("." if target is None else os.fsdecode(target)), "listing")
-        elif event == "glob.glob":
-            pattern, root_dir = os.fsdecode(args[0]), args[2] if len(args) > 2 else None
-            base = os.path.join(os.fsdecode(root_dir), pattern) if root_dir else pattern
-            self._check_read(_real(_fixed_prefix(base) or "."), "glob")
+            self._check_read(_absolute("." if target is None else target, "listing"), "listing")
+        elif event == "glob.glob/2":  # raised by every glob call, after "glob.glob" (which lacks root_dir)
+            pattern, root_dir, dir_fd = os.fsdecode(args[0]), args[2], args[3]
+            if dir_fd is not None:
+                raise PermissionError("isolation: glob relative to a directory descriptor is denied")
+            base = os.path.join(os.fsdecode(root_dir), pattern) if root_dir is not None else pattern
+            _absolute(base, "glob")
+            self._check_read(_real(_fixed_prefix(base) or os.sep), "glob")
         elif event == "import":
             if _is_forbidden_module(args[0]):
                 raise PermissionError(f"isolation: import of {args[0]} is denied")
         elif event in _MUTATING_EVENTS:
             for i in _MUTATING_EVENTS[event]:
                 if i < len(args) and isinstance(args[i], str | bytes | os.PathLike):
-                    self._check_write(_real(os.fsdecode(args[i])))
+                    self._check_write(_absolute(args[i], event))
         elif event in _DENIED_EVENTS or event.startswith(_DENIED_EVENT_PREFIXES):
             raise PermissionError(f"isolation: {event} is denied")
+
+
+def _absolute(path: object, what: str) -> Path:
+    """`realpath` of an absolute path; a relative one is denied (it would resolve against a `dir_fd` or cwd)."""
+    p = os.fsdecode(path)  # type: ignore[arg-type]
+    if not os.path.isabs(p):
+        raise PermissionError(f"isolation: {what} of a relative path is denied: {p!r}")
+    return _real(p)
 
 
 def _fixed_prefix(pattern: str) -> str:
