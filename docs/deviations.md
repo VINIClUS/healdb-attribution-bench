@@ -62,6 +62,12 @@ Registro cumulativo. Cada entrada traz data, seção do protocolo, descrição, 
 - **Efeito:** o piloto §9.2 não começa até a conta ser liberada.
   - A sessão principal repete uma sonda de 2 chamadas (pior caso US$0,002) antes de retomar.
   - Nada que dependa de chamadas pagas entra no relatório enquanto isso.
+- **Atualização (2026-10-01 00:02 UTC, `probe-02`).**
+  - O ACM continua exigindo assinatura.
+  - O Bedrock recusa por cota diária já na primeira chamada do novo dia UTC.
+  - O Estudo C não é executado nesta fase. H2 fica sem dados de campanha: nem exploratória dev/cal nem confirmatória.
+  - O relatório trata o Estudo C como desenho e infraestrutura validados em simulação, sem resultados empíricos.
+  - Ledger: US$0,5005, todo de recusas conciliadas pelo pior caso.
 
 ## D7 — Decisões do SPEC relativas ao protocolo (GATE 2, 2026-09-30)
 
