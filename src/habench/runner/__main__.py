@@ -20,7 +20,17 @@ from habench.runner.batch import Batch, IdentConfig, load_inputs
 from habench.runner.check import check_m
 from habench.runner.matrix import DEFAULT_METHODS, METHODS
 
-IDENT_BUDGET = 5.0  # seconds per expansion (SPEC §8.4 cells, family-I sample); chosen on smoke5b, see status
+# bundle-runs per expansion (SPEC §8.4 cells, family-I sample): the median work reached at the 2 s time cuts of
+# the cal-v1 family-I sample (DP-5; derivation in docs/status/lead-zeta.md)
+IDENT_WORK = 42_552
+
+
+def ident_config(work: int | None, seconds: float | None) -> IdentConfig | None:
+    """`--ident-work` (default `IDENT_WORK`) or `--ident-budget`; 0 turns identification over U off."""
+    if seconds is not None:
+        return IdentConfig(seconds) if seconds > 0 else None
+    work = IDENT_WORK if work is None else work
+    return IdentConfig(None, work_budget=work) if work > 0 else None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -33,8 +43,13 @@ def main(argv: list[str] | None = None) -> int:
     grp.add_argument("--sample-groups", type=int, default=None, help="a sample of N groups seeded by --seed")
     ap.add_argument("--methods", default=",".join(DEFAULT_METHODS))
     ap.add_argument("--info-fraction", type=float, default=0.2)
-    ap.add_argument("--ident-budget", type=float, default=IDENT_BUDGET,
-                    help="seconds per U expansion; 0 turns identification over U off")
+    budget = ap.add_mutually_exclusive_group()
+    budget.add_argument("--ident-work", type=int, default=None,
+                        help=f"bundle-runs per U expansion (deterministic; default {IDENT_WORK}); "
+                             "0 turns identification over U off")
+    budget.add_argument("--ident-budget", type=float, default=None,
+                        help="seconds per U expansion instead of --ident-work. NON-DETERMINISTIC: the truth depends "
+                             "on machine load; only to re-run batches built with it (cal-v1 used 2)")
     ap.add_argument("--keep-views", action="store_true", help="do not delete views after their contrast")
     ap.add_argument("--shard", default="0/1", help="i/n: run only contrasts i, i+n, ... (one process per CPU)")
     a = ap.parse_args(argv)
@@ -56,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     i, n = (int(x) for x in a.shard.split("/"))
     group_ids = sorted(g[0] for g in groups)
     scenarios = scenarios[i::n]  # contrasts write disjoint files
-    ident = IdentConfig(a.ident_budget) if a.ident_budget > 0 else None
+    ident = ident_config(a.ident_work, a.ident_budget)
     batch = Batch(a.partition, a.name, evidence, hier, texts, methods=methods, info_fraction=a.info_fraction,
                   seed=a.seed, ident=ident, keep_views=a.keep_views)
     counts = batch.run(scenarios, progress=lambda s: print(s, file=sys.stderr, flush=True), shard=(i, n),

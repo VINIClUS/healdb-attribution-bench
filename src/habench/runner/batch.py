@@ -15,8 +15,9 @@ Every step skips work whose output already exists, so an interrupted batch resum
 partition is refused before anything is loaded (`SealedError`).
 
 Identification over U (SPEC §8.4, docs/decisoes.md) is built only for the family-I sample (family I plus the
-seeded `info_fraction` of F/M/O/X) and only for the cells that need it, with β's per-query time budget; a cut
-counts as not saturated. Cells β does not cover (`NotImplementedError`) stay out of the truth and are counted.
+seeded `info_fraction` of F/M/O/X) and only for the cells that need it, with a per-expansion budget
+(`IdentConfig`: work in bundle-runs, or wall-clock seconds for batches built before it); a cut counts as not
+saturated. Cells β does not cover (`NotImplementedError`) stay out of the truth and are counted.
 """
 
 from __future__ import annotations
@@ -64,14 +65,30 @@ class ViewLeak(RuntimeError):
 
 @dataclass(frozen=True)
 class IdentConfig:
-    """Settings of β's `UniverseCache`. L and max_dev follow A15 (larger values do not finish in useful time)."""
+    """Settings of β's `UniverseCache`. L and max_dev follow A15 (larger values do not finish in useful time).
+    Exactly one budget per expansion (i.e. per query and observation mode; memo hits are free): `work_budget`
+    in bundle-runs (deterministic), or `time_budget` in seconds (non-deterministic, kept to re-run batches
+    built with it)."""
 
-    time_budget: float  # seconds per expansion, i.e. per query and observation mode (memo hits are free)
+    time_budget: float | None
     L: int = 2
     max_dev: int = 1
     max_bundles: int = 50_000
     reps_per_class: int = 1
     lift_attempts: int = 5
+    work_budget: int | None = None
+
+    def __post_init__(self) -> None:
+        if (self.time_budget is None) == (self.work_budget is None):
+            raise ValueError("set exactly one of time_budget and work_budget")
+
+    def setting(self) -> dict:
+        """The record in truth metas and batch manifests. Without a work budget it is the record of the batches
+        built before it existed (cal-v1, dev-s60), so they resume without rebuilding their truth."""
+        d = dataclasses.asdict(self)
+        if self.work_budget is None:
+            del d["work_budget"]
+        return d
 
     def cache(self) -> UniverseCache:
         return UniverseCache(**dataclasses.asdict(self))
@@ -119,7 +136,7 @@ class Batch:
         """What the truth's identification depends on besides the contrast; a mismatch rebuilds the truth."""
         if self.ident is None or not self.crossed(scenario):
             return None
-        return dataclasses.asdict(self.ident)
+        return self.ident.setting()
 
     def truth(self, scenario, run_cells: Iterable[Cell]) -> dict:
         """Builds (or reuses) the truth of one contrast; returns its truth-side meta record."""
@@ -312,6 +329,7 @@ class Batch:
             for e in mi["expansions"]:
                 exp["memo_hits" if "memo_hit" in e else "computed"] += 1
                 exp["cut"] += bool(e.get("cut"))
+                exp["work"] += e.get("work", 0)
             ident["truth_seconds"] += meta["truth_seconds"]
             pending = [x for x in run_cells if not self.out_path(sc, x).exists()]
             sides: dict = {}
@@ -369,7 +387,7 @@ class Batch:
             "groups": sorted(groups if groups is not None else {sc.contrast.group for sc in scenarios}),
             "contrasts": len(scenarios), "shard": {"index": shard[0], "count": shard[1]},
             "methods": list(self.methods), "info_fraction": self.info_fraction,
-            "ident": dataclasses.asdict(self.ident) if self.ident else None,
+            "ident": self.ident.setting() if self.ident else None,
             "keep_views": self.keep_views,
         }
         old = _read_json(path)

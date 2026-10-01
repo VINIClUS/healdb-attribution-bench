@@ -114,6 +114,47 @@ def test_identification_only_for_the_sample_and_the_truth_follows_the_setting(tm
     assert outside.truth(sc, outside.cells_for(sc))["ident_setting"] is None  # not in the sample: no U
 
 
+def test_time_budget_setting_is_the_record_of_older_batches():
+    # cal-v1's manifests and truth metas hold exactly this record: resuming must not rebuild their truth
+    assert IdentConfig(2.0).setting() == {"L": 2, "lift_attempts": 5, "max_bundles": 50000, "max_dev": 1,
+                                         "reps_per_class": 1, "time_budget": 2.0}
+    assert IdentConfig(None, work_budget=7).setting()["work_budget"] == 7
+    for bad in ((None, None), (1.0, 7)):
+        with pytest.raises(ValueError, match="exactly one"):
+            IdentConfig(bad[0], work_budget=bad[1])
+
+
+def test_manifest_and_truth_record_the_work_budget(tmp_path):
+    ev, sc = _setup()
+    ident = IdentConfig(None, work_budget=500)
+    b = Batch("dev", "t", ev, HIER, {MED: Texts("pt", "en", "en")}, data_dir=tmp_path, methods=("m",),
+              info_fraction=1.0, ident=ident)
+    counts = b.run([sc])
+    m = json.loads((tmp_path / "runs" / "dev" / "t" / "manifest.shard-0-of-1.json").read_text())
+    assert m["ident"] == ident.setting() and (m["ident"]["time_budget"], m["ident"]["work_budget"]) == (None, 500)
+    meta = json.loads((tmp_path / "truth" / "dev" / "scenarios" / "cbatch.json").read_text())
+    assert meta["ident_setting"] == ident.setting()
+    computed = [e for e in meta["ident"]["expansions"] if "memo_hit" not in e]
+    assert computed and all(0 < e["work"] <= 500 for e in computed)
+    assert counts["ident"]["expansions"]["work"] == sum(e["work"] for e in computed)
+    timed = Batch("dev", "t", ev, HIER, {}, data_dir=tmp_path, methods=("m",), info_fraction=1.0,
+                  ident=IdentConfig(500.0))
+    with pytest.raises(RuntimeError, match="different settings"):
+        timed.run([sc])
+
+
+def test_cli_budget_options():
+    from habench.runner.__main__ import IDENT_WORK, ident_config, main
+
+    assert ident_config(None, None) == IdentConfig(None, work_budget=IDENT_WORK)
+    assert ident_config(1234, None) == IdentConfig(None, work_budget=1234)
+    assert ident_config(None, 2.0) == IdentConfig(2.0)
+    assert ident_config(0, None) is None and ident_config(None, 0.0) is None
+    with pytest.raises(SystemExit) as e:
+        main(["--partition", "dev", "--seed", "1", "--name", "x", "--ident-work", "5", "--ident-budget", "2"])
+    assert e.value.code == 2  # mutually exclusive: the time budget is never mixed with the work budget
+
+
 def test_patch_contrast_skips_cells_without_the_full_response(tmp_path):
     ev, sc = _setup()
     c = make_contrast("cpatch", "g", [MED], "who", V1, V1.with_(ent_thr=0.55),
