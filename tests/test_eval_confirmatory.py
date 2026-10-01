@@ -271,3 +271,14 @@ def test_x_i_and_x_iii_are_outside_every_confirmatory_estimand(tmp_path):
     driver.score("dev", "b", data_dir=data, repo=tmp_path / "repo", B=20)
     rows = {r["hypothesis"]: r for r in read_csv(tmp_path / "repo" / "repro" / "analysis" / "dev_b" / "primary.csv")}
     assert rows["H1a"]["forced_p1_reason"].startswith("não executada")
+
+
+def test_eval_exclusion_agrees_with_the_scenario_flag():
+    """The evaluation's subfamily rule (X(i) and X(iii)) and the runner's `confirmatory` flag (X(i); X(iii) is never
+    generated on test) must not drift apart."""
+    from habench.scenarios.base import is_confirmatory
+
+    for sub in ("v1_to_v2_bundle", "v1_to_v2_components", "ii_sampled", "alt_occ", "border_eq"):
+        family = "X" if sub.startswith(("v1_to_v2", "ii")) else ("I" if sub.startswith("alt") else "F")
+        assert driver.confirmatory_contrast({"c": sub}, "c") == is_confirmatory(family, sub), sub
+    assert not driver.confirmatory_contrast({"c": "iii_ex07"}, "c")
