@@ -105,12 +105,19 @@ uv run --extra campaign python -m habench.campaign compare --run-id <id>
 ## Congelamento (P4)
 
 ```
+# equivalência: amostra de cal reexecutada com o código congelado, numa worktree e num HAB_DATA_DIR novos
+uv run python scripts/freeze/check_equivalence.py --ref <runs/cal/cal-v1> --ref-truth <truth/cal> \
+    --new <runs/cal/cal-eqf> --new-truth <truth/cal da reexecução> --require-k0
 uv run python scripts/freeze/seal_test_levels.py      # sorteia e sela os níveis só de teste; imprime só o sha256
+uv run python scripts/freeze/write_freeze_manifest.py # árvore limpa; grava repro/freeze_manifest.json
+uv run python -m habench.seal status                  # sem registro de abertura: test fechado
 ```
 
 `repro/freeze_manifest.json` registra:
 - o commit do código;
 - os hashes do SPEC, do protocolo, dos manifestos de split, catálogo e vistas, da calibração e da simulação de precisão;
+- a árvore da verdade de cal e os manifestos do `cal-v1`;
 - o sha256 da lista selada e o de `hmac.key`.
 
-O protocolo confirmatório é `docs/protocolo_confirmatorio_v1_0.md`. A tag local é `freeze-v1.0`.
+O protocolo confirmatório é `docs/protocolo_confirmatorio_v1_0.md`. A tag local é `freeze-v1.0`, e
+`docs/freeze_record.md` traz os hashes e o passo a passo da abertura.
