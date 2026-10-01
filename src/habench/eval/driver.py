@@ -184,10 +184,15 @@ def score_batch(runs_dir: Path, truths: Mapping[str, Contrast], truth_dir: Path,
         check_not_sealed(c.truth.contrast.meds)
         files = {p.name: json.loads(p.read_text()) for p in sorted(cdir.glob("*.json"))}
         for name, rec in files.items():
-            src = None
-            if rec.get("equivalent_to"):
-                v, cap = rec["equivalent_to"]
-                src = files.get(f"{v}__{cap}__b{rec['budget']}__{rec['method']}.json")
+            # follow the chain of equivalences to a real execution (older batches have L3 -> L2 x R-B -> L2 x R-A)
+            src, seen = None, {name}
+            while link := (src or rec).get("equivalent_to"):
+                v, cap = link
+                key = f"{v}__{cap}__b{rec['budget']}__{rec['method']}.json"
+                if key in seen:
+                    raise ValueError(f"{cdir.name}/{name}: cycle of equivalences through {key}")
+                seen.add(key)
+                src = files.get(key)
                 if src is None:
                     raise FileNotFoundError(f"{cdir.name}/{name}: equivalent source {v}|{cap} missing")
             run = src if src is not None else rec

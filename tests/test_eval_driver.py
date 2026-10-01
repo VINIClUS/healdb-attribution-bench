@@ -129,6 +129,28 @@ def test_score_records_the_truth_it_read(tmp_path):
     assert json.loads(summary_path.read_text())["truth_sha256"] != first
 
 
+def test_equivalence_chains_resolve_to_the_executed_cell(tmp_path):
+    data = write_batch(tmp_path / "data")
+    runs = data / "runs" / "dev" / "b"
+    for d in runs.iterdir():
+        (d / "L3-R__R-B__b16__m.json").write_text(json.dumps(
+            {"cid": d.name, "view": "L3-R", "capability": "R-B", "budget": 16, "method": "m",
+             "equivalent_to": ["L2-R", "R-B"]}))
+    truth = data / "truth" / "dev"
+    sc = driver.score_batch(runs, driver.load_truths(truth), truth)
+    l3 = [r for r in sc.rows if r["view"] == "L3-R" and r["capability"] == "R-B"]
+    l2 = [r for r in sc.rows if r["view"] == "L2-R" and r["capability"] == "R-B"]
+    assert l3 and {r["equivalent_to"] for r in l3} == {"L2-R|R-A"}
+    key = lambda r: (r["contrast"], r["qid"])
+    assert sorted((key(r), r["status"], r["state"]) for r in l3) == sorted((key(r), r["status"], r["state"]) for r in l2)
+    d = next(runs.iterdir())
+    (d / "L3-R__R-B__b16__m.json").write_text(json.dumps(
+        {"cid": d.name, "view": "L3-R", "capability": "R-B", "budget": 16, "method": "m",
+         "equivalent_to": ["L3-R", "R-B"]}))
+    with pytest.raises(ValueError, match="cycle"):
+        driver.score_batch(runs, driver.load_truths(truth), truth)
+
+
 def test_score_tables(tmp_path):
     data = write_batch(tmp_path / "data")
     s = driver.score("dev", "b", data_dir=data, repo=tmp_path / "repo", B=50)
