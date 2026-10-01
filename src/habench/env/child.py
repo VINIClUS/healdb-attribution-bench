@@ -199,9 +199,11 @@ def child_main(
     peak RSS (bytes), or `("error", message)` for any exception."""
     try:
         sys.dont_write_bytecode = True  # the hook denies writes; never try to cache bytecode
-        from habench.views.isolation import default_policy, install
+        from habench.views.isolation import default_policy, install, landlock
 
-        install(default_policy(Path(view_dir), Path(truth_root), [Path(p) for p in extra_read]))
+        policy = default_policy(Path(view_dir), Path(truth_root), [Path(p) for p in extra_read])
+        landlock(policy)  # kernel-side restriction first (it needs ctypes, which the hook then denies)
+        install(policy)
         module_name, _, cls_name = method.partition(":")
         if not cls_name:
             raise ValueError(f"method spec must be 'module:Class', got {method!r}")

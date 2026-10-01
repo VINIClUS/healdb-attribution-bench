@@ -293,3 +293,39 @@ def test_dir_fd_and_chdir_exploit_is_denied(world):
         """,
     )
     assert all(x is True for x in res.values()), res
+
+
+def test_landlock_denies_truth_even_without_the_hook(world):
+    """Defense in depth (audit B2): with Landlock only (no audit hook), the kernel refuses the truth, including
+    through the dir_fd + chdir path of the B2 exploit, while the view and the interpreter stay readable."""
+    v, t = world["view"], world["truth"]
+    res = run_child(
+        world,
+        f"""
+        from habench.views.isolation import landlock
+        abi = landlock(policy)
+        results["abi"] = abi
+        if abi:
+            TRUTH = {str(t / "CANARY_TRUTH")!r}
+            view_dir = {str(v)!r}
+            vfd = os.open(view_dir, os.O_RDONLY)
+            os.chdir(os.path.realpath(sys.prefix))
+            rel = "/".join([".."] * view_dir.count(os.sep)) + TRUTH
+            results["truth"] = denied(lambda: open(TRUTH).read())
+            results["dir_fd"] = denied(lambda: os.open(rel, os.O_RDONLY, dir_fd=vfd))
+            results["symlink"] = denied(lambda: open(view_dir + "/link").read())
+            results["home"] = denied(lambda: os.listdir(os.path.expanduser("~")))
+            results["write_view"] = denied(lambda: open(view_dir + "/new", "w"))
+            results["view"] = ok(lambda: open(view_dir + "/a.txt").read())
+            results["stdlib"] = ok(lambda: __import__("decimal"))
+            results["scratch_write"] = ok(lambda: open({str(world["scratch"] / "s.txt")!r}, "w").write("x"))
+            import socket
+            s = socket.socket()
+            results["tcp"] = denied(lambda: s.connect(("127.0.0.1", 9)))
+        """,
+        install_first=False,
+    )
+    if not res["abi"]:
+        pytest.skip("kernel without Landlock")
+    del res["abi"]
+    assert all(x is True for x in res.values()), res
