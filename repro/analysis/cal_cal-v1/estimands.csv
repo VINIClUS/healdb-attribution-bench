@@ -1,0 +1,10 @@
+estimand,label,estimate,ci_low,ci_high,test,pvalue,identity_by_construction,note,n_queries,n_groups,Q_ind_com,Q_ind_sem,guard_risk_delta,guard_p97_5,guard_ok
+H1a b=16 (primário),exploratório (dev/cal),0,0,0,"não inferioridade a −0,02",,True,identidade por construção,12306,187,,,,,
+H1a b=32 (secundário),exploratório (dev/cal),0,0,0,"não inferioridade a −0,02",,True,identidade por construção,12306,187,,,,,
+H1a b=64 (secundário),exploratório (dev/cal),0,0,0,"não inferioridade a −0,02",,True,identidade por construção,12306,187,,,,,
+H1b conjunto,exploratório (dev/cal),0.467809,0.4584,0.476397,superioridade,0.00049975,False,,7005,188,458,1959,0,0,True
+H1b sensibilidade: indeterminado não coberto,exploratório (dev/cal),0.481046,0.474304,0.486977,superioridade,0.00049975,False,,9022,188,458,1959,,,
+H1b estrato divergencia (secundário),exploratório (dev/cal),0.950406,0.932842,0.965684,superioridade,0.00049975,False,,3448,188,0,1063,,,
+H1b estrato perda_de_replay (secundário),exploratório (dev/cal),0,0,0,superioridade,,True,identidade por construção,3557,187,458,896,,,
+"H1b sensibilidade K = ∅ (pré-declarada, fora do Holm)",exploratório (dev/cal),,,,,,,K = ∅ unavailable: 286719 rows identified over U without their ident_k0 twin (wall-clock identification budget),0,0,,,,,
+H2,exploratório (dev/cal),,,,,,,"not executed: the test campaign is not authorized; enters Holm with p = 1 (SPEC 13.1, D7.3)",0,0,,,,,

@@ -1,0 +1,43 @@
+{
+ "B": 2000,
+ "batch": "cal-v1",
+ "contrasts": 4254,
+ "frozen_inputs_sha256": {
+  "analysis/precision_sim.json": "2b2b5b72e1e97a1becbf883a3cfc3d835009de9b67c9a50482e66bcd0658165b",
+  "calibration.json": "e0e09f9b1bcbb825ff948b257af9af5342dfecc38ec2ce58ea1f4897ad5d8255"
+ },
+ "groups": 192,
+ "h1a_mode": "confirmat\u00f3rio",
+ "label": "explorat\u00f3rio (dev/cal)",
+ "method_m": "m",
+ "parquet": "/home/vinicius/hab-data/analysis/cal/cal-v1/queries.parquet",
+ "parquet_sha256": "d3414a9b3d3abe92e819dccb70767af6a4a5f14dd2d7be54970acfcd1fe084e0",
+ "partition": "cal",
+ "primary": {
+  "H1a": {
+   "decision": "n\u00e3o rejeitada",
+   "forced_p1_reason": "identidade por constru\u00e7\u00e3o (DP-8)",
+   "pvalue": 1.0
+  },
+  "H1b": {
+   "decision": "rejeitada",
+   "forced_p1_reason": "",
+   "pvalue": 0.0004997501249375312
+  },
+  "H2": {
+   "decision": "n\u00e3o rejeitada",
+   "forced_p1_reason": "campanha de teste n\u00e3o autorizada (D7.3, DP-15)",
+   "pvalue": 1.0
+  }
+ },
+ "rows": 4169648,
+ "runs_manifests_sha256": "94f7c17d08fb8221130217506219cd6dd1cc75538d41adcf5c3cf7797fb517b9",
+ "scored": 3843641,
+ "seed": 20260930,
+ "status": {
+  "scored": 3843641,
+  "sem_verdade": 326007
+ },
+ "truth_files": 45903,
+ "truth_sha256": "928d28d30ca399591f20d73e71e3f36ece352ed1f09b0b84a4e32468cff2420d"
+}

@@ -1,0 +1,4 @@
+hypothesis,label,estimate,ci_low,ci_high,pvalue_computed,pvalue,forced_p1_reason,alpha,holm_reject,decision
+H1a,exploratório (dev/cal),0,0,0,,1,identidade por construção (DP-8),0.025,False,não rejeitada
+H1b,exploratório (dev/cal),0.467809,0.4584,0.476397,0.00049975,0.00049975,,0.025,True,rejeitada
+H2,exploratório (dev/cal),,,,,1,"campanha de teste não autorizada (D7.3, DP-15)",0.025,False,não rejeitada
