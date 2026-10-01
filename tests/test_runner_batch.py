@@ -175,6 +175,21 @@ def test_eval_scores_a_batch_run_with_keyed_query_ids(tmp_path):
     assert {r["qid"] for r in scoring.rows} == {"q1"} and scoring.records
 
 
+def test_a_leaking_view_fails_the_contrast_and_is_counted(tmp_path):
+    """Audit I1: every production view is scanned; a hit fails the contrast before any cell runs."""
+    ev, sc = _setup()
+    texts = {MED: Texts("bula cbatch", "en", "en")}  # the cid inside a text artifact
+    b = Batch("dev", "t", ev, HIER, texts, data_dir=tmp_path, methods=("b0",), seed=20260930)
+    counts = b.run([sc])
+    assert counts["contrasts_failed_view_leak"] == 1 and counts["contrasts"] == 0
+    assert counts["view_leaks"][0]["cid"] == "cbatch" and ["cbatch"] in [h[1:] for h in counts["view_leaks"][0]["hits"]]
+    assert not (tmp_path / "runs" / "dev" / "t" / "cbatch").exists()
+    assert not list((tmp_path / "views" / "dev").iterdir())
+    clean = Batch("dev", "u", ev, HIER, {MED: Texts("pt", "en", "en")}, data_dir=tmp_path, methods=("b0",),
+                  seed=20260930)
+    assert clean.run([sc])["contrasts_failed_view_leak"] == 0
+
+
 def test_test_partition_is_sealed(tmp_path):
     ev, _ = _setup()
     with pytest.raises(SealedError):
