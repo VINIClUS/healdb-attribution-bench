@@ -187,6 +187,13 @@ Achados e resolução:
   - `K = ∅`;
   - portão de abertura.
 - **X(i) dentro das regiões de H1a/H1b.** Contra D2, porque os filtros só excluíam X(iii). Foi corrigido em todas as regiões confirmatórias e na calibração.
+- **Sensibilidade `K = ∅` com números de K.** Em lotes por relógio não há `ident_k0`, e a pontuação caía na entrada padrão, então a linha K0 de H1b repetiria K sob outro rótulo (pergunta do lead ζ).
+  - A regra agora é por registro: célula identificada sobre U sem o gêmeo K0 torna a linha indisponível, com a contagem.
+  - No teste, a pontuação recusa a verdade nesse caso, porque ela não foi construída com o orçamento congelado.
+  - A primeira versão da regra também contava as células sem U (singletons, S§8.4) e teria esvaziado a linha em todo lote. A auditoria da sessão apontou o problema, que foi conferido em dados reais: zero faltas num lote por trabalho.
+- **Parâmetros congelados fora do código.** O portão conferia só os caminhos de código. Ele passou a conferir também `calibration.json`, `precision_sim.json`, o catálogo de cenários, os splits e a chave HMAC contra o manifesto.
+- **Ordem dos handles de patch (m6, D8.7).** O γ4 renomeou os handles, e com isso a ordem em que algumas vistas apresentam os fatores mudou. O BugDoc depende da ordem e seguiu outro caminho nesses contrastes. A checagem de equivalência passou a explicar cada diferença mecanicamente (§10).
+- **Memória do runner.** O processo cresce com os contrastes processados: cerca de 3 GB por shard de 532 contrastes, com 24 GB de swap em uso no fim do `cal-v1`. O teste, com o triplo de grupos, roda em 24 shards, em ondas de 8 (protocolo §7.3). O resultado não depende dos shards.
 
 ## 10. Congelamento P4 *[pendente]*
 
