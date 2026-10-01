@@ -1,0 +1,39 @@
+\section{Artefatos reproduzíveis}\label{tr2:sec:artefatos}
+
+\subsection{Os scripts de F1}
+
+F1 §7 lista os scripts do workspace e o que cada um produz. A lista é preservada; os hashes de todos os scripts e
+saídas estão no inventário (Apêndice~\ref{tr2:sec:inventario}).
+\begin{description}[style=nextline]
+  \item[\texttt{dumprows.py}] leitor em streaming das linhas dos \texttt{.sql} do mysqldump, sem MySQL.
+  \item[\texttt{acm\_text\_v1.py}] seção 4: reconstrução, posições, hipóteses, cobertura, fases, V2 e execução de 2024
+    (\arq{acm\_text\_v1\_por\_resposta.csv}, \arq{acm\_text\_v1\_resumo.json}).
+  \item[\texttt{extend\_analysis.py}] seção 2: DDL, perfil, funis, reimplementação, regra estrita e partição contra a
+    V2 (\arq{extend\_perfil.json}, \arq{extend\_funil.csv}, \arq{extend\_v2\_particao.csv}, \arq{extend\_resumo.json}).
+  \item[\texttt{extend\_amostra.py}] seção 2.2: amostra estratificada e anotada (\arq{extend\_amostra.csv}).
+  \item[\texttt{replay\_up.sh}, \texttt{replay\_405a10c.sh} (+ \texttt{replay\_driver.py}), \texttt{replay\_extend.sh}
+    (+ \texttt{extend\_from\_link\_405a10c.patch}), \texttt{replay\_compare.py}] seção 3.3: MySQL 8.0.33 com a V1,
+    código original sem modificação e comparação por impressão digital e \texttt{EXCEPT} nos dois sentidos
+    (\arq{replay\_405a10c.csv}, \texttt{replay\_*.log}, \arq{replay\_main\_import.txt}, \arq{replay\_pip\_freeze.txt}).
+  \item[\texttt{v2\_backspace\_check.py}] seção 4.6 (\arq{v2\_backspace\_check.csv}).
+  \item[\texttt{nlp\_timeline.sh}] seções 3.1, 3.2 e 3.5 (\arq{nlp\_timeline.tsv}, \arq{nlp\_extend\_ausencia.txt},
+    \arq{nlp\_blobs.tsv}, \arq{nlp\_publico.tsv}).
+  \item[\texttt{dump0327.sh}, \texttt{compare0327.py}, \texttt{geracao2024.py}] seções 3.6 e 4.7
+    (\arq{compare0327.json}, \arq{geracao2024.json}).
+  \item[\texttt{prehist\_nested.sh}] seção 3.6; não lido nesta conversão (regra do repositório).
+  \item[\texttt{doc\_evidencias.sh}] linhas de código, modelos \texttt{.mwb} e PDFs citados
+    (\arq{doc\_evidencias.txt}).
+\end{description}
+Segundo F1, os scripts em Python rodam em 1 a 2 min cada; o replay sobe o contêiner \texttt{healdb-replay-mysql}, a
+carga leva cerca de 1 min, e o replay, cerca de 12 min.
+
+\subsection{O pacote}
+
+Este relatório não depende de reexecutar os scripts do workspace. O que ele afirma está em arquivos versionados no
+diretório \arq{research/}: o registro \arq{research/claims/tr02.yaml}; os valores do workspace, extraídos com hash
+conferido (\arq{research/generated/evidence-values.json}); as medições do pacote
+(\arq{research/generated/rederived-values.json}); os modelos e as configurações em \arq{research/formal/}, com os
+resultados em \arq{research/generated/formal-results.json}; e as tabelas geradas em \arq{research/generated/tex/}.
+Os comandos são os do TR-01 (seção 15): \texttt{python -m habench.research} com \texttt{extract}, \texttt{rederive},
+\texttt{formal} e \texttt{generate}, e \texttt{make -C research research} para tudo, inclusive os PDFs e o HTML. O
+replay do código histórico é o do pacote (\arq{repro/replay\_manifest.json}; Estudo A §7).

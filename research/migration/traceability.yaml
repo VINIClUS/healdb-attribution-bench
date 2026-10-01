@@ -96,4 +96,132 @@ TR-01:
     Substituída pelos comandos do pacote. A lista de scripts incompleta e o "cerca de 5 min" (154 s no log) ficam
     registrados; o workspace continua citado como origem.
 
-TR-02: []
+TR-02:
+- titulo: "Proveniência da pipeline NLP da V1: `extend`, geradores históricos e o texto enviado ao ACM"
+  secao: "Título e cabeçalho"
+  destino: [tr2:sec:intro, tr2:sec:fontes]
+  mudanca: >-
+    Título reformulado. "Byte a byte idêntico" passa a "igual sem a linha de carimbo"; "todo número vem de `out/`"
+    passa a "quase todo", com as exceções como relato.
+- titulo: "1. Resposta curta"
+  secao: "§1 Resposta curta"
+  destino: [tr2:sec:extend-o-que, tr2:sec:replay, tr2:sec:acm-texto, tr2:sec:fases, tr2:sec:v2]
+  mudanca: >-
+    Distribuída pelas seções de cada tabela e da chamada ao ACM, com estado por afirmação. "Sem o último filtro"
+    passa a "sem o portão"; "patch de quatro trechos" a três trechos e quatro mudanças; a causa do ULP fica inferida.
+- titulo: "2. `hd_medication_disease_extend`"
+  secao: "§2 `extend`"
+  destino: [tr2:sec:extend]
+  mudanca: "Mantida como seção própria."
+- titulo: "2.1 Esquema e presença"
+  secao: "§2.1 Esquema e presença"
+  destino: [tr2:sec:extend-esquema]
+  mudanca: "Sem mudança; o que depende de `429b05a` fica como relato."
+- titulo: "2.2 O que cada coluna significa"
+  secao: "§2.2 Colunas"
+  destino: [tr2:sec:extend-colunas]
+  mudanca: "Tabela de colunas e padrões de hierarquia mantidos."
+- titulo: "2.3 Funil: de `entity` a md e a `extend`"
+  secao: "§2.3 Funil"
+  destino: [tr2:sec:funil, tr2:sec:formal]
+  mudanca: >-
+    Funis gerados de `out/extend_funil.csv` e conferidos pelo pacote (TR2-C01). A ressalva sobre contagens
+    intermediárias ganha o modelo ALS-NLP-02.
+- titulo: "2.4 `extend` pode ser rederivada?"
+  secao: "§2.4 Rederivação de `extend`"
+  destino: [tr2:sec:extend-rederivacao]
+  mudanca: >-
+    Reprodução mantida; o programa fica inferido, com alternativas (TR2-C04). As três verificações com
+    `confere: false` do workspace são explicadas.
+- titulo: "2.5 O `AUTO_INCREMENT=67535`"
+  secao: "§2.5 Contador de `extend`"
+  destino: [tr2:sec:extend-contador]
+  mudanca: "Hipótese da carga apagada mantida como inferência, com duas alternativas (TR2-C05)."
+- titulo: "2.6 Comparação com a V2: de onde vêm os 35,6%"
+  secao: "§2.6 Partição contra a V2"
+  destino: [tr2:sec:particao]
+  mudanca: "Partição gerada de `out/extend_v2_particao.csv`; a leitura do restante fica inferida (TR2-C20)."
+- titulo: "3. Geradores históricos"
+  secao: "§3 Geradores históricos"
+  destino: [tr2:sec:pipeline, tr2:sec:intermediarios]
+  mudanca: "Dividida entre a descrição da pipeline e a reconstrução dos intermediários."
+- titulo: "3.1 Linha do tempo"
+  secao: "§3.1 Linha do tempo"
+  destino: [tr2:sec:linha-tempo]
+  mudanca: "Cada linha ganha a base da verificação; as que dependem de fontes não lidas ficam como relato."
+- titulo: "3.2 Tabela por tabela"
+  secao: "§3.2 Tabela por tabela"
+  destino: [tr2:sec:geradores]
+  mudanca: "Sem mudança."
+- titulo: "3.3 Replay do código original"
+  secao: "§3.3 Replay"
+  destino: [tr2:sec:replay, tr2:sec:md-limpeza]
+  mudanca: >-
+    Replay de F1 mantido e repetido pelo pacote (TR2-C06). A causa do ULP fica inferida (TR2-C07); a limpeza da md,
+    inferida com uma alternativa (TR2-C21).
+- titulo: "3.4 O que impede a reexecução de ponta a ponta"
+  secao: "§3.4 Reexecução de ponta a ponta"
+  destino: [tr2:sec:ponta-a-ponta]
+  mudanca: "Mantida; o comando registrado é `python -c 'import main'`, não `python main.py`."
+- titulo: "3.5 Disponibilidade pública"
+  secao: "§3.5 Disponibilidade pública"
+  destino: [tr2:sec:publico]
+  mudanca: "Mantida (TR2-C29); o que depende de `2a0a2eb` e do fork fica como relato."
+- titulo: "3.6 Antes da V1: os dumps de 0327 e o commit inicial"
+  secao: "§3.6 Antes da V1"
+  destino: [tr2:sec:antes, tr2:sec:acesso]
+  mudanca: >-
+    Os fatos sobre 0327 são mantidos; a datação do surgimento das tabelas, que usa um repositório aninhado não lido,
+    passa a não determinada (TR2-C30).
+- titulo: "4. Texto enviado ao ACM na V1"
+  secao: "§4 Texto enviado ao ACM"
+  destino: [tr2:sec:acm]
+  mudanca: "Mantida como seção própria, generalizada para as requisições ao ACM."
+- titulo: "4.1 O que o código faz"
+  secao: "§4.1 O que o código faz"
+  destino: [tr2:sec:acm-codigo]
+  mudanca: "Sem mudança (TR2-C10)."
+- titulo: "4.2 Reconstrução e verificação"
+  secao: "§4.2 Reconstrução"
+  destino: [tr2:sec:acm-texto]
+  mudanca: "Fórmula e verificação mantidas; a fórmula fica inferida, compatível (TR2-C09)."
+- titulo: "4.3 Hipóteses refutadas"
+  secao: "§4.3 Hipóteses refutadas"
+  destino: [tr2:sec:hipoteses]
+  mudanca: "Tabela gerada; a unicidade é restrita ao espaço testado (TR2-C11)."
+- titulo: "4.4 O que fica sem verificação"
+  secao: "§4.4 Sem verificação"
+  destino: [tr2:sec:acm-cobertura]
+  mudanca: "Cobertura mantida; camadas em tabela gerada."
+- titulo: "4.5 Datação: três fases e o código que não foi commitado"
+  secao: "§4.5 Datação"
+  destino: [tr2:sec:fases]
+  mudanca: >-
+    Fases geradas das datas HTTP (TR2-C12). A leitura da fase 1 fica inferida, com alternativas e a divergência com o
+    ledger (TR2-C13); o modelo TLA-ACM-04 mostra por que o estado gravado não a decide.
+- titulo: "4.6 Contraste com a V2"
+  secao: "§4.6 Contraste com a V2"
+  destino: [tr2:sec:v2]
+  mudanca: "Tabela do backspace gerada; divergência com o ledger explicada (TR2-C17)."
+- titulo: "4.7 A tradução estava estável?"
+  secao: "§4.7 Tradução"
+  destino: [tr2:sec:traducao]
+  mudanca: "Sem mudança (TR2-C14)."
+- titulo: "5. Matriz de suficiência de proveniência"
+  secao: "§5 Matriz de suficiência"
+  destino: [tr2:sec:suficiencia, tr2:sec:niveis, tr2:sec:reproduzivel]
+  mudanca: >-
+    Matriz mantida com duas correções (patch de 3 trechos; contador 67535). Acrescentados os níveis do protocolo, a
+    tabela de cobertura e a distinção entre artefato reproduzido e historicamente identificado.
+- titulo: "6. Defeitos e achados colaterais"
+  secao: "§6 Defeitos"
+  destino: [tr2:sec:defeitos, tr2:sec:hypothetical]
+  mudanca: "Lista mantida; acrescentado o oitavo achado (falhas de inserção não propagadas, TR2-C23)."
+- titulo: "7. Método e reprodução"
+  secao: "§7 Método e reprodução"
+  destino: [tr2:sec:artefatos]
+  mudanca: "Tabela de scripts mantida; acrescentados os comandos do pacote e o inventário com hashes."
+- titulo: "8. Limitações"
+  secao: "§8 Limitações"
+  destino: [tr2:sec:limitacoes, tr2:sec:perguntas-abertas]
+  mudanca: "Limitações mantidas; acrescentadas as desta conversão e as perguntas abertas."

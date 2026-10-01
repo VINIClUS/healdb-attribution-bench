@@ -1,0 +1,62 @@
+\documentclass[11pt,a4paper]{article}
+\input{preamble}
+
+\title{TR-02 --- Reconstrução da proveniência da pipeline NLP da V1 do HealDB\\[4pt]
+  \large Relatório técnico (\emph{Technical Report})}
+\author{Projeto HealDB --- reconstrução histórica}
+\date{1 de outubro de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+A pipeline NLP da V1 do HealDB envia a indicação traduzida de cada bula ao AWS Comprehend Medical (ACM), guarda as
+respostas e deriva delas as tabelas \texttt{entity}, \texttt{trait}, \texttt{hd\_medication\_disease} (md) e
+\texttt{hd\_medication\_disease\_extend}. Este relatório converte em fonte canônica versionada o levantamento
+\texttt{PROVENIENCIA\_NLP\_V1.md}~\citep{f1_original} (F1). O código público de \texttt{405a10c}, reexecutado sem
+modificação, regenera \texttt{trait} e md sem diferenças e \texttt{entity} a menos de um valor em 1 ULP;
+\texttt{extend} é reproduzida exatamente por uma regra ajustada aos dados, o que não identifica o programa que a
+gerou; o texto enviado ao ACM é reconstruído por uma fórmula que bate com os 235.557 trechos com posição, sem ser
+provado idêntico. Cada afirmação recebe um estado do protocolo v0.2 e a indicação de quem a verificou. Modelos
+Alloy e TLA+ tratam de quatro perguntas de F1: se \texttt{extend} é a md sem o portão de hierarquia, se a ordem dos
+arrays da resposta muda o que é gravado e decidido, se o registro da V1 distingue as histórias de envio que F1
+discute e se o processo garantia a coerência das tabelas derivadas. Os resultados valem nos escopos verificados e
+não são provas.
+\end{abstract}
+
+\tableofcontents
+
+\input{sections/01-introducao}
+\input{sections/02-pipeline}
+\input{sections/03-perguntas}
+\input{sections/04-evidencias}
+\input{sections/05-intermediarios}
+\input{sections/06-acm}
+\input{sections/07-entity}
+\input{sections/08-trait}
+\input{sections/09-md}
+\input{sections/10-extend}
+\input{sections/11-reproduzivel}
+\input{sections/12-classificacao}
+\input{sections/13-limitacoes}
+\input{sections/14-ameacas}
+\input{sections/15-proveniencia}
+\input{sections/16-formal}
+\input{sections/17-implicacoes}
+\input{sections/18-artefatos}
+
+\appendix
+\input{sections/A-execucoes}
+\input{sections/B-rastreabilidade}
+\input{sections/C-matriz-evidencias}
+\input{sections/D-inventario}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\section*{Colofão}
+Preparado com assistência de um modelo de linguagem (Claude Opus 5.5) a partir das fontes listadas, com revisão
+humana prevista antes de qualquer uso na dissertação. Os números vêm de arquivos versionados e de saídas com hash
+fixado; as tabelas marcadas como geradas não são editadas à mão.
+\end{document}

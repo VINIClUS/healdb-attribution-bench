@@ -1,0 +1,107 @@
+\section{Modelo formal}\label{tr2:sec:formal}
+
+\subsection{O que foi modelado e por quê}\label{tr2:sec:formal-escopo}
+
+Três modelos respondem a perguntas de F1 que dependem de todas as execuções possíveis, e não de uma só, e que os
+dados não decidem sozinhos. Cada propriedade tem um identificador estável, a pergunta de origem e, para toda
+verificação sem contraexemplo, um mutante ou uma testemunha que precisa produzir contraexemplo ou cenário, para
+mostrar que a propriedade não é vácua.
+\begin{description}
+  \item[\arq{research/formal/alloy/nlp\_v1.als} (Alloy 6.2.0)~\citep{jackson2012software}] Estrutural. Parte 1: pares
+    com uma ordem estrita de score, entidades com pares candidatos, passos que descartam pares (o portão, as regras
+    do \texttt{link}) e a seleção do melhor par por entidade; uma execução aplica uma sequência de passos e guarda o
+    conjunto depois de cada um. Parte 2: as ocorrências de um par na resposta, com o lado do limiar e o array de
+    atributos, e o upsert em que vence a última. Perguntas: \rqref{RQ2-01} e \rqref{RQ2-08}.
+  \item[\arq{research/formal/tla/AcmRecording.tla} (TLA+ e TLC)~\citep{lamport2002specifying}] Temporal. Uma execução
+    é uma sequência de fases; cada fase escolhe medicamentos e aplica ou não o corte. Dois medicamentos representam as
+    duas classes de textos longos de F1: \texttt{L}, longo desde o início (os 18 ids da fase 2), e \texttt{R}, que só
+    ficou longo depois de ter a indicação refeita (3205 e 4139). A política \texttt{V1} é a de \texttt{405a10c} (upsert
+    por medicamento; falha impressa e ignorada); a política \texttt{APPEND} é o requisito do protocolo §6.5 e §9.3
+    (cada tentativa é um registro). Uma variável fantasma guarda a história verdadeira, que o banco não vê. Pergunta:
+    \rqref{RQ2-05}.
+  \item[\arq{research/formal/tla/DerivedTables.tla} (TLA+ e TLC)] Temporal. Respostas por medicamento, a extração para
+    \texttt{entity}, o \texttt{link} para md (com ids de um contador \texttt{AUTO\_INCREMENT}), a limpeza antes do
+    \texttt{link} (nenhuma, TRUNCATE ou DELETE) e a publicação de um snapshot; as etapas são chamadas à mão
+    (\texttt{MANUAL}) ou pela cadeia de \texttt{c5b0db1} (\texttt{PIPELINE}). Perguntas: \rqref{RQ2-07} e
+    \rqref{RQ2-03}.
+\end{description}
+
+\input{tr02-propriedades}
+
+\subsection{Contraexemplos e testemunhas}\label{tr2:sec:contraexemplos}
+
+\paragraph{\propref{ALS-NLP-01}: o mutante com seleção por entidade.} Com passos que decidem cada par isoladamente,
+o Alloy não acha contraexemplo para ``o conjunto final não depende da ordem'' nem para ``md é \texttt{extend} menos os
+descartes do portão'', até 5 pares. O mutante acrescenta uma seleção do melhor par por entidade --- o desenho que F1
+§2.6 atribui ao \texttt{cutoff\_audit} --- e o contraexemplo mínimo tem uma entidade com quatro pares: as regras
+descartam os dois piores; o portão descarta o melhor dos restantes. Na sequência de md (regras, portão, seleção), o
+resultado é o segundo melhor; na de \texttt{extend} (regras, seleção), o melhor; e \texttt{extend} menos os descartes
+do portão fica vazio, diferente de md. Com a seleção \emph{antes} de todos os passos, como o fator \texttt{sel} do
+catálogo deste repositório, a relação volta a valer (sem contraexemplo). O mutante não explica a V2; mostra que a
+hipótese ``cada passo decide um par isoladamente'' é necessária para a leitura ``\texttt{extend} é a md sem o
+portão'', e essa hipótese vale no código de \texttt{405a10c} (\claimref{TR2-C03}).
+
+\paragraph{\propref{ALS-NLP-02}: contagens intermediárias.} Os mesmos passos, em outra ordem, dão contagens
+intermediárias diferentes e o mesmo conjunto final: é a ressalva de F1 §2.3 sobre os dois funis.
+
+\paragraph{\propref{ALS-NLP-03}: ordem dos arrays.} Reordenar \texttt{Entities} muda a decisão quando um par tem uma
+ocorrência acima e outra abaixo do limiar: vale a última, e a reordenação troca qual é a última. Com scores do mesmo
+lado do limiar em todas as ocorrências, não há contraexemplo. Reordenar \texttt{Attributes} não muda a decisão, mas o
+contraexemplo mínimo mostra a linha gravada mudando: atributos \texttt{[A2, A1, A0]} contra \texttt{[A0, A1, A2]} dão
+\texttt{ds\_attributes} diferentes. A testemunha da duplicação mostra que a ocorrência da segunda cópia pode vencer
+com o score do outro lado do limiar e trocar a decisão; se isso aconteceu, e com que frequência, é pergunta de dados
+(\claimref{TR2-C31}).
+
+\paragraph{\propref{TLA-ACM-01} e \propref{TLA-ACM-02}: falhas e reenvios.} Na política V1, o TLC acha em três
+passos uma falha que não altera nenhuma variável gravada, e em cinco a segunda resposta do mesmo medicamento
+substituindo a primeira. Na política \texttt{APPEND}, nenhuma das duas propriedades é violada nos estados alcançáveis;
+as testemunhas mostram que falhas e segundas respostas acontecem nesse espaço.
+
+\paragraph{\propref{TLA-ACM-03}: toda tentativa termina registrada.} Com justiça fraca sobre as chamadas, sem violação
+na política \texttt{APPEND}; na política V1, o contraexemplo é uma falha nunca registrada. Sem justiça, o contraexemplo
+é uma execução que para de chamar --- só mostra que a hipótese de justiça é necessária.
+
+\paragraph{\propref{TLA-ACM-04}: a leitura de F1.} As duas testemunhas alcançam a tabela observada (\texttt{L}
+respondido na fase 2 com o corte; \texttt{R} respondido na fase 3, com a tradução refeita e o corte) por histórias
+diferentes. Na leitura de F1, a fase 1 roda sem corte com os dois medicamentos: \texttt{L} falha, \texttt{R} responde
+com a tradução antiga; a fase 2 reenvia \texttt{L} com o corte; a indicação de \texttt{R} é refeita; a fase 3 reenvia
+\texttt{R}, e a resposta substitui a anterior. Na outra, a fase 1 não seleciona nenhum dos dois, e as linhas gravadas
+são as únicas tentativas. O estado gravado é o mesmo; a leitura de F1 fica compatível, mas não identificada.
+
+\paragraph{\propref{TLA-DER-01} e \propref{TLA-DER-02}: coerência e idempotência.} Com etapas manuais, um reenvio ao
+ACM depois da extração deixa \texttt{entity} derivada de uma resposta antiga, e um snapshot publicado nesse estado não
+é coerente --- com ou sem limpeza da md. Na cadeia sem limpeza, uma segunda execução sem chamadas duplica as linhas
+da md. Só a cadeia com TRUNCATE antes do \texttt{link} não tem contraexemplo.
+
+\paragraph{\propref{TLA-DER-03}: o que os ids da md mostram.} Quando a md observada tem ids $1..n$ e nenhum par
+repetido, houve uma única execução do \texttt{link} que inseriu linhas ou a última foi precedida de TRUNCATE (sem
+violação, com qualquer limpeza permitida). Nenhuma das duas alternativas é implicada sozinha: há um contraexemplo
+para cada. A observação exclui reexecução sem limpeza e DELETE seguido de nova execução, porque o DELETE preserva o
+contador.
+
+\subsection{O que não foi modelado}\label{tr2:sec:nao-modelado}
+
+\begin{itemize}
+  \item \textbf{Um modelo Alloy geral de evidência e proveniência} (execuções, artefatos, observações, inferências).
+    As regras que esse modelo verificaria --- uma afirmação \estado{armazenado} precisa de evidência observacional,
+    uma inferência não é promovida a observação, um modelo formal não é a única base de uma afirmação --- são
+    verificadas por testes sobre os registros reais deste relatório, o que é mais forte que verificá-las sobre um
+    modelo deles.
+  \item \textbf{A identificação dos fatores V1→V2} (se as evidências da V1 e da V2 distinguem explicações mínimas). É o
+    objeto do Estudo B do protocolo (§7.2), com seu próprio desenho; modelá-la aqui anteciparia aquele estudo.
+  \item \textbf{Lean.} Não foi usado. A única proposição abstrata candidata --- que filtros que decidem cada par
+    isoladamente comutam --- é um lema de conjuntos, sem ganho em relação à verificação limitada do Alloy; as demais
+    perguntas são empíricas.
+  \item \textbf{Fatos verificados diretamente nos dados}: a semântica do \texttt{AUTO\_INCREMENT} do MySQL, a datação
+    pelas datas HTTP e a cobertura dos offsets ficam em prosa e nas tabelas, com a evidência de cada um.
+\end{itemize}
+
+\subsection{Como ler os resultados}
+
+Um resultado ``sem contraexemplo'' diz que o analisador não encontrou contraexemplo nos escopos registrados
+(Apêndice~\ref{tr2:sec:execucoes}): no Alloy, até 5 átomos por assinatura na parte 1 e até 4 na parte 2; no TLC,
+dois medicamentos, até três fases e, nas tabelas derivadas, até duas versões de resposta e três execuções do
+\texttt{link}. Não é prova para escopos maiores nem para o sistema real, que os modelos abstraem.
+Os contraexemplos, ao contrário, são concretos: mostram que a propriedade falha no modelo, e a pergunta passa a ser se
+o modelo representa o código --- o que a seção de cada modelo justifica pelas linhas de \texttt{405a10c}. Nenhum
+resultado formal muda, sozinho, o estado de uma afirmação.

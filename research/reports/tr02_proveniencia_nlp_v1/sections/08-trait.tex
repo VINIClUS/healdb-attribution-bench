@@ -1,0 +1,19 @@
+\section{Reconstrução de \texttt{trait}}\label{tr2:sec:trait}
+
+\paragraph{Gerador e semântica.} \texttt{trait} é gravada pelo mesmo \texttt{process\_disease\_data\_json.py}: para
+cada par (medicamento, código), a união dos traços (\texttt{Traits}) de todas as ocorrências do par na resposta
+(\claimref{TR2-C24}). Os traços não têm posição no texto e por isso não entram na verificação do texto enviado
+(§\ref{tr2:sec:acm-texto}).
+
+\paragraph{Replay.} O código sem modificação regenera as 469.957 linhas sem diferenças (\claimref{TR2-C06}).
+
+\paragraph{Uso na md.} Os traços decidem dois passos do \texttt{link}: o veto por LOW\_CONFIDENCE, NEGATION ou
+PERTAINS\_TO\_FAMILY e o veto por HYPOTHETICAL acima do limiar do código (§\ref{tr2:sec:md}). O traço de maior score
+do par vai para \texttt{nm\_trait\_main} e \texttt{vl\_trait\_main\_score}. Em \texttt{extend}, no empate (2.092
+linhas), vence a ordem alfabética do nome; no \texttt{link}, o desempate depende da ordem em que os traços são lidos,
+que mudou com o plano de consulta num esquema reduzido (Estudo A §7.3).
+
+\paragraph{Na V2.} \texttt{trait} dá lugar a \texttt{hd\_int\_med\_disease\_entity\_trait} (107.543 linhas). Pelas
+triplas (medicamento, código, traço), via junção com \texttt{entity\_icd} na mesma entidade, 283.712 das 469.957
+triplas da V1 (60,4\%) reaparecem (TR-01, \extclaim{TR1-C11}). O exemplo de mudança de score citado por F2, 0,9013 →
+0,9214, é um score de traço (TR-01, \extclaim{TR1-C08}).

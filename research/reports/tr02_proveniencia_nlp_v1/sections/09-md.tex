@@ -1,0 +1,36 @@
+\section{Reconstrução de md}\label{tr2:sec:md}
+
+\subsection{O funil do \texttt{link}}\label{tr2:sec:funil}
+
+\texttt{link\_medications\_with\_diseases.py@405a10c} seleciona os pares de \texttt{entity} em cinco passos, cada um
+decidido só com as colunas do próprio par (\claimref{TR2-C03}). A Tabela~\ref{tab:tr02-funis} dá os dois funis, na
+ordem do código: o de md e o de \texttt{extend}, que aplica as mesmas regras sem o passo 1 (\claimref{TR2-C01},
+\estado{rederivado\_verificado}).
+
+\input{tr02-funis}
+
+As contagens intermediárias dos dois funis não são comparáveis passo a passo, porque o portão de hierarquia muda a
+base dos passos seguintes; o conjunto final, ao contrário, não depende da posição do portão (\propref{ALS-NLP-01},
+\propref{ALS-NLP-02}). Cada descarte pode ser recalculado a partir de \texttt{entity} e \texttt{trait}.
+
+\subsection{O limiar de HYPOTHETICAL}\label{tr2:sec:hypothetical}
+
+O cabeçalho do \texttt{link} e o PDF v11 dizem que HYPOTHETICAL ``só é aceito se score ≤ 0,6''. O código exclui
+acima de 0,65 (linha 137), e o \texttt{valid\_trait} com ≤ 0,6 (linha 144) não remove nenhuma linha nos dados. A
+regra executada na V1 é a do código: a regra documentada daria 39.319 pares e perderia 3.875 pares da md
+(\claimref{TR2-C27}, \estado{rederivado\_verificado}).
+
+\subsection{Limpeza antes do \texttt{link}}\label{tr2:sec:md-limpeza}
+
+O \texttt{link} faz \texttt{INSERT} sem limpar a tabela, e os ids da md da V1 vão de 1 a 43.194, contíguos e sem par
+repetido. F1 presume que a md foi esvaziada antes do último \texttt{link}. Os ids excluem uma reexecução sem limpeza
+e um DELETE seguido de nova execução, mas não distinguem a limpeza de uma execução única sobre a tabela recém-criada
+(\claimref{TR2-C21}, \estado{inferido\_compativel}; \propref{TLA-DER-02}, \propref{TLA-DER-03}).
+
+\subsection{Coerência do snapshot publicado}\label{tr2:sec:coerencia}
+
+O snapshot publicado é coerente: \texttt{entity}, \texttt{trait} e md são as derivações das respostas armazenadas;
+o replay o mostra (\claimref{TR2-C22}). O processo da V1 não garantia isso: com as etapas chamadas à mão, ou com a
+cadeia de \texttt{c5b0db1} sem limpeza da md, há execuções que publicam tabelas derivadas de respostas antigas ou
+com linhas repetidas. Só a cadeia completa com a limpeza da md antes do \texttt{link} não tem contraexemplo no modelo
+(\propref{TLA-DER-01}). A coerência da V1 é um fato empírico do replay, não uma propriedade do processo.

@@ -54,9 +54,9 @@ def code(s: str) -> str:
 
 
 def tex(s: str) -> str:
-    """Plain text with `code` spans (as in the YAML registries) to LaTeX."""
+    """Plain text with `code` spans (as in the YAML registries) to LaTeX; a line may break after "/"."""
     parts = str(s).split("`")
-    return "".join(code(p) if i % 2 else _quotes(_escape(p)) for i, p in enumerate(parts))
+    return "".join(code(p) if i % 2 else _quotes(_escape(p)).replace("/", r"/\allowbreak{}") for i, p in enumerate(parts))
 
 
 def num(n) -> str:
@@ -187,10 +187,11 @@ def runs_table(report: str) -> str:
         if r["property"] not in ids:
             continue
         cmd = r.get("command") or Path(r["config"]).name.removesuffix(".cfg")
+        cmd_tex = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", r"\\allowbreak{}", code(cmd))  # break CamelCase names
         states = (f"{num(r['distinct_states'])} distintos" + (f"; traço de {r['trace_states']}" if r.get("trace_states") else "")
                   if r["tool"] == "tlc" else "—")
         rows.append([rf"\hyperref[prop:{r['property']}]{{\texttt{{{r['property']}}}}}", ROLE_NAMES[r["role"]],
-                     code(cmd), tex(_scope(r)), code(r["raw"]) + (r" \checkmark" if r["agrees"] else r" \textbf{(diverge)}"),
+                     cmd_tex, tex(_scope(r)), code(r["raw"]) + (r" \checkmark" if r["agrees"] else r" \textbf{(diverge)}"),
                      states])
     key = report.lower().replace("-", "")
     return longtable(r"p{1.6cm}p{1.55cm}p{3.7cm}p{3.2cm}p{2.2cm}p{1.6cm}",
@@ -337,7 +338,7 @@ def funnels() -> str:
         seq = "md" if r["sequencia"].startswith("md") else "\\texttt{extend}"
         rows.append([seq, r["passo"], tex(r["condicao"]), tex(r["linhas_do_codigo_405a10c"]),
                      num(int(r["restantes"])), num(int(r["removidos_no_passo"])) if r["removidos_no_passo"].isdigit() else "–"])
-    return longtable(r"p{1.1cm}p{0.6cm}p{7.0cm}p{1.6cm}p{1.6cm}p{1.6cm}",
+    return longtable(r"p{1.1cm}p{1.0cm}p{6.4cm}p{1.6cm}p{1.6cm}p{1.8cm}",
                      ["Funil", "Passo", "Condição", "Linhas do código", "Restam", "Removidos"], rows,
                      "Funis de \\texttt{entity} a md e a \\texttt{extend} na ordem do código de \\texttt{405a10c} "
                      "(F1 §2.3), gerados de \\texttt{out/extend\\_funil.csv}.", "tab:tr02-funis")
@@ -347,7 +348,7 @@ def partition() -> str:
     rows = [[tex(r["categoria"].replace("_", " ")), num(int(r["pares"])), tex(r["pct"].replace(".", ",")),
              num(int(r["medicamentos"])) if r["medicamentos"] else "–"]
             for r in _evidence()["extend_v2_particao.csv"]["valores"] if r["secao"] == "particao"]
-    return longtable(r"p{6.0cm}p{2.0cm}p{1.6cm}p{2.2cm}", ["Categoria", "Pares", r"\%", "Medicamentos"], rows,
+    return longtable(r"p{6.0cm}p{2.0cm}p{1.6cm}p{2.4cm}", ["Categoria", "Pares", r"\%", "Medicamentos"], rows,
                      "Partição dos pares de \\texttt{extend} contra a V2 (F1 §2.6), gerada de "
                      "\\texttt{out/extend\\_v2\\_particao.csv}.", "tab:tr02-particao")
 
@@ -357,7 +358,7 @@ def replay() -> str:
              tex(r["except_healdb_minus_v1"]) + " / " + tex(r["except_v1_minus_healdb"]),
              tex(r["id_range_healdb"] or "–")]
             for r in _evidence()["replay_405a10c.csv"]["valores"]]
-    return longtable(r"p{4.6cm}p{1.5cm}p{1.5cm}p{1.6cm}p{2.0cm}p{2.2cm}",
+    return longtable(r"p{4.4cm}p{1.5cm}p{1.5cm}p{1.8cm}p{2.0cm}p{2.2cm}",
                      ["Tabela", "Replay", "V1", "Impressão digital igual", "EXCEPT (dois sentidos)", "Ids do replay"],
                      rows, "Replay do código de \\texttt{405a10c} contra a V1 (F1 §3.3), gerado de "
                      "\\texttt{out/replay\\_405a10c.csv}.", "tab:tr02-replay")
@@ -380,6 +381,41 @@ def hypotheses() -> str:
                      "Hipóteses sobre o texto enviado ao ACM (F1 §4.3), geradas de "
                      "\\texttt{out/acm\\_text\\_v1\\_resumo.json}; 7.189 respostas com entidades e 235.557 trechos.",
                      "tab:tr02-hipoteses", size=r"\scriptsize")
+
+
+def _utc(start: str, end: str) -> str:
+    d0, t0 = start.rstrip("Z").split("T")
+    d1, t1 = end.rstrip("Z").split("T")
+    return f"{d0} {t0}–{t1}" if d0 == d1 else f"{d0} {t0} a {d1} {t1}"
+
+
+def phases() -> str:
+    acm = _evidence()["acm_text_v1_resumo.json"]["valores"]
+    rows = []
+    for version, fases in (("V1", acm["/g_fases/v1"]["fases"]), ("V2", acm["/i_v2/fases_pelo_date"])):
+        for f in fases:
+            ids = (", ".join(map(str, f["ids"])) if f["ids"]
+                   else f"{num(f['id_min'])} a {num(f['id_max'])}" + (", em ordem crescente" if f["ids_em_ordem_crescente_de_horario"] else ""))
+            longest = num(f["max_len_candidato"]) + ("" if f["max_len_candidato"] == f["max_len_enviado"]
+                                                    else " → " + num(f["max_len_enviado"]))
+            rows.append([version, str(f["fase"]), _utc(f["inicio_utc"], f["fim_utc"]), num(f["n"]), ids, longest])
+    return longtable(r"p{1.2cm}p{0.8cm}p{3.3cm}p{1.7cm}p{4.4cm}p{2.2cm}",
+                     ["Versão", "Fase", "Horário (UTC)", "Respostas", "Ids", "Maior texto"], rows,
+                     "Fases das execuções do ACM pelas datas HTTP gravadas nas respostas (F1 §4.5 e §4.6), geradas de "
+                     "\\texttt{out/acm\\_text\\_v1\\_resumo.json}. Maior texto: candidato e, se cortado, enviado.",
+                     "tab:tr02-fases")
+
+
+def layers() -> str:
+    c = _evidence()["acm_text_v1_resumo.json"]["valores"]["/d_camadas/camadas"]
+    spec = [("sem_entidade", "sem entidades", "nada"), ("so_copia1", "trechos só na 1ª cópia", "a duplicação não é testada"),
+            ("so_copia2", "trechos só na 2ª cópia", "–"),
+            ("ambas", "trechos nas duas cópias", "a duplicação e o comprimento exato de \\texttt{s} ficam fixados"),
+            ("fora_das_copias", "trechos fora das duas cópias", "–")]
+    rows = [[name, num(c[k]), what] for k, name, what in spec]
+    return longtable(r"p{5.0cm}p{1.8cm}p{6.6cm}", ["Situação", "Respostas", "O que fica verificado"], rows,
+                     "Camadas de verificabilidade do texto reconstruído (F1 §4.4), geradas de "
+                     "\\texttt{out/acm\\_text\\_v1\\_resumo.json}.", "tab:tr02-camadas")
 
 
 def coverage() -> str:
@@ -435,7 +471,7 @@ def all_tables() -> dict[str, str]:
             "tr01-rederivados.tex": f2_targets(), "tr01-redu.tex": redu_files(), "tr01-md-sobreposicao.tex": md_overlap(),
             "tr01-ext-id.tex": ext_id_types(), "tr01-nlp.tex": nlp_recovery(), "tr01-insert.tex": insert_crosscheck(), "tr02-funis.tex": funnels(),
             "tr02-particao.tex": partition(), "tr02-replay.tex": replay(), "tr02-backspace.tex": backspace(),
-            "tr02-hipoteses.tex": hypotheses(), "tr02-cobertura.tex": coverage(), "inventario.tex": inventory()}
+            "tr02-hipoteses.tex": hypotheses(), "tr02-fases.tex": phases(), "tr02-camadas.tex": layers(), "tr02-cobertura.tex": coverage(), "inventario.tex": inventory()}
     return out
 
 

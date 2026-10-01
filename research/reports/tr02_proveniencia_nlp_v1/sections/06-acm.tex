@@ -1,0 +1,150 @@
+\section{Reconstrução das requisições ao ACM}\label{tr2:sec:acm}
+
+\subsection{O que o código faz}\label{tr2:sec:acm-codigo}
+
+A única chamada ao ACM em todo o histórico inspecionado está em \texttt{extract\_diseases\_from\_indications.py} e é
+sempre \texttt{infer\_icd10\_cm}. A resposta é gravada inteira com \texttt{json.dumps}, incluindo o
+\texttt{ResponseMetadata} (RequestId e o cabeçalho HTTP \texttt{date}); o texto enviado não é gravado. Por revisão:
+\begin{itemize}
+  \item \texttt{0e43ed9}: envia \texttt{ds\_indication\_eng} cru;
+  \item \texttt{405a10c} (linhas 39--67): \texttt{SELECT} com o filtro de teste; na linha 52,
+    \texttt{ds\_functionality\_eng = row[1]} repete a coluna da indicação; o texto é
+    \texttt{"What this medication is indicated for:\textbackslash n"} + indicação + \texttt{"\textbackslash
+    n\textbackslash n"} + \texttt{"How this medication works:\textbackslash n"} + ``funcionalidade'', ambas com
+    \texttt{strip()}; corte em 10.000 caracteres (linha 61);
+  \item \texttt{4895898}: envia só a indicação, com expressões regulares no SQL (\texttt{<drug>} no lugar do nome do
+    medicamento; ``with or without'' → ``regardless of''), e grava \texttt{ds\_text\_submitted}.
+\end{itemize}
+Por causa da linha 52, a indicação foi enviada duas vezes, no lugar de indicação e funcionamento
+(\claimref{TR2-C10}, \estado{armazenado}). O PDF v11 descreve a intenção --- ``a concatenação de duas colunas:
+\texttt{ds\_indication\_eng} e \texttt{ds\_functionality\_eng}'' ---; só os dados mostraram o que foi enviado.
+
+\subsection{Reconstrução e verificação}\label{tr2:sec:acm-texto}
+
+Com \texttt{s = ds\_indication\_eng.strip()}, \texttt{P = "What this medication is indicated for:\textbackslash n"}
+(39 caracteres) e \texttt{H = "How this medication works:\textbackslash n"} (27 caracteres):
+\begin{center}
+\texttt{texto\_V1 = (P + s + "\textbackslash n\textbackslash n" + H + s)[:10000]}
+\end{center}
+A verificação usa as posições gravadas pelo ACM: para cada entidade e cada atributo, testa
+\texttt{texto[BeginOffset:EndOffset] == Text}, em code points. Os traços não têm posição.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Conjunto} & \textbf{Respostas com entidades} & \textbf{Trechos} & \textbf{Batem}\\
+\midrule
+V1, texto reconstruído & 7.189 & 235.557 & 235.557\\
+\quad (entidades + atributos) & & 150.506 + 85.051 & \\
+V2, \texttt{ds\_text\_submitted} (controle do método) & 7.170 & 119.302 & 119.302\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Não têm entidades 258 respostas da V1 e 277 da V2. A tradução e \texttt{hd\_medication} são idênticas na V1
+e na V2. A fórmula é \estado{inferido\_compativel} (\claimref{TR2-C09}): é compatível com todos os trechos com
+posição, mas o texto não foi armazenado, e há variantes que os trechos não distinguem.
+
+\subsection{Hipóteses refutadas}\label{tr2:sec:hipoteses}
+
+\input{tr02-hipoteses}
+
+As alternativas derivadas do histórico estão refutadas (\claimref{TR2-C11}): a indicação crua (código de
+\texttt{0e43ed9}) acerta todos os trechos em 0 respostas; a funcionalidade real como segunda seção --- o que o PDF
+descreve ---, em 9; só a indicação, em 8; separadores de 0, 1, 3 ou 4 caracteres, em 8. Variantes de mesmo
+comprimento em posições sem trecho (\texttt{\textbackslash r\textbackslash n} no lugar de
+\texttt{\textbackslash n\textbackslash n}, dois espaços, H em minúsculas) dão o mesmo resultado da reconstrução e não
+são distinguíveis.
+
+\begin{nota}{Escopo da unicidade (F1 §1 e §5)}
+F1 chama a reconstrução de ``única no espaço de hipóteses derivado do histórico''. A unicidade vale para as hipóteses
+testadas na tabela acima; não exclui textos fora desse espaço, e as três variantes de mesmo comprimento já mostram
+que ela não vale para o texto exato.
+\end{nota}
+
+\subsection{O que fica sem verificação}\label{tr2:sec:acm-cobertura}
+
+Os trechos cobrem 36,95\% dos caracteres enviados (2.867.811 de 7.761.312); só as entidades, 31,83\%; o conteúdo
+\texttt{s}, na união das duas cópias, 41,18\%. Por resposta, a mediana é 33,8\% (p10 12,9\%, p90 52,8\%). Nenhum
+trecho toca P, o separador ou H: são 488.852 caracteres, 6,30\% do texto. P é confirmado literalmente pela V2, que
+usa o mesmo prefixo; \textbf{H e o separador só existem no código}, e deles só o comprimento é verificado, pela
+posição dos trechos da segunda cópia. Os caracteres depois do último trecho somam 240.223 (3,1\%), sem restrição
+sobre o conteúdo.
+
+\input{tr02-camadas}
+
+\subsection{Datação: as fases da V1}\label{tr2:sec:fases}
+
+As datas HTTP (\texttt{ResponseMetadata.HTTPHeaders.date}) agrupam as 7.447 respostas da V1 em três fases, todas em
+2025-05-29 (\claimref{TR2-C12}, \estado{rederivado\_verificado}). A Tabela~\ref{tab:tr02-fases} inclui as duas fases
+da V2.
+
+\input{tr02-fases}
+
+\begin{itemize}
+  \item \textbf{Os textos longos.} Os 20 textos com mais de 10.000 caracteres são exatamente os das fases 2 e 3; a fase
+    1 não tem nenhum.
+  \item \textbf{O corte é duro e em caracteres.} Quatro entidades terminam cortadas no meio da palavra no caractere
+    10.000: ``lupus erythem'' (2188), ``Hidradenitis Sup'' (3866), ``affect reproductive cap'' (4139) e ``adrenocor''
+    (7294). Em 2188 e 4139, o texto enviado tinha 10.001 bytes UTF-8; por isso o corte é em caracteres, não em bytes.
+  \item \textbf{A fase 3 é o filtro do código commitado} \texttt{(3205, 4139)}, 6h54m depois da fase 2.
+  \item \textbf{Modelo.} \texttt{3.0.0.20231001} nas 7.447 respostas, cada uma com RequestId e data HTTP; nenhum
+    RequestId é comum com a V2 (\claimref{TR2-C16}).
+\end{itemize}
+
+F1 lê as fases assim: a fase 1 rodou sem o corte; os textos longos falharam --- o código faz \texttt{except} +
+\texttt{continue} e não deixa registro --- e foram reenviados com o corte. Nessa leitura, o arquivo commitado em
+\texttt{405a10c} é o estado da última microexecução, que difere da execução principal no filtro de ids e no corte,
+mas não na transformação do texto. Para a fase 1, a fórmula não depende do corte, porque todos os textos têm 9.818
+caracteres ou menos.
+
+\begin{nota}{Divergência com o ledger (\claimref{TR2-C13})}
+O ledger do Estudo A registra a leitura das fases como \estado{nao\_determinado}. Este relatório a registra como
+\estado{inferido\_compativel}, com as alternativas explícitas: os textos longos não foram enviados na fase 1, ou foram
+e falharam por outra causa. A leitura é compatível com toda a evidência, e F1 a apresenta como inferência; nenhuma
+evidência a favorece contra as alternativas. O modelo \propref{TLA-ACM-04} mostra por quê: na política de gravação
+da V1, a leitura de F1 e uma história em que as linhas gravadas são as únicas tentativas alcançam a mesma tabela.
+O mesmo vale para o envio de 3205 e 4139 na fase 1 com a tradução antiga (\claimref{TR2-C15}).
+\end{nota}
+
+\subsection{Contraste com a V2}\label{tr2:sec:v2}
+
+A V2 guarda \texttt{ds\_text\_submitted}. Todos os textos começam com P e terminam em
+\texttt{"\textbackslash n\textbackslash n"}; nenhum contém H; o modelo é \texttt{3.2.0.20251001}. A fase B tem
+exatamente as 431 bulas que contêm ``with or without''.
+
+\paragraph{O bug do backspace.} O SQL commitado em \texttt{4895898} escreve \texttt{'\textbackslash\textbackslash b'}
+numa string Python não-raw. O MySQL recebe \texttt{'\textbackslash b'}, que num literal é o caractere backspace
+(0x08), e a troca do nome do medicamento por \texttt{<drug>} nunca casa. Executadas no MySQL do replay, as variantes
+do SQL dão a Tabela~\ref{tab:tr02-backspace}.
+
+\input{tr02-backspace}
+
+Na V2, o SQL commitado reproduz só a última microexecução e as respostas principais em que o nome do medicamento não
+aparece; a execução principal usou uma versão com fronteira de palavra correta, que nunca foi commitada. Diferente da
+V1, aqui a própria transformação commitada difere da executada. Foi o texto armazenado que permitiu mostrar isso.
+
+\begin{nota}{Divergência com o ledger (\claimref{TR2-C17})}
+O ledger registra a verificação do backspace como \estado{nao\_determinado}, porque o pacote não a reexecutou (ela
+precisa do \texttt{REGEXP\_REPLACE} do MySQL). Aqui o estado é \estado{rederivado\_verificado} com verificação
+\emph{workspace}: descreve a saída do script com hash fixado, não uma reexecução do pacote.
+\end{nota}
+
+Os textos da V1 e da V2 diferem: \texttt{ds\_text\_submitted} é igual ao texto reconstruído da V1 em 0 das 7.447
+linhas; a versão do modelo também difere (\claimref{TR2-C18}).
+
+\subsection{A tradução estava estável?}\label{tr2:sec:traducao}
+
+A reconstrução supõe que \texttt{ds\_indication\_eng} em 2025-05-29 era a do dump 0605. Os dumps de 0327 e 0605
+cercam a data (\claimref{TR2-C14}):
+\begin{itemize}
+  \item \textbf{0327 × V1.} \texttt{ds\_indication\_eng} é idêntica em 7.471 dos 7.473 medicamentos.
+  \item \textbf{As duas diferenças} são 3205 e 4139, os ids da fase 3. Para eles, as posições da V1 só batem com o
+    texto da V1 (199 de 199 e 122 de 122); com o texto de 0327, batem 15 de 199 e 0 de 122. Em 0327, a indicação
+    inglesa tinha 1.235 e 432 caracteres; na V1, 5.733 e 5.284.
+  \item \textbf{Execução de 2024.} A \texttt{api\_response} de 0327 é outra execução do ACM (modelo
+    \texttt{2.7.0.20231001}, datas HTTP de 2024-06-15). Contra a tradução atual, as posições dela batem em 7.157
+    respostas; só falham 3205 (14 de 74 trechos) e 4139 (0 de 1).
+\end{itemize}
+Para 7.445 dos 7.447 medicamentos com resposta, a tradução era a mesma antes (0327) e depois (0605) da execução da
+V1. Não dá para excluir uma mudança seguida de reversão entre os dois dumps, mas não há sinal disso.

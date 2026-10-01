@@ -1,0 +1,47 @@
+\section{Reconstrução de \texttt{entity}}\label{tr2:sec:entity}
+
+\paragraph{Gerador.} \texttt{process\_disease\_data\_json.py@405a10c} percorre o array \texttt{Entities} de cada
+resposta e, para cada conceito CID-10-CM, grava o par (medicamento, código) com
+\texttt{INSERT \ldots{} ON DUPLICATE KEY UPDATE}. Quando um par aparece mais de uma vez na resposta, vale a última
+ocorrência; os traços do par são a união das ocorrências; \texttt{ds\_attributes} guarda o array
+\texttt{Attributes} da ocorrência gravada (\claimref{TR2-C24}, \estado{armazenado}, lido no código).
+
+\paragraph{Replay.} O código sem modificação regenera as 274.010 linhas com um único valor diferente, a 1 ULP
+(\claimref{TR2-C06}; causa em \claimref{TR2-C07}).
+
+\paragraph{A duplicação da indicação.} Como o texto leva a indicação duas vezes, a V1 tem 150.506 entidades contra
+75.913 na V2. Como o upsert guarda a última ocorrência, a duplicação também pode mudar quais scores são gravados: a
+ocorrência da segunda cópia vence (\claimref{TR2-C26}, \estado{inferido\_compativel}). F1 não mede em quantos pares
+isso acontece.
+
+\subsection{A ordem das ocorrências}\label{tr2:sec:ordem}
+
+O protocolo v0.2 (§5.2) adverte que, na V1, a última ocorrência de um par pode determinar o score, e que ordenar
+arrays para comparar pode alterar o comportamento que se tenta reproduzir. Duas perguntas decorrem disso
+(\rqref{RQ2-08}): reordenar os arrays da resposta muda o que é gravado e decidido? E com que frequência os dados
+estão em posição de sofrer esse efeito?
+
+\paragraph{No código.} Reordenar \texttt{Entities} pode mudar a decisão de md quando as ocorrências de um par têm
+scores de lados opostos do limiar; reordenar \texttt{Attributes} não muda a decisão, mas muda o texto gravado em
+\texttt{ds\_attributes} (\claimref{TR2-C25}). O modelo Alloy \propref{ALS-NLP-03} ilustra as duas propriedades com
+contraexemplos mínimos (§\ref{tr2:sec:formal}).
+
+\paragraph{Nos dados.} O pacote mediu a frequência nas respostas da V1 (\claimref{TR2-C31}, \estado{armazenado}):
+227.213 dos 274.010 pares (medicamento, código) aparecem mais de uma vez na resposta; 194.327 têm scores diferentes
+entre as ocorrências; em 30.355, a primeira e a última ocorrência ficam de lados opostos do filtro de scores do
+\texttt{link}, e em 11.128 deles só a última passa. A medida considera só o filtro de scores --- não os traços nem a
+hierarquia --- e não separa as ocorrências da primeira e da segunda cópia do texto. Mesmo assim, mostra que o efeito
+não é hipotético: uma comparação que canonize a ordem de \texttt{Entities} trataria como iguais respostas que o
+código da V1 processa de modo diferente.
+
+\begin{nota}{Refinamento de um limite do ledger}
+O ledger do Estudo A, na repetibilidade dentro de uma execução, observa que as 15 diferenças de 2024 são só de
+ordem de \texttt{Attributes} e que ``attributes do not enter the post-processing''. Pelo código, os atributos entram
+na linha gravada em \texttt{entity} (\texttt{ds\_attributes}), mas não na decisão de md. A conclusão do ledger sobre
+md se mantém; a frase vale para a decisão, não para a tabela \texttt{entity}. O ledger não é alterado por este
+relatório.
+\end{nota}
+
+\paragraph{Na V2.} \texttt{entity} dá lugar a \texttt{hd\_int\_med\_disease\_entity\_icd}, com granularidade por
+entidade e até cinco conceitos por entidade (375.595 linhas). Pela chave (medicamento, código CID-10-CM), 192.155 dos
+274.010 pares da V1 (70,1\%) reaparecem na V2 (TR-01, \extclaim{TR1-C11}).

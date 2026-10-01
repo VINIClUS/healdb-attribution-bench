@@ -1,0 +1,81 @@
+\section{Limitações da reconstrução}\label{tr2:sec:limitacoes}
+
+\subsection{As limitações declaradas por F1}
+
+F1 §8 declara sete limitações, que este relatório mantém:
+\begin{itemize}
+  \item \textbf{Texto enviado.} A reconstrução não está provada idêntica. Variantes de mesmo comprimento fora dos
+    trechos, o conteúdo de H e do separador e as 258 respostas sem entidade ficam sem verificação.
+  \item \textbf{\texttt{extend}.} A regra de hierarquia e o deslocamento do id foram inferidos dos dados; a carga
+    estrita anterior é hipótese.
+  \item \textbf{Fases da V1.} A leitura das fases (textos longos falhando na fase 1) é inferência: chamadas que
+    falharam não deixam registro.
+  \item \textbf{Replay.} Usa versões atuais das bibliotecas, porque as originais não estão registradas.
+  \item \textbf{Diferença de 1 ULP.} A causa exata no parser JSON do MySQL não foi esclarecida.
+  \item \textbf{Tradução.} A comparação 0327 × 0605 não exclui mudança seguida de reversão entre os dois dumps.
+  \item \textbf{Escopo.} Ficaram fora as etapas anteriores à tradução: o webcrawler e a extração das seções da bula.
+\end{itemize}
+
+\subsection{Limitações desta conversão}
+
+\begin{itemize}
+  \item \textbf{Fonte proibida.} A datação do surgimento de \texttt{entity}, \texttt{trait} e \texttt{extend} (F1 §3.6)
+    depende de uma inspeção que as regras do repositório não permitem ler (\claimref{TR2-C30}). F1 diz que surgiram
+    ``sem nenhum commit no intervalo'' entre 2025-03-27 e 2025-06-05; a frase é ambígua (sem commit no repositório
+    público, ou em nenhum repositório), e não foi reverificada.
+  \item \textbf{Saídas não reexecutadas.} A partição contra a V2 (\claimref{TR2-C19}) e a verificação do backspace
+    (\claimref{TR2-C17}) vêm de saídas do workspace com hash fixado; o pacote não as reexecutou.
+  \item \textbf{Documentos não reabertos.} As citações do PDF v11 (texto pretendido, tempo de execução, limiar
+    documentado) vêm de F1 e de \arq{out/doc\_evidencias.txt}.
+  \item \textbf{Escopo dos modelos.} Os modelos formais abstraem o código e são verificados em escopos pequenos
+    (§\ref{tr2:sec:formal}); não cobrem a tradução nem o conteúdo das respostas.
+\end{itemize}
+
+\subsection{Perguntas abertas}\label{tr2:sec:perguntas-abertas}
+
+\begin{perguntaaberta}{a leitura da fase 1}
+\emph{O que falta:} saber se os textos longos foram enviados na fase 1 e falharam (\claimref{TR2-C13}), e se 3205 e
+4139 foram enviados com a tradução antiga (\claimref{TR2-C15}). \emph{Por que não se infere:} chamadas que falham não
+deixam registro, e o upsert guarda só a última resposta de cada medicamento; histórias diferentes alcançam o mesmo
+estado gravado (\propref{TLA-ACM-04}). \emph{O que resolveria:} registros do lado do serviço, se retidos (por exemplo, o
+histórico de chamadas da conta AWS de 2025-05-29), logs locais da execução ou outro registro por tentativa.
+\end{perguntaaberta}
+
+\begin{perguntaaberta}{o programa que gerou \texttt{extend} e a origem do deslocamento dos ids}
+\emph{O que falta:} o código que gravou \texttt{extend} e a operação que levou o contador a começar em 23.302
+(\claimref{TR2-C04}, \claimref{TR2-C05}). \emph{Por que não se infere:} a regra que reproduz a tabela foi ajustada
+aos próprios dados, e as linhas de uma carga anterior, se existiram, foram apagadas. \emph{O que resolveria:} o
+código ou o log da geração, ou o binlog do servidor de junho de 2025, se existir.
+\end{perguntaaberta}
+
+\begin{perguntaaberta}{o conteúdo de H e do separador}
+\emph{O que falta:} o conteúdo exato do cabeçalho H e do separador enviados na V1 (\claimref{TR2-C09}). \emph{Por que
+não se infere:} nenhum trecho com posição cai neles; só o comprimento é verificado, e variantes de mesmo comprimento
+dão o mesmo resultado. \emph{O que resolveria:} o texto enviado armazenado, como a V2 passou a fazer, ou um registro
+das requisições.
+\end{perguntaaberta}
+
+\begin{perguntaaberta}{a tradução entre 0327 e 0605}
+\emph{O que falta:} excluir uma mudança da tradução seguida de reversão entre os dois dumps (\claimref{TR2-C14}).
+\emph{Por que não se infere:} só há dois instantes observados, e eles concordam em 7.471 de 7.473 medicamentos.
+\emph{O que resolveria:} um dump ou um registro de versões da tabela de tradução entre 2025-03-27 e 2025-06-05.
+\end{perguntaaberta}
+
+\begin{perguntaaberta}{a causa do valor a 1 ULP}
+\emph{O que falta:} a etapa exata que troca o double (\claimref{TR2-C07}). \emph{Por que não se infere:} a explicação
+de F1 é compatível com o par de valores adjacentes, mas outra conversão entre o dump e a leitura do replay daria o
+mesmo resultado. \emph{O que resolveria:} um teste isolado de carga e leitura desse valor no MySQL 8.0.33.
+\end{perguntaaberta}
+
+\begin{perguntaaberta}{ambiente e região da execução da V1}
+\emph{O que falta:} as versões das bibliotecas e a região da AWS usadas em 2025-05-29. \emph{Por que não se infere:}
+o \texttt{requirements.txt} não fixa versões, e a configuração com a região ficou fora do versionamento. \emph{O que
+resolveria:} o arquivo de configuração da época ou metadados da conta. O pacote não lê a configuração do HealDB.
+\end{perguntaaberta}
+
+\begin{perguntaaberta}{modelo e texto na diferença V1--V2}
+\emph{O que falta:} quanto da diferença entre as respostas da V1 e da V2 vem da versão do modelo e quanto do texto
+enviado (\claimref{TR2-C20}). \emph{Por que não se infere:} os dois mudaram juntos, e nenhum dado histórico os varia
+isoladamente. \emph{O que resolveria:} execuções controladas que variem um fator de cada vez --- o desenho do
+protocolo para novas execuções, não uma análise dos dados históricos.
+\end{perguntaaberta}

@@ -1,0 +1,38 @@
+\section{Introdução}\label{tr2:sec:intro}
+
+O HealDB associa medicamentos a doenças a partir das bulas~\citep{martins2023linking,martins2024construction}. Na
+V1 --- a versão 1.0 do depósito \texttt{doi:10.25824/redu/24I1FH}~\citep{healdb_redu} ---, as associações saem de uma
+pipeline NLP que usa a operação \texttt{InferICD10CM} do AWS Comprehend Medical (ACM)~\citep{aws_infericd10cm}. O
+levantamento de 2026-09-29 \texttt{PROVENIENCIA\_NLP\_V1.md} (aqui, F1) reconstrói essa pipeline: o que é
+\texttt{hd\_medication\_disease\_extend}, que código gerou as tabelas de NLP, que texto foi enviado ao ACM e o que
+o registro da V1 permite afirmar sobre a execução. Este relatório converte F1 em documento científico versionado.
+F1 continua preservado byte a byte em \arq{research/sources/}; a correspondência entre as seções de F1 e as deste
+relatório está no Apêndice~\ref{tr2:sec:rastreabilidade}. O TR-01 trata do estado da V1 como pacote (dumps,
+versões, preservação na V2) e é citado aqui quando necessário.
+
+\paragraph{Versões e abreviações.} ``V1'' é o dump 20250711 do REDU; seus 33 \texttt{.sql} são iguais aos dumps 0605
+do git a menos da linha de carimbo \texttt{-- Dump completed on} (TR-01, \extclaim{TR1-C02}). ``V2'' é o dump
+20260828. ``0327'' são os dumps de 2025-03-27, do commit \texttt{0e43ed9}. ``md'' é
+\texttt{hd\_medication\_disease}; ``ACM'' é o AWS Comprehend Medical. As tabelas
+\texttt{hd\_int\_med\_disease\_entity} e \texttt{hd\_int\_med\_disease\_trait} aparecem como \texttt{entity} e
+\texttt{trait}, e \texttt{hd\_medication\_disease\_extend} como \texttt{extend}.
+
+\begin{nota}{Correção de redação (cabeçalho de F1)}
+Original: ``V1 é o dump 20250711 do REDU, byte a byte idêntico aos dumps 0605 do git.'' Nenhum dos 33 arquivos é
+igual em bruto; os 33 são iguais sem a linha de carimbo. A mesma correção vale para F2 (TR-01, seção 6).
+\end{nota}
+
+\paragraph{Estados das afirmações.} Cada afirmação tem um identificador estável (\texttt{TR2-C01} a
+\texttt{TR2-C31}) e um estado do protocolo v0.2 (§6.5)~\citep{protocolo_v02}: \estado{armazenado} (lido de um
+artefato guardado), \estado{rederivado\_verificado} (recomputado e comparado exatamente, com o método registrado),
+\estado{inferido\_compativel} (compatível com toda a evidência, sem observação direta; as alternativas conhecidas
+ficam listadas), \estado{refutado} ou \estado{nao\_determinado}. O eixo de verificação diz quem conferiu:
+\emph{pacote} (este repositório reexecutou), \emph{workspace} (saída de script com hash fixado, não reexecutada),
+\emph{git\_doc} (objetos git dos commits autorizados ou arquivos de \texttt{doc/}) ou \emph{relato} (só o texto de
+F1). Os rótulos do enunciado desta conversão (OBSERVED, REPRODUCED, INFERRED, HYPOTHESIZED, UNKNOWN) correspondem a
+\estado{armazenado}, \estado{rederivado\_verificado}, \estado{inferido\_compativel} sem e com alternativas, e
+\estado{nao\_determinado}.
+
+\paragraph{Formalização não é validação.} Os modelos da seção~\ref{tr2:sec:formal} abstraem o código histórico e
+são verificados em escopos limitados. Um resultado sem contraexemplo não é prova, e nenhum modelo é a única base de
+uma afirmação \estado{armazenado}, \estado{rederivado\_verificado} ou \estado{refutado}.

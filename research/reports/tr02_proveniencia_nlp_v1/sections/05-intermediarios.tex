@@ -1,0 +1,72 @@
+\section{Reconstrução de intermediários}\label{tr2:sec:intermediarios}
+
+\subsection{O que a V1 guarda}
+
+Dos intermediários da pipeline, a V1 guarda a tradução (\texttt{ds\_indication\_eng}), a resposta do ACM inteira,
+\texttt{entity}, \texttt{trait}, md e \texttt{extend}. Não guarda o texto enviado ao ACM, o código efetivamente
+executado na chamada, as ações de operador nem as versões do ambiente. A seção~\ref{tr2:sec:proveniencia} resume o
+que cada um permite recuperar; esta seção trata da rederivação das tabelas a partir das respostas.
+
+\subsection{Replay do código histórico}\label{tr2:sec:replay}
+
+F1 §3.3 reexecuta o código de \texttt{405a10c} sem modificação contra a V1:
+\begin{itemize}
+  \item \textbf{Código.} Exportado com \texttt{git archive 405a10c}; os blobs de
+    \texttt{process\_disease\_data\_json.py} (\texttt{02d294c}) e \texttt{link\_medications\_with\_diseases.py}
+    (\texttt{c9c4aeb}) foram conferidos.
+  \item \textbf{Banco e execução.} MySQL 8.0.33 com a V1 carregada; contêiner Python 3.12 na rede do MySQL, para que a
+    conexão fixa no código (127.0.0.1:3306, banco \texttt{healdb}) funcione sem alteração; sem acesso à AWS, porque
+    o replay não chama o ACM; um driver mínimo chama os dois módulos na ordem de
+    \texttt{main\_nlp\_extraction.py@c5b0db1}.
+  \item \textbf{Ação de operador presumida.} A md é esvaziada antes do \texttt{link}: o script não limpa a tabela, e os
+    ids da V1 começam em 1 (§\ref{tr2:sec:md-limpeza}).
+  \item \textbf{Versões.} O \texttt{requirements.txt} não fixa versões; foram usadas mysql-connector-python 26.7.0 e
+    SQLAlchemy 2.1.1.
+  \item \textbf{Tempo.} \texttt{process\_disease\_data\_json} levou 546 s, e o \texttt{link}, 148 s; o PDF v11 registra
+    1h49m para a primeira em 2025-05-29.
+\end{itemize}
+
+\input{tr02-replay}
+
+O pacote repetiu o replay de forma independente (\claimref{TR2-C06}, \estado{rederivado\_verificado}, método
+\texttt{replay\_historico}; Estudo A §7.2): \texttt{trait} e md sem diferenças, ids e ordem incluídos, e
+\texttt{entity} com um único valor a 1 ULP, no \texttt{vl\_score} do par (560, C49.9). A primeira execução do pacote
+falhou em silêncio: sem \texttt{hd\_medication} carregada, todas as inserções em \texttt{entity} falharam numa FK, o
+código histórico só imprimiu os erros, e o driver terminou com rc=0 e 0 linhas exportadas (\claimref{TR2-C23}).
+Zero linhas não prova ausência; a execução válida é a que passou pela verificação de não vazio.
+
+\begin{nota}{Causa do valor a 1 ULP}
+F1 §1 apresenta a diferença como ``artefato da recarga do JSON'', e §3.3 explica: o dump traz o texto
+\texttt{0.00000020729831362586995}; o \texttt{float()} do Python dá o double gravado na V1; o parser JSON do MySQL, ao
+recarregar o dump, guarda o double vizinho, e o replay herda esse vizinho. F1 §8, porém, registra que ``a causa
+exata no parser JSON do MySQL não foi esclarecida''. A explicação é compatível com a evidência, mas não foi isolada
+nem por F1 nem pelo pacote: fica \estado{inferido\_compativel} (\claimref{TR2-C07}). O valor (2,07e-7) está abaixo de 0,6,
+então não chega a md nem a \texttt{extend}.
+\end{nota}
+
+\paragraph{Ordem dos ids.} Os ids de md batem, embora o \texttt{SELECT} do \texttt{link} não tenha
+\texttt{ORDER BY}: no replay completo, o MySQL percorre \texttt{entity} na ordem da PK. Num esquema reduzido, a
+mesma consulta leu outra ordem e atribuiu outros ids (Estudo A §7.3); os ids de md dependem do plano de consulta, e
+as comparações de conteúdo usam a chave natural.
+
+\subsection{O que impede a reexecução de ponta a ponta}\label{tr2:sec:ponta-a-ponta}
+
+A V1 não é reexecutável de ponta a ponta com o código commitado (\claimref{TR2-C08}, \estado{armazenado}):
+\begin{itemize}
+  \item \textbf{Ponto de entrada.} \texttt{main.py:10} importa \texttt{src.webcrawler.main\_webcralwer} (sic); o
+    arquivo real é \texttt{main\_webcrawler.py}, e a importação falha com \texttt{ModuleNotFoundError}.
+  \item \textbf{Etapas desligadas.} Em \texttt{405a10c}, \texttt{main\_nlp\_extraction.py} só liga o \texttt{link}; as
+    outras quatro etapas estão comentadas. \texttt{c5b0db1} liga as cinco, inclusive a chamada ao ACM.
+  \item \textbf{Chamada ao ACM.} \texttt{extract\_diseases\_from\_indications.py@405a10c} tem o filtro de teste
+    \texttt{id\_medication in (3205, 4139)} e o bug de duplicação; a execução principal usou uma versão sem o filtro
+    (§\ref{tr2:sec:fases}).
+  \item \textbf{Limpeza da md e \texttt{extend}.} Não estão no código.
+  \item \textbf{Ambiente.} Versões de bibliotecas não fixadas; a região da AWS fica num arquivo de configuração fora
+    do versionamento (\texttt{.gitignore}).
+\end{itemize}
+
+\begin{nota}{Correção de redação (F1 §3.4)}
+F1 escreve que ``\texttt{python main.py} falha com \texttt{Module\-Not\-Found\-Error}''. O registro do
+workspace (\arq{out/replay\_main\_import.txt}) mostra outro comando, \texttt{python -c 'import main'}. A falha é a
+mesma importação da linha 10; só o comando registrado difere.
+\end{nota}

@@ -1,0 +1,8 @@
+\section{Execuções das verificações formais}\label{tr2:sec:execucoes}
+
+Cada linha é uma execução registrada em \arq{research/generated/formal-results.json}, com o comando ou a
+configuração, o escopo e o resultado bruto. O TLC roda com um worker, semente e polinômio de impressão digital
+fixos (\texttt{-workers 1 -fp 0 -seed 0}) e verificação de liveness no fim (\texttt{-lncheck final}); as contagens de
+estados são reprodutíveis.
+
+\input{tr02-execucoes}

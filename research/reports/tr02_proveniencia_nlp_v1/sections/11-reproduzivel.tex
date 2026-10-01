@@ -1,0 +1,35 @@
+\section{Artefato reproduzível e artefato historicamente identificado}\label{tr2:sec:reproduzivel}
+
+Reproduzir um artefato mostra que \emph{um} processo o produz; identificá-lo historicamente exige mostrar que foi
+\emph{esse} o processo que o produziu. As duas propriedades se separam na V1, e a separação decide o estado de várias
+afirmações deste relatório.
+
+\begin{center}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{4.3cm}
+  >{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.8cm}@{}}
+\toprule
+\textbf{Artefato} & \textbf{Reproduzido?} & \textbf{Historicamente identificado?} & \textbf{Afirmações}\\
+\midrule
+\texttt{entity}, \texttt{trait}, md & Sim: pelo código de \texttt{405a10c} sem modificação & Sim, para o código: os
+  blobs executados são os commitados; as ações de operador e o ambiente são presumidos & \claimref{TR2-C06},
+  \claimref{TR2-C21}, \claimref{TR2-C22}\\
+\texttt{extend} & Sim: por patch e por reimplementação, exatamente & Não: nenhum código commitado; a regra e o
+  deslocamento foram ajustados aos dados & \claimref{TR2-C02}, \claimref{TR2-C04}, \claimref{TR2-C05}\\
+Texto enviado ao ACM & Reconstruído por fórmula, compatível com todos os trechos com posição & Não: não foi armazenado;
+  variantes de mesmo comprimento não são distinguíveis & \claimref{TR2-C09}, \claimref{TR2-C11}\\
+Resposta do ACM & Não: serviço externo; a V2 recebeu outras respostas & Sim: armazenada com versão do modelo,
+  RequestId e data HTTP & \claimref{TR2-C16}, \claimref{TR2-C18}\\
+Código da chamada ao ACM & Em parte: a transformação commitada produz os textos & Não: o arquivo commitado é o estado
+  da última microexecução, com outro filtro de ids & \claimref{TR2-C08}, \claimref{TR2-C12}, \claimref{TR2-C13}\\
+Tradução & Não: tradução automática externa & Sim: armazenada, estável de 0327 a 0605 em 7.471 de 7.473 &
+  \claimref{TR2-C14}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Duas consequências. Primeira: uma reprodução exata não basta para promover a afirmação sobre o processo; por isso
+\texttt{extend} e o texto enviado ficam \estado{inferido\_compativel}, embora a tabela e os trechos sejam
+reproduzidos sem erro. Segunda: a identificação histórica pode existir sem reprodução --- a resposta do ACM é o
+caso ---, e então o artefato armazenado é a única evidência do evento. Os modelos TLA+ dão a forma temporal do
+mesmo ponto: na política de gravação da V1, histórias diferentes alcançam o mesmo estado gravado
+(\propref{TLA-ACM-04}, \propref{TLA-DER-03}), e o estado não identifica a história.

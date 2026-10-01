@@ -1,0 +1,45 @@
+\section{Evidências disponíveis}\label{tr2:sec:evidencias}
+
+\subsection{Fontes}\label{tr2:sec:fontes}
+
+\begin{description}
+  \item[Dumps e snapshots] V1 (20250711), V2 (20260828) e 0327 (\texttt{0e43ed9}), lidos como \texttt{.sql} extraídos
+    ou como snapshots Parquet derivados deles, com os hashes em \arq{repro/sources\_manifest.json}.
+  \item[Código histórico] Os seis commits autorizados do HealDB. Os blobs de \texttt{process\_disease\_data\_json.py}
+    (\texttt{02d294c}) e \texttt{link\_medications\_with\_diseases.py} (\texttt{c9c4aeb}) de \texttt{405a10c} estão
+    registrados no manifesto.
+  \item[Documentação] O PDF v11 de \texttt{doc/}, citado por F1 pelo texto pretendido para o ACM e pelo tempo de
+    execução; o pacote não reabriu os PDFs, e essas citações ficam como relato de F1.
+  \item[Workspace] As saídas dos scripts de F1 em \arq{\$HAB\_WORKSPACE/out}, com o SHA-256 de cada arquivo usado
+    fixado em \arq{research/evidence/workspace\_values.yaml}.
+  \item[Pacote] O replay do código histórico (\arq{repro/replay\_manifest.json}), o Estudo A~\citep{estudo_a} e seus
+    testes, o ledger \arq{repro/claims\_study\_a.yaml} e as medições deste relatório
+    (\arq{research/generated/rederived-values.json}).
+\end{description}
+
+F1 afirma que todo número dele vem de um arquivo de \arq{out/}. A auditoria desta conversão encontrou nas saídas
+do workspace quase todos os números de F1; os que dependem do PDF v11 ou do repositório aninhado
+(§\ref{tr2:sec:acesso}) ficam como relato.
+
+\subsection{Bases de verificação}
+
+O eixo de verificação de cada afirmação usa as mesmas quatro bases do TR-01 (seção 4.2 daquele relatório):
+\emph{pacote}, \emph{workspace}, \emph{git\_doc} e \emph{relato}. Uma afirmação \estado{rederivado\_verificado} com
+verificação \emph{workspace} descreve a saída de um script com hash fixado que o pacote não reexecutou; é o caso da
+verificação do backspace da V2 (\claimref{TR2-C17}) e da partição de \texttt{extend} contra a V2
+(\claimref{TR2-C19}).
+
+\subsection{Restrições de acesso}\label{tr2:sec:acesso}
+
+Do histórico do HealDB, só os commits \texttt{0e43ed9}, \texttt{405a10c}, \texttt{c5b0db1}, \texttt{4895898},
+\texttt{2d1dc7f} e \texttt{8ea0479} são inspecionados, e nenhum arquivo compactado do histórico é aberto. Arquivos
+com \texttt{prehist} no nome nunca são lidos. Nenhuma chamada externa é feita: o pacote não chama o ACM, a AWS, o
+GitHub nem o REDU. Consequências para este relatório:
+\begin{itemize}
+  \item a conclusão de F1 §3.6 sobre quando \texttt{entity}, \texttt{trait} e \texttt{extend} surgiram usa a
+    inspeção local de um repositório aninhado (\texttt{out/prehist\_nested.txt}); fica \estado{nao\_determinado}
+    (\claimref{TR2-C30});
+  \item o que F1 diz dos commits \texttt{429b05a}, \texttt{2a0a2eb} e \texttt{6370cb8} fica como relato;
+  \item a disponibilidade pública dos commits no GitHub vem da saída registrada do workspace
+    (\claimref{TR2-C29}).
+\end{itemize}

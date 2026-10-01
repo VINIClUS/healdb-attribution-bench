@@ -1,0 +1,32 @@
+\section{Implicações experimentais}\label{tr2:sec:implicacoes}
+
+Para o protocolo v0.2 e para as novas execuções que ele prevê:
+\begin{enumerate}
+  \item \textbf{Registrar cada tentativa.} A política de gravação da V1 apaga falhas e respostas substituídas
+    (\propref{TLA-ACM-01}, \propref{TLA-ACM-02}); por isso a leitura das fases ficou indecidível
+    (\propref{TLA-ACM-04}). O registro por tentativa do §6.5 não tem contraexemplo no modelo e é o que permite
+    distinguir as histórias.
+  \item \textbf{Guardar o texto efetivamente enviado.} Na V1 ele foi reconstruído com 36,95\% dos caracteres
+    verificados; na V2, guardado, ele expôs a divergência entre o SQL commitado e o executado
+    (§\ref{tr2:sec:v2}).
+  \item \textbf{Vincular o código executado, não o commitado.} Nas duas versões, o arquivo commitado não é o que rodou
+    na execução principal (\claimref{TR2-C08}, \claimref{TR2-C17}).
+  \item \textbf{Registrar ações de operador e ambiente.} A limpeza da md e o contador de \texttt{extend} só puderam
+    ser inferidos; as versões e a região se perderam.
+  \item \textbf{Não canonizar a ordem de \texttt{Entities} antes de reproduzir.} O upsert da V1 depende da última
+    ocorrência, e 30.355 pares têm a primeira e a última ocorrência de lados opostos do filtro de scores
+    (\claimref{TR2-C31}); a comparação pode normalizar a serialização, mas a entrada do pipeline não (protocolo §5.2).
+  \item \textbf{Exigir não vazio e falhar ruidosamente.} O código histórico não propaga falhas de inserção
+    (\claimref{TR2-C23}).
+  \item \textbf{Tratar \texttt{extend} e o texto da V1 como inferências.} Nenhuma análise do protocolo deve usá-los como
+    fatos de execução; o relatório de reconstrução é conhecimento de desenvolvimento (protocolo §6.1).
+  \item \textbf{V1--V2 não separa fatores.} A diferença entre as versões mistura texto, modelo e desenho
+    (\claimref{TR2-C20}); separar esses fatores exige execuções controladas, não os dados históricos.
+\end{enumerate}
+
+Para a dissertação, os achados deste relatório \emph{confirmam} que o código público reproduz \texttt{entity},
+\texttt{trait} e md das respostas armazenadas; \emph{refinam} a descrição de \texttt{extend} (sem o portão, não ``sem
+o último filtro'') e a causa do ULP (compatível, não isolada); \emph{limitam} o que se pode afirmar sobre o texto
+enviado, a geração de \texttt{extend} e a história das fases; e \emph{contradizem} a documentação da V1 em dois pontos
+--- o texto enviado não é a concatenação de indicação e funcionamento, e o limiar de HYPOTHETICAL executado não é o
+documentado. Nenhum deles é apresentado como provado.

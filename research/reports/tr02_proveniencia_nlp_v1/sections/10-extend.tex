@@ -1,0 +1,147 @@
+\section{Reconstrução de \texttt{extend}}\label{tr2:sec:extend}
+
+\subsection{O que é \texttt{extend}}\label{tr2:sec:extend-o-que}
+
+\texttt{hd\_medication\_disease\_extend} é a md da V1 sem o portão de hierarquia: o conjunto dos seus pares é
+exatamente o que as regras de md selecionam sem o passo 1 do funil, ou seja, os 43.194 pares de md mais 1.039 pares
+com códigos que só existem na CID-10-CM (D49, N52, G89\ldots), todos com grupo, categoria e subcategoria nulos
+(\claimref{TR2-C02}, \estado{rederivado\_verificado}). Nas linhas comuns, só \texttt{id\_icd\_group} e
+\texttt{id\_icd\_cat} mudam, porque a busca na hierarquia é outra. Nenhuma informação é exclusiva: as 10 colunas de
+conteúdo saem de \texttt{entity}, \texttt{trait} e da hierarquia. Não é uma tabela de auditoria: expõe só os descartes
+do portão. A auditoria disponível da V1 está em \texttt{api\_response}, \texttt{entity} e \texttt{trait}, de onde o
+funil inteiro pode ser recalculado.
+
+\begin{nota}{Correção de redação (F1 §1)}
+F1 §1 diz que \texttt{extend} é ``a md da V1 sem o último filtro'' e que ``mostra só o último descarte''. No código, o
+portão de hierarquia é o primeiro filtro (passo 1 da Tabela~\ref{tab:tr02-funis}); a própria F1 §2.3 o mostra. Como
+cada passo decide um par isoladamente, o conjunto final é o mesmo em qualquer posição do portão
+(\propref{ALS-NLP-01}), e a leitura ``sem o portão'' vale qualquer que seja a ordem.
+\end{nota}
+
+\subsection{Esquema e presença}\label{tr2:sec:extend-esquema}
+
+\texttt{extend} tem as 11 colunas da md da V1, com os mesmos tipos; só mudam os nomes de índices e constraints
+(\texttt{*\_EXTEND}, \texttt{*\_ext}) e o \texttt{AUTO\_INCREMENT} (67535 contra 43195). Segundo F1, o
+\texttt{CREATE TABLE} é idêntico, com o mesmo md5 normalizado, em 7 fontes --- dump e DDL da V1; dumps Complete e
+OpenSource 0605; DDL OpenSource 0605; os dois zips de DDL de 20260106 (git \texttt{429b05a}) --- e não existe em
+nenhuma das 4 fontes de 20260828. A tabela não está nos modelos MySQL Workbench de \texttt{405a10c}; entra nos
+\texttt{.mwb} em \texttt{4895898} (2026-01-06) e sai dos modelos principais em \texttt{2d1dc7f}, ficando na cópia
+\texttt{Model\_healdb\_open\_source\_original.mwb}. Nenhum PDF de documentação (v11, v12, v14) a menciona, e o xlsx da
+V1 não a documenta.
+
+\subsection{O que cada coluna significa}\label{tr2:sec:extend-colunas}
+
+\begin{center}\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{11.6cm}@{}}
+\toprule
+\textbf{Coluna} & \textbf{Significado}\\
+\midrule
+\texttt{id\_med\_disease} & PK substituta: 23.301 + a posição do par na ordem \texttt{(id\_medication, cd\_icd\_full)}
+  (§\ref{tr2:sec:extend-contador}).\\
+\texttt{id\_medication} & Medicamento; aparecem 5.859 dos 10.548.\\
+\texttt{cd\_icd\_full} & Código CID-10-CM devolvido pelo ACM (\texttt{ICD10CMConcepts[].Code}), com ponto; de 3 a 7
+  caracteres sem o ponto. A chave natural \texttt{(id\_medication, cd\_icd\_full)} é única, a mesma de
+  \texttt{entity}.\\
+\texttt{id\_icd\_group}, \texttt{id\_icd\_cat}, \texttt{id\_icd\_subcat} & Hierarquia CID-10 da OMS, buscada pelo código
+  sem ponto, em duas buscas independentes: a categoria exata preenche grupo e categoria, e a subcategoria exata
+  preenche só a subcategoria. Sem nenhuma exata, usa a categoria dos 3 primeiros caracteres. Se nada casa, ficam
+  nulos (1.039 linhas).\\
+\texttt{vl\_score} & Score do conceito CID-10-CM; quando o par aparece mais de uma vez na resposta, vale a última
+  ocorrência (§\ref{tr2:sec:ordem}).\\
+\texttt{vl\_entity\_score} & Score da entidade, na mesma ocorrência.\\
+\texttt{fl\_low\_confidence} & 1 quando \texttt{vl\_score} < 0,7 ou \texttt{vl\_entity\_score} < 0,7; 17.790
+  linhas, sem exceção à regra.\\
+\texttt{nm\_trait\_main}, \texttt{vl\_trait\_main\_score} & Traço de maior score entre os traços do par (união das
+  ocorrências); no empate (2.092 linhas), vence a ordem alfabética do nome.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Padrões de preenchimento da hierarquia (G = grupo, C = categoria, S = subcategoria): \texttt{GC-} em 22.897 linhas
+(casa a categoria, exata ou pelos 3 primeiros caracteres); \texttt{-{}-S} em 18.239 (só a subcategoria casa, códigos
+de 4 caracteres); \texttt{GCS} em 2.058 (o código de 3 caracteres é categoria e subcategoria ao mesmo tempo);
+\texttt{-{}-{}-} em 1.039 (nada casa: código que só existe na CID-10-CM). Quando a subcategoria casa, md preenche os
+três campos a partir dela; por isso, nas 43.194 linhas comuns, grupo e categoria só coincidem em 24.955 (57,77\%).
+As 1.039 linhas só de \texttt{extend} são 38 prefixos de 3 caracteres, liderados por D49 (214), N52 (176), G89 (151),
+E09 (72), Z3A (53) e E08 (52). Uma amostra estratificada e anotada de 295 linhas está em
+\arq{out/extend\_amostra.csv}: 32 estratos (padrão de hierarquia × traço principal × \texttt{fl\_low\_confidence})
+mais casos de borda, com semente 20260929.
+
+\subsection{\texttt{extend} pode ser rederivada?}\label{tr2:sec:extend-rederivacao}
+
+\paragraph{Por replay de código patchado.} O patch \arq{scripts/extend\_from\_link\_405a10c.patch} altera
+\texttt{link\_medications\_with\_diseases.py@405a10c} em quatro pontos: (1) remove o portão de hierarquia (linhas
+111--132); (2) busca a categoria pelo código inteiro sem ponto; (3) faz uma busca independente da subcategoria, que
+preenche só \texttt{id\_icd\_subcat} --- o que bate com o vestígio \texttt{\#id\_subcat = register[0]} na linha 62;
+(4) só recorre à categoria dos 3 primeiros caracteres quando nenhuma busca exata casa. Executado depois do replay de
+\texttt{entity} e \texttt{trait}, com \texttt{AUTO\_INCREMENT=23302}, gera as 44.233 linhas com 0 diferenças, ids
+incluídos.
+
+\paragraph{Por reimplementação independente em Python.} 100\% de acerto nas 10 colunas de conteúdo de
+\texttt{extend} e nas 11 colunas de md, ids incluídos. O pacote confirma a igualdade do conjunto e das linhas com a
+regra inferida (\claimref{TR2-C02}).
+
+\begin{nota}{Correção de redação (F1 §1 e §5)}
+F1 chama o patch de ``patch de quatro trechos''. O arquivo tem três trechos (\emph{hunks}) no formato diff, que
+implementam as quatro mudanças listadas acima; ``quatro pontos'', como em F1 §2.4, é a descrição correta.
+\end{nota}
+
+\paragraph{Ressalva.} A regra de hierarquia foi refinada a partir dos dados: a primeira versão, sem buscas
+independentes, errava \texttt{id\_icd\_subcat} nas 2.058 linhas \texttt{GCS}, e o deslocamento do id (23.301) é
+ajustado aos dados. Uma mudança pequena e natural no código público reproduz \texttt{extend} exatamente; isso
+\textbf{não mostra que esse foi o código que rodou} (\claimref{TR2-C04}, \estado{inferido\_compativel}). As
+alternativas conhecidas são outro programa com o mesmo resultado (por exemplo, SQL direto sobre \texttt{entity} e
+\texttt{trait}) e outra regra de hierarquia que coincida nas 44.233 linhas. Uma regra ajustada aos dados não pode
+promover a própria tabela a \estado{rederivado\_verificado}; o registro deste relatório testa essa regra.
+
+\begin{nota}{Verificações obsoletas no resumo do workspace}
+\arq{out/extend\_resumo.json} tem três itens com \texttt{confere: false}, que não são divergências. ``Reimplementação
+\texttt{extend}, hierarquia A'' (esperado 10 colunas, obtido 9) é a primeira versão da regra, descartada pela ressalva
+acima; a hierarquia B confere 10 de 10. ``Fora do top-5, offsets mapeados'' esperava 347 e 484, que são os valores da
+variante com offsets brutos (que confere logo abaixo, no mesmo arquivo); a variante mapeada dá 814 e 17, os números
+que F1 §2.6 usa. O workspace também guarda saídas de uma primeira execução do patch (\texttt{*\_run1*}), que nenhum
+script nomeia; o pacote não as analisou.
+\end{nota}
+
+\subsection{O \texttt{AUTO\_INCREMENT=67535}}\label{tr2:sec:extend-contador}
+
+Os ids de \texttt{extend} vão de 23.302 a 67.534, contíguos; cada um é 23.301 mais a posição do par na ordem
+\texttt{(id\_medication, cd\_icd\_full)}, e 67.535 é o último id mais 1. O deslocamento 23.301 é exatamente o número
+de pares da regra de \texttt{extend} cujo código sem ponto existe exato em categoria ou subcategoria: 5.062 de 3
+caracteres mais 18.239 de 4 --- a regra ``só CIDs que existem''. Todos esses pares estão em md, e 23.301/43.194
+coincide com os 53,9\% de códigos da md na hierarquia (TR-01, \extclaim{TR1-C09}).
+
+F1 levanta a hipótese de uma primeira carga com a regra estrita, apagada com DELETE --- que preserva o contador ---
+e substituída pela regra permissiva. A contagem bate ao inteiro, mas as linhas apagadas não existem para conferir
+(\claimref{TR2-C05}, \estado{inferido\_compativel}). As alternativas: o contador fixado diretamente
+(\texttt{ALTER TABLE \ldots{} AUTO\_INCREMENT}), como no próprio replay de F1, ou valores consumidos por inserções que
+falharam ou foram desfeitas. Segundo F1, o contador ainda é 67535 nos DDLs de 20260106, então a tabela não foi mais
+escrita depois de junho de 2025 (relato: commit fora da lista autorizada).
+
+\begin{nota}{Correção de redação (F1 §5)}
+A matriz de suficiência de F1 cita, como evidência das ações de operador, o ``contador de \texttt{extend} em
+23.302''. 23.302 é o primeiro id; o contador (\texttt{AUTO\_INCREMENT}) é 67535, e o deslocamento é 23.301.
+\end{nota}
+
+\subsection{Comparação com a V2: de onde vêm os 35,6\%}\label{tr2:sec:particao}
+
+A matriz do TR-01 compara \texttt{extend} com \texttt{hd\_int\_med\_disease\_cutoff\_audit}. Esta, porém, guarda
+\textbf{um conceito por entidade}, o de maior score; a V2 guarda os cinco conceitos de cada entidade em
+\texttt{hd\_int\_med\_disease\_entity\_icd}. A Tabela~\ref{tab:tr02-particao} particiona os 44.233 pares de
+\texttt{extend} pela chave (medicamento, código CID-10-CM) (\claimref{TR2-C19}).
+
+\input{tr02-particao}
+
+As categorias são: recuperados (o par é o conceito top-1 de alguma entidade no \texttt{cutoff\_audit}); estruturais
+(na V2 só nas posições 2--5, e nunca top-1 na V1); reordenados pelo ACM (top-1 na V1, na V2 só nas posições 2--5);
+fora do top-5 (5.318 com a mesma entidade detectada na V2 e outros códigos; 831 cujo trecho não foi extraído como
+entidade na V2); resposta da V2 vazia (39 pares de 20 medicamentos). 38.045 pares (86,01\%) estão no top-5 da V2;
+dos 16.621 pares que eram top-1 na V1, 14.807 (89,09\%) continuam top-1. Nos 831, a partição casa o texto do trecho da
+V1, com os offsets da segunda cópia mapeados para a indicação, contra as entidades da V2 do mesmo medicamento: 814
+trechos ficam dentro do texto da V2, e 17 passam do fim em 1 a 20 caracteres, porque a troca do nome do medicamento
+por \texttt{<drug>} encurta o texto da V2.
+
+Os 35,6\% medem sobretudo a mudança de desenho; a contraparte de conteúdo de \texttt{extend} é \texttt{entity\_icd},
+contra a qual 86,0\% dos pares reaparecem. O restante reflete a reextração pelo ACM, com outro modelo e outro texto
+(\claimref{TR2-C20}, \estado{inferido\_compativel}): a partição separa o efeito do desenho, mas não separa modelo e
+texto, que mudaram juntos entre V1 e V2.

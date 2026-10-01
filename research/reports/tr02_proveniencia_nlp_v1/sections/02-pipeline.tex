@@ -1,0 +1,107 @@
+\section{Pipeline NLP investigado}\label{tr2:sec:pipeline}
+
+\subsection{Fluxo de dados da V1}\label{tr2:sec:fluxo}
+
+Em \texttt{c5b0db1}, \texttt{main\_nlp\_extraction.py} liga cinco etapas, nesta ordem:
+\texttt{extract\_leaflet\_sections}, \texttt{translate\_leaflet\_sections}, \texttt{extract\_diseases\_from\_indications},
+\texttt{process\_disease\_data\_json} e \texttt{link\_medications\_with\_diseases}. A primeira, como o webcrawler que
+a precede, fica fora de F1 (§8) e deste relatório. As demais, e a tabela sem gerador, são:
+\begin{enumerate}
+  \item \textbf{Tradução} (\texttt{translate\_leaflet\_sections.py}). A indicação da bula em português é traduzida
+    para o inglês por tradução automática externa (\texttt{ds\_indication\_eng}).
+  \item \textbf{Chamada ao ACM} (\texttt{extract\_diseases\_from\_indications.py}). Um texto montado a partir da
+    tradução é enviado a \texttt{infer\_icd10\_cm}; a resposta é gravada inteira em
+    \texttt{hd\_int\_med\_disease\_api\_response}, com o \texttt{ResponseMetadata}. O texto enviado não é gravado.
+  \item \textbf{Extração} (\texttt{process\_disease\_data\_json.py}). Cada resposta é lida, e cada par
+    (medicamento, código CID-10-CM) vai para \texttt{entity}, com seus traços em \texttt{trait}.
+  \item \textbf{Associação} (\texttt{link\_medications\_with\_diseases.py}). Regras sobre traços e scores, e um
+    portão que exige o código na hierarquia CID-10 do HealDB, selecionam os pares publicados em md.
+  \item \textbf{\texttt{extend}.} Uma tabela com as mesmas colunas de md e 44.233 linhas, sem código no histórico.
+\end{enumerate}
+Na V2, o commit \texttt{4895898} reescreve a pipeline: a chamada passa a gravar o texto enviado
+(\texttt{ds\_text\_submitted}), e \texttt{entity}, \texttt{trait} e \texttt{extend} dão lugar a
+\texttt{entity\_icd}, \texttt{entity\_trait} e \texttt{cutoff\_audit}, com granularidade por entidade.
+
+\subsection{Linha do tempo}\label{tr2:sec:linha-tempo}
+
+A Tabela~\ref{tab:tr02-linha-tempo} transcreve a linha do tempo de F1 §3.1, com a base de cada linha neste
+relatório. As datas dos seis commits autorizados foram conferidas nos objetos git; as datas das execuções do ACM,
+nas datas HTTP das respostas (\claimref{TR2-C12}).
+
+\begin{table}[htbp]\centering\footnotesize
+\caption{Linha do tempo da pipeline NLP (F1 §3.1) e a base de cada linha neste relatório.}
+\label{tab:tr02-linha-tempo}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.8cm}
+  >{\raggedright\arraybackslash}p{8.0cm}>{\raggedright\arraybackslash}p{2.6cm}@{}}
+\toprule
+\textbf{Data} & \textbf{Commit} & \textbf{Evento} & \textbf{Base}\\
+\midrule
+2025-02-05 & gitlink \texttt{6370cb8} & ``Initial commit'' de um repositório anterior, na era \texttt{map}; não está no
+  GitHub & relato (fonte não lida)\\
+2025-03-27 & \texttt{0e43ed9} & Primeiro commit: pipeline da era \texttt{map} (\texttt{hd\_int\_med\_disease\_map}) e
+  dumps 0327 & git\\
+2025-05-22 & -- & Criação de \texttt{marciaj-sp1/HealDB} no GitHub & workspace (\claimref{TR2-C29})\\
+2025-05-29 & -- & Execução do ACM da V1, em 3 fases; execução de \texttt{process\_disease\_data\_json} (PDF v11) &
+  pacote (\claimref{TR2-C12})\\
+2025-06-05 & -- & Dumps 0605 (= V1) & relato\\
+2025-06-06 & \texttt{405a10c} & Código de \texttt{entity}, \texttt{trait} e md; dumps 0605; PDF v11; nenhum código de
+  \texttt{extend} & git\\
+2025-06-06 & \texttt{c5b0db1} & \texttt{main\_nlp\_extraction.py} liga as 5 etapas; o \texttt{link} só renomeia
+  variáveis & git\\
+2025-07-18 & -- & V1 publicada no REDU & pacote\\
+2025-12-31 a 2026-01-04 & -- & Execução do ACM da V2, em 2 fases & workspace\\
+2026-01-06 & \texttt{4895898} & Reescrita: \texttt{entity\_icd}, \texttt{entity\_trait}, \texttt{cutoff\_audit} e
+  \texttt{ds\_text\_submitted}; \texttt{extend} entra nos modelos \texttt{.mwb} & git\\
+2026-01-06 & \texttt{429b05a} & DDLs de 20260106, ainda com \texttt{extend} e já sem \texttt{entity} e \texttt{trait}
+  & relato (fora da lista)\\
+2026-09-01 & \texttt{2d1dc7f} & DDLs de 20260828, sem \texttt{extend} & git\\
+2026-09-01 & \texttt{8ea0479} & Remoção do gitlink & git\\
+2026-09-08 & -- & V2 publicada no REDU & pacote\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O gitlink \texttt{src/translation/healdb → 6370cb8} é visível na árvore de \texttt{0e43ed9}; a data e o conteúdo do
+commit apontado vêm de uma inspeção local que as regras deste repositório não permitem ler (§\ref{tr2:sec:acesso}).
+
+\subsection{Geradores de cada tabela}\label{tr2:sec:geradores}
+
+\begin{description}
+  \item[\texttt{hd\_int\_med\_disease\_api\_response}] \texttt{extract\_diseases\_from\_indications.py}. Commitado em
+    \texttt{405a10c} com o bug de duplicação da indicação e um filtro de teste: tal como está, envia só os 2 ids da
+    fase 3. Sem o filtro, a transformação é a que produziu todos os textos (§\ref{tr2:sec:acm}). Não grava o texto
+    enviado.
+  \item[\texttt{entity}, \texttt{trait}] \texttt{process\_disease\_data\_json.py@405a10c}. Público; o replay
+    reproduz as duas (§\ref{tr2:sec:replay}).
+  \item[md] \texttt{link\_medications\_with\_diseases.py@405a10c}. Público; o replay reproduz.
+  \item[\texttt{extend}] Nenhum. Segundo F1, nenhum arquivo de texto das 52 revisões cita a tabela, e os únicos
+    acertos de \texttt{git grep} são nomes de arquivo dentro de \texttt{.rar} e \texttt{.zip} de dumps. Reconstruída
+    por patch (§\ref{tr2:sec:extend}).
+\end{description}
+
+\subsection{Disponibilidade pública do código}\label{tr2:sec:publico}
+
+Os commits \texttt{0e43ed9}, \texttt{405a10c} e \texttt{4895898} estão em \texttt{marciaj-sp1/HealDB}, como ancestrais
+de \texttt{main}; o repositório foi criado em 2025-05-22, então os commits de março a maio de 2025 não podiam estar
+públicos antes disso; e o registro da V1 no REDU não cita repositório de código, só ORCID e dois artigos
+(\claimref{TR2-C29}, \estado{armazenado}, workspace). Segundo F1, o mesmo vale para \texttt{2a0a2eb}
+(\texttt{4895898\^{}}) e para o fork \texttt{VINIClUS/HealDB}, criado em 2026-09-29, que não acrescenta histórico.
+Conclusão de F1, mantida: para \texttt{entity}, \texttt{trait} e md, o algoritmo não se perdeu --- está no histórico
+público, roda e reproduz a V1 ---, mas quem parte do dataset não tem como achá-lo; para \texttt{extend}, o algoritmo
+nunca foi publicado, e só existe a regra inferida.
+
+\subsection{Antes da V1: os dumps de 0327}\label{tr2:sec:antes}
+
+Segundo F1 §3.6, o Complete de 0327 (em \texttt{0e43ed9}) tem 41 tabelas, sem \texttt{entity}, \texttt{trait} nem
+\texttt{extend}; o resultado da NLP é \texttt{hd\_int\_med\_disease\_map} (240.425 linhas, com coluna
+\texttt{ds\_traits}) mais uma md de 6 colunas (31.738 linhas). A \texttt{api\_response} de 0327 é outra execução do
+ACM: 7.447 respostas, modelo \texttt{2.7.0.20231001}, datas HTTP de 2024-06-15. É a mesma execução do CSV
+\arq{data/output/interoperability/export\_hd\_int\_med\_disease\_api\_response.csv}, que esteve no git de
+\texttt{405a10c} a \texttt{2d1dc7f}: os mesmos 7.447 RequestIds e as mesmas entidades, e nenhum RequestId em comum com
+a V1 (workspace, \arq{out/geracao2024.json}).
+
+F1 conclui que \texttt{entity}, \texttt{trait} e \texttt{extend} surgiram entre 2025-03-27 e 2025-06-05 e que o
+primeiro commit com o código de \texttt{entity} e \texttt{trait} é \texttt{405a10c}. Parte da base é a inspeção de um
+commit inicial aninhado (o gitlink de \texttt{0e43ed9}), que este repositório não lê; a conclusão fica
+\estado{nao\_determinado} (\claimref{TR2-C30}). Dos commits autorizados, \texttt{0e43ed9} não tem código de
+\texttt{entity} nem de \texttt{trait}, e \texttt{405a10c} tem.

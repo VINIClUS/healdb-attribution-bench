@@ -1,0 +1,96 @@
+\section{Consequências para proveniência}\label{tr2:sec:proveniencia}
+
+\subsection{Matriz de suficiência}\label{tr2:sec:suficiencia}
+
+A Tabela~\ref{tab:tr02-suficiencia} transcreve a matriz de F1 §5, com duas correções de redação marcadas (*) e as
+afirmações deste relatório que sustentam cada linha.
+
+\begin{table}[htbp]\centering\scriptsize
+\caption{Matriz de suficiência de proveniência (F1 §5). (*) correção de redação (seção~\ref{tr2:sec:extend}).}
+\label{tab:tr02-suficiencia}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.7cm}
+  >{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{1.9cm}@{}}
+\toprule
+\textbf{Artefato} & \textbf{Na V1} & \textbf{Recuperável como} & \textbf{Evidência} & \textbf{Afirmações}\\
+\midrule
+Texto da bula em português & armazenado & -- & dump & --\\
+Tradução para inglês & armazenada & processo não reprodutível (tradução automática externa) & estável de 0327 a 0605 em
+  7.471 de 7.473 & \claimref{TR2-C14}\\
+Texto enviado ao ACM & \textbf{não armazenado} & \textbf{inferível pelos dados}: fórmula única no espaço de hipóteses
+  testado & 36,95\% dos caracteres verificados; H sem verificação; 258 respostas sem nenhuma & \claimref{TR2-C09},
+  \claimref{TR2-C11}\\
+Resposta do ACM & armazenada inteira, com modelo, RequestId e data HTTP & processo não reprodutível & modelo
+  \texttt{3.0.0.20231001}; a V2 já recebeu \texttt{3.2.0.20251001} e respostas diferentes & \claimref{TR2-C16},
+  \claimref{TR2-C18}\\
+\texttt{entity}, \texttt{trait} & armazenadas & \textbf{deriváveis} das respostas, por código público & replay: 0
+  diferenças em \texttt{trait}; 1 ULP em \texttt{entity} & \claimref{TR2-C06}\\
+md & armazenada & \textbf{derivável} de \texttt{entity}, \texttt{trait} e da hierarquia, por código público & replay: 0
+  diferenças, ids incluídos (com limpeza presumida) & \claimref{TR2-C06}, \claimref{TR2-C21}\\
+\texttt{extend} & armazenada & \textbf{derivável por regra inferida dos dados} & patch de 3 trechos e 4 mudanças (*): 0
+  diferenças; id por deslocamento ajustado & \claimref{TR2-C02}, \claimref{TR2-C04}\\
+Código efetivamente executado (ACM) & \textbf{não armazenado}; o commit mais próximo é o estado da última
+  microexecução & inferível em parte pelos dados: na V1, a transformação é a commitada, com outro filtro de ids &
+  datas HTTP, corte em 10.000, bug visível nas posições & \claimref{TR2-C08}, \claimref{TR2-C12}\\
+Ações de operador (limpeza de md, carga anterior de \texttt{extend}) & não armazenadas & inferíveis & ids de md começam
+  em 1; ids de \texttt{extend} a partir de 23.302, contador em 67535 (*) & \claimref{TR2-C05}, \claimref{TR2-C21}\\
+Ambiente (versões de bibliotecas, região da AWS) & não armazenado & \textbf{perdido} & \texttt{requirements.txt} sem
+  versões; configuração fora do git & --\\
+Data de execução & não há coluna & recuperável & cabeçalho HTTP gravado nas respostas; PDF v11 &
+  \claimref{TR2-C12}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Leitura de F1, mantida: duas decisões tornam quase toda a V1 recuperável --- gravar a resposta do ACM inteira, com o
+\texttt{ResponseMetadata}, e publicar o código das etapas determinísticas. Nesta pipeline, um intermediário só é
+dispensável quando três condições valem ao mesmo tempo: a entrada está armazenada, o código está publicado e o
+replay confere (\claimref{TR2-C28}, \estado{inferido\_compativel}: leitura de um único caso, não regra geral). Onde
+o código publicado não basta, os produtos armazenados viram evidência de processo: a regra de \texttt{extend} só pôde
+ser inferida porque a própria \texttt{extend} foi guardada, e só as posições gravadas nas respostas mostraram qual
+transformação do texto rodou. A V2 fecha a lacuna do texto, não a do código: foi o texto armazenado que expôs a
+divergência entre o SQL commitado e o executado.
+
+\subsection{Níveis de proveniência}\label{tr2:sec:niveis}
+
+O enunciado desta conversão propõe uma escada de quatro níveis --- L0 (resultado final), L1 (mais configuração e
+versões), L2 (mais intermediários), L3 (intermediários individualizados por execução) --- e pede que ela seja
+conferida contra os documentos. O protocolo v0.2 define os níveis de outro modo, e este relatório usa os do
+protocolo:
+\begin{itemize}
+  \item \textbf{L0-V1 e L0-V2 não são o degrau inferior de uma escada} (§6.1): são referências nativas, com tudo o que
+    o pacote, o código histórico e a documentação de cada versão oferecem. A V1 tem, por exemplo, as respostas
+    completas e as tabelas intermediárias; seu L0 é mais rico que o ``resultado final'' da escada.
+  \item \textbf{L1, L2-R e L2-M} (§6.2) são vistas controladas por tipo de artefato: L1 vê fonte, resultado final,
+    hashes e configuração declarada; L2-R acrescenta tradução, texto efetivamente enviado, respostas completas, vínculo
+    com o código executado, ambiente e ações de operador; L2-M acrescenta os intermediários materializados.
+  \item \textbf{L3-R e L3-M} são o respectivo L2 mais reexecuções independentes de referência, para estimar a
+    variabilidade residual; não acrescentam um tipo de artefato. A individualização por execução que a escada chama
+    de L3 está, no protocolo, no modelo de registro (§6.5): cada tentativa tem identidade própria, mesmo com conteúdo
+    igual, e ``hash de conteúdo não substitui identidade de evento''.
+\end{itemize}
+
+A Tabela~\ref{tab:tr02-cobertura} cruza os artefatos de F1 §5 com as vistas, pelos tipos definidos em
+\texttt{habench.views.profiles}. A coluna ``Na V1'' diz se a V1 tem o artefato; uma marca diz que a vista o
+mostraria, se existisse.
+
+\input{tr02-cobertura}
+
+As perguntas do enunciado, respondidas com a evidência deste relatório:
+\begin{description}
+  \item[L0 distingue causas distintas?] Não, na V1. A diferença V1--V2 mistura texto, modelo, sistema de codificação e
+    desenho do pós-processamento (\claimref{TR2-C18}, \claimref{TR2-C20}); e, dentro da própria V1, histórias de
+    envio diferentes alcançam a mesma tabela de respostas (\propref{TLA-ACM-04}), e histórias de limpeza diferentes, a
+    mesma md (\propref{TLA-DER-03}).
+  \item[L1 basta para reproduzir?] Não. O replay que reproduz \texttt{entity}, \texttt{trait} e md usa as respostas
+    completas e o código executado, que L1 não mostra; e a etapa externa não é reprodutível em nenhuma vista
+    (\claimref{TR2-C18}; TR-01, \extclaim{TR1-C22}).
+  \item[L2 ainda admite ambiguidade histórica?] Sim. Mesmo com respostas e intermediários, a V1 não registra
+    tentativas que falharam nem respostas substituídas (\propref{TLA-ACM-01}, \propref{TLA-ACM-02}); o programa de
+    \texttt{extend} e o texto enviado continuam inferidos.
+  \item[L3 distingue execuções com resultados equivalentes?] Pelo protocolo, quem distingue é a identidade de evento
+    (§6.5), não o nível de materialização. As respostas da V1 trazem RequestId e data HTTP, que identificam o evento
+    de cada resposta \emph{gravada}; na política de registro por tentativa do modelo, as falhas e as respostas
+    anteriores também ficam registradas, e as duas histórias de \propref{TLA-ACM-04} deixam registros diferentes.
+  \item[Dois históricos causais diferentes podem gerar o mesmo estado observável?] Sim, e os modelos dão as
+    testemunhas: \propref{TLA-ACM-04} para as respostas e \propref{TLA-DER-03} para a md.
+\end{description}

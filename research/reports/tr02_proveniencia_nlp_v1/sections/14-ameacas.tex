@@ -1,0 +1,28 @@
+\section{Ameaças à validade}\label{tr2:sec:ameacas}
+
+\paragraph{Validade de construto.} A verificação do texto enviado testa só os trechos com posição: ``todos os
+trechos batem'' é uma condição necessária para o texto ser o enviado, não suficiente (§\ref{tr2:sec:acm-cobertura}).
+``Reproduz exatamente'' é igualdade de linhas, não identidade de programa (§\ref{tr2:sec:reproduzivel}). A medida
+de ordem das ocorrências considera só o filtro de scores, não a decisão completa (\claimref{TR2-C31}). Os modelos
+formais representam a semântica do código de \texttt{405a10c} e os requisitos do protocolo §6.5, com dois
+medicamentos, poucos pares e no máximo três fases; um resultado sem contraexemplo vale nesses escopos.
+
+\paragraph{Validade interna.} A regra de \texttt{extend} e o deslocamento dos ids foram ajustados aos dados; a
+coincidência ao inteiro reduz, mas não elimina, a chance de uma regra diferente com o mesmo resultado. A leitura das
+fases, as ações de operador (limpeza da md, carga anterior de \texttt{extend}) e a causa do ULP são inferências. O
+replay usou bibliotecas atuais num ambiente reconstruído, com duas ações de operador fora do código; o fato de ele
+reproduzir a V1 não mostra que o ambiente original era igual. Os ids de md dependem do plano de consulta; as
+comparações usam a chave natural.
+
+\paragraph{Validade externa.} A V1 é um caso histórico único. A leitura de F1 sobre quando um intermediário é
+dispensável (\claimref{TR2-C28}) não é regra geral de proveniência. A V2 não é uma réplica da V1: texto, modelo e
+desenho do pós-processamento mudaram juntos.
+
+\paragraph{Confiabilidade.} As versões do Alloy (6.2.0) e do TLC (tla2tools v1.7.4) estão fixadas por hash; o TLC
+roda com um só worker, semente e polinômio de impressão digital fixos e verificação de liveness no fim, e os
+resultados foram idênticos byte a byte em duas execuções. Os números do workspace vêm de arquivos com hash fixado;
+as medições do pacote, de snapshots com hash registrado.
+
+\paragraph{Preparação do relatório.} O texto foi redigido com assistência de um modelo de linguagem. As tabelas são
+geradas de arquivos versionados; testes conferem a rastreabilidade dos números e das referências. A revisão humana é
+a salvaguarda restante.

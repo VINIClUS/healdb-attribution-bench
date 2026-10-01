@@ -13,6 +13,33 @@
 \endhead
 \bottomrule
 \endlastfoot
-
+Título e cabeçalho & \ref{tr2:sec:intro}, \ref{tr2:sec:fontes} & Título reformulado. ``Byte a byte idêntico'' passa a ``igual sem a linha de carimbo''; ``todo número vem de \texttt{out/\allowbreak{}}`` passa a ''quase todo``, com as exceções como relato. \\
+§1 Resposta curta & \ref{tr2:sec:extend-o-que}, \ref{tr2:sec:replay}, \ref{tr2:sec:acm-texto}, \ref{tr2:sec:fases}, \ref{tr2:sec:v2} & Distribuída pelas seções de cada tabela e da chamada ao ACM, com estado por afirmação. ``Sem o último filtro'' passa a ``sem o portão''; ``patch de quatro trechos'' a três trechos e quatro mudanças; a causa do ULP fica inferida. \\
+§2 \texttt{extend} & \ref{tr2:sec:extend} & Mantida como seção própria. \\
+§2.1 Esquema e presença & \ref{tr2:sec:extend-esquema} & Sem mudança; o que depende de \texttt{429b05a} fica como relato. \\
+§2.2 Colunas & \ref{tr2:sec:extend-colunas} & Tabela de colunas e padrões de hierarquia mantidos. \\
+§2.3 Funil & \ref{tr2:sec:funil}, \ref{tr2:sec:formal} & Funis gerados de \texttt{out/\allowbreak{}extend\_\allowbreak{}funil.csv} e conferidos pelo pacote (TR2-C01). A ressalva sobre contagens intermediárias ganha o modelo ALS-NLP-02. \\
+§2.4 Rederivação de \texttt{extend} & \ref{tr2:sec:extend-rederivacao} & Reprodução mantida; o programa fica inferido, com alternativas (TR2-C04). As três verificações com \texttt{confere: false} do workspace são explicadas. \\
+§2.5 Contador de \texttt{extend} & \ref{tr2:sec:extend-contador} & Hipótese da carga apagada mantida como inferência, com duas alternativas (TR2-C05). \\
+§2.6 Partição contra a V2 & \ref{tr2:sec:particao} & Partição gerada de \texttt{out/\allowbreak{}extend\_\allowbreak{}v2\_\allowbreak{}particao.csv}; a leitura do restante fica inferida (TR2-C20). \\
+§3 Geradores históricos & \ref{tr2:sec:pipeline}, \ref{tr2:sec:intermediarios} & Dividida entre a descrição da pipeline e a reconstrução dos intermediários. \\
+§3.1 Linha do tempo & \ref{tr2:sec:linha-tempo} & Cada linha ganha a base da verificação; as que dependem de fontes não lidas ficam como relato. \\
+§3.2 Tabela por tabela & \ref{tr2:sec:geradores} & Sem mudança. \\
+§3.3 Replay & \ref{tr2:sec:replay}, \ref{tr2:sec:md-limpeza} & Replay de F1 mantido e repetido pelo pacote (TR2-C06). A causa do ULP fica inferida (TR2-C07); a limpeza da md, inferida com uma alternativa (TR2-C21). \\
+§3.4 Reexecução de ponta a ponta & \ref{tr2:sec:ponta-a-ponta} & Mantida; o comando registrado é \texttt{python -c 'import main'}, não \texttt{python main.py}. \\
+§3.5 Disponibilidade pública & \ref{tr2:sec:publico} & Mantida (TR2-C29); o que depende de \texttt{2a0a2eb} e do fork fica como relato. \\
+§3.6 Antes da V1 & \ref{tr2:sec:antes}, \ref{tr2:sec:acesso} & Os fatos sobre 0327 são mantidos; a datação do surgimento das tabelas, que usa um repositório aninhado não lido, passa a não determinada (TR2-C30). \\
+§4 Texto enviado ao ACM & \ref{tr2:sec:acm} & Mantida como seção própria, generalizada para as requisições ao ACM. \\
+§4.1 O que o código faz & \ref{tr2:sec:acm-codigo} & Sem mudança (TR2-C10). \\
+§4.2 Reconstrução & \ref{tr2:sec:acm-texto} & Fórmula e verificação mantidas; a fórmula fica inferida, compatível (TR2-C09). \\
+§4.3 Hipóteses refutadas & \ref{tr2:sec:hipoteses} & Tabela gerada; a unicidade é restrita ao espaço testado (TR2-C11). \\
+§4.4 Sem verificação & \ref{tr2:sec:acm-cobertura} & Cobertura mantida; camadas em tabela gerada. \\
+§4.5 Datação & \ref{tr2:sec:fases} & Fases geradas das datas HTTP (TR2-C12). A leitura da fase 1 fica inferida, com alternativas e a divergência com o ledger (TR2-C13); o modelo TLA-ACM-04 mostra por que o estado gravado não a decide. \\
+§4.6 Contraste com a V2 & \ref{tr2:sec:v2} & Tabela do backspace gerada; divergência com o ledger explicada (TR2-C17). \\
+§4.7 Tradução & \ref{tr2:sec:traducao} & Sem mudança (TR2-C14). \\
+§5 Matriz de suficiência & \ref{tr2:sec:suficiencia}, \ref{tr2:sec:niveis}, \ref{tr2:sec:reproduzivel} & Matriz mantida com duas correções (patch de 3 trechos; contador 67535). Acrescentados os níveis do protocolo, a tabela de cobertura e a distinção entre artefato reproduzido e historicamente identificado. \\
+§6 Defeitos & \ref{tr2:sec:defeitos}, \ref{tr2:sec:hypothetical} & Lista mantida; acrescentado o oitavo achado (falhas de inserção não propagadas, TR2-C23). \\
+§7 Método e reprodução & \ref{tr2:sec:artefatos} & Tabela de scripts mantida; acrescentados os comandos do pacote e o inventário com hashes. \\
+§8 Limitações & \ref{tr2:sec:limitacoes}, \ref{tr2:sec:perguntas-abertas} & Limitações mantidas; acrescentadas as desta conversão e as perguntas abertas. \\
 \end{longtable}
 }
