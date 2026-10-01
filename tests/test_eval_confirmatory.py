@@ -142,6 +142,9 @@ def test_forced_p1_rules():
 
 def test_score_writes_the_primary_table(tmp_path):
     data = write_batch(tmp_path / "data")
+    sim = tmp_path / "repo" / "repro" / "analysis" / "precision_sim.json"
+    sim.parent.mkdir(parents=True)
+    sim.write_text(json.dumps({"smallest_n": 300, "expected_test_n": 400}))  # confirmatory mode (DP-9)
     s = driver.score("dev", "b", data_dir=data, repo=tmp_path / "repo", B=20)
     rows = {r["hypothesis"]: r for r in read_csv(tmp_path / "repo" / "repro" / "analysis" / "dev_b" / "primary.csv")}
     assert set(rows) == {"H1a", "H1b", "H2"}
@@ -178,13 +181,23 @@ def test_score_and_precision_use_the_calibrated_id(tmp_path):
 
 
 def test_h1a_mode_follows_the_precision_simulation(tmp_path):
-    assert not driver.h1a_estimate_only(tmp_path)
+    assert driver.h1a_estimate_only(tmp_path)  # no simulation: estimate, the conservative reading
     path = tmp_path / "repro" / "analysis" / "precision_sim.json"
     path.parent.mkdir(parents=True)
-    path.write_text(json.dumps({"smallest_n": 300}))
-    assert not driver.h1a_estimate_only(tmp_path)
-    path.write_text(json.dumps({"smallest_n": None}))
-    assert driver.h1a_estimate_only(tmp_path)
+    for doc, estimate in (({"smallest_n": 300}, True), ({"smallest_n": 300, "expected_test_n": 400}, False),
+                          ({"smallest_n": 400, "expected_test_n": 400}, False),
+                          ({"smallest_n": 450, "expected_test_n": 400}, True),
+                          ({"smallest_n": None, "expected_test_n": 400}, True)):
+        path.write_text(json.dumps(doc))
+        assert driver.h1a_estimate_only(tmp_path) is estimate, doc
+
+
+def test_expected_test_n_scales_the_share_of_groups_with_pairs(tmp_path):
+    manifest = tmp_path / "split.csv"
+    rows = [("g%d" % i, part) for i, part in enumerate(["cal"] * 200 + ["test"] * 600 + ["dev"] * 3)]
+    manifest.write_text("group_id,partition\n" + "".join(f"{g},{p}\n" for g, p in rows))
+    assert precision.partition_groups("test", manifest) == 600
+    assert precision.expected_test_n({"n_groups": 150}, "cal", manifest) == 450
 
 
 # ---------------------------------------------------------------------- K = ∅

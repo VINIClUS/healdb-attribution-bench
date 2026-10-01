@@ -593,9 +593,15 @@ def calibrated_method(repo: Path = REPO) -> str:
 
 
 def h1a_estimate_only(repo: Path = REPO) -> bool:
-    """H1a is an estimate when the precision simulation finds no n reaching the target power (SPEC 13.6, DP-9)."""
+    """H1a is confirmatory only when the precision simulation's smallest n reaching the target power is at most the
+    expected number of test groups with H1a pairs, both fixed on cal before the freeze (SPEC 13.6, DP-9). A missing
+    file or field means estimate mode, the conservative reading."""
     path = repo / "repro" / "analysis" / "precision_sim.json"
-    return path.exists() and json.loads(path.read_text(encoding="utf-8")).get("smallest_n") is None
+    if not path.exists():
+        return True
+    sim = json.loads(path.read_text(encoding="utf-8"))
+    n, expected = sim.get("smallest_n"), sim.get("expected_test_n")
+    return n is None or expected is None or n > expected
 
 
 # ---------------------------------------------------------------------- CSV and entry point

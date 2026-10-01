@@ -251,6 +251,7 @@ def test_icc_and_precision_inputs(tmp_path):
     assert x["icc"] == 0.0 and x["icc_raw"] is None and x["base_coverage"] == 1.0
     assert doc["alpha_level"] == pytest.approx(1 - 0.025 / 3)
     assert doc["n_grid"] == [100] and len(doc["power"]) == 1
+    assert isinstance(doc["expected_test_n"], int)
 
 
 def test_h1b_joint_estimator_guard_and_q_ind():

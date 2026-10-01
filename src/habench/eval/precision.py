@@ -8,6 +8,7 @@ worst-case level `1 − 0.025/3` (A08, D7.9).
 
 from __future__ import annotations
 
+import csv
 import datetime as dt
 import json
 from collections import defaultdict
@@ -16,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
+from habench.data.splits import MANIFEST_PATH
 from habench.eval import driver
 from habench.eval.metrics import CHANGED_CELLS, QueryRecord
 from habench.eval.precision_sim import simulate_power
@@ -64,6 +66,17 @@ def inputs(records: Sequence[QueryRecord], subfamily: dict[str, str], method: st
     }
 
 
+def partition_groups(partition: str, manifest: Path = MANIFEST_PATH) -> int:
+    """Number of document groups of a partition in the split manifest (a count; nothing of the test is read)."""
+    with open(manifest, newline="", encoding="utf-8") as fh:
+        return sum(row["partition"] == partition for row in csv.DictReader(fh))
+
+
+def expected_test_n(x: dict, partition: str, manifest: Path = MANIFEST_PATH) -> int:
+    """DP-9: test groups × the share of the batch partition's groups that have H1a pairs."""
+    return round(partition_groups("test", manifest) * x["n_groups"] / partition_groups(partition, manifest))
+
+
 def run(partition: str, batch: str, *, data_dir: Path, repo: Path = driver.REPO, replicas: int = 1000,
         B: int = 500, n_grid: Sequence[int] = tuple(range(100, 601, 50)), seed: int = DEFAULT_SEED,
         sensitivity: Sequence[float] = (0.05, 0.2), out: Path | None = None) -> dict:
@@ -82,6 +95,7 @@ def run(partition: str, batch: str, *, data_dir: Path, repo: Path = driver.REPO,
         "section": "SPEC 13.6", "source": {"partition": partition, "batch": batch}, "method": method, "inputs": x,
         "alpha_level": ALPHA_LEVEL, "margin": -0.02, "target_power": 0.80, "replicas": replicas, "B": B,
         "seed": seed, "n_grid": list(res.n_grid), "power": list(res.power), "smallest_n": res.smallest_n,
+        "expected_test_n": expected_test_n(x, partition),
         "sensitivity": sens,
         "conclusion": (f"n = {res.smallest_n} grupos de teste" if res.smallest_n is not None
                        else "nenhum n da grade atinge 80%: H1a é declarada estimativa (SPEC 13.6, §4.4)"),
