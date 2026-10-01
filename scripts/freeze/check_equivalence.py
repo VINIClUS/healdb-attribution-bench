@@ -2,7 +2,9 @@
 
 Records are compared after dropping timing and memory meters, view ids and error texts, and after translating patch
 handles to D members with each side's truth (`truth/<partition>/views/<vid>.json`). Truth files of the compared
-contrasts are compared as JSON; keys present on one side only are reported, not counted as differences.
+contrasts are compared as JSON; keys present on one side only are reported, not counted as differences. The `ident`
+entries of each query are compared apart: batches run with a wall-clock identification budget (`--ident-budget`)
+may differ there with machine load, so those differences are counted but do not fail the check.
 
 usage: uv run python scripts/freeze/check_equivalence.py --ref RUNS_DIR --ref-truth TRUTH_DIR \
            --new RUNS_DIR --new-truth TRUTH_DIR
@@ -64,6 +66,10 @@ def main() -> int:
         tb = json.loads((args.new_truth / "contrasts" / f"{cdir.name}.json").read_text())
         for k in ta.keys() ^ tb.keys():
             one_sided[f"truth key only in {'ref' if k in ta else 'new'}: {k}"] += 1
+        qa, qb = ({q["qid"]: q for q in t.get("queries", [])} for t in (ta, tb))
+        counts["query ident differs"] += sum(qa[q].get("ident") != qb[q].get("ident") for q in qa.keys() & qb.keys())
+        strip = lambda t: t | {"queries": [{k: v for k, v in q.items() if k != "ident"} for q in t.get("queries", [])]}
+        ta, tb = strip(ta), strip(tb)
         diff = [k for k in ta.keys() & tb.keys() if ta[k] != tb[k]]
         counts["truth equal" if not diff else "truth differs"] += 1
         if diff and len(examples) < 10:
