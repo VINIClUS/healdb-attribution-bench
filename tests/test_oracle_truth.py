@@ -1,3 +1,4 @@
+import dataclasses
 import json
 
 import pytest
@@ -145,3 +146,18 @@ def test_n1_n2_expressible():
     assert not default_expressible(CellSpec.of("N2", "R-A"), h, frozenset({"trait"}))
     assert not default_expressible(CellSpec.of("N1", "R-A"), h, frozenset({"trait"}))  # v2 is not a V1 rule
     assert default_expressible(CellSpec.of("L2-R", "R-A"), h, frozenset({"trait"}))
+
+
+def test_ident_k0_round_trips_and_is_omitted_when_empty(tmp_path):
+    t = ex07_truth()
+    assert "ident_k0" not in json.dumps(t.to_json())
+    q = next(q for q in t.queries if q.family is not None)
+    k0 = {("L1", "R-C"): Identification.singleton(q.family, note="K0")}
+    queries = tuple(dataclasses.replace(x, ident_k0=k0) if x.qid == q.qid else x for x in t.queries)
+    t2 = ContrastTruth(t.contrast, t.partition, t.scenario_family, queries, t.necessity)
+    path = tmp_path / "c.json"
+    write_truth(t2, path)
+    back = read_truth(path)
+    assert back.to_json() == t2.to_json()
+    assert next(x for x in back.queries if x.qid == q.qid).ident_k0 == k0
+    assert sum("ident_k0" in x for x in json.loads(path.read_text())["queries"]) == 1

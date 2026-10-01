@@ -1,13 +1,14 @@
 """Precision simulation driver (SPEC 13.6): estimate its inputs from a scored dev/cal batch and size H1a.
 
 Inputs estimated from the H1a pairs of the batch (M, R-A, b = 16, L2-R vs L2-M, changed queries in F/M/O/X without
-X(iii)): contrasts per group, changed queries per contrast, the L2-M coverage, and the intra-group correlation of
+X(i) and X(iii)): contrasts per group, changed queries per contrast, the L2-M coverage, and the intra-group correlation of
 the paired per-query differences (one-way ANOVA ICC(1), clipped to [0, 0.99]). The simulation runs at the Holm
 worst-case level `1 − 0.025/3` (A08, D7.9).
 """
 
 from __future__ import annotations
 
+import csv
 import datetime as dt
 import json
 from collections import defaultdict
@@ -16,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
+from habench.data.splits import MANIFEST_PATH
 from habench.eval import driver
 from habench.eval.metrics import CHANGED_CELLS, QueryRecord
 from habench.eval.precision_sim import simulate_power
@@ -39,9 +41,9 @@ def icc1(values_by_group: Sequence[Sequence[float]]) -> float | None:
     return None if den <= 0 else float((msb - msw) / den)
 
 
-def inputs(records: Sequence[QueryRecord], subfamily: dict[str, str], method: str = "m") -> dict:
+def inputs(records: Sequence[QueryRecord], subfamily: dict[str, str], method: str = driver.STRICT_M) -> dict:
     rs = [r for r in records if r.method == method and r.scenario_family in driver.H1A_FAMILIES
-          and not subfamily.get(r.contrast, "").startswith("iii")]
+          and driver.confirmatory_contrast(subfamily, r.contrast)]
     pairs = driver.paired(rs, ("L2-R", "R-A", 16), ("L2-M", "R-A", 16), lambda r: r.cell in CHANGED_CELLS)
     if not pairs:
         raise ValueError("no H1a pairs in the batch")
@@ -64,13 +66,25 @@ def inputs(records: Sequence[QueryRecord], subfamily: dict[str, str], method: st
     }
 
 
+def partition_groups(partition: str, manifest: Path = MANIFEST_PATH) -> int:
+    """Number of document groups of a partition in the split manifest (a count; nothing of the test is read)."""
+    with open(manifest, newline="", encoding="utf-8") as fh:
+        return sum(row["partition"] == partition for row in csv.DictReader(fh))
+
+
+def expected_test_n(x: dict, partition: str, manifest: Path = MANIFEST_PATH) -> int:
+    """DP-9: test groups × the share of the batch partition's groups that have H1a pairs."""
+    return round(partition_groups("test", manifest) * x["n_groups"] / partition_groups(partition, manifest))
+
+
 def run(partition: str, batch: str, *, data_dir: Path, repo: Path = driver.REPO, replicas: int = 1000,
         B: int = 500, n_grid: Sequence[int] = tuple(range(100, 601, 50)), seed: int = DEFAULT_SEED,
         sensitivity: Sequence[float] = (0.05, 0.2), out: Path | None = None) -> dict:
     """`sensitivity`: extra ICC values simulated alongside the estimate (needed when the ICC is undefined)."""
     p = driver.paths(partition, batch, data_dir, repo)
     sc = driver.score_batch(p.runs, driver.load_truths(p.truth), p.truth)
-    x = inputs(sc.records, sc.subfamily)
+    method = driver.calibrated_method(repo)
+    x = inputs(sc.records, sc.subfamily, method)
     def sim(icc: float):
         return simulate_power(x["group_sizes"], x["queries_per_contrast"], icc, n_grid=n_grid, replicas=replicas,
                               alpha_level=ALPHA_LEVEL, base_coverage=x["base_coverage"], seed=seed, B=B)
@@ -78,9 +92,10 @@ def run(partition: str, batch: str, *, data_dir: Path, repo: Path = driver.REPO,
     res = sim(x["icc"])
     sens = [{"icc": v, "power": list(r.power), "smallest_n": r.smallest_n} for v in sensitivity for r in [sim(v)]]
     doc = {
-        "section": "SPEC 13.6", "source": {"partition": partition, "batch": batch}, "inputs": x,
+        "section": "SPEC 13.6", "source": {"partition": partition, "batch": batch}, "method": method, "inputs": x,
         "alpha_level": ALPHA_LEVEL, "margin": -0.02, "target_power": 0.80, "replicas": replicas, "B": B,
         "seed": seed, "n_grid": list(res.n_grid), "power": list(res.power), "smallest_n": res.smallest_n,
+        "expected_test_n": expected_test_n(x, partition),
         "sensitivity": sens,
         "conclusion": (f"n = {res.smallest_n} grupos de teste" if res.smallest_n is not None
                        else "nenhum n da grade atinge 80%: H1a é declarada estimativa (SPEC 13.6, §4.4)"),

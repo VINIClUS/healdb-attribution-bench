@@ -125,3 +125,46 @@ Nenhuma dessas mudanças altera o núcleo nem os resultados já verificados. O i
 
   As saídas dos métodos guardam os `qid` do cenário (I5), então o pontuador lê lotes antigos e novos da mesma forma.
 - **Equivalência.** Antes de congelar, uma amostra de contrastes de cal é reexecutada com o código final. As saídas são comparadas com as do `cal-v1`, a menos de ids de vista.
+
+## 2026-10-01 — Protocolo confirmatório v1.0: decisões pendentes DP-1 a DP-15 (sessão principal)
+
+O rascunho do lead ε (`docs/protocolo_confirmatorio_v1_0.md`, branch `lead-epsilon`) deixou 15 escolhas abertas.
+
+**Achado do ε.** O código de hoje não executa o confirmatório no teste, nem com o selo aberto:
+- a geração só sorteia níveis de dev/cal;
+- X(iii) não é excluído do teste;
+- a avaliação não monta o Holm e fica presa ao id `m`;
+- `K = ∅` não está implementada.
+
+Pelo P§14, nada disso pode virar código depois do pré-registro. Por isso entra no commit do congelamento.
+
+| DP | decisão |
+|---|---|
+| DP-1 | (a) Os valores do congelamento vão na anotação da tag `freeze-v1.0` e em `docs/freeze_record.md`, commitado depois da tag. O documento remete ao registro, e não há ciclo de hash. |
+| DP-2 | (a) No teste, todo sorteio de limiar usa a lista selada do mesmo fator, com as restrições de cada família. Candidato sem nível selado admissível é descartado, com motivo registrado. |
+| DP-3 | (a) As combinações categóricas não são restringidas. A sobreposição com dev/cal é limitação declarada. |
+| DP-4 | (a) A semente é 20260930. A integridade vem do isolamento e do método congelado, não do segredo da semente. |
+| DP-5 | **(b), contra a recomendação do ε.** O orçamento de U passa a ser de trabalho, em *bundle-runs*, determinístico e calibrado em cal pelo lead ζ. O `cal-v1` e o `dev-s60` usaram 2 s de relógio; os números de H1b deles são exploratórios e dependem da carga, como fica declarado. |
+| DP-6 | (a) Acrescentar B3 × N1/N2 × R-A/R-C, b = 16, se o B3 roda nessas vistas sem semântica nova. Caso contrário, (b) como desvio. Dev/cal não têm essas células. |
+| DP-7 | (a) Se não houver valor aceitável, usa-se M estrito, relatando o risco acima da meta. |
+| DP-8 | (a) p = 1 sob identidade por construção. |
+| DP-9 | (a) n esperado = 600 × fração dos grupos de cal com pares H1a, calculada no `cal-v1` e escrita antes do congelamento. |
+| DP-10 | (a) p = 1 se a guarda falhar. |
+| DP-11 | (a) Implementar `K = ∅` antes do congelamento. |
+| DP-12 | (a) Portão central no commit do congelamento. A abertura é só o registro `truth/sealed/unseal.json`, criado pelo usuário, que confere os hashes do manifesto, da lista selada e o commit. A campanha e o Q3 continuam selados. |
+| DP-13 | (a) Sem análise interina. Parada só por violação de integridade. |
+| DP-14 | (a) Só se retoma depois de falha de infraestrutura. Erro do método fica como falha. |
+| DP-15 | (a) H2 entra por pré-registro próprio, sem revisitar o Holm de H1a/H1b. |
+
+**Leitura do ε confirmada.** X(i), o bundle `V1_TO_V2`, fica fora de todo o conjunto confirmatório, inclusive dos estratos de H1b pela amostra da família I.
+
+**Interface de `K = ∅`, entre o oráculo (ζ) e a avaliação (θ):**
+- Cada consulta da verdade ganha `ident_k0`, com o mesmo formato de `ident`. Na leitura vira `dict[(view, capability)] -> Ident`, vazio se ausente.
+- `ident_k0` é preenchido para toda entrada de `ident` construída sobre U (nota diferente de "U not needed"). As hipóteses são as mesmas, sem variantes `alt`.
+- A pontuação ganha `universe="K0"`, que lê `ident_k0`. Sem entrada K0, usa-se a entrada padrão.
+- H1b é relatada também com `ident_k0`.
+- **DP-16** (achado na aplicação das decisões). O orçamento de H1b é `b = 16`, o primário (a): é o único em que a matriz cruza a família I. No estrato R-C, o orçamento não atua.
+- **Revisão do texto do ε.**
+  - O portão confere que o código é o do `code_commit`, e não `HEAD == code_commit`, porque o commit do manifesto vem depois.
+  - A suíte padrão é `uv run pytest`: passar `-m` sobrescreve o `addopts` e inclui `dumps`.
+  - O digest da verdade de teste é o manifesto da análise gravado por `eval score`.

@@ -15,7 +15,7 @@ Todos os comandos rodam na raiz do repositório.
 - `<HAB_DATA_DIR>/corpus/strata.csv`.
 
 **Testes.**
-- Suíte padrão: `uv run pytest -m "not docker and not paid"`.
+- Suíte padrão: `uv run pytest` (o `addopts` do projeto exclui `docker`, `paid` e `dumps`; não passe outro `-m`).
 - Fidelidade aos dumps: `uv run pytest -m dumps`.
 - O `tests/conftest.py` bloqueia rede, DNS e credenciais AWS em todos os testes.
 
