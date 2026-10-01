@@ -1,13 +1,46 @@
-DONE: ε
+DONE: ε2
 
 # Status — lead ε (protocolo confirmatório v1.0)
 
 ## Estado
 
-Pronto: `docs/protocolo_confirmatorio_v1_0.md` está escrito. Ele tem 16 decisões pendentes (DP-1 a DP-16) para a
-sessão principal.
+ε2 pronto. Main foi mergeado, e as decisões DP-1 a DP-15 de `docs/decisoes.md` (2026-10-01) estão aplicadas ao
+documento, citadas como `Dec(2026-10-01) DP-n`. Restam os marcadores «CAL», «PREC», «N_WORK» e «N_H1A», listados em
+§1. Há duas questões em aberto, abaixo.
 
-## Feito
+## ε2 — perguntas para a sessão principal
+
+1. **DP-16 (orçamento de H1b) não tem decisão.** Ela não está na entrada de 2026-10-01, que cobre só DP-1 a DP-15.
+   Deixei o bloco `[DECISÃO PENDENTE]` em §4.3. A recomendação continua sendo (a), b = 16: é o único orçamento em que
+   a matriz cruza a família I.
+2. **Checagem de HEAD do portão.** Pela decisão DP-12, o portão confere que "HEAD é o `code_commit` do manifesto, com
+   a árvore limpa". Foi isso que escrevi em §7.2. Mas `write_freeze_manifest.py` grava como `code_commit` o HEAD
+   **anterior** ao commit do manifesto, e o próprio §1, passo 7, comita o manifesto depois.
+   - Consequência: no commit da tag `freeze-v1.0`, HEAD é filho do `code_commit`, e o portão nunca abriria.
+   - Num checkout do `code_commit`, o manifesto não existe.
+   - Além disso, `eval score` escreve tabelas não rastreadas em `repro/analysis/`. Se "árvore limpa" incluir os não
+     rastreados, o portão fecha depois da primeira pontuação.
+   - Sugestão para o lead η: aceitar HEAD = commit da tag, com `git diff --name-only <code_commit> HEAD` igual a
+     `repro/freeze_manifest.json`, e checar só arquivos rastreados (`--untracked-files=no`). Também é possível mudar
+     o script do manifesto. Não alterei a regra decidida.
+
+## Feito (ε2)
+
+- `git merge main`: trouxe as decisões, D8.6, `check_equivalence.py` e os briefs ζ/θ.
+- Apliquei DP-1 a DP-15 ao documento.
+  - DP-1: saíram «commit», «freeze_manifest sha256» e «sealed list sha256». O documento remete à anotação da tag
+    `freeze-v1.0` e a `docs/freeze_record.md`.
+  - DP-5 (b): `--ident-work «N_WORK»`. Os números de H1b do `cal-v1` e do `dev-s60` estão declarados exploratórios e
+    dependentes de carga.
+  - DP-9 com «N_H1A».
+  - DP-11 com `ident_k0` e `universe="K0"`.
+  - DP-12 com `habench.seal` e `unseal.json`.
+  - DP-6 (a), com a condição da decisão.
+- O I3 passou a citar D8.6. As limitações citam D8.1 a D8.6.
+- §7.3 traz os CLIs reais com `--ident-work «N_WORK»`.
+- Burn-check depois das edições: só aparecem 0,02, 0,025 e 0,2, todos fora da grade.
+
+## Feito (ε)
 
 - Escrevi `docs/protocolo_confirmatorio_v1_0.md`, com as seções 1 a 10 do brief. Cada regra cita P§, S§, D ou
   Dec, e não há valores de nível de teste.
@@ -21,8 +54,8 @@ Nada.
 
 ## Próximo (sessão principal)
 
-1. Resolver DP-1 a DP-16 no documento.
-2. Preencher «CAL» e «PREC» pelos arquivos, quando o `cal-v1` terminar.
+1. Decidir DP-16 e a checagem de HEAD (perguntas do ε2).
+2. Preencher «CAL», «PREC», «N_H1A» e «N_WORK» quando o `cal-v1` e o lead ζ terminarem.
 3. Seguir a ordem de pré-condições de §1 do documento.
 
 ## Testes

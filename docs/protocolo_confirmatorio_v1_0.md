@@ -10,8 +10,9 @@ pré-registro não precisa ler a história do projeto. Cada regra cita a sua ori
 - **Dec(data, assunto)**: `docs/decisoes.md`;
 - **README**: `repro/README.md`.
 
-Onde as fontes deixam uma escolha aberta, o texto traz `[DECISÃO PENDENTE: opções; recomendação]`, numerada `DP-n`.
-A sessão principal resolve cada uma antes do congelamento. **Nenhuma DP pode continuar aberta no congelamento.**
+As escolhas que as fontes deixavam abertas foram decididas pela sessão principal em `docs/decisoes.md`, na entrada
+"2026-10-01 — Protocolo confirmatório v1.0: decisões pendentes DP-1 a DP-15". Elas são citadas como
+`Dec(2026-10-01) DP-n`. **Nenhuma decisão pode continuar aberta no congelamento.**
 
 **Regra de números.** Este documento não traz níveis de fator do teste nem números novos com cara de limiar. Os
 níveis são citados por remissão a S§4.1. O motivo é que `scripts/freeze/seal_test_levels.py` queima todo número da
@@ -32,34 +33,38 @@ desvios e invalidação (§7, §8).
 - Este documento não muda nenhuma das duas. Onde o SPEC especifica o protocolo, vale o SPEC, com os desvios D7.1 a
   D7.10. Os desvios e limitações D1 a D8 continuam em vigor.
 
-**Registro do congelamento** (preenchido pela sessão principal):
+**Registro do congelamento** (Dec(2026-10-01) DP-1). O commit do código (`code_commit` de
+`repro/freeze_manifest.json`), o SHA-256 do manifesto e o SHA-256 da lista selada
+(`<HAB_DATA_DIR>/truth/sealed/test_levels.json`) **não** são escritos neste documento. Eles ficam:
+- na anotação da tag local `freeze-v1.0` (README, "Congelamento");
+- em `docs/freeze_record.md`, comitado depois da tag.
 
-| item | valor |
-|---|---|
-| commit do código (`code_commit` de `repro/freeze_manifest.json`) | «commit» |
-| SHA-256 de `repro/freeze_manifest.json` | «freeze_manifest sha256» |
-| SHA-256 da lista selada (`<HAB_DATA_DIR>/truth/sealed/test_levels.json`) | «sealed list sha256» |
-| tag local | `freeze-v1.0` (README, "Congelamento") |
+Motivo: `write_freeze_manifest.py` calcula o hash deste documento. Escrever os valores aqui mudaria esse hash, e um
+commit não pode conter o próprio id.
 
-**DP-1.** `[DECISÃO PENDENTE: onde gravar os três valores acima. O script write_freeze_manifest.py calcula o SHA-256
-deste documento e grava o HEAD. Preencher os valores aqui depois disso muda o hash registrado, e um commit não pode
-conter o próprio id. Opções: (a) gravar os valores na anotação da tag freeze-v1.0 e num registro à parte fora dos
-arquivos com hash (por exemplo docs/status/freeze_record.md), deixando os marcadores neste arquivo; (b) preencher
-aqui e recalcular o manifesto num segundo commit, com o primeiro como code_commit. Recomendação: (a), porque não
-gera ciclo. Este documento passa a remeter ao registro.]`
+**Valores que a sessão principal preenche neste documento no congelamento**, antes de `seal_test_levels.py`. São os
+únicos marcadores restantes:
+
+| marcador | o que é | seção |
+|---|---|---|
+| «CAL» | id do método M calibrado (`value` de `repro/calibration.json`) | §3.4, §6.1 |
+| «PREC» | `smallest_n` de `repro/analysis/precision_sim.json` | §4.2, §6.2 |
+| «N_H1A» | n esperado de grupos de teste com pares H1a (inteiro) | §4.2 |
+| «N_WORK» | orçamento de trabalho da expansão de U, em *bundle-runs* (inteiro), calibrado em cal pelo lead ζ | §3.2, §7.3 |
 
 **Pré-condições do congelamento**, na ordem (README "Congelamento"; Dec(2026-10-01, código dos lotes)):
 1. O lote `cal-v1` terminou e foi pontuado depois de fechado (auditoria final, I2; D8.4).
 2. A amostra de contrastes de cal reexecutada com o código final reproduz as saídas do `cal-v1`, a menos de ids de
    vista (Dec(2026-10-01), "Equivalência").
 3. `repro/calibration.json` («CAL») e `repro/analysis/precision_sim.json` («PREC») estão escritos e comitados (§6).
-4. Todas as DP deste documento estão resolvidas, e o texto final está comitado.
+   «N_H1A» e «N_WORK» estão calculados em cal.
+4. Os quatro marcadores estão preenchidos, e o texto final está comitado.
 5. Os bloqueantes B1 e B2 da auditoria final estão corrigidos (D8, cabeçalho). Os importantes estão corrigidos ou
    registrados (§8.1).
 6. `uv run python scripts/freeze/seal_test_levels.py` grava a lista selada e imprime só o SHA-256. Roda **depois** do
    texto final, porque queima os números citados nos documentos.
 7. `uv run python scripts/freeze/write_freeze_manifest.py`, com a árvore limpa, grava `repro/freeze_manifest.json`.
-   Depois: commit do manifesto e tag `freeze-v1.0`.
+   Depois: commit do manifesto, tag anotada `freeze-v1.0` e `docs/freeze_record.md` (Dec(2026-10-01) DP-1).
 
 Os resultados do `dev-s60` que chegarem depois do congelamento são exploratórios e não informam este protocolo
 (Dec(2026-10-01)).
@@ -111,7 +116,7 @@ As células n/a estrutural são:
 - A lista selada foi gerada no congelamento:
   - grade de S§4.1, menos os valores queimados e os níveis de dev/cal;
   - quatro valores por fator, com semente gerada no congelamento (`seal_test_levels.py`).
-- **Só o SHA-256 é público** («sealed list sha256»). O conteúdo fica em
+- **Só o SHA-256 é público** (registro do congelamento, §1). O conteúdo fica em
   `<HAB_DATA_DIR>/truth/sealed/test_levels.json`, modo 0600, e só o lado da verdade e o gerador o leem (README,
   "Chaves e segredos").
 - As cotas de forma de X(ii) e todas as calibrações vêm só de dev/cal (D2; S§12).
@@ -119,25 +124,19 @@ As células n/a estrutural são:
 - A amostragem de consultas segue S§12: no máximo 25 alteradas e 25 inalteradas por contraste, com probabilidades
   de inclusão registradas.
 
-**DP-2.** `[DECISÃO PENDENTE: como cada família consome os níveis selados. O SPEC só fixa "x0 = nível do preset V1;
-nível selado como x1" (S§4.1). Hoje o gerador sorteia limiares de DEV_CAL_THRESHOLDS em families.py (N(b)
-b_threshold_band, F, I alt) e xfamily.py (X(ii)), e config._check exige que os níveis do YAML sejam os de dev/cal.
-Opções: (a) trocar, no teste, todo sorteio de DEV_CAL_THRESHOLDS pela lista selada do mesmo fator, mantendo as
-restrições de cada família: faixa vazia em N(b), t1 > t0 em X(ii), patch de borda em t1 em F e I. Um candidato
-sem nível selado admissível é descartado com motivo registrado. (b) Usar níveis selados só em F e manter dev/cal
-nas demais. Recomendação: (a), que é a leitura literal de S§4.1 e S§12 ("os níveis dos fatores diferem entre dev,
-cal e teste").]`
+**Uso dos níveis selados por família** (Dec(2026-10-01) DP-2):
+- No teste, todo sorteio de limiar usa a lista selada do mesmo fator, no lugar dos níveis de dev/cal. Isso vale para
+  N(b) (faixa vazia), F, X(ii) e I (variante `alt` e patches de borda).
+- Cada família mantém as suas restrições: faixa vazia em N(b), `t1 > t0` em X(ii) e patch de borda em `t1` em F e I.
+- Um candidato sem nível selado admissível é descartado, com o motivo registrado no relatório de geração.
 
-**DP-3.** `[DECISÃO PENDENTE: S§4.1 diz que a novidade dos categóricos vem "dos grupos de teste e das combinações de
-contraste não usadas em dev/cal". O gerador não exclui combinações já usadas. Opções: (a) não restringir: a
-novidade vem dos grupos e dos níveis selados, e a sobreposição de combinações categóricas entra como limitação
-declarada, junto com D2; (b) excluir do teste os pares (x0, x1) categóricos gerados em dev/cal. Isso é semântica nova
-e mudaria a distribuição das famílias M e O. Recomendação: (a).]`
+**Fatores categóricos** (Dec(2026-10-01) DP-3): as combinações categóricas de contraste não são restringidas. A
+novidade do teste vem dos grupos de teste e dos níveis selados. A sobreposição de combinações categóricas com dev/cal
+é limitação declarada, junto com D2.
 
-**Semente do gerador e do runner.** `[DECISÃO PENDENTE DP-4: (a) 20260930, a mesma dos lotes dev/cal, fixada antes
-da abertura; (b) uma semente nova sorteada no congelamento e registrada no registro de DP-1. A semente só controla o
-sorteio de consultas e a amostragem com rejeição. Os níveis selados têm semente própria. Recomendação: (a), por ser
-declarada e reprodutível, sem dependência de resultados.]`
+**Semente do gerador e do runner** (Dec(2026-10-01) DP-4): **20260930**, a mesma dos lotes dev/cal. A semente só
+controla o sorteio de consultas e a amostragem com rejeição; os níveis selados têm semente própria. A integridade vem
+do isolamento e do método congelado, não do segredo da semente.
 
 ---
 
@@ -166,14 +165,15 @@ expressável no código histórico (S§7.1, `oracle.truth.default_expressible`).
 - Isso vale para os contrastes da família I e para uma amostra semeada dos contrastes de F/M/O/X, que são as "mesmas
   execuções" da família I (S§12). A fração da amostra é `info_fraction`, com o valor do `cal-v1`, registrado no
   manifesto do lote (Dec(2026-09-30, SPEC v0.2.1), "Escopo").
-- U só é construído para as células que o exigem (S§8.4), com o orçamento de tempo do `cal-v1` (`--ident-budget 2`).
-  O padrão do runner é outro, então o argumento é obrigatório.
+- U só é construído para as células que o exigem (S§8.4).
 
-**DP-5.** `[DECISÃO PENDENTE: o corte de U é por tempo de relógio. O número de consultas indeterminado depende da
-carga da máquina. A direção é conservadora: nenhuma célula vira identificado por causa do corte (A15; Dec(2026-09-30,
-SPEC v0.2.1)). Opções: (a) manter 2 s, registrar a carga e relatar |Q_ind| por célula; (b) trocar por um limite
-determinístico (número de classes expandidas), o que exige código novo antes do congelamento. Recomendação: (a), com
-a limitação declarada.]`
+**Orçamento de U** (Dec(2026-10-01) DP-5):
+- A expansão de U tem um orçamento de **trabalho**, determinístico, contado em *bundle-runs*: `--ident-work «N_WORK»`.
+  O valor é calibrado em cal pelo lead ζ e preenchido no congelamento.
+- Como antes, qualquer corte conta como não saturado, na direção conservadora: nenhuma célula vira `identificado` por
+  causa do corte (S§8.2; A15).
+- **Os lotes `cal-v1` e `dev-s60` usaram um orçamento de 2 s de relógio.** Por isso os números deles ligados a H1b
+  (identificação sobre U, `|Q_ind|`) dependem da carga da máquina e são exploratórios. Isso fica declarado.
 
 ### 3.3 Orçamentos
 
@@ -204,15 +204,13 @@ a limitação declarada.]`
 
 Se «CAL» for `m`, nada muda.
 
-**DP-6.** `[DECISÃO PENDENTE: B3 no protocolo "usa todas as evidências disponíveis em N1/N2" (P§10). A matriz atual
-roda B3 só em L1/L2-R/L2-M, e N1/N2 só com M. Opções: (a) acrescentar as células B3 × N1/N2 × R-A/R-C, b = 16,
-antes do congelamento, como comparador nativo forte (P§13: "preservar o comparador nativo forte"); (b) registrar
-como desvio: B3 é avaliado nas vistas L2, e a referência nativa nas vistas N é medida só com M. Recomendação: (a).]`
+**B3 nas vistas nativas** (Dec(2026-10-01) DP-6): a matriz ganha as células **B3 × N1/N2 × R-A/R-C, b = 16**. B3
+"usa todas as evidências disponíveis em N1/N2" (P§10) e é o comparador nativo forte (P§13). A decisão vale se B3
+rodar nessas vistas sem semântica nova; senão, a ausência entra como desvio. Dev/cal não têm essas células.
 
-**DP-7.** `[DECISÃO PENDENTE: o que fazer se calibration.json trouxer value = null, isto é, nenhum valor com risco
-comprometido ≤ 5% em cal. Opções: (a) M estrito (m), relatando no teste o risco observado acima da meta (P§11.1); (b)
-adiar o congelamento e revisar o método, o que é uma nova versão. Recomendação: (a), declarando que a meta não foi
-atingida em cal.]`
+**Calibração sem valor aceitável** (Dec(2026-10-01) DP-7): se `repro/calibration.json` trouxer `value = null`
+(nenhum valor com risco comprometido ≤ 5% em cal), M é o estrito, `m`. No teste, relata-se o risco observado acima da
+meta (P§11.1), declarando que a meta não foi atingida em cal.
 
 ---
 
@@ -256,22 +254,18 @@ S§13.2. Todo estimando é calculado sobre os contrastes de teste, com o mesmo m
 - Se todo `Δ*_b` for 0, o resultado é relatado como "identidade por construção" e **não** como evidência de não
   inferioridade. O valor-p `1/(B+1)` não é relatado como rejeição.
 
-**DP-8.** `[DECISÃO PENDENTE: que p de H1a entra no Holm sob identidade por construção. Opções: (a) p = 1: H1a não é
-rejeitada, e as outras hipóteses são julgadas como se H1a não tivesse passado; (b) retirar H1a da família e fazer
-Holm sobre duas hipóteses. Isso decide o tamanho da família depois de ver o teste. Recomendação: (a), coerente
-com "não se relata 1/(B+1) como rejeição" e com o FWER fixado antes do teste.]`
+- **No Holm, H1a entra com p = 1** sob identidade por construção (Dec(2026-10-01) DP-8). Ela não é rejeitada, e a
+  família de Holm continua com três hipóteses.
 
-**Modo de H1a, fixado no congelamento por «PREC»** (S§13.6; P§4.4):
-- H1a é confirmatória de não inferioridade se o `n` dimensionado cabe no teste.
-- Senão, H1a é declarada **estimativa**: relata o efeito e o IC, sem alegação de não inferioridade. Nesse caso,
-  H1a entra no Holm com p = 1.
-
-**DP-9.** `[DECISÃO PENDENTE: com que n do teste comparar o smallest_n de «PREC». A simulação usa só grupos com pares
-H1a (precision.inputs), e nem todo grupo de teste terá pares. Opções: (a) n esperado = 600 × fração de grupos de cal
-com pares H1a, calculada em cal. Só o n inteiro resultante é escrito aqui, antes de seal_test_levels.py, nunca a
-fração decimal (regra de números); (b) os 600 grupos. Recomendação: (a). O modo fica
-fixado no congelamento e não se revê depois de contar os pares do teste. Se smallest_n for null, o modo é estimativa
-(precision.py, campo conclusion).]`
+**Modo de H1a, fixado no congelamento** (S§13.6; P§4.4; Dec(2026-10-01) DP-9):
+- O n esperado de grupos de teste com pares H1a é **«N_H1A»** = 600 × a fração dos grupos de cal com pares H1a,
+  calculada no `cal-v1`. Só o inteiro resultante é escrito aqui, antes de `seal_test_levels.py`; a fração decimal
+  não é escrita (regra de números).
+- H1a é **confirmatória** de não inferioridade se «PREC» (`smallest_n`) ≤ «N_H1A».
+- Senão, ou se `smallest_n` for nulo, H1a é declarada **estimativa**: relata o efeito e o IC, sem alegação de não
+  inferioridade, e entra no Holm com p = 1.
+- O modo não é revisto depois de contar os pares do teste. A simulação conta só grupos com pares H1a
+  (`precision.inputs`), por isso a comparação é com «N_H1A», não com 600.
 
 **Descritivos pré-declarados de H1a**, sem limiar de sucesso (S§13.1; P§11.4):
 - razão de bytes deduplicados L2-R/L2-M por contraste, agregada por grupo, com IC bootstrap de 95%;
@@ -280,7 +274,7 @@ fixado no congelamento e não se revê depois de contar os pares do teste. Se sm
 **Achado I3 da auditoria final.** As regras dummy de M são um subconjunto correto das regras de referência que
 definem a necessidade (commit `3adbc85`). Em b = 16, isso pode gerar `orcamento_esgotado` pontuado como
 `abstencao_desnecessaria`. O relatório de H1a traz quantas abstenções por orçamento de M ocorrem em contrastes cuja
-necessidade é ≤ 16 (auditoria final, I3, "Correção"). O registro do desvio é proposto em §8.1.
+necessidade é ≤ 16 (auditoria final, I3, "Correção"; D8.6).
 
 ### 4.3 H1b — valor da evidência efetiva de execução
 
@@ -305,19 +299,14 @@ cruzar a família I também em 32 e 64 e escolher um, o que exige código novo. 
 - **Relatar** `|Q_ind|` por braço e a sensibilidade que conta `indeterminado` como não coberto. Nessa sensibilidade,
   o denominador são todas as alteradas com família completa (S§13.1).
 
-**DP-10.** `[DECISÃO PENDENTE: que p de H1b entra no Holm se a guarda falhar. Opções: (a) p = 1, o que é
-conservador e mantém o passo a passo de Holm coerente com "não sustentada"; (b) o p calculado, com a guarda só
-vetando a conclusão de H1b. Recomendação: (a).]`
+- **No Holm, H1b entra com p = 1 se a guarda falhar** (Dec(2026-10-01) DP-10).
 
-**Sensibilidade `K = ∅`** (S§4.3; S§13.1; D7.7; Dec(2026-09-30, GATE 2) item 3):
-- H1b é relatada também com o universo de identificação sem variantes `alt`.
+**Sensibilidade `K = ∅`** (S§4.3; S§13.1; D7.7; Dec(2026-09-30, GATE 2) item 3; Dec(2026-10-01) DP-11):
 - Parte das execuções da família I realiza a variante `alt`, e a verdade delas usa `alt` (S§4.3).
-
-**DP-11.** `[DECISÃO PENDENTE: a sensibilidade K = ∅ não está implementada. eval/driver.py emite uma linha vazia,
-"requires runs with K = ∅". Opções: (a) implementar antes do congelamento: identificação sobre U sem hipóteses alt,
-gravada na verdade como célula adicional, e pontuação pareada. Entra no code_commit; (b) pré-registrar a
-sensibilidade como não executada e declarar a limitação. Recomendação: (a). Código escrito depois da abertura
-tornaria a análise exploratória (P§14).]`
+- H1b é relatada também com `ident_k0`: a identificação sobre U com as mesmas hipóteses, sem variantes `alt`.
+  `ident_k0` é gravado na verdade para toda entrada de identificação construída sobre U.
+- A pontuação dessa sensibilidade usa `universe="K0"`. Uma célula sem entrada K0 usa a entrada padrão.
+- É implementada antes do congelamento e faz parte do `code_commit`.
 
 ### 4.4 H2 — reexecuções de referência
 
@@ -342,8 +331,8 @@ O piloto dev/cal seria exploratório, mas não foi executado (D6). O que fazer s
 
 ### 4.6 Leitura dos resultados primários
 
-H1a é sustentada se for rejeitada no Holm, fora de "identidade por construção" e em modo confirmatório (DP-8,
-DP-9). H1b é sustentada se for rejeitada no Holm com a guarda aprovada. H2 não é testada nesta versão. Nenhum
+H1a é sustentada se for rejeitada no Holm, fora de "identidade por construção" e em modo confirmatório
+(Dec(2026-10-01) DP-8 e DP-9). H1b é sustentada se for rejeitada no Holm com a guarda aprovada. H2 não é testada nesta versão. Nenhum
 resultado exige confirmar as três (P§2.1). Relatar sempre efeito, IC, número de grupos e custos, não só valores-p
 (P§11.3; S§13.6).
 
@@ -375,6 +364,7 @@ estado, motivo e adequação; `falha` por método; `|Q_ind|` e `|Q_inc|` por per
 **Comparações de algoritmo** (mesma vista):
 - B0, B1, B2, B3, BugDoc e M em L2-R e L2-M × R-A, nos três orçamentos;
 - os mesmos em L1, L2-R e L2-M × R-C, com b = 16;
+- B3 e M em N1/N2 × R-A/R-C, com b = 16 (§3.4);
 - curvas de cobertura e risco contra o orçamento (P§10.2).
 
 **Comparações de informação** (M fixo):
@@ -396,7 +386,8 @@ estado, motivo e adequação; `falha` por método; `|Q_ind|` e `|Q_inc|` por per
 - contagens n/a por família (S§7.3);
 - contrastes inválidos e erros de geração.
 
-**Limitações declaradas** que acompanham os resultados: D2, D8.1 a D8.5 e P§4.3 (corpus histórico já conhecido).
+**Limitações declaradas** que acompanham os resultados: D2, D8.1 a D8.6, P§4.3 (corpus histórico já conhecido), a
+sobreposição de combinações categóricas com dev/cal (§2.3) e o orçamento de U por relógio dos lotes dev/cal (§3.2).
 - D8.3 em particular: nenhum contraste dev/cal tem fator `prep` nem subconjunto inadmissível. Se o teste também não
   tiver, a célula `incompleta` não é exercitada, e não há afirmação empírica sobre ela.
 
@@ -420,7 +411,7 @@ SHA-256 ficam no manifesto do congelamento. Este documento os cita **por caminho
   - nada mais do arquivo é usado no teste;
   - no teste, relatar cobertura, risco comprometido e risco literal observados, com IC, mesmo acima da meta (S§13.5;
     P§11.1).
-- `value = null`: DP-7.
+- `value = null`: M estrito (§3.4; Dec(2026-10-01) DP-7).
 - θ de variabilidade (S§13.5) só existe na campanha e não é calibrado nesta versão (§9).
 
 ### 6.2 «PREC» — simulação de precisão (`repro/analysis/precision_sim.json`)
@@ -432,8 +423,8 @@ SHA-256 ficam no manifesto do congelamento. Este documento os cita **por caminho
   - simula a grade de 100 a 600 grupos com `Δ = 0` verdadeiro, no nível `1 − 0,025/3` (pior caso de Holm);
   - o alvo é poder de 80% para o limite inferior acima de −0,02 (S§13.6; A08).
 - **Uso no teste:**
-  - o campo `smallest_n` («PREC») fixa o **modo de H1a** (confirmatório ou estimativa) pela regra de DP-9, no
-    congelamento;
+  - o campo `smallest_n` («PREC») fixa o **modo de H1a** (confirmatório ou estimativa), comparado com «N_H1A»
+    no congelamento (§4.2; Dec(2026-10-01) DP-9);
   - o arquivo não altera margem, α, `B` nem tamanho do teste. O teste tem 600 grupos fixos, e não se completa nem se
     descarta grupo depois (P§4.3).
 - Se a correlação intragrupo for indefinida, o arquivo traz uma sensibilidade com valores fixos. O modo segue
@@ -445,64 +436,55 @@ SHA-256 ficam no manifesto do congelamento. Este documento os cita **por caminho
 
 ### 7.1 Pré-registro
 
-1. O usuário registra o pré-registro deste documento, com o registro de DP-1 (commit, hashes e tag), num serviço
+1. O usuário registra o pré-registro deste documento, com o registro do congelamento (§1: commit, hashes e tag), num serviço
    escolhido por ele. A sessão principal não publica nada (Dec(2026-09-30), "Sem push nem publicação").
 2. Só depois disso o usuário cria o registro de abertura (§7.2). Nenhum agente abre o teste.
 
 ### 7.2 Abertura do selo (requisito)
 
 **Princípio:** nenhuma mudança de código depois do pré-registro. Mudança de código depois de abrir o teste exige
-nova versão e torna a análise exploratória (P§14).
+nova versão e torna a análise exploratória (P§14). Por isso a abertura é só um registro criado pelo usuário
+(Dec(2026-10-01) DP-12).
 
 **Requisito 1: o caminho de teste já está no `code_commit` congelado**, escrito e testado antes do congelamento,
-mas inerte enquanto não houver registro de abertura. Ele inclui:
-- a geração com os níveis selados (DP-2), sem X(iii), com X(i) marcado como fora do confirmatório;
+mas inerte enquanto não houver registro de abertura (Dec(2026-10-01), "Achado do ε"). Ele inclui:
+- a geração com os níveis selados (§2.3), sem X(iii), com X(i) marcado como fora do confirmatório;
 - a aceitação de `test` no runner, nas vistas, na verdade e na pontuação;
-- a pontuação confirmatória: rótulo "confirmatório", Holm com `p_H2 = 1`, guarda de H1b, regras de DP-8 e DP-10,
-  modo de H1a de DP-9 e o id «CAL» (§3.4);
-- as DP de código resolvidas por "implementar" (DP-6 e DP-11, se for o caso).
+- a pontuação confirmatória: rótulo "confirmatório", Holm com `p_H2 = 1`, guarda de H1b, as regras de p = 1 de §4.2 e
+  §4.3, o modo de H1a e o id «CAL» (§3.4);
+- o orçamento de trabalho de U (§3.2), as células B3 × N1/N2 (§3.4) e `ident_k0` com `universe="K0"` (§4.3).
 
-**Requisito 2: um portão central.**
-- Todos os pontos de selagem listados em `docs/status/lead-epsilon.md` passam a consultar uma única função de
-  portão. Ela levanta `SealedError` para `test` salvo se existir um **registro de abertura** criado pelo usuário.
+**Requisito 2: o portão central `habench.seal`** (Dec(2026-10-01) DP-12; implementado pelo lead η):
+- Todos os pontos de selagem do código consultam o portão. Ele levanta `SealedError` para `test` salvo se existir o
+  **registro de abertura** `<HAB_DATA_DIR>/truth/sealed/unseal.json`, criado pelo usuário.
 - O registro de abertura contém:
   - o identificador do pré-registro;
   - a data;
   - o SHA-256 de `repro/freeze_manifest.json`;
   - o SHA-256 da lista selada.
-- O portão confere que:
-  - o hash do manifesto confere;
-  - HEAD é o commit da tag `freeze-v1.0`, e `git diff --name-only <code_commit> HEAD` lista só
-    `repro/freeze_manifest.json` (e o registro de DP-1, se ficar no repositório). O manifesto é gravado sobre o
-    `code_commit` e comitado depois, então HEAD é filho dele;
-  - nenhum arquivo rastreado está modificado (`--untracked-files=no`, como no script do manifesto). As tabelas
-    não rastreadas que a pontuação escreve não fecham o portão;
-  - o hash da lista selada confere.
+- O portão confere:
+  - o SHA-256 do manifesto;
+  - o SHA-256 da lista selada;
+  - que HEAD é o `code_commit` do manifesto, com a árvore limpa.
 - Sem registro, todos os testes atuais de `SealedError` continuam passando.
 - A campanha (`campaign/schedule.py`) e o Q3 continuam selados mesmo com o registro, porque não estão autorizados
   (§9).
 
-**DP-12.** `[DECISÃO PENDENTE: forma da abertura. Opções: (a) os Requisitos 1 e 2 no code_commit, e a abertura é só
-criar o registro; (b) um patch mínimo pré-declarado (por exemplo repro/unseal.patch), com SHA-256 no manifesto,
-aplicado depois do pré-registro. O commit resultante tem de ser exatamente "freeze + patch". Exige acrescentar o
-patch aos globs de write_freeze_manifest.py. Recomendação: (a). Não muda código depois do pré-registro e satisfaz
-P§14 sem interpretação.]`
-
 ### 7.3 Comandos
 
 Os comandos seguem a forma do README ("Lotes dev/cal", "Análise"), com a partição `test`. Rodam na raiz do
-repositório, no commit da tag `freeze-v1.0` (o `code_commit` mais o manifesto), sem arquivo rastreado
-modificado.
+repositório, com o portão de §7.2 satisfeito e **depois** de o registro de abertura existir. O lote se chama
+`test-v1`.
 
 ```
 # 0. conferências antes de abrir
 cd docs/protocolo && sha256sum -c SHA256SUMS && cd -
 uv run pytest -m "not docker and not paid"            # suíte padrão verde no code_commit
-# o portão confere o registro de abertura (§7.2)
+# o usuário cria <HAB_DATA_DIR>/truth/sealed/unseal.json (§7.2)
 
 # 1. cenários, verdade, vistas e execuções do teste, em 8 shards (gera os cenários internamente)
 for i in 0 1 2 3 4 5 6 7; do
-  uv run python -u -m habench.runner --partition test --seed 20260930 --name test-v1 --ident-budget 2 \
+  uv run python -u -m habench.runner --partition test --seed 20260930 --name test-v1 --ident-work «N_WORK» \
     --methods b0,b1,b2,b3,bugdoc,«CAL» --shard "$i/8" &
 done; wait
 
@@ -510,7 +492,7 @@ done; wait
 uv run python -m habench.eval score --partition test --batch test-v1
 ```
 
-- A semente segue DP-4; o valor no comando é a recomendação.
+- A semente é a de §2.3 (Dec(2026-10-01) DP-4).
 - `--info-fraction` fica no padrão, o mesmo do `cal-v1` (§3.2). `--max-groups` e `--sample-groups` **não** são
   usados: o teste usa os 600 grupos.
 - O runner é retomável. Uma retomada não refaz contrastes completos (README).
@@ -521,14 +503,14 @@ uv run python -m habench.eval score --partition test --batch test-v1
 - O registro de abertura (§7.2).
 - `runs/test/test-v1/manifest.shard-*.json`, com `manifest_sha256`, a semente e as contagens, inclusive
   `na_structural_patch`, uma tentativa por run e os erros (README linha 10).
-- O relatório de geração: produzidos, descartados por motivo (inclusive "sem nível selado admissível", DP-2),
+- O relatório de geração: produzidos, descartados por motivo (inclusive "sem nível selado admissível", §2.3),
   inelegíveis e erros de geração (`GenerationReport`).
 - A árvore da verdade de teste com digest (`tree_sha256`, como `write_freeze_manifest.tree_digest`), gravado num
   manifesto de execução do teste antes da pontuação.
 - `queries.parquet` e as tabelas `repro/analysis/test_test-v1/`: métricas, contagens, abstenções, custos, n/a por
   família, estimandos e `summary.json`.
 - O SHA-256 de `hmac.key`, que tem de ser igual ao do manifesto do congelamento (README, "Chaves e segredos").
-- Carga da máquina e tempos (DP-5).
+- Os tempos de execução e o valor de `--ident-work` usado (§3.2).
 - Todo desvio (§8.1).
 
 ---
@@ -546,18 +528,16 @@ Uma análise não listada aqui é exploratória por definição.
 descrição, motivo e efeito esperado, no formato de D1 a D8. O registro é feito antes de pontuar, se possível. Não se
 altera margem para acomodar resultado (P§2).
 
-**Desvios a registrar antes do congelamento** (propostos no status do lead ε):
-- I3, as regras dummy de M como subconjunto correto (§4.2);
-- DP-6(b), se escolhida.
+**Desvios já registrados antes do congelamento:** D8.6 (I3, as regras dummy de M como subconjunto correto, §4.2).
+Se B3 não puder rodar em N1/N2 sem semântica nova, a ausência dessas células também entra como desvio
+(Dec(2026-10-01) DP-6).
 
 ### 8.2 Regras de parada
 
-`[DECISÃO PENDENTE DP-13: as fontes só fixam "nenhuma seleção posterior silenciosa" (P§15, P5) e "pontuar só depois
-do lote fechado" (I2; README). Opções: (a) sem análise interina: o lote roda até o fim, e se pontua uma única vez.
-Parada antecipada só por violação de integridade (§8.4), registrada; (b) parada por custo de máquina, com
-critério. Recomendação: (a).]`
-
-- Em qualquer caso, nenhuma métrica do teste é olhada antes de todos os shards terminarem.
+Dec(2026-10-01) DP-13:
+- **Sem análise interina.** O lote roda até o fim e é pontuado uma única vez, depois de fechado (I2; README).
+- Parada antecipada só por violação de integridade (§8.4), registrada como desvio.
+- Nenhuma métrica do teste é olhada antes de todos os shards terminarem (P§15, P5).
 
 ### 8.3 `falha_de_execucao`
 
@@ -566,11 +546,10 @@ critério. Recomendação: (a).]`
 - `falha` fica no denominador da cobertura como não coberta (S§10.2). Sua taxa é relatada por método (S§10.3), com o
   limite de §4.5 se for zero.
 
-**DP-14.** `[DECISÃO PENDENTE: política de repetição. Opções: (a) uma falha de infraestrutura (processo morto, falta
-de memória, máquina desligada) permite retomar o runner, que só completa contrastes incompletos. Uma falha do método
-num contraste completo fica como falha e não é refeita. Toda retomada é registrada no manifesto; (b) também repetir
-uma vez os contrastes com erro de método. Recomendação: (a), porque refazer erros do método é seleção
-posterior.]`
+- **Repetição** (Dec(2026-10-01) DP-14): só uma falha de infraestrutura (processo morto, falta de memória, máquina
+  desligada) permite retomar o runner, que completa apenas os contrastes incompletos. Um erro do método num contraste
+  completo fica como `falha` e não é refeito, porque refazê-lo seria seleção posterior. Toda retomada é registrada no
+  manifesto.
 
 ### 8.4 O que invalida a alegação confirmatória
 
@@ -602,9 +581,8 @@ nova exige nova versão e um teste não consultado (P§14).
   - a cobertura sobre `Q_u` é relatada ao lado da primária, porque D7.1 não vale na campanha (S§10.1);
   - bootstrap que preserva os blocos dentro dos grupos (S§13.2);
   - θ de variabilidade calibrado em cal (S§13.5).
-- **DP-15.** `[DECISÃO PENDENTE: como H2 entraria. Opções: (a) as conclusões de H1a e H1b ficam fixadas com p_H2 = 1
-  na abertura deste teste; H2 vira um pré-registro próprio, com α próprio, sem revisitar o Holm de H1a/H1b; (b)
-  recalcular o Holm dos três com o p_H2 real. Isso mudaria limiares depois de ver H1a e H1b. Recomendação: (a).]`
+- **Como H2 entraria** (Dec(2026-10-01) DP-15): por um pré-registro próprio, com α próprio. As conclusões de H1a e
+  H1b ficam fixadas com `p_H2 = 1` na abertura deste teste, e o Holm delas não é revisitado.
 
 ### 9.2 Q3 — anotação humana
 
@@ -623,30 +601,30 @@ nova exige nova versão e um teste não consultado (P§14).
 ## 10. Checklist de quem abre o teste
 
 Antes do pré-registro:
-- [ ] Todas as DP-1 a DP-16 estão resolvidas no texto final deste documento.
+- [ ] «CAL», «PREC», «N_H1A» e «N_WORK» estão preenchidos e não há outra escolha aberta no texto final.
 - [ ] As pré-condições de §1 estão cumpridas, na ordem dada.
-- [ ] `repro/freeze_manifest.json` e a tag `freeze-v1.0` existem; o registro de DP-1 está preenchido.
-- [ ] «CAL» e «PREC» têm os hashes conferidos no manifesto. O modo de H1a está escrito (DP-9).
+- [ ] `repro/freeze_manifest.json`, a tag anotada `freeze-v1.0` e `docs/freeze_record.md` existem (§1).
+- [ ] Os arquivos de «CAL» e «PREC» têm os hashes conferidos no manifesto. O modo de H1a está fixado (§4.2).
 - [ ] Os desvios de §8.1 estão registrados em `docs/deviations.md`.
 
 Na abertura:
 - [ ] O usuário registrou o pré-registro e criou o registro de abertura (§7.1, §7.2).
-- [ ] HEAD é a tag `freeze-v1.0` e difere do `code_commit` só pelo manifesto (§7.2), sem arquivo rastreado
-      modificado; `sha256sum` de `freeze_manifest.json`, da lista
-      selada e de `hmac.key` conferem.
+- [ ] O portão `habench.seal` aceita o registro (§7.2); `sha256sum` de `freeze_manifest.json`, da lista selada e de
+      `hmac.key` conferem.
 - [ ] A suíte padrão está verde (§7.3, passo 0).
 - [ ] Sem registro de abertura, `--partition test` ainda levanta `SealedError`. Com registro, abre.
 - [ ] A campanha e o Q3 continuam selados.
 
 Execução:
 - [ ] O runner roda com os argumentos exatos de §7.3; os manifestos dos 8 shards estão completos.
-- [ ] Toda retomada está registrada (DP-14); nenhuma métrica foi olhada antes do fim (§8.2).
+- [ ] Toda retomada está registrada (§8.3); nenhuma métrica foi olhada antes do fim (§8.2).
 - [ ] O digest da árvore da verdade de teste está gravado antes da pontuação (§7.4).
 
 Análise:
 - [ ] A pontuação roda uma vez, no lote fechado.
-- [ ] H1a: b = 16, sem X(i)/X(iii), modo de DP-9; identidade por construção tratada por DP-8.
-- [ ] H1b: dois estratos, denominador comum, guarda, `|Q_ind|`, sensibilidade de `indeterminado` e `K = ∅` (DP-11).
+- [ ] H1a: b = 16, sem X(i)/X(iii), modo fixado no congelamento; p = 1 sob identidade por construção (§4.2).
+- [ ] H1b: dois estratos, denominador comum, guarda (p = 1 se falhar), `|Q_ind|`, sensibilidade de `indeterminado` e
+      `ident_k0` (§4.3).
 - [ ] H2 com p = 1; Holm a 0,025 unilateral sobre os três.
 - [ ] Os resultados estão estratificados por origem e família; X(i), n/a, inválidos e falhas são relatados à parte.
 - [ ] Os limites de evento zero são Clopper–Pearson por grupo.
