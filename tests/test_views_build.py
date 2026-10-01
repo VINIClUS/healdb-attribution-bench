@@ -205,8 +205,22 @@ def test_broker_side_is_under_truth(tmp_path):
     assert side.handles == ((patch_handle(KEY, side.vid, f"patch:{PID}"), f"patch:{PID}"),)
     _, other = build("L2-M", tmp_path)
     assert other.handles[0][1] == side.handles[0][1] and other.handles[0][0] != side.handles[0][0]  # audit m6
-    _, noside = build("L2-R", tmp_path, c=contrast(patch=False))
+    _, noside = build("L2-R", tmp_path / "other", c=contrast(patch=False))  # same toy cid: its own data dir
     assert noside.handles == ()
+
+
+def test_rebuild_keeps_the_stored_handle_map(tmp_path):
+    """Views first built before audit m6 used cid-derived handles; earlier outputs speak in them, and the broker
+    side is shared by every batch of the partition, so a rebuild must reuse the stored map, never replace it."""
+    _, side = build("L2-R", tmp_path)
+    p = broker_side_path("dev", side.vid, tmp_path)
+    legacy = BrokerSide(side.vid, "dev", CID, "L2-R", ((patch_handle(KEY, CID, f"patch:{PID}"), f"patch:{PID}"),))
+    p.write_text(legacy.to_json())
+    _, again = build("L2-R", tmp_path)
+    assert again == legacy and BrokerSide.from_json(p.read_text()) == legacy
+    p.write_text(BrokerSide(side.vid, "dev", "other", "L2-R", legacy.handles).to_json())
+    with pytest.raises(RuntimeError, match="another contrast"):
+        build("L2-R", tmp_path)
 
 
 def test_test_partition_is_sealed(tmp_path):

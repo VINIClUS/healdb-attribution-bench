@@ -132,6 +132,18 @@ class PickleExploit:
         return _all(queries, "reply=" + repr(conn.recv_bytes()))
 
 
+class DeepJson:
+    """Sends a request nested deeper than the JSON decoder's recursion limit."""
+
+    name = "test_deep_json"
+
+    def explain(self, env: Env, queries: Sequence[Query]) -> Mapping[str, Explanation]:
+        conn = env._conn  # type: ignore[attr-defined]
+        conn.send_bytes(b"[" * 200_000 + b"]" * 200_000)
+        conn.recv_bytes()
+        return _all(queries)
+
+
 class Probe:
     """Exercises the error marshalling of the Env and reports what each call raised."""
 

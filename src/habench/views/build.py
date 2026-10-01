@@ -263,8 +263,15 @@ def build_view(
     os.utime(view_dir, (CONSTANT_MTIME, CONSTANT_MTIME))
 
     handles = tuple(sorted((patch_handle(key, vid, f), f) for f in contrast.D if f.startswith("patch:")))
-    side = BrokerSide(vid, partition, contrast.cid, view, handles)
     side_path = broker_side_path(partition, vid, data_dir)
+    if side_path.exists():
+        # One handle map per vid, forever: outputs of earlier batches speak in the stored handles (views built
+        # before audit m6 derived them from the cid), and every batch of the partition shares this file.
+        old = BrokerSide.from_json(side_path.read_text(encoding="utf-8"))
+        if (old.cid, old.view) != (contrast.cid, view) or sorted(m for _, m in old.handles) != [m for _, m in handles]:
+            raise RuntimeError(f"broker side {side_path} belongs to another contrast or patch set")
+        handles = old.handles
+    side = BrokerSide(vid, partition, contrast.cid, view, handles)
     side_path.parent.mkdir(parents=True, exist_ok=True)
     side_path.write_text(side.to_json(), encoding="utf-8")
     return view_dir, side

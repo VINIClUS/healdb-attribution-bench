@@ -179,6 +179,12 @@ def test_pickle_from_the_method_never_runs_in_the_parent(world):
     assert all(e.state == FALHA and "reply=" not in repr(e) for e in out.explanations.values())
 
 
+def test_deeply_nested_message_is_a_failed_execution(world):
+    out = run(world, TESTING + "DeepJson")
+    assert out.error and "malformed" in out.error
+    assert all(e.state == FALHA for e in out.explanations.values())
+
+
 def test_rc_refusal_crosses_the_pipe(world):
     out = run(world, TESTING + "Probe", make_env(world, capability="R-C"))
     n = notes(out)

@@ -88,7 +88,7 @@ def run_isolated(
                 proc.join(1)
                 error = f"child exited with code {proc.exitcode} without a result"
                 break
-            except ValueError as exc:  # not JSON, or longer than MAX_MESSAGE
+            except (ValueError, RecursionError) as exc:  # not JSON, too nested, or longer than MAX_MESSAGE
                 error = f"malformed message from the method: {type(exc).__name__}"
                 break
             if not (isinstance(msg, list) and len(msg) == 2 and isinstance(msg[0], str)):
@@ -123,7 +123,7 @@ def run_isolated(
             else:
                 explanations[q.qid] = validated(decode_explanation(raw))
         cpu, rss = float(payload["cpu_seconds"]), int(payload["peak_rss"])
-    except (AttributeError, KeyError, TypeError, ValueError) as exc:
+    except (AttributeError, KeyError, TypeError, ValueError, RecursionError) as exc:
         error = f"malformed result from the method: {type(exc).__name__}: {exc}"
         failed = {q.qid: Explanation(q.qid, OutputState.FALHA_DE_EXECUCAO, reason=f"method_error: {error}")
                   for q in queries}
