@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import statistics
 import sys
@@ -29,7 +30,7 @@ from habench.oracle.reference import UniverseCache, identify_query
 from habench.oracle.truth import CellSpec, read_truth
 from habench.runner.batch import IdentConfig, load_inputs
 
-DATA = Path("/home/vinicius/hab-data")
+DATA = Path(os.environ.get("HAB_DATA_DIR", "/home/vinicius/hab-data"))  # the cal-v1 batch, read only
 TRUTH = DATA / "truth" / "cal"
 BATCH = DATA / "runs" / "cal" / "cal-v1"
 SHARDS = 8
