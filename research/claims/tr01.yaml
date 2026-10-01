@@ -1,0 +1,323 @@
+# Registro de afirmações do TR-01 (reconstrução do estado da V1). Fonte manual canônica.
+# Mesmo esquema de research/claims/tr02.yaml (estados, eixo `verificacao`, ledger e divergência).
+
+report: TR-01
+source: research/sources/RECONSTRUCAO_V1_MATRIZ.md
+
+perguntas:
+- {id: RQ1-01, origem: "F2 §1–2", texto: "O que é a V1 publicada no REDU, e qual é a sua relação com os dumps de 2025-06-05 do git?"}
+- {id: RQ1-02, origem: "F2 §1, §5", texto: "O que a versão aberta exclui do Complete?"}
+- {id: RQ1-03, origem: "F2 §1, §4, §6", texto: "O que a V2 preserva da V1, tabela a tabela?"}
+- {id: RQ1-04, origem: "F2 §1, §4, §7 e errata", texto: "Que código gera cada tabela da V1, no `src/` de 2026 e no histórico autorizado?"}
+- {id: RQ1-05, origem: "F2 §7", texto: "Que defeitos de esquema, dados e documentação a comparação revela?"}
+- {id: RQ1-06, origem: "F2 §8–9", texto: "Por qual método os números da matriz foram obtidos, e quais deles o pacote reverifica?"}
+
+claims:
+- id: TR1-C01
+  rq: RQ1-01
+  origem: "F2 §1, §2"
+  afirmacao: >-
+    A v1.0 de `doi:10.25824/redu/24I1FH` foi publicada no REDU em 2025-07-18, com os dumps OpenSource 20250711;
+    os 9 arquivos do depósito conferem com o md5 publicado.
+  estado: armazenado
+  verificacao: pacote
+  evidencias:
+  - "repro/sources_manifest.json: redu.files (9 de 9 md5 recalculados e iguais)"
+  - "out/redu_versions.json (workspace)"
+  limites: "As datas e a pertinência às versões vêm da saída registrada da API do REDU; nenhuma chamada nova foi feita."
+  ledger: P6
+
+- id: TR1-C02
+  rq: RQ1-01
+  origem: "F2 §1"
+  afirmacao: >-
+    Os 33 `.sql` da V1 (20250711) são iguais aos do OpenSource 0605 do git (`405a10c`) depois de remover a linha
+    `-- Dump completed on`; nenhum é igual byte a byte.
+  estado: rederivado_verificado
+  verificacao: pacote
+  metodo: python_limpo
+  evidencias:
+  - "docs/estudo_a/dumps_v1_0605.json (33 iguais sem a linha de carimbo, 0 iguais em bruto)"
+  - "tests/test_historical_dumps_identity.py::test_v1_equals_0605_except_stamp"
+  limites: >-
+    Compara os `.sql` extraídos, não os arquivos compactados. F2 §1 escreve "byte a byte idênticos" e, na mesma
+    frase, "diferem só na linha `-- Dump completed on`": a segunda parte é a correta.
+  ledger: F2-1-bytes
+
+- id: TR1-C03
+  rq: RQ1-02
+  origem: "F2 §1, §5"
+  afirmacao: >-
+    O OpenSource 0605 é o Complete 0605 menos 11 tabelas (`db_*`, com dados do DrugBank, e `hd_priv_*`); as 33
+    tabelas em comum são idênticas. Nem a V1 nem a V2 contêm as 11.
+  estado: armazenado
+  verificacao: workspace
+  evidencias:
+  - "out/matriz.csv, out/inventario_sql.csv (workspace)"
+  limites: "O conteúdo de 2026 dessas 11 tabelas é desconhecido: só há DDL."
+
+- id: TR1-C04
+  rq: RQ1-02
+  origem: "F2 §1"
+  afirmacao: >-
+    As 11 tabelas ficaram fora da versão aberta por decisão de não publicá-las; a planilha de metadados da V2
+    classifica `hd_priv_` como "must not be shared or published".
+  estado: inferido_compativel
+  verificacao: relato
+  evidencias:
+  - "HealDB_Metadata_Open_Source-1.xlsx (REDU V2), citado por F2"
+  limites: >-
+    A planilha não foi reaberta por este pacote. A classificação cobre `hd_priv_`; para `db_*` (dados do
+    DrugBank) os artefatos lidos não registram a razão.
+
+- id: TR1-C05
+  rq: RQ1-03
+  origem: "F2 §1, §2"
+  afirmacao: "A v2.0 (2026-09-08) mantém os 4 arquivos da V1 com os mesmos ids e md5, e acrescenta o dump 20260828."
+  estado: armazenado
+  verificacao: pacote
+  evidencias:
+  - "repro/sources_manifest.json: redu.files"
+  ledger: P6
+
+- id: TR1-C06
+  rq: RQ1-03
+  origem: "F2 §1, §4, §6"
+  afirmacao: >-
+    Do dump 20260828 contra a V1: 24 das 33 tabelas idênticas, 1 com só o esquema mudado (`hd_drug_interaction`),
+    5 com dados divergentes, 3 removidas e substituídas por 3 tabelas novas.
+  estado: armazenado
+  verificacao: workspace
+  evidencias:
+  - "out/matriz.csv, out/dados.csv (workspace)"
+  - "research/generated/rederived-values.json: insert_crosscheck (pacote)"
+
+- id: TR1-C07
+  rq: RQ1-06
+  origem: "F2 §8"
+  afirmacao: >-
+    Comparar diretamente as linhas `INSERT` dos dumps V1 e V2, sem MySQL, dá a mesma classificação da camada de
+    dados nas 30 tabelas em comum: 25 iguais e 5 divergentes.
+  estado: rederivado_verificado
+  verificacao: pacote
+  metodo: python_limpo
+  evidencias:
+  - "research/generated/rederived-values.json: insert_crosscheck"
+  - "out/dados.csv (workspace)"
+
+- id: TR1-C08
+  rq: RQ1-03
+  origem: "F2 §6"
+  afirmacao: >-
+    As 7.447 respostas do ACM da V2 foram obtidas de novo: nenhuma é igual à da V1, nem comparando como JSON, nem
+    sem o `ResponseMetadata`; o tamanho médio caiu de 19.105 para 9.824 caracteres.
+  estado: rederivado_verificado
+  verificacao: pacote
+  metodo: python_limpo
+  evidencias:
+  - "research/generated/rederived-values.json: api_response"
+  limites: "O exemplo de F2 (0,9013 → 0,9214) é um score de traço; ocorre em 824 traços do mesmo medicamento."
+
+- id: TR1-C09
+  rq: RQ1-03
+  origem: "F2 §6"
+  afirmacao: >-
+    A md muda de sistema de codificação: na V1, CID-10-CM com ponto (38.132 de 43.194 códigos têm ponto; só 53,9%
+    existem na hierarquia CID-10 do HealDB); na V2, CID-10 da OMS sem ponto, com 3 ou 4 caracteres, 100% na
+    hierarquia e 100% iguais a `cutoff_audit.cd_icd10_nodot`.
+  estado: rederivado_verificado
+  verificacao: pacote
+  metodo: python_limpo
+  evidencias:
+  - "docs/estudo_a/texto_v1.json: v1_md_code_system"
+  - "research/generated/rederived-values.json: md_v2_codigos"
+  ledger: F2-6-code-system
+
+- id: TR1-C10
+  rq: RQ1-03
+  origem: "F2 §6"
+  afirmacao: >-
+    Pares (medicamento, código) da md V1 que aparecem na V2: 1.592 de 43.194 pelo código bruto, 7.298 de 36.524
+    normalizados para 4 caracteres e 12.496 de 25.784 por categoria. Medicamentos com associação: 5.808 na V1,
+    6.070 na V2, 5.322 em ambas. O conteúdo da md V1 não é preservado: há uma reextração.
+  estado: rederivado_verificado
+  verificacao: pacote
+  metodo: python_limpo
+  evidencias:
+  - "research/generated/rederived-values.json: md_sobreposicao"
+  - "out/dados.csv: hd_medication_disease kept 1.592 (workspace)"
+
+- id: TR1-C11
+  rq: RQ1-03
+  origem: "F2 §6"
+  afirmacao: >-
+    As tabelas de NLP removidas e as que as substituem: de `entity`, 192.155 pares (70,1%) reaparecem em
+    `entity_icd`; de `trait`, 283.712 triplas (60,4%) em `entity_trait`; de `extend`, 15.734 pares (35,6%) no
+    `cutoff_audit`.
+  estado: rederivado_verificado
+  verificacao: pacote
+  metodo: python_limpo
+  evidencias:
+  - "research/generated/rederived-values.json: nlp_recuperacao"
+  - "out/extend_v2_particao.csv (workspace; os 35,6%)"
+  limites: "Os 35,6% contam só o top-1 de cada entidade (errata de F2; TR-02, TR2-C19)."
+
+- id: TR1-C12
+  rq: RQ1-03
+  origem: "F2 §6"
+  afirmacao: >-
+    `hd_active_ingredient_ext_id` passa de 15.386 para 14.661 linhas (12.613 mantidas, 2.773 removidas, 2.048
+    adicionadas; 3.147 mantidas com `dt_updated` alterado); só RXCUI e SNOMEDCT ficam idênticos; as 395 trocas de
+    origem WIKIDATA → KEGG são todas de PUBCHEM_CID.
+  estado: rederivado_verificado
+  verificacao: pacote
+  metodo: python_limpo
+  evidencias:
+  - "research/generated/rederived-values.json: ext_id"
+  - "out/dados.csv (workspace)"
+
+- id: TR1-C13
+  rq: RQ1-03
+  origem: "F2 §6"
+  afirmacao: >-
+    `hd_wrk_wikidata_ext_id` mantém as 9.078 chaves; as 3.027 linhas alteradas são exatamente as de CHEBI (1.146) e
+    PUBCHEM_CID (1.881), as únicas com `fl_preferred` preenchido.
+  estado: rederivado_verificado
+  verificacao: pacote
+  metodo: python_limpo
+  evidencias:
+  - "research/generated/rederived-values.json: ext_id.wikidata"
+
+- id: TR1-C14
+  rq: RQ1-04
+  origem: "F2 §1, §4, §7"
+  afirmacao: >-
+    O `src/` de 2026 tem gerador para 43 das 47 tabelas; 3 desses geradores estão quebrados contra o esquema
+    publicado; `entity`, `trait` e `extend` não têm código; `hd_wrk_translate_eng_active_ing` só é lida.
+  estado: armazenado
+  verificacao: workspace
+  evidencias:
+  - "out/codigo_2026.csv, out/matriz.csv (workspace)"
+  limites: "Varredura estática por expressões regulares; SQL montado dinamicamente pode escapar."
+
+- id: TR1-C15
+  rq: RQ1-04
+  origem: "F2 §7, errata"
+  afirmacao: >-
+    `entity`, `trait` e a md da V1 têm gerador no histórico git (`405a10c`), que reexecutado sem modificação
+    reproduz `trait` e md sem diferenças e `entity` a menos de 1 ULP; só `extend` nunca teve código commitado.
+  estado: rederivado_verificado
+  verificacao: pacote
+  metodo: replay_historico
+  evidencias:
+  - "repro/replay_manifest.json: compare"
+  ledger: P1c
+  formal: [TLA-DER-01, TLA-DER-03]
+
+- id: TR1-C16
+  rq: RQ1-04
+  origem: "F2 §1, §7 (item 7)"
+  afirmacao: "Três tabelas da V1 (`entity`, `trait` e `extend`) não têm código nenhum e só existem nos dumps."
+  estado: refutado
+  verificacao: git_doc
+  evidencias:
+  - "git 405a10c:src/nlp_extraction/process_disease_data_json.py, link_medications_with_diseases.py"
+  - "errata de F2 (2026-09-29)"
+  limites: "Vale para `entity` e `trait`; para `extend` a afirmação se mantém (TR2-C04)."
+
+- id: TR1-C17
+  rq: RQ1-05
+  origem: "F2 §7"
+  afirmacao: >-
+    Defeitos: FK órfã na V1 (`FK_INTERACTION_DRUG` aponta para uma tabela fora do pacote); FK duplicada no
+    Complete 0605; metadados da V1 sem `extend` (175 de 186 colunas) e com uma coluna inexistente; metadados da
+    V2 com descrições erradas; gerador quebrado (`nm_active_ingredient` × `nm_active_ing`); notebook preso ao
+    esquema da V1.
+  estado: armazenado
+  verificacao: workspace
+  evidencias:
+  - "out/esquema.json, out/codigo_2026.csv, out/codigo_insert_vs_ddl.json, out/metadados_vs_ddl.json (workspace)"
+  limites: "Os defeitos de metadados vêm dos xlsx, comparados por `xlsx_diff.py`; o pacote não os reabriu."
+
+- id: TR1-C18
+  rq: RQ1-06
+  origem: "F2 §8"
+  afirmacao: "Os dumps V1 e V2 foram gerados por mysqldump 10.13 contra um servidor MySQL 8.0.33, a mesma versão usada nas cargas."
+  estado: armazenado
+  verificacao: pacote
+  evidencias:
+  - "research/generated/rederived-values.json: cabecalhos_dump (33 de 33 arquivos em cada versão)"
+
+- id: TR1-C19
+  rq: RQ1-06
+  origem: "F2 §8–9"
+  afirmacao: >-
+    A camada de dados carregou 77 tabelas, todas OK. O log registra 154 s somando as cargas; F2 §9 diz que a
+    carga "leva cerca de 5 min".
+  estado: armazenado
+  verificacao: workspace
+  evidencias:
+  - "out/load.log (workspace)"
+  limites: "O log não registra o tempo total do script (subida do contêiner e outras etapas)."
+
+- id: TR1-C20
+  rq: RQ1-06
+  origem: "F2 cabeçalho, §9"
+  afirmacao: >-
+    As matrizes das seções 4 e 5 de F2 são geradas por `scripts/matriz.py` a partir de `relatorio_template.md`; a
+    errata foi acrescentada à mão. Regenerar F2 com o script apagaria a errata.
+  estado: armazenado
+  verificacao: workspace
+  evidencias:
+  - "scripts/matriz.py, scripts/relatorio_template.md (workspace; hashes no inventário)"
+  limites: "Por isso a fonte canônica passa a ser este relatório; F2 fica preservado como original."
+
+- id: TR1-C21
+  rq: RQ1-01
+  origem: "F2 §2 (nota)"
+  afirmacao: >-
+    O PNG do modelo da V1 no REDU (1722×1710 pixels) não tem equivalente no git: `405a10c` tem 1722×1694 e
+    `4895898`, 1820×1760.
+  estado: armazenado
+  verificacao: git_doc
+  evidencias:
+  - "git: dimensões dos PNG de modelo em 0e43ed9, 405a10c, c5b0db1, 4895898, 2d1dc7f e 8ea0479 (nenhum com 1722×1710)"
+  limites: >-
+    O pacote só inspeciona os seis commits autorizados; a afirmação de F2 sobre todas as versões do git fica como
+    relato. As dimensões do PNG do REDU vêm de F2.
+
+- id: TR1-C22
+  rq: RQ1-04
+  origem: "F2 §3"
+  afirmacao: >-
+    Ter gerador em `src/` não garante reproduzir os mesmos dados quando a fonte é externa (portal da ANVISA,
+    DrugBank, ACM, Wikidata, tradução automática).
+  estado: inferido_compativel
+  verificacao: pacote
+  evidencias:
+  - "TR1-C08 (as respostas do ACM da V2 diferem de todas as da V1)"
+  - "docs/estudo_a/relatorio_estudo_a.md §5 (traduções diferentes para o mesmo português)"
+  limites: >-
+    Mostrado para o ACM e a tradução; as demais fontes externas não foram reconsultadas (nenhuma chamada externa).
+    As etapas determinísticas sobre dados armazenados reproduzem (TR2-C06).
+
+- id: TR1-C23
+  rq: RQ1-02
+  origem: "F2 §5"
+  afirmacao: "O conteúdo de 2026 das 11 tabelas exclusivas do Complete."
+  estado: nao_determinado
+  verificacao: relato
+  evidencias: []
+  limites: "Só existe o DDL Complete de 2026; nenhum dump Complete de 2026 com dados foi publicado ou guardado."
+
+- id: TR1-C24
+  rq: RQ1-05
+  origem: "F2 §2 (nota)"
+  afirmacao: >-
+    O xlsx de metadados da V1 é o `doc/HealDB_Metadata.xlsx` de `405a10c` menos as 37 linhas das tabelas
+    `db_*`/`hd_priv_*` e a aba `Planilha1`, mais a documentação de `hd_wrk_clinical_trials`.
+  estado: nao_determinado
+  verificacao: relato
+  evidencias: []
+  limites: >-
+    Relatado por F2 a partir de `xlsx_diff.py`, que não grava saída em `out/`; o pacote não reabriu as planilhas.

@@ -1,0 +1,394 @@
+{
+ "api_response": {
+  "comprimento_medio_caracteres": {
+   "v1": 19105.0,
+   "v2": 9824.3
+  },
+  "exemplo_0_9013_para_0_9214": {
+   "definicao": "traços (texto da entidade, nome) do mesmo medicamento com score 0,9013 na V1 e 0,9214 na V2, arredondados a 4 casas",
+   "ocorrencias": 824,
+   "tracos": {
+    "DIAGNOSIS": 116,
+    "HYPOTHETICAL": 216,
+    "SYMPTOM": 492
+   }
+  },
+  "iguais_como_json": 0,
+  "iguais_sem_response_metadata": 0,
+  "respostas": 7447
+ },
+ "cabecalhos_dump": {
+  "V1": [
+   {
+    "arquivos": 33,
+    "cabecalho": "-- MySQL dump 10.13  Distrib 8.0.33, for Win64 (x86_64)",
+    "servidor": "8.0.33"
+   }
+  ],
+  "V2": [
+   {
+    "arquivos": 33,
+    "cabecalho": "-- MySQL dump 10.13  Distrib 8.0.33, for Win64 (x86_64)",
+    "servidor": "8.0.33"
+   }
+  ]
+ },
+ "escopo": "Agregados descritivos do corpus inteiro, das tabelas publicadas V1 e V2 (protocolo §3, Estudo A). Nenhuma saída por medicamento ou associação.",
+ "ext_id": {
+  "ext_id": {
+   "chave": "(id_active_ingredient, tp_ext_id, cd_ext_id)",
+   "linhas": {
+    "v1": 15386,
+    "v2": 14661
+   },
+   "por_tipo": {
+    "ATC": {
+     "mantidos": 1457,
+     "mantidos_alterados": 123,
+     "mantidos_dt_updated_alterado": 123,
+     "v1": 1457,
+     "v2": 1457
+    },
+    "CAS": {
+     "mantidos": 1842,
+     "mantidos_alterados": 190,
+     "mantidos_dt_updated_alterado": 190,
+     "v1": 1842,
+     "v2": 1842
+    },
+    "CHEBI": {
+     "mantidos": 1175,
+     "mantidos_alterados": 1175,
+     "mantidos_dt_updated_alterado": 1175,
+     "v1": 1229,
+     "v2": 1178
+    },
+    "DRUGBANK": {
+     "mantidos_sob_drugbank_id": 1242,
+     "v1": 1275
+    },
+    "DRUGBANK_ID": {
+     "v2": 2031
+    },
+    "KEGG_COMP": {
+     "mantidos": 421,
+     "mantidos_alterados": 421,
+     "mantidos_dt_updated_alterado": 421,
+     "v1": 421,
+     "v2": 421
+    },
+    "PUBCHEM_CID": {
+     "mantidos": 1091,
+     "mantidos_alterados": 1091,
+     "mantidos_dt_updated_alterado": 1091,
+     "v1": 2535,
+     "v2": 1105
+    },
+    "RXCUI": {
+     "mantidos": 1965,
+     "v1": 1965,
+     "v2": 1965
+    },
+    "SNOMEDCT": {
+     "mantidos": 2747,
+     "v1": 2747,
+     "v2": 2747
+    },
+    "UNII_CODE": {
+     "mantidos": 1915,
+     "mantidos_alterados": 147,
+     "mantidos_dt_updated_alterado": 147,
+     "v1": 1915,
+     "v2": 1915
+    }
+   },
+   "trocas_wikidata_para_kegg": {
+    "PUBCHEM_CID": 395
+   }
+  },
+  "wikidata": {
+   "alteradas_por_tipo": {
+    "CHEBI": 1146,
+    "PUBCHEM_CID": 1881
+   },
+   "chave": "(cd_rxcui, tp_ext_id, cd_ext_id)",
+   "fl_preferred_por_tipo": {
+    "ATC": {
+     "NULL": 1028
+    },
+    "CAS": {
+     "NULL": 1386
+    },
+    "CHEBI": {
+     "N": 169,
+     "Y": 977
+    },
+    "DRUGBANK": {
+     "NULL": 950
+    },
+    "KEGG_COMP": {
+     "NULL": 347
+    },
+    "KEGG_DRUG": {
+     "NULL": 914
+    },
+    "PUBCHEM_CID": {
+     "N": 947,
+     "Y": 934
+    },
+    "SNOMEDCT": {
+     "NULL": 1
+    },
+    "UNII_CODE": {
+     "NULL": 1425
+    }
+   },
+   "linhas": {
+    "mesmas_chaves": 9078,
+    "v1": 9078,
+    "v2": 9078
+   }
+  }
+ },
+ "insert_crosscheck": {
+  "definicao": "multiconjunto das linhas INSERT nas colunas comuns, lidas dos .sql sem MySQL",
+  "tabelas": {
+   "hd_active_ingredient": {
+    "colunas_comuns": 2,
+    "colunas_v1": 2,
+    "colunas_v2": 2,
+    "linhas_iguais": true
+   },
+   "hd_active_ingredient_ext_id": {
+    "colunas_comuns": 5,
+    "colunas_v1": 5,
+    "colunas_v2": 5,
+    "linhas_iguais": false
+   },
+   "hd_company": {
+    "colunas_comuns": 3,
+    "colunas_v1": 3,
+    "colunas_v2": 3,
+    "linhas_iguais": true
+   },
+   "hd_dcb_classification": {
+    "colunas_comuns": 3,
+    "colunas_v1": 3,
+    "colunas_v2": 3,
+    "linhas_iguais": true
+   },
+   "hd_dcb_list": {
+    "colunas_comuns": 6,
+    "colunas_v1": 6,
+    "colunas_v2": 6,
+    "linhas_iguais": true
+   },
+   "hd_drug_interaction": {
+    "colunas_comuns": 4,
+    "colunas_v1": 4,
+    "colunas_v2": 4,
+    "linhas_iguais": true
+   },
+   "hd_icd_category": {
+    "colunas_comuns": 9,
+    "colunas_v1": 9,
+    "colunas_v2": 9,
+    "linhas_iguais": true
+   },
+   "hd_icd_group": {
+    "colunas_comuns": 6,
+    "colunas_v1": 6,
+    "colunas_v2": 6,
+    "linhas_iguais": true
+   },
+   "hd_icd_subcategory": {
+    "colunas_comuns": 10,
+    "colunas_v1": 10,
+    "colunas_v2": 10,
+    "linhas_iguais": true
+   },
+   "hd_int_med_disease_api_response": {
+    "colunas_comuns": 2,
+    "colunas_v1": 2,
+    "colunas_v2": 3,
+    "linhas_iguais": false
+   },
+   "hd_medication": {
+    "colunas_comuns": 9,
+    "colunas_v1": 9,
+    "colunas_v2": 9,
+    "linhas_iguais": true
+   },
+   "hd_medication_active_ingredient": {
+    "colunas_comuns": 2,
+    "colunas_v1": 2,
+    "colunas_v2": 2,
+    "linhas_iguais": true
+   },
+   "hd_medication_disease": {
+    "colunas_comuns": 9,
+    "colunas_v1": 11,
+    "colunas_v2": 11,
+    "linhas_iguais": false
+   },
+   "hd_medication_drug_leaflet": {
+    "colunas_comuns": 7,
+    "colunas_v1": 7,
+    "colunas_v2": 7,
+    "linhas_iguais": true
+   },
+   "hd_regulatory_category": {
+    "colunas_comuns": 2,
+    "colunas_v1": 2,
+    "colunas_v2": 2,
+    "linhas_iguais": true
+   },
+   "hd_symptom": {
+    "colunas_comuns": 4,
+    "colunas_v1": 4,
+    "colunas_v2": 4,
+    "linhas_iguais": true
+   },
+   "hd_therapeutic_class": {
+    "colunas_comuns": 2,
+    "colunas_v1": 2,
+    "colunas_v2": 2,
+    "linhas_iguais": true
+   },
+   "hd_translate_eng_active_ing": {
+    "colunas_comuns": 7,
+    "colunas_v1": 7,
+    "colunas_v2": 7,
+    "linhas_iguais": true
+   },
+   "hd_translate_eng_leaflet_section": {
+    "colunas_comuns": 5,
+    "colunas_v1": 5,
+    "colunas_v2": 5,
+    "linhas_iguais": true
+   },
+   "hd_type_ext_id": {
+    "colunas_comuns": 3,
+    "colunas_v1": 3,
+    "colunas_v2": 3,
+    "linhas_iguais": false
+   },
+   "hd_wrk_clinical_trials": {
+    "colunas_comuns": 6,
+    "colunas_v1": 6,
+    "colunas_v2": 6,
+    "linhas_iguais": true
+   },
+   "hd_wrk_drug_leaflet": {
+    "colunas_comuns": 6,
+    "colunas_v1": 6,
+    "colunas_v2": 6,
+    "linhas_iguais": true
+   },
+   "hd_wrk_drug_leaflet_dedup": {
+    "colunas_comuns": 6,
+    "colunas_v1": 6,
+    "colunas_v2": 6,
+    "linhas_iguais": true
+   },
+   "hd_wrk_med_leaflet_section": {
+    "colunas_comuns": 4,
+    "colunas_v1": 4,
+    "colunas_v2": 4,
+    "linhas_iguais": true
+   },
+   "hd_wrk_medication": {
+    "colunas_comuns": 9,
+    "colunas_v1": 9,
+    "colunas_v2": 9,
+    "linhas_iguais": true
+   },
+   "hd_wrk_medication_active_ing": {
+    "colunas_comuns": 2,
+    "colunas_v1": 2,
+    "colunas_v2": 2,
+    "linhas_iguais": true
+   },
+   "hd_wrk_symptom": {
+    "colunas_comuns": 11,
+    "colunas_v1": 11,
+    "colunas_v2": 11,
+    "linhas_iguais": true
+   },
+   "hd_wrk_translate_eng_active_ing": {
+    "colunas_comuns": 6,
+    "colunas_v1": 6,
+    "colunas_v2": 6,
+    "linhas_iguais": true
+   },
+   "hd_wrk_translate_eng_active_ing_meta": {
+    "colunas_comuns": 3,
+    "colunas_v1": 3,
+    "colunas_v2": 3,
+    "linhas_iguais": true
+   },
+   "hd_wrk_wikidata_ext_id": {
+    "colunas_comuns": 5,
+    "colunas_v1": 5,
+    "colunas_v2": 6,
+    "linhas_iguais": false
+   }
+  }
+ },
+ "md_sobreposicao": {
+  "definicao": "pares (id_medication, código) distintos da md V1 presentes na md V2, com o código comparado bruto, sem ponto e cortado em 4 caracteres, ou sem ponto e cortado em 3",
+  "medicamentos": {
+   "ambas": 5322,
+   "v1": 5808,
+   "v2": 6070
+  },
+  "niveis": {
+   "categoria_3": {
+    "na_v2": 12496,
+    "pares_v1": 25784
+   },
+   "codigo_bruto": {
+    "na_v2": 1592,
+    "pares_v1": 43194
+   },
+   "normalizado_4": {
+    "na_v2": 7298,
+    "pares_v1": 36524
+   }
+  }
+ },
+ "md_v2_codigos": {
+  "com_ponto": 0,
+  "comprimentos": {
+   "3": 13313,
+   "4": 14548
+  },
+  "em_cutoff_audit": 27861,
+  "linhas": 27861,
+  "na_hierarquia": 27861
+ },
+ "nlp_recuperacao": {
+  "entity": {
+   "chave": "(id_medication, cd_icd_full)",
+   "linhas_v1": 274010,
+   "linhas_v2": 375595,
+   "pares_v1": 274010,
+   "recuperados": 192155
+  },
+  "trait": {
+   "chave": "(id_medication, cd_icd_full, nm_trait), V2 via entity_icd na mesma entidade",
+   "linhas_v1": 469957,
+   "linhas_v2": 107543,
+   "recuperadas": 283712,
+   "triplas_v1": 469957
+  }
+ },
+ "ordem_das_ocorrencias": {
+  "com_mais_de_uma_ocorrencia": 227213,
+  "cruzam_limiar": 30355,
+  "cruzam_limiar_ultima_passa": 11128,
+  "definicao": "pares (medicamento, código) da resposta V1; primeira e última ocorrência na ordem do array; filtro de scores do link@405a10c, sem os demais filtros",
+  "ocorrencias_com_scores_diferentes": 194327,
+  "pares": 274010
+ }
+}

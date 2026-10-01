@@ -1,0 +1,2884 @@
+{
+ "arquivos": {
+  "acm_text_v1_resumo.json": {
+   "sha256": "7eb6a1422064993a8382ebde7037d377f30ed36219efea4e78e1e310edfaede9",
+   "valores": {
+    "/a_totais_v1": {
+     "atributos": 85051,
+     "com_entidades": 7189,
+     "entidades": 150506,
+     "nenhuma": 0,
+     "parciais": 0,
+     "respostas": 7447,
+     "sem_entidade": 258,
+     "spans": 235557,
+     "spans_ok": 235557,
+     "todas_ok": 7189
+    },
+    "/b_controle_v2": {
+     "atributos": 43389,
+     "com_entidades": 7170,
+     "entidades": 75913,
+     "nenhuma": 0,
+     "parciais": 0,
+     "respostas": 7447,
+     "sem_entidade": 277,
+     "spans": 119302,
+     "spans_ok": 119302,
+     "texto": "ds_text_submitted",
+     "todas_ok": 7170
+    },
+    "/c_cobertura/cabecalho": {
+     "chars": 488852,
+     "chars_totais": 7761312,
+     "frac": 0.062986
+    },
+    "/c_cobertura/conteudo_s_uniao_das_copias": {
+     "chars_cobertos": 1512499,
+     "chars_totais": 3672714,
+     "frac": 0.411821
+    },
+    "/c_cobertura/distribuicao_frac_por_resposta": {
+     "max": 0.7335,
+     "media": 0.335189,
+     "mediana": 0.338428,
+     "min": 0.010917,
+     "p10": 0.128866,
+     "p90": 0.527541
+    },
+    "/c_cobertura/so_entidades": {
+     "chars_cobertos": 2470110,
+     "chars_totais": 7761312,
+     "frac": 0.318259
+    },
+    "/c_cobertura/total": {
+     "chars_cobertos": 2867811,
+     "chars_totais": 7761312,
+     "frac": 0.369501
+    },
+    "/d_camadas/camadas": {
+     "ambas": 7046,
+     "fora_das_copias": 0,
+     "sem_entidade": 258,
+     "so_copia1": 8,
+     "so_copia2": 135
+    },
+    "/d_camadas/cauda_apos_ultimo_span": {
+     "base": "respostas com entidades; cauda = len enviado - max EndOffset",
+     "frac_dos_chars_totais": 0.030951,
+     "max": 732,
+     "media": 33.415357,
+     "mediana": 2.0,
+     "min": 0,
+     "p90": 111.0,
+     "p99": 293.0,
+     "soma": 240223
+    },
+    "/e_hipoteses/hipoteses": {
+     "C0": {
+      "com_entidades": 7189,
+      "descricao": "texto cru ds_indication_eng, sem cabeçalho nem strip (código 0e43ed9)",
+      "nenhuma": 7112,
+      "parciais": 77,
+      "respostas": 7447,
+      "respostas_com_ok_diferente_do_baseline": 7189,
+      "sem_entidade": 258,
+      "spans": 235557,
+      "spans_ok": 78,
+      "todas_ok": 0
+     },
+     "C1b": {
+      "com_entidades": 7189,
+      "descricao": "funcionalidade real (ds_functionality_eng.strip()) como segunda seção",
+      "nenhuma": 134,
+      "parciais": 7046,
+      "respostas": 7447,
+      "respostas_com_ok_diferente_do_baseline": 7180,
+      "sem_entidade": 258,
+      "spans": 235557,
+      "spans_ok": 118951,
+      "todas_ok": 9
+     },
+     "C2": {
+      "com_entidades": 7189,
+      "descricao": "só a indicação: (P + s + \"\\n\\n\")[:10000]",
+      "nenhuma": 135,
+      "parciais": 7046,
+      "respostas": 7447,
+      "respostas_com_ok_diferente_do_baseline": 7181,
+      "sem_entidade": 258,
+      "spans": 235557,
+      "spans_ok": 118871,
+      "todas_ok": 8
+     },
+     "V1_reconstruido": {
+      "com_entidades": 7189,
+      "descricao": "f_V1 = (P + s + \"\\n\\n\" + H + s)[:10000] (controle)",
+      "nenhuma": 0,
+      "parciais": 0,
+      "respostas": 7447,
+      "respostas_com_ok_diferente_do_baseline": 0,
+      "sem_entidade": 258,
+      "spans": 235557,
+      "spans_ok": 235557,
+      "todas_ok": 7189
+     },
+     "igual_2_espacos": {
+      "com_entidades": 7189,
+      "descricao": "separador de dois espaços (mesmo comprimento)",
+      "nenhuma": 0,
+      "parciais": 0,
+      "respostas": 7447,
+      "respostas_com_ok_diferente_do_baseline": 0,
+      "sem_entidade": 258,
+      "spans": 235557,
+      "spans_ok": 235557,
+      "todas_ok": 7189
+     },
+     "igual_H_minusculo": {
+      "com_entidades": 7189,
+      "descricao": "H em minúsculas (mesmo comprimento)",
+      "nenhuma": 0,
+      "parciais": 0,
+      "respostas": 7447,
+      "respostas_com_ok_diferente_do_baseline": 0,
+      "sem_entidade": 258,
+      "spans": 235557,
+      "spans_ok": 235557,
+      "todas_ok": 7189
+     },
+     "igual_crlf": {
+      "com_entidades": 7189,
+      "descricao": "separador \"\\r\\n\" (mesmo comprimento)",
+      "nenhuma": 0,
+      "parciais": 0,
+      "respostas": 7447,
+      "respostas_com_ok_diferente_do_baseline": 0,
+      "sem_entidade": 258,
+      "spans": 235557,
+      "spans_ok": 235557,
+      "todas_ok": 7189
+     },
+     "regex_V2_aprox": {
+      "com_entidades": 7189,
+      "descricao": "APROXIMAÇÃO em Python da REGEXP_REPLACE da V2 (nome do medicamento com \\b, i -> <drug>; with\\s+or\\s+without -> regardless of) aplicada às duas cópias do molde V1",
+      "nenhuma": 2768,
+      "parciais": 503,
+      "respostas": 7447,
+      "respostas_com_ok_diferente_do_baseline": 3271,
+      "sem_entidade": 258,
+      "spans": 235557,
+      "spans_ok": 131073,
+      "todas_ok": 3918,
+      "validacao_contra_ds_text_submitted_v2_por_fase": {
+       "A": {
+        "igual_regex_completo": 7016,
+        "igual_so_nome": 7016,
+        "igual_so_with_or_without": 3649,
+        "linhas": 7016,
+        "nome_no_cru": 3367
+       },
+       "B": {
+        "igual_regex_completo": 239,
+        "igual_so_nome": 0,
+        "igual_so_with_or_without": 431,
+        "linhas": 431,
+        "nome_no_cru": 192
+       },
+       "texto": "(P + regex(raw).strip() + \"\\n\\n\")[:10000] == ds_text_submitted"
+      }
+     },
+     "sep_0": {
+      "com_entidades": 7189,
+      "descricao": "separador de 0 chars",
+      "nenhuma": 135,
+      "parciais": 7046,
+      "respostas": 7447,
+      "respostas_com_ok_diferente_do_baseline": 7181,
+      "sem_entidade": 258,
+      "spans": 235557,
+      "spans_ok": 118871,
+      "todas_ok": 8
+     },
+     "sep_1": {
+      "com_entidades": 7189,
+      "descricao": "separador de 1 char",
+      "nenhuma": 135,
+      "parciais": 7046,
+      "respostas": 7447,
+      "respostas_com_ok_diferente_do_baseline": 7181,
+      "sem_entidade": 258,
+      "spans": 235557,
+      "spans_ok": 118871,
+      "todas_ok": 8
+     },
+     "sep_3": {
+      "com_entidades": 7189,
+      "descricao": "separador de 3 chars",
+      "nenhuma": 135,
+      "parciais": 7046,
+      "respostas": 7447,
+      "respostas_com_ok_diferente_do_baseline": 7181,
+      "sem_entidade": 258,
+      "spans": 235557,
+      "spans_ok": 118871,
+      "todas_ok": 8
+     },
+     "sep_4": {
+      "com_entidades": 7189,
+      "descricao": "separador de 4 chars",
+      "nenhuma": 135,
+      "parciais": 7046,
+      "respostas": 7447,
+      "respostas_com_ok_diferente_do_baseline": 7181,
+      "sem_entidade": 258,
+      "spans": 235557,
+      "spans_ok": 118871,
+      "todas_ok": 8
+     },
+     "strip_lstrip_strip": {
+      "com_entidades": 7189,
+      "descricao": "cópia 1 com lstrip, cópia 2 com strip",
+      "nenhuma": 0,
+      "parciais": 2,
+      "respostas": 7447,
+      "respostas_com_ok_diferente_do_baseline": 2,
+      "sem_entidade": 258,
+      "spans": 235557,
+      "spans_ok": 235525,
+      "todas_ok": 7187
+     },
+     "strip_sem_ambas": {
+      "com_entidades": 7189,
+      "descricao": "sem strip nas duas cópias",
+      "nenhuma": 86,
+      "parciais": 2,
+      "respostas": 7447,
+      "respostas_com_ok_diferente_do_baseline": 88,
+      "sem_entidade": 258,
+      "spans": 235557,
+      "spans_ok": 234260,
+      "todas_ok": 7101
+     },
+     "strip_sem_copia1": {
+      "com_entidades": 7189,
+      "descricao": "cópia 1 sem strip (cru), cópia 2 com strip",
+      "nenhuma": 86,
+      "parciais": 2,
+      "respostas": 7447,
+      "respostas_com_ok_diferente_do_baseline": 88,
+      "sem_entidade": 258,
+      "spans": 235557,
+      "spans_ok": 234260,
+      "todas_ok": 7101
+     },
+     "strip_sem_copia2": {
+      "com_entidades": 7189,
+      "descricao": "cópia 1 com strip, cópia 2 sem strip (cru)",
+      "nenhuma": 2,
+      "parciais": 84,
+      "respostas": 7447,
+      "respostas_com_ok_diferente_do_baseline": 86,
+      "sem_entidade": 258,
+      "spans": 235557,
+      "spans_ok": 234906,
+      "todas_ok": 7103
+     }
+    },
+    "/f_truncamento/candidatos_acima_de_10000": {
+     "ids": [
+      298,
+      1093,
+      2188,
+      2201,
+      3205,
+      3297,
+      3298,
+      3300,
+      3302,
+      3819,
+      3866,
+      4098,
+      4139,
+      4825,
+      7294,
+      7683,
+      8763,
+      8764,
+      10036,
+      10331
+     ],
+     "por_fase": {
+      "1": 0,
+      "2": 18,
+      "3": 2
+     },
+     "total": 20
+    },
+    "/f_truncamento/respostas_com_corte_no_meio_de_palavra": [
+     2188,
+     3866,
+     4139,
+     7294
+    ],
+    "/g_fases/v1": {
+     "fases": [
+      {
+       "fase": 1,
+       "fim_utc": "2025-05-29T07:07:34Z",
+       "id_max": 10532,
+       "id_min": 1,
+       "ids": null,
+       "ids_em_ordem_crescente_de_horario": true,
+       "inicio_utc": "2025-05-29T03:20:46Z",
+       "inversoes_id_vs_horario": 0,
+       "max_len_candidato": 9818,
+       "max_len_enviado": 9818,
+       "n": 7427
+      },
+      {
+       "fase": 2,
+       "fim_utc": "2025-05-29T10:30:42Z",
+       "id_max": 10331,
+       "id_min": 298,
+       "ids": [
+        298,
+        1093,
+        2188,
+        2201,
+        3297,
+        3298,
+        3300,
+        3302,
+        3819,
+        3866,
+        4098,
+        4825,
+        7294,
+        7683,
+        8763,
+        8764,
+        10036,
+        10331
+       ],
+       "ids_em_ordem_crescente_de_horario": true,
+       "inicio_utc": "2025-05-29T10:29:03Z",
+       "inversoes_id_vs_horario": 0,
+       "max_len_candidato": 18422,
+       "max_len_enviado": 10000,
+       "n": 18
+      },
+      {
+       "fase": 3,
+       "fim_utc": "2025-05-29T17:25:12Z",
+       "id_max": 4139,
+       "id_min": 3205,
+       "ids": [
+        3205,
+        4139
+       ],
+       "ids_em_ordem_crescente_de_horario": true,
+       "inicio_utc": "2025-05-29T17:25:08Z",
+       "inversoes_id_vs_horario": 0,
+       "max_len_candidato": 11534,
+       "max_len_enviado": 10000,
+       "n": 2
+      }
+     ],
+     "model_version": {
+      "3.0.0.20231001": 7447
+     },
+     "request_ids_distintos": 7447
+    },
+    "/i_v2/ds_text_submitted_igual_a_f_v1": 0,
+    "/i_v2/fases_pelo_date": [
+     {
+      "fase": "A",
+      "fim_utc": "2026-01-01T00:02:30Z",
+      "id_max": 10532,
+      "id_min": 1,
+      "ids": null,
+      "ids_em_ordem_crescente_de_horario": true,
+      "inicio_utc": "2025-12-31T21:05:32Z",
+      "inversoes_id_vs_horario": 0,
+      "max_len_candidato": 9218,
+      "max_len_enviado": 9218,
+      "n": 7016
+     },
+     {
+      "fase": "B",
+      "fim_utc": "2026-01-04T19:18:14Z",
+      "id_max": 10385,
+      "id_min": 10,
+      "ids": null,
+      "ids_em_ordem_crescente_de_horario": true,
+      "inicio_utc": "2026-01-04T19:06:42Z",
+      "inversoes_id_vs_horario": 0,
+      "max_len_candidato": 3897,
+      "max_len_enviado": 3897,
+      "n": 431
+     }
+    ],
+    "/j_geracao_2024/detalhe": {
+     "3205": {
+      "deslocamento_do_texto_nos_spans_falhos": {
+       "+1": 8,
+       "+2": 18,
+       "+4": 2,
+       "+5": 1,
+       "+6": 6,
+       "+7": 1,
+       "-1": 14,
+       "sem_ocorrencia_em_50_chars": 10
+      },
+      "http_date": "2024-06-15T16:47:44Z",
+      "len_ds_indication_eng": 5733,
+      "len_ds_indication_pt": 11477,
+      "max_end_offset": 1234,
+      "n_spans": 74,
+      "primeiro_span_falho": {
+       "begin": 352,
+       "end": 370,
+       "text": "Camphylobacter sp.",
+       "texto_no_offset": " Camphylobacter sp"
+      },
+      "spans_ok": 14
+     },
+     "4139": {
+      "deslocamento_do_texto_nos_spans_falhos": {
+       "-4": 1
+      },
+      "http_date": "2024-06-15T16:58:31Z",
+      "len_ds_indication_eng": 5284,
+      "len_ds_indication_pt": 10871,
+      "max_end_offset": 133,
+      "n_spans": 1,
+      "primeiro_span_falho": {
+       "begin": 83,
+       "end": 133,
+       "text": "fetal red blood cells have entered the circulation",
+       "texto_no_offset": "l red blood cells have entered the circulation of "
+      },
+      "spans_ok": 0
+     }
+    },
+    "/j_geracao_2024/teste_offsets_contra_ds_indication_eng_cru": {
+     "com_entidades": 7159,
+     "nenhuma": 1,
+     "parciais": 1,
+     "respostas": 7447,
+     "sem_entidade": 288,
+     "spans": 106589,
+     "spans_ok": 106528,
+     "todas_ok": 7157
+    }
+   }
+  },
+  "compare0327.json": {
+   "sha256": "8e7bafb672a3ab88d059af4f30e3ab1dc591d697c7f8efd644957789b73f03c1",
+   "valores": {
+    "/conclusao": "ds_indication_eng idêntico em 7471 de 7473 ids (99.97%); diferem [3205, 4139]. ds_indication idêntico em 7471 de 7473; diferem [3205, 4139]. Respostas do ACM: 0327 = 2024-06-15 (ModelVersion ['2.7.0.20231001']), V1 = 2025-05-29 (ModelVersion ['3.0.0.20231001']); interseção de RequestIds = 0.",
+    "/traducao/ds_indication_eng": {
+     "ausente_em_0327": 0,
+     "ausente_em_V1": 0,
+     "cruzado_por_estado": {
+      "0327:texto | V1:texto": 7447,
+      "0327:vazio | V1:vazio": 26
+     },
+     "diferente": 2,
+     "diferentes_por_estado": {
+      "0327:texto | V1:texto": 2
+     },
+     "identico": 7471,
+     "ids": 7473,
+     "ids_diferentes": [
+      3205,
+      4139
+     ],
+     "pct_identico": 99.97
+    }
+   }
+  },
+  "dados.csv": {
+   "sha256": "94ef76309327aaa5e87761dba4c9605fdbc88835fe214be2af480b364bd3465d",
+   "valores": [
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "",
+     "data_status": "excl. (só Complete 0605; sem dump Complete 2026)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "",
+     "rows_0605_complete_only": "15235",
+     "rows_V2": "",
+     "table": "db_drug"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "",
+     "data_status": "excl. (só Complete 0605; sem dump Complete 2026)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "",
+     "rows_0605_complete_only": "160997",
+     "rows_V2": "",
+     "table": "db_drug_external_id"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "",
+     "data_status": "excl. (só Complete 0605; sem dump Complete 2026)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "",
+     "rows_0605_complete_only": "2866522",
+     "rows_V2": "",
+     "table": "db_drug_interaction"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "",
+     "data_status": "excl. (só Complete 0605; sem dump Complete 2026)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "",
+     "rows_0605_complete_only": "2456",
+     "rows_V2": "",
+     "table": "db_food_interaction"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "",
+     "data_status": "excl. (só Complete 0605; sem dump Complete 2026)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "",
+     "rows_0605_complete_only": "2693",
+     "rows_V2": "",
+     "table": "db_product_ingredient"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "",
+     "data_status": "excl. (só Complete 0605; sem dump Complete 2026)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "",
+     "rows_0605_complete_only": "34680",
+     "rows_V2": "",
+     "table": "db_synonym"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "2/2v1/2v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "2398",
+     "rows_0605_complete_only": "",
+     "rows_V2": "2398",
+     "table": "hd_active_ingredient"
+    },
+    {
+     "added": "2048",
+     "changed_in_kept": "3147",
+     "common_cols_compared": "5/5v1/5v2",
+     "data_status": "≈ dados divergem",
+     "kept": "12613",
+     "key": "id_active_ingredient,tp_ext_id,cd_ext_id",
+     "removed": "2773",
+     "rows_0605_V1": "15386",
+     "rows_0605_complete_only": "",
+     "rows_V2": "14661",
+     "table": "hd_active_ingredient_ext_id"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "3/3v1/3v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "342",
+     "rows_0605_complete_only": "",
+     "rows_V2": "342",
+     "table": "hd_company"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "3/3v1/3v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "7",
+     "rows_0605_complete_only": "",
+     "rows_V2": "7",
+     "table": "hd_dcb_classification"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "6/6v1/6v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "12595",
+     "rows_0605_complete_only": "",
+     "rows_V2": "12595",
+     "table": "hd_dcb_list"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "4/4v1/4v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "775212",
+     "rows_0605_complete_only": "",
+     "rows_V2": "775212",
+     "table": "hd_drug_interaction"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "9/9v1/9v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "2045",
+     "rows_0605_complete_only": "",
+     "rows_V2": "2045",
+     "table": "hd_icd_category"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "6/6v1/6v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "275",
+     "rows_0605_complete_only": "",
+     "rows_V2": "275",
+     "table": "hd_icd_group"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "10/10v1/10v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "12451",
+     "rows_0605_complete_only": "",
+     "rows_V2": "12451",
+     "table": "hd_icd_subcategory"
+    },
+    {
+     "added": "0",
+     "changed_in_kept": "7447",
+     "common_cols_compared": "2/2v1/3v2",
+     "data_status": "≈ dados divergem",
+     "kept": "7447",
+     "key": "id_medication",
+     "removed": "0",
+     "rows_0605_V1": "7447",
+     "rows_0605_complete_only": "",
+     "rows_V2": "7447",
+     "table": "hd_int_med_disease_api_response"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "",
+     "data_status": "nova na V2",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "",
+     "rows_0605_complete_only": "",
+     "rows_V2": "75119",
+     "table": "hd_int_med_disease_cutoff_audit"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "",
+     "data_status": "∅ removida na V2",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "274010",
+     "rows_0605_complete_only": "",
+     "rows_V2": "",
+     "table": "hd_int_med_disease_entity"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "",
+     "data_status": "nova na V2",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "",
+     "rows_0605_complete_only": "",
+     "rows_V2": "375595",
+     "table": "hd_int_med_disease_entity_icd"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "",
+     "data_status": "nova na V2",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "",
+     "rows_0605_complete_only": "",
+     "rows_V2": "107543",
+     "table": "hd_int_med_disease_entity_trait"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "",
+     "data_status": "∅ removida na V2",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "469957",
+     "rows_0605_complete_only": "",
+     "rows_V2": "",
+     "table": "hd_int_med_disease_trait"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "9/9v1/9v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "10548",
+     "rows_0605_complete_only": "",
+     "rows_V2": "10548",
+     "table": "hd_medication"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "2/2v1/2v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "14494",
+     "rows_0605_complete_only": "",
+     "rows_V2": "14494",
+     "table": "hd_medication_active_ingredient"
+    },
+    {
+     "added": "26269",
+     "changed_in_kept": "1230",
+     "common_cols_compared": "9/11v1/11v2",
+     "data_status": "≈ dados divergem",
+     "kept": "1592",
+     "key": "id_medication,cd_icd_full",
+     "removed": "41602",
+     "rows_0605_V1": "43194",
+     "rows_0605_complete_only": "",
+     "rows_V2": "27861",
+     "table": "hd_medication_disease"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "",
+     "data_status": "∅ removida na V2",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "44233",
+     "rows_0605_complete_only": "",
+     "rows_V2": "",
+     "table": "hd_medication_disease_extend"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "7/7v1/7v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "7473",
+     "rows_0605_complete_only": "",
+     "rows_V2": "7473",
+     "table": "hd_medication_drug_leaflet"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "",
+     "data_status": "excl. (só Complete 0605; sem dump Complete 2026)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "",
+     "rows_0605_complete_only": "2031",
+     "rows_V2": "",
+     "table": "hd_priv_active_ingredient_drug"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "",
+     "data_status": "excl. (só Complete 0605; sem dump Complete 2026)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "",
+     "rows_0605_complete_only": "775212",
+     "rows_V2": "",
+     "table": "hd_priv_drug_interaction_desc"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "",
+     "data_status": "excl. (só Complete 0605; sem dump Complete 2026)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "",
+     "rows_0605_complete_only": "1781",
+     "rows_V2": "",
+     "table": "hd_priv_food_interaction"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "",
+     "data_status": "excl. (só Complete 0605; sem dump Complete 2026)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "",
+     "rows_0605_complete_only": "461554",
+     "rows_V2": "",
+     "table": "hd_priv_translate_port_drug_int"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "",
+     "data_status": "excl. (só Complete 0605; sem dump Complete 2026)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "",
+     "rows_0605_complete_only": "1425",
+     "rows_V2": "",
+     "table": "hd_priv_translate_port_food_int"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "2/2v1/2v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "10",
+     "rows_0605_complete_only": "",
+     "rows_V2": "10",
+     "table": "hd_regulatory_category"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "4/4v1/4v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "432",
+     "rows_0605_complete_only": "",
+     "rows_V2": "432",
+     "table": "hd_symptom"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "2/2v1/2v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "521",
+     "rows_0605_complete_only": "",
+     "rows_V2": "521",
+     "table": "hd_therapeutic_class"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "7/7v1/7v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "2398",
+     "rows_0605_complete_only": "",
+     "rows_V2": "2398",
+     "table": "hd_translate_eng_active_ing"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "5/5v1/5v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "7473",
+     "rows_0605_complete_only": "",
+     "rows_V2": "7473",
+     "table": "hd_translate_eng_leaflet_section"
+    },
+    {
+     "added": "1",
+     "changed_in_kept": "0",
+     "common_cols_compared": "3/3v1/3v2",
+     "data_status": "≈ dados divergem",
+     "kept": "9",
+     "key": "tp_ext_id",
+     "removed": "1",
+     "rows_0605_V1": "10",
+     "rows_0605_complete_only": "",
+     "rows_V2": "10",
+     "table": "hd_type_ext_id"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "6/6v1/6v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "4077",
+     "rows_0605_complete_only": "",
+     "rows_V2": "4077",
+     "table": "hd_wrk_clinical_trials"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "6/6v1/6v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "8469",
+     "rows_0605_complete_only": "",
+     "rows_V2": "8469",
+     "table": "hd_wrk_drug_leaflet"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "6/6v1/6v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "7634",
+     "rows_0605_complete_only": "",
+     "rows_V2": "7634",
+     "table": "hd_wrk_drug_leaflet_dedup"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "4/4v1/4v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "7467",
+     "rows_0605_complete_only": "",
+     "rows_V2": "7467",
+     "table": "hd_wrk_med_leaflet_section"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "9/9v1/9v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "10998",
+     "rows_0605_complete_only": "",
+     "rows_V2": "10998",
+     "table": "hd_wrk_medication"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "2/2v1/2v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "58080",
+     "rows_0605_complete_only": "",
+     "rows_V2": "58080",
+     "table": "hd_wrk_medication_active_ing"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "11/11v1/11v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "432",
+     "rows_0605_complete_only": "",
+     "rows_V2": "432",
+     "table": "hd_wrk_symptom"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "6/6v1/6v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "2398",
+     "rows_0605_complete_only": "",
+     "rows_V2": "2398",
+     "table": "hd_wrk_translate_eng_active_ing"
+    },
+    {
+     "added": "",
+     "changed_in_kept": "",
+     "common_cols_compared": "3/3v1/3v2",
+     "data_status": "= idêntico (colunas comuns)",
+     "kept": "",
+     "key": "",
+     "removed": "",
+     "rows_0605_V1": "2398",
+     "rows_0605_complete_only": "",
+     "rows_V2": "2398",
+     "table": "hd_wrk_translate_eng_active_ing_meta"
+    },
+    {
+     "added": "0",
+     "changed_in_kept": "3027",
+     "common_cols_compared": "5/5v1/6v2",
+     "data_status": "≈ dados divergem",
+     "kept": "9078",
+     "key": "cd_rxcui,tp_ext_id,cd_ext_id",
+     "removed": "0",
+     "rows_0605_V1": "9078",
+     "rows_0605_complete_only": "",
+     "rows_V2": "9078",
+     "table": "hd_wrk_wikidata_ext_id"
+    }
+   ]
+  },
+  "extend_funil.csv": {
+   "sha256": "b8b093cf08802acda8fd2429e7bc52754a30ca8a9f627593c6ec7f30513a698a",
+   "valores": [
+    {
+     "condicao": "linhas de hd_int_med_disease_entity (PK id_medication, cd_icd_full)",
+     "linhas_do_codigo_405a10c": "-",
+     "passo": "0",
+     "removidos_no_passo": "-",
+     "restantes": "274010",
+     "sequencia": "md_ordem_do_codigo"
+    },
+    {
+     "condicao": "portão de hierarquia: nodot em category ou subcategory, ou nodot[:3] em category",
+     "linhas_do_codigo_405a10c": "111-132",
+     "passo": "1",
+     "removidos_no_passo": "8423",
+     "restantes": "265587",
+     "sequencia": "md_ordem_do_codigo"
+    },
+    {
+     "condicao": "exclui LOW_CONFIDENCE, NEGATION e PERTAINS_TO_FAMILY",
+     "linhas_do_codigo_405a10c": "135",
+     "passo": "2",
+     "removidos_no_passo": "6389",
+     "restantes": "259198",
+     "sequencia": "md_ordem_do_codigo"
+    },
+    {
+     "condicao": "exclui HYPOTHETICAL com score > 0,65",
+     "linhas_do_codigo_405a10c": "137",
+     "passo": "3",
+     "removidos_no_passo": "87485",
+     "restantes": "171713",
+     "sequencia": "md_ordem_do_codigo"
+    },
+    {
+     "condicao": "vl_score >= 0,6 e vl_entity_score >= 0,6",
+     "linhas_do_codigo_405a10c": "141/149",
+     "passo": "4",
+     "removidos_no_passo": "128519",
+     "restantes": "43194",
+     "sequencia": "md_ordem_do_codigo"
+    },
+    {
+     "condicao": "valid_trait: DIAGNOSIS, SYMPTOM, SIGN ou HYPOTHETICAL <= 0,6",
+     "linhas_do_codigo_405a10c": "142-148",
+     "passo": "5",
+     "removidos_no_passo": "0",
+     "restantes": "43194",
+     "sequencia": "md_ordem_do_codigo"
+    },
+    {
+     "condicao": "chaves naturais únicas (id_medication, cd_icd_full) restantes",
+     "linhas_do_codigo_405a10c": "-",
+     "passo": "6",
+     "removidos_no_passo": "0",
+     "restantes": "43194",
+     "sequencia": "md_ordem_do_codigo"
+    },
+    {
+     "condicao": "linhas reais da tabela no dump V1 (referência)",
+     "linhas_do_codigo_405a10c": "-",
+     "passo": "7",
+     "removidos_no_passo": "-",
+     "restantes": "43194",
+     "sequencia": "md_ordem_do_codigo"
+    },
+    {
+     "condicao": "linhas de hd_int_med_disease_entity (PK id_medication, cd_icd_full)",
+     "linhas_do_codigo_405a10c": "-",
+     "passo": "0",
+     "removidos_no_passo": "-",
+     "restantes": "274010",
+     "sequencia": "extend_sem_portao"
+    },
+    {
+     "condicao": "exclui LOW_CONFIDENCE, NEGATION e PERTAINS_TO_FAMILY",
+     "linhas_do_codigo_405a10c": "135",
+     "passo": "1",
+     "removidos_no_passo": "6618",
+     "restantes": "267392",
+     "sequencia": "extend_sem_portao"
+    },
+    {
+     "condicao": "exclui HYPOTHETICAL com score > 0,65",
+     "linhas_do_codigo_405a10c": "137",
+     "passo": "2",
+     "removidos_no_passo": "89553",
+     "restantes": "177839",
+     "sequencia": "extend_sem_portao"
+    },
+    {
+     "condicao": "vl_score >= 0,6 e vl_entity_score >= 0,6",
+     "linhas_do_codigo_405a10c": "141/149",
+     "passo": "3",
+     "removidos_no_passo": "133606",
+     "restantes": "44233",
+     "sequencia": "extend_sem_portao"
+    },
+    {
+     "condicao": "valid_trait: DIAGNOSIS, SYMPTOM, SIGN ou HYPOTHETICAL <= 0,6",
+     "linhas_do_codigo_405a10c": "142-148",
+     "passo": "4",
+     "removidos_no_passo": "0",
+     "restantes": "44233",
+     "sequencia": "extend_sem_portao"
+    },
+    {
+     "condicao": "chaves naturais únicas (id_medication, cd_icd_full) restantes",
+     "linhas_do_codigo_405a10c": "-",
+     "passo": "5",
+     "removidos_no_passo": "0",
+     "restantes": "44233",
+     "sequencia": "extend_sem_portao"
+    },
+    {
+     "condicao": "linhas reais da tabela no dump V1 (referência)",
+     "linhas_do_codigo_405a10c": "-",
+     "passo": "6",
+     "removidos_no_passo": "-",
+     "restantes": "44233",
+     "sequencia": "extend_sem_portao"
+    }
+   ]
+  },
+  "extend_resumo.json": {
+   "sha256": "a97307d442aee0942b9ee7c6dd38477f6a514d301723ae2caa759aa0b1765162",
+   "valores": {
+    "/verificacoes": [
+     {
+      "confere": true,
+      "esperado": 44233,
+      "item": "extend: linhas",
+      "obtido": 44233
+     },
+     {
+      "confere": true,
+      "esperado": 43194,
+      "item": "extend e md: comuns",
+      "obtido": 43194
+     },
+     {
+      "confere": true,
+      "esperado": 1039,
+      "item": "só extend",
+      "obtido": 1039
+     },
+     {
+      "confere": true,
+      "esperado": 1039,
+      "item": "só extend com 3 FKs nulos",
+      "obtido": 1039
+     },
+     {
+      "confere": true,
+      "esperado": 0,
+      "item": "só md",
+      "obtido": 0
+     },
+     {
+      "confere": true,
+      "esperado": 18239,
+      "item": "group/cat diferentes nas comuns",
+      "obtido": 18239
+     },
+     {
+      "confere": true,
+      "esperado": 57.77,
+      "item": "group/cat iguais (%)",
+      "obtido": 57.77
+     },
+     {
+      "confere": true,
+      "esperado": 22897,
+      "item": "padrão GC-",
+      "obtido": 22897
+     },
+     {
+      "confere": true,
+      "esperado": 18239,
+      "item": "padrão --S",
+      "obtido": 18239
+     },
+     {
+      "confere": true,
+      "esperado": 2058,
+      "item": "padrão GCS",
+      "obtido": 2058
+     },
+     {
+      "confere": true,
+      "esperado": 1039,
+      "item": "padrão ---",
+      "obtido": 1039
+     },
+     {
+      "confere": true,
+      "esperado": 17790,
+      "item": "fl_low_confidence = 1",
+      "obtido": 17790
+     },
+     {
+      "confere": true,
+      "esperado": 274010,
+      "item": "funil md: entity",
+      "obtido": 274010
+     },
+     {
+      "confere": true,
+      "esperado": 265587,
+      "item": "funil md: portão",
+      "obtido": 265587
+     },
+     {
+      "confere": true,
+      "esperado": 259198,
+      "item": "funil md: após 135",
+      "obtido": 259198
+     },
+     {
+      "confere": true,
+      "esperado": 171713,
+      "item": "funil md: após 137",
+      "obtido": 171713
+     },
+     {
+      "confere": true,
+      "esperado": 43194,
+      "item": "funil md: após 141",
+      "obtido": 43194
+     },
+     {
+      "confere": true,
+      "esperado": 43194,
+      "item": "funil md: após valid_trait",
+      "obtido": 43194
+     },
+     {
+      "confere": true,
+      "esperado": 267392,
+      "item": "funil extend: após 135",
+      "obtido": 267392
+     },
+     {
+      "confere": true,
+      "esperado": 177839,
+      "item": "funil extend: após 137",
+      "obtido": 177839
+     },
+     {
+      "confere": true,
+      "esperado": 44233,
+      "item": "funil extend: após 141",
+      "obtido": 44233
+     },
+     {
+      "confere": true,
+      "esperado": 44233,
+      "item": "funil extend: após valid_trait",
+      "obtido": 44233
+     },
+     {
+      "confere": true,
+      "esperado": 11,
+      "item": "reimplementação md: colunas com 100% (de 11)",
+      "obtido": 11
+     },
+     {
+      "confere": false,
+      "esperado": 10,
+      "item": "reimplementação extend, hierarquia A: colunas de conteúdo com 100% (de 10)",
+      "obtido": 9
+     },
+     {
+      "confere": true,
+      "esperado": 10,
+      "item": "reimplementação extend, hierarquia B: colunas de conteúdo com 100% (de 10)",
+      "obtido": 10
+     },
+     {
+      "confere": true,
+      "esperado": 23301,
+      "item": "offset dos ids do extend (min id - 1)",
+      "obtido": 23301
+     },
+     {
+      "confere": true,
+      "esperado": 23301,
+      "item": "AUTO_INCREMENT - 1 - N",
+      "obtido": 23301
+     },
+     {
+      "confere": true,
+      "esperado": 23301,
+      "item": "regra estrita: total",
+      "obtido": 23301
+     },
+     {
+      "confere": true,
+      "esperado": 5062,
+      "item": "regra estrita: 3 chars",
+      "obtido": 5062
+     },
+     {
+      "confere": true,
+      "esperado": 18239,
+      "item": "regra estrita: 4 chars",
+      "obtido": 18239
+     },
+     {
+      "confere": true,
+      "esperado": 15734,
+      "item": "partição: recuperado",
+      "obtido": 15734
+     },
+     {
+      "confere": true,
+      "esperado": 20837,
+      "item": "partição: estrutural",
+      "obtido": 20837
+     },
+     {
+      "confere": true,
+      "esperado": 1474,
+      "item": "partição: reordenação",
+      "obtido": 1474
+     },
+     {
+      "confere": true,
+      "esperado": 6149,
+      "item": "partição: fora do top-5",
+      "obtido": 6149
+     },
+     {
+      "confere": true,
+      "esperado": 39,
+      "item": "partição: resposta V2 vazia (pares)",
+      "obtido": 39
+     },
+     {
+      "confere": true,
+      "esperado": 20,
+      "item": "partição: resposta V2 vazia (medicamentos)",
+      "obtido": 20
+     },
+     {
+      "confere": true,
+      "esperado": 0,
+      "item": "partição: residual top-1 V2 fora do audit",
+      "obtido": 0
+     },
+     {
+      "confere": true,
+      "esperado": 5318,
+      "item": "fora do top-5, offsets mapeados: mesma entidade",
+      "obtido": 5318
+     },
+     {
+      "confere": false,
+      "esperado": 347,
+      "item": "fora do top-5, offsets mapeados: dentro do texto V2",
+      "obtido": 814
+     },
+     {
+      "confere": false,
+      "esperado": 484,
+      "item": "fora do top-5, offsets mapeados: além do texto V2",
+      "obtido": 17
+     },
+     {
+      "confere": true,
+      "esperado": 5318,
+      "item": "fora do top-5, offsets brutos: mesma entidade",
+      "obtido": 5318
+     },
+     {
+      "confere": true,
+      "esperado": 347,
+      "item": "fora do top-5, offsets brutos: dentro do texto V2",
+      "obtido": 347
+     },
+     {
+      "confere": true,
+      "esperado": 484,
+      "item": "fora do top-5, offsets brutos: além do texto V2",
+      "obtido": 484
+     },
+     {
+      "confere": true,
+      "esperado": 38045,
+      "item": "pares no top-5",
+      "obtido": 38045
+     },
+     {
+      "confere": true,
+      "esperado": 14807,
+      "item": "concordância top-1 V1→V2: numerador",
+      "obtido": 14807
+     },
+     {
+      "confere": true,
+      "esperado": 16621,
+      "item": "concordância top-1 V1→V2: denominador",
+      "obtido": 16621
+     },
+     {
+      "confere": true,
+      "esperado": 1,
+      "item": "DDL de extend: md5 distintos do CREATE TABLE",
+      "obtido": 1
+     }
+    ]
+   }
+  },
+  "extend_v2_particao.csv": {
+   "sha256": "a3386ce7b8b2490e741130e0946ebc93547a6b05a652a6fa73c94c1e5a1af8c1",
+   "valores": [
+    {
+     "categoria": "resposta_v2_vazia",
+     "medicamentos": "20",
+     "pares": "39",
+     "pares_top1_na_v1": "19",
+     "pct": "0.09",
+     "secao": "particao"
+    },
+    {
+     "categoria": "recuperado",
+     "medicamentos": "5388",
+     "pares": "15734",
+     "pares_top1_na_v1": "14807",
+     "pct": "35.57",
+     "secao": "particao"
+    },
+    {
+     "categoria": "estrutural",
+     "medicamentos": "4082",
+     "pares": "20837",
+     "pares_top1_na_v1": "0",
+     "pct": "47.11",
+     "secao": "particao"
+    },
+    {
+     "categoria": "reordenacao",
+     "medicamentos": "1141",
+     "pares": "1474",
+     "pares_top1_na_v1": "1474",
+     "pct": "3.33",
+     "secao": "particao"
+    },
+    {
+     "categoria": "fora_top5",
+     "medicamentos": "2592",
+     "pares": "6149",
+     "pares_top1_na_v1": "321",
+     "pct": "13.9",
+     "secao": "particao"
+    },
+    {
+     "categoria": "total",
+     "medicamentos": "5859",
+     "pares": "44233",
+     "pares_top1_na_v1": "16621",
+     "pct": "100.0",
+     "secao": "particao"
+    },
+    {
+     "categoria": "mesma_entidade_outro_codigo",
+     "medicamentos": "2389",
+     "pares": "5318",
+     "pares_top1_na_v1": "",
+     "pct": "12.02",
+     "secao": "fora_top5_offsets_mapeados_da_copia_2"
+    },
+    {
+     "categoria": "trecho_dentro_do_texto_v2_sem_entidade",
+     "medicamentos": "454",
+     "pares": "814",
+     "pares_top1_na_v1": "",
+     "pct": "1.84",
+     "secao": "fora_top5_offsets_mapeados_da_copia_2"
+    },
+    {
+     "categoria": "todos_os_trechos_alem_do_texto_v2",
+     "medicamentos": "8",
+     "pares": "17",
+     "pares_top1_na_v1": "",
+     "pct": "0.04",
+     "secao": "fora_top5_offsets_mapeados_da_copia_2"
+    },
+    {
+     "categoria": "mesma_entidade_outro_codigo",
+     "medicamentos": "2389",
+     "pares": "5318",
+     "pares_top1_na_v1": "",
+     "pct": "12.02",
+     "secao": "fora_top5_offsets_brutos_sem_mapear"
+    },
+    {
+     "categoria": "trecho_dentro_do_texto_v2_sem_entidade",
+     "medicamentos": "188",
+     "pares": "347",
+     "pares_top1_na_v1": "",
+     "pct": "0.78",
+     "secao": "fora_top5_offsets_brutos_sem_mapear"
+    },
+    {
+     "categoria": "todos_os_trechos_alem_do_texto_v2",
+     "medicamentos": "291",
+     "pares": "484",
+     "pares_top1_na_v1": "",
+     "pct": "1.09",
+     "secao": "fora_top5_offsets_brutos_sem_mapear"
+    },
+    {
+     "categoria": "no_top5_entity_icd",
+     "medicamentos": "",
+     "pares": "38045",
+     "pares_top1_na_v1": "",
+     "pct": "86.01",
+     "secao": "resumo"
+    },
+    {
+     "categoria": "posicao_1",
+     "medicamentos": "",
+     "pares": "15734",
+     "pares_top1_na_v1": "",
+     "pct": "41.36",
+     "secao": "melhor_posicao_v2_no_top5"
+    },
+    {
+     "categoria": "posicao_2",
+     "medicamentos": "",
+     "pares": "8781",
+     "pares_top1_na_v1": "",
+     "pct": "23.08",
+     "secao": "melhor_posicao_v2_no_top5"
+    },
+    {
+     "categoria": "posicao_3",
+     "medicamentos": "",
+     "pares": "5904",
+     "pares_top1_na_v1": "",
+     "pct": "15.52",
+     "secao": "melhor_posicao_v2_no_top5"
+    },
+    {
+     "categoria": "posicao_4",
+     "medicamentos": "",
+     "pares": "4431",
+     "pares_top1_na_v1": "",
+     "pct": "11.65",
+     "secao": "melhor_posicao_v2_no_top5"
+    },
+    {
+     "categoria": "posicao_5",
+     "medicamentos": "",
+     "pares": "3195",
+     "pares_top1_na_v1": "",
+     "pct": "8.4",
+     "secao": "melhor_posicao_v2_no_top5"
+    },
+    {
+     "categoria": "top1_v1_que_e_top1_no_audit_v2",
+     "medicamentos": "",
+     "pares": "14807",
+     "pares_top1_na_v1": "",
+     "pct": "89.09",
+     "secao": "concordancia_top1_v1_v2"
+    },
+    {
+     "categoria": "idem_entre_os_presentes_no_top5_v2",
+     "medicamentos": "",
+     "pares": "14807",
+     "pares_top1_na_v1": "",
+     "pct": "90.95",
+     "secao": "concordancia_top1_v1_v2"
+    },
+    {
+     "categoria": "indice_0",
+     "medicamentos": "",
+     "pares": "16621",
+     "pares_top1_na_v1": "",
+     "pct": "37.58",
+     "secao": "indice_v1_minimo"
+    },
+    {
+     "categoria": "indice_1",
+     "medicamentos": "",
+     "pares": "9500",
+     "pares_top1_na_v1": "",
+     "pct": "21.48",
+     "secao": "indice_v1_minimo"
+    },
+    {
+     "categoria": "indice_2",
+     "medicamentos": "",
+     "pares": "7196",
+     "pares_top1_na_v1": "",
+     "pct": "16.27",
+     "secao": "indice_v1_minimo"
+    },
+    {
+     "categoria": "indice_3",
+     "medicamentos": "",
+     "pares": "5969",
+     "pares_top1_na_v1": "",
+     "pct": "13.49",
+     "secao": "indice_v1_minimo"
+    },
+    {
+     "categoria": "indice_4",
+     "medicamentos": "",
+     "pares": "4947",
+     "pares_top1_na_v1": "",
+     "pct": "11.18",
+     "secao": "indice_v1_minimo"
+    }
+   ]
+  },
+  "geracao2024.json": {
+   "sha256": "02f6b2896d9a0279ae28d7a1030accb78e2eeed89d7cfa3a836937c4dea4bfd7",
+   "valores": {
+    "/entities_iguais_csv_0327": 7447,
+    "/linhas": {
+     "csv_git": 7447,
+     "dump_0327": 7447,
+     "v1": 7447
+    },
+    "/request_id_em_comum_0327_v1": 0,
+    "/request_id_igual_csv_0327": 7447
+   }
+  },
+  "load.log": {
+   "sha256": "19593f657d3e38efe262cf080ef856ef0969f005f6d57b36bbb728794c6cd9ea",
+   "valores": {
+    "cargas": 77,
+    "segundos": 154
+   }
+  },
+  "matriz.csv": {
+   "sha256": "89de5c422d620e87aac4dcde44ecbacc0d18af7039d31b470f85094a85f324a2",
+   "valores": [
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "excl.",
+     "O0605": "excl.",
+     "V1_20250711": "excl.",
+     "V2_20260828": "excl.",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "15.235",
+     "linhas_V2": "",
+     "tabela": "db_drug"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "excl.",
+     "O0605": "excl.",
+     "V1_20250711": "excl.",
+     "V2_20260828": "excl.",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "160.997",
+     "linhas_V2": "",
+     "tabela": "db_drug_external_id"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "Δ (3)",
+     "DDL2026_OS": "excl.",
+     "O0605": "excl.",
+     "V1_20250711": "excl.",
+     "V2_20260828": "excl.",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "2.866.522",
+     "linhas_V2": "",
+     "tabela": "db_drug_interaction"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "excl.",
+     "O0605": "excl.",
+     "V1_20250711": "excl.",
+     "V2_20260828": "excl.",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "2.456",
+     "linhas_V2": "",
+     "tabela": "db_food_interaction"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "excl.",
+     "O0605": "excl.",
+     "V1_20250711": "excl.",
+     "V2_20260828": "excl.",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "2.693",
+     "linhas_V2": "",
+     "tabela": "db_product_ingredient"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "excl.",
+     "O0605": "excl.",
+     "V1_20250711": "excl.",
+     "V2_20260828": "excl.",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "34.680",
+     "linhas_V2": "",
+     "tabela": "db_synonym"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerador quebrado: lê `wrk.nm_active_ingredient`",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "2.398",
+     "linhas_V2": "2.398",
+     "tabela": "hd_active_ingredient"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados ≈",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "chave id_active_ingredient,tp_ext_id,cd_ext_id: mantidas 12.613, removidas 2.773, adicionadas 2.048, alteradas 3.147",
+     "linhas_0605_V1": "15.386",
+     "linhas_V2": "14.661",
+     "tabela": "hd_active_ingredient_ext_id"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "342",
+     "linhas_V2": "342",
+     "tabela": "hd_company"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "7",
+     "linhas_V2": "7",
+     "tabela": "hd_dcb_classification"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "12.595",
+     "linhas_V2": "12.595",
+     "tabela": "hd_dcb_list"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "Δ (1)",
+     "DDL2026_OS": "Δ (1)",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "esquema Δ (1) · dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "775.212",
+     "linhas_V2": "775.212",
+     "tabela": "hd_drug_interaction"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "2.045",
+     "linhas_V2": "2.045",
+     "tabela": "hd_icd_category"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "275",
+     "linhas_V2": "275",
+     "tabela": "hd_icd_group"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "12.451",
+     "linhas_V2": "12.451",
+     "tabela": "hd_icd_subcategory"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "Δ (1)",
+     "DDL2026_OS": "Δ (1)",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "esquema Δ (1) · dados ≈",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "chave id_medication: mantidas 7.447, removidas 0, adicionadas 0, alteradas 7.447",
+     "linhas_0605_V1": "7.447",
+     "linhas_V2": "7.447",
+     "tabela": "hd_int_med_disease_api_response"
+    },
+    {
+     "C0605": "∅",
+     "DDL2026_Complete": "nova",
+     "DDL2026_OS": "nova",
+     "O0605": "∅",
+     "V1_20250711": "∅",
+     "V2_20260828": "nova",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "",
+     "linhas_V2": "75.119",
+     "tabela": "hd_int_med_disease_cutoff_audit"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "∅",
+     "DDL2026_OS": "∅",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "∅ removida",
+     "codigo_2026": "sem código",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "274.010",
+     "linhas_V2": "",
+     "tabela": "hd_int_med_disease_entity"
+    },
+    {
+     "C0605": "∅",
+     "DDL2026_Complete": "nova",
+     "DDL2026_OS": "nova",
+     "O0605": "∅",
+     "V1_20250711": "∅",
+     "V2_20260828": "nova",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "",
+     "linhas_V2": "375.595",
+     "tabela": "hd_int_med_disease_entity_icd"
+    },
+    {
+     "C0605": "∅",
+     "DDL2026_Complete": "nova",
+     "DDL2026_OS": "nova",
+     "O0605": "∅",
+     "V1_20250711": "∅",
+     "V2_20260828": "nova",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "",
+     "linhas_V2": "107.543",
+     "tabela": "hd_int_med_disease_entity_trait"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "∅",
+     "DDL2026_OS": "∅",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "∅ removida",
+     "codigo_2026": "sem código",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "469.957",
+     "linhas_V2": "",
+     "tabela": "hd_int_med_disease_trait"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "10.548",
+     "linhas_V2": "10.548",
+     "tabela": "hd_medication"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerador quebrado: lê `wrk.nm_active_ingredient`",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "14.494",
+     "linhas_V2": "14.494",
+     "tabela": "hd_medication_active_ingredient"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "Δ (6)",
+     "DDL2026_OS": "Δ (6)",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "esquema Δ (6) · dados ≈",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "chave id_medication,cd_icd_full: mantidas 1.592, removidas 41.602, adicionadas 26.269, alteradas 1.230",
+     "linhas_0605_V1": "43.194",
+     "linhas_V2": "27.861",
+     "tabela": "hd_medication_disease"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "∅",
+     "DDL2026_OS": "∅",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "∅ removida",
+     "codigo_2026": "sem código",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "44.233",
+     "linhas_V2": "",
+     "tabela": "hd_medication_disease_extend"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "7.473",
+     "linhas_V2": "7.473",
+     "tabela": "hd_medication_drug_leaflet"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "excl.",
+     "O0605": "excl.",
+     "V1_20250711": "excl.",
+     "V2_20260828": "excl.",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "2.031",
+     "linhas_V2": "",
+     "tabela": "hd_priv_active_ingredient_drug"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "excl.",
+     "O0605": "excl.",
+     "V1_20250711": "excl.",
+     "V2_20260828": "excl.",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "775.212",
+     "linhas_V2": "",
+     "tabela": "hd_priv_drug_interaction_desc"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "excl.",
+     "O0605": "excl.",
+     "V1_20250711": "excl.",
+     "V2_20260828": "excl.",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "1.781",
+     "linhas_V2": "",
+     "tabela": "hd_priv_food_interaction"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "excl.",
+     "O0605": "excl.",
+     "V1_20250711": "excl.",
+     "V2_20260828": "excl.",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "461.554",
+     "linhas_V2": "",
+     "tabela": "hd_priv_translate_port_drug_int"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "excl.",
+     "O0605": "excl.",
+     "V1_20250711": "excl.",
+     "V2_20260828": "excl.",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "1.425",
+     "linhas_V2": "",
+     "tabela": "hd_priv_translate_port_food_int"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "10",
+     "linhas_V2": "10",
+     "tabela": "hd_regulatory_category"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "432",
+     "linhas_V2": "432",
+     "tabela": "hd_symptom"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "521",
+     "linhas_V2": "521",
+     "tabela": "hd_therapeutic_class"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "2.398",
+     "linhas_V2": "2.398",
+     "tabela": "hd_translate_eng_active_ing"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "7.473",
+     "linhas_V2": "7.473",
+     "tabela": "hd_translate_eng_leaflet_section"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados ≈",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "chave tp_ext_id: mantidas 9, removidas 1, adicionadas 1, alteradas 0",
+     "linhas_0605_V1": "10",
+     "linhas_V2": "10",
+     "tabela": "hd_type_ext_id"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "4.077",
+     "linhas_V2": "4.077",
+     "tabela": "hd_wrk_clinical_trials"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "8.469",
+     "linhas_V2": "8.469",
+     "tabela": "hd_wrk_drug_leaflet"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "7.634",
+     "linhas_V2": "7.634",
+     "tabela": "hd_wrk_drug_leaflet_dedup"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "7.467",
+     "linhas_V2": "7.467",
+     "tabela": "hd_wrk_med_leaflet_section"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "10.998",
+     "linhas_V2": "10.998",
+     "tabela": "hd_wrk_medication"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerador quebrado: grava `nm_active_ingredient`, DDL tem `nm_active_ing`",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "58.080",
+     "linhas_V2": "58.080",
+     "tabela": "hd_wrk_medication_active_ing"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "432",
+     "linhas_V2": "432",
+     "tabela": "hd_wrk_symptom"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "só lida (sem gerador)",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "2.398",
+     "linhas_V2": "2.398",
+     "tabela": "hd_wrk_translate_eng_active_ing"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "=",
+     "DDL2026_OS": "=",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "dados =",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "",
+     "linhas_0605_V1": "2.398",
+     "linhas_V2": "2.398",
+     "tabela": "hd_wrk_translate_eng_active_ing_meta"
+    },
+    {
+     "C0605": "presente",
+     "DDL2026_Complete": "Δ (1)",
+     "DDL2026_OS": "Δ (1)",
+     "O0605": "= Complete",
+     "V1_20250711": "= 0605 (bytes)",
+     "V2_20260828": "esquema Δ (1) · dados ≈",
+     "codigo_2026": "gerada por src/",
+     "dados_detalhe": "chave cd_rxcui,tp_ext_id,cd_ext_id: mantidas 9.078, removidas 0, adicionadas 0, alteradas 3.027",
+     "linhas_0605_V1": "9.078",
+     "linhas_V2": "9.078",
+     "tabela": "hd_wrk_wikidata_ext_id"
+    }
+   ]
+  },
+  "replay_405a10c.csv": {
+   "sha256": "d24b9b7b7f5b4036f087f640ffc0a2647f6c3987516d9583f2adf935ccf2758e",
+   "valores": [
+    {
+     "except_healdb_minus_v1": "1",
+     "except_v1_minus_healdb": "1",
+     "fingerprint_equal": "False",
+     "id_range_healdb": "",
+     "id_range_v1": "",
+     "key_in_both_other_cols_differ": "1",
+     "rows_healdb": "274010",
+     "rows_v1": "274010",
+     "table": "hd_int_med_disease_entity"
+    },
+    {
+     "except_healdb_minus_v1": "0",
+     "except_v1_minus_healdb": "0",
+     "fingerprint_equal": "True",
+     "id_range_healdb": "",
+     "id_range_v1": "",
+     "key_in_both_other_cols_differ": "0",
+     "rows_healdb": "469957",
+     "rows_v1": "469957",
+     "table": "hd_int_med_disease_trait"
+    },
+    {
+     "except_healdb_minus_v1": "0",
+     "except_v1_minus_healdb": "0",
+     "fingerprint_equal": "True",
+     "id_range_healdb": "1..43194",
+     "id_range_v1": "1..43194",
+     "key_in_both_other_cols_differ": "0",
+     "rows_healdb": "43194",
+     "rows_v1": "43194",
+     "table": "hd_medication_disease"
+    },
+    {
+     "except_healdb_minus_v1": "0",
+     "except_v1_minus_healdb": "0",
+     "fingerprint_equal": "True",
+     "id_range_healdb": "23302..67534",
+     "id_range_v1": "23302..67534",
+     "key_in_both_other_cols_differ": "0",
+     "rows_healdb": "44233",
+     "rows_v1": "44233",
+     "table": "hd_medication_disease_extend"
+    }
+   ]
+  },
+  "replay_main_import.txt": {
+   "sha256": "d5899b007f547967901cc5d08cd644ada409b588cf0e1deca5b0f775ab549ede",
+   "valores": "$ cd /code && python -c 'import main'   (2026-09-29 21:13:52)\nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/code/main.py\", line 10, in <module>\n    from src.webcrawler.main_webcralwer import main as webcrawler_main\nModuleNotFoundError: No module named 'src.webcrawler.main_webcralwer'\nexit=1\n"
+  },
+  "v2_backspace_check.csv": {
+   "sha256": "d288ca5e7e92a638da622f0b066757a307be256a7ad9fe5f1e97952983bdcdc9",
+   "valores": [
+    {
+     "difere": "3367",
+     "fase": "A",
+     "linhas_v2": "7016",
+     "reproduz_exato": "3649",
+     "sem_texto_calculado": "0",
+     "textos_da_variante_com_<drug>": "0",
+     "variante": "commit (backspace + troca)"
+    },
+    {
+     "difere": "0",
+     "fase": "B",
+     "linhas_v2": "431",
+     "reproduz_exato": "431",
+     "sem_texto_calculado": "0",
+     "textos_da_variante_com_<drug>": "0",
+     "variante": "commit (backspace + troca)"
+    },
+    {
+     "difere": "0",
+     "fase": "A",
+     "linhas_v2": "7016",
+     "reproduz_exato": "7016",
+     "sem_texto_calculado": "0",
+     "textos_da_variante_com_<drug>": "3559",
+     "variante": "fronteira ok + troca"
+    },
+    {
+     "difere": "192",
+     "fase": "B",
+     "linhas_v2": "431",
+     "reproduz_exato": "239",
+     "sem_texto_calculado": "0",
+     "textos_da_variante_com_<drug>": "3559",
+     "variante": "fronteira ok + troca"
+    },
+    {
+     "difere": "3367",
+     "fase": "A",
+     "linhas_v2": "7016",
+     "reproduz_exato": "3649",
+     "sem_texto_calculado": "0",
+     "textos_da_variante_com_<drug>": "0",
+     "variante": "backspace, sem troca"
+    },
+    {
+     "difere": "431",
+     "fase": "B",
+     "linhas_v2": "431",
+     "reproduz_exato": "0",
+     "sem_texto_calculado": "0",
+     "textos_da_variante_com_<drug>": "0",
+     "variante": "backspace, sem troca"
+    },
+    {
+     "difere": "0",
+     "fase": "A",
+     "linhas_v2": "7016",
+     "reproduz_exato": "7016",
+     "sem_texto_calculado": "0",
+     "textos_da_variante_com_<drug>": "3559",
+     "variante": "fronteira ok, sem troca"
+    },
+    {
+     "difere": "431",
+     "fase": "B",
+     "linhas_v2": "431",
+     "reproduz_exato": "0",
+     "sem_texto_calculado": "0",
+     "textos_da_variante_com_<drug>": "3559",
+     "variante": "fronteira ok, sem troca"
+    }
+   ]
+  }
+ },
+ "fonte": "$HAB_WORKSPACE/out (só leitura)",
+ "inventario": {
+  "omitidos": "arquivos com 'prehist' no nome não são lidos nem listados",
+  "out": {
+   "acm_text_v1_por_resposta.csv": {
+    "bytes": 709943,
+    "nomeado_por": [
+     "acm_text_v1.py"
+    ],
+    "sha256": "8548c2a13ef7dafa336ce704e63717d6537cdd4654797ec798a00e0d442bb513"
+   },
+   "acm_text_v1_resumo.json": {
+    "bytes": 19952,
+    "nomeado_por": [
+     "acm_text_v1.py"
+    ],
+    "sha256": "7eb6a1422064993a8382ebde7037d377f30ed36219efea4e78e1e310edfaede9"
+   },
+   "codigo_2026.csv": {
+    "bytes": 18907,
+    "nomeado_por": [
+     "code_scan.py",
+     "matriz.py",
+     "relatorio_template.md"
+    ],
+    "sha256": "c5d09d150da70863804c7bae2fba8a86a33261061877a420ce3c793e78e1800b"
+   },
+   "codigo_colunas.json": {
+    "bytes": 4796,
+    "nomeado_por": [
+     "code_scan.py"
+    ],
+    "sha256": "bfdc69dbe8ce3331b2e85d5a67526c9524f8a26ee8beb58cdd370bf98b1ad7f5"
+   },
+   "codigo_insert_vs_ddl.json": {
+    "bytes": 5492,
+    "nomeado_por": [
+     "matriz.py"
+    ],
+    "sha256": "2f5a5b3c006dce07e26b854b807e1d448885e0e9c5b1acbb2e6a1d68dc4e321f"
+   },
+   "compare0327.json": {
+    "bytes": 8336,
+    "nomeado_por": [
+     "compare0327.py"
+    ],
+    "sha256": "8e7bafb672a3ab88d059af4f30e3ab1dc591d697c7f8efd644957789b73f03c1"
+   },
+   "dados.csv": {
+    "bytes": 3932,
+    "nomeado_por": [
+     "data_compare.py",
+     "matriz.py",
+     "relatorio_template.md"
+    ],
+    "sha256": "94ef76309327aaa5e87761dba4c9605fdbc88835fe214be2af480b364bd3465d"
+   },
+   "doc_evidencias.txt": {
+    "bytes": 7240,
+    "nomeado_por": [
+     "doc_evidencias.sh"
+    ],
+    "sha256": "0aecab50df6c22fa3bb88459e5e143238696392de5bacd4f1bb23dae32e86187"
+   },
+   "dump0327.log": {
+    "bytes": 1244,
+    "nomeado_por": [
+     "dump0327.sh"
+    ],
+    "sha256": "3aa3333054454db89599b486af0f524c4c3bd93161d89c5dd9962e9428e871bb"
+   },
+   "esquema.json": {
+    "bytes": 30217,
+    "nomeado_por": [
+     "parse_ddl.py",
+     "relatorio_template.md"
+    ],
+    "sha256": "ad80fd3e351d01f6155d9979378bafe7d4a42973117bbebe5c23d6ea535b72e5"
+   },
+   "extend_amostra.csv": {
+    "bytes": 38441,
+    "nomeado_por": [
+     "extend_amostra.py"
+    ],
+    "sha256": "e73b60a75b3359673765b7fa9cb414c74f3c03da460c771739d9a6b9c85fdb1a"
+   },
+   "extend_funil.csv": {
+    "bytes": 2788,
+    "nomeado_por": [
+     "extend_analysis.py"
+    ],
+    "sha256": "b8b093cf08802acda8fd2429e7bc52754a30ca8a9f627593c6ec7f30513a698a"
+   },
+   "extend_perfil.json": {
+    "bytes": 4102,
+    "nomeado_por": [
+     "extend_analysis.py"
+    ],
+    "sha256": "458ccb41a19d29e2175bce8a79f27596e8ddc0f677aa0f60fe1288f22841b724"
+   },
+   "extend_resumo.json": {
+    "bytes": 15121,
+    "nomeado_por": [
+     "extend_analysis.py"
+    ],
+    "sha256": "a97307d442aee0942b9ee7c6dd38477f6a514d301723ae2caa759aa0b1765162"
+   },
+   "extend_run1_as_described.patch": {
+    "bytes": 4326,
+    "nomeado_por": [],
+    "sha256": "5e2edf787576fb6ce7e9da90c1c2a797d82ad3d4c4fb7cbb4dce0c2b42e3ba6f"
+   },
+   "extend_v2_particao.csv": {
+    "bytes": 2617,
+    "nomeado_por": [
+     "extend_analysis.py"
+    ],
+    "sha256": "a3386ce7b8b2490e741130e0946ebc93547a6b05a652a6fa73c94c1e5a1af8c1"
+   },
+   "geracao2024.json": {
+    "bytes": 509,
+    "nomeado_por": [
+     "geracao2024.py"
+    ],
+    "sha256": "02f6b2896d9a0279ae28d7a1030accb78e2eeed89d7cfa3a836937c4dea4bfd7"
+   },
+   "inventario_sql.csv": {
+    "bytes": 43020,
+    "nomeado_por": [
+     "inventory.py",
+     "matriz.py",
+     "relatorio_template.md"
+    ],
+    "sha256": "35138d0032d89f6604dd5a61bbf3ca0c8788962f4e1550fded87a80b9675c8d3"
+   },
+   "load.log": {
+    "bytes": 2516,
+    "nomeado_por": [],
+    "sha256": "19593f657d3e38efe262cf080ef856ef0969f005f6d57b36bbb728794c6cd9ea"
+   },
+   "matriz.csv": {
+    "bytes": 5306,
+    "nomeado_por": [
+     "matriz.py",
+     "relatorio_template.md"
+    ],
+    "sha256": "89de5c422d620e87aac4dcde44ecbacc0d18af7039d31b470f85094a85f324a2"
+   },
+   "metadados_vs_ddl.json": {
+    "bytes": 502,
+    "nomeado_por": [],
+    "sha256": "c7b41fbaad40baa15387753ef0ab33ae95e96fc0dd3f024622bff9297be87d8f"
+   },
+   "nlp_blobs.tsv": {
+    "bytes": 2481,
+    "nomeado_por": [
+     "nlp_timeline.sh"
+    ],
+    "sha256": "cc0c627a0304b11c670263e76bca201cb8eb7121b528829e0a4b80ec41b9bc32"
+   },
+   "nlp_extend_ausencia.txt": {
+    "bytes": 900,
+    "nomeado_por": [
+     "nlp_timeline.sh"
+    ],
+    "sha256": "a2b78f79a5af859f163530b95fcbe8c68e88be83ad2067e94cca11e938468a2d"
+   },
+   "nlp_publico.tsv": {
+    "bytes": 1388,
+    "nomeado_por": [
+     "nlp_timeline.sh"
+    ],
+    "sha256": "f00f4d29f7b7027f53ce20f13eb8c1d3231afbd3b43cac301cd4ef63f693928e"
+   },
+   "nlp_timeline.tsv": {
+    "bytes": 10994,
+    "nomeado_por": [
+     "nlp_timeline.sh"
+    ],
+    "sha256": "6d6af71c35811f70fe24fd086b331942e26efdb37a21d8fbb061b1cb7c254632"
+   },
+   "redu_versions.json": {
+    "bytes": 30292,
+    "nomeado_por": [
+     "nlp_timeline.sh"
+    ],
+    "sha256": "a718c6253268c7935e3906d002532cce14e0c8641b34bc71503b91d562f5b2ae"
+   },
+   "replay_405a10c.csv": {
+    "bytes": 1421,
+    "nomeado_por": [
+     "replay_compare.py"
+    ],
+    "sha256": "d24b9b7b7f5b4036f087f640ffc0a2647f6c3987516d9583f2adf935ccf2758e"
+   },
+   "replay_405a10c.log": {
+    "bytes": 2035885,
+    "nomeado_por": [
+     "replay_405a10c.sh"
+    ],
+    "sha256": "8d6fab24c86ebfb2ff10992ac57336a8da79b306553dc2d3167a4f289ff0901c"
+   },
+   "replay_405a10c.sh.out": {
+    "bytes": 1216,
+    "nomeado_por": [],
+    "sha256": "def603fcab7c12f496f56152ae2e42c4409b6d26d05addcb9dbc11143039d61f"
+   },
+   "replay_405a10c_extend_run1.csv": {
+    "bytes": 2589,
+    "nomeado_por": [],
+    "sha256": "28dc52717f1c68e6bd8fa7f9ce08fcbe7d8a15b03b1883921df7d79b6477f12e"
+   },
+   "replay_compare.log": {
+    "bytes": 1692,
+    "nomeado_por": [],
+    "sha256": "3c00aa579b447efc5af518e9c1dcc5e1e68a7fa4e361070233590475fa93d615"
+   },
+   "replay_compare_extend_run1.log": {
+    "bytes": 2991,
+    "nomeado_por": [],
+    "sha256": "a6924467e3ef1094f3b252d23e3f27343ab4bf907e238453874e6b0204755bfc"
+   },
+   "replay_extend.log": {
+    "bytes": 1825201,
+    "nomeado_por": [
+     "replay_extend.sh"
+    ],
+    "sha256": "5c18b0e2ade2a4cf171fa1853830d4ad41e8714d44c987f8953d750c3747c843"
+   },
+   "replay_extend_pip_freeze.txt": {
+    "bytes": 75,
+    "nomeado_por": [
+     "replay_extend.sh"
+    ],
+    "sha256": "0f88141ee08541dfa4e85cdcde96e50b87e18eaf03e0ab1c340b453d48888097"
+   },
+   "replay_extend_run1.log": {
+    "bytes": 1825201,
+    "nomeado_por": [],
+    "sha256": "78762cafe1b6543fa30cff48fb11fde170e17d45638dcd00d9b6d39bebc7535e"
+   },
+   "replay_main_import.txt": {
+    "bytes": 329,
+    "nomeado_por": [
+     "replay_405a10c.sh"
+    ],
+    "sha256": "d5899b007f547967901cc5d08cd644ada409b588cf0e1deca5b0f775ab549ede"
+   },
+   "replay_pip_freeze.txt": {
+    "bytes": 75,
+    "nomeado_por": [
+     "replay_405a10c.sh"
+    ],
+    "sha256": "0f88141ee08541dfa4e85cdcde96e50b87e18eaf03e0ab1c340b453d48888097"
+   },
+   "replay_up.log": {
+    "bytes": 1745,
+    "nomeado_por": [],
+    "sha256": "c065e59c2a80c0c1b5453dc1a60666fcce77f16f22d776c309ba6bc5616a7723"
+   },
+   "v2_backspace_check.csv": {
+    "bytes": 455,
+    "nomeado_por": [
+     "v2_backspace_check.py"
+    ],
+    "sha256": "d288ca5e7e92a638da622f0b066757a307be256a7ad9fe5f1e97952983bdcdc9"
+   },
+   "v2_backspace_check.log": {
+    "bytes": 2098,
+    "nomeado_por": [],
+    "sha256": "a0e94bb6a481b89616d8f23de52cb9f8f4d76280600e43e621148e9ee3376369"
+   }
+  },
+  "scripts": {
+   "acm_text_v1.py": {
+    "bytes": 24671,
+    "sha256": "dbae62f8f7fa58fe6de08b4ba691bc2097a61a6847ea326fad0e2c3d26eccf9c"
+   },
+   "code_scan.py": {
+    "bytes": 3650,
+    "sha256": "936eb54fccc16b5272188ed4853c9b57ab9292e6dbd265723457b7527d06e8f8"
+   },
+   "compare0327.py": {
+    "bytes": 9884,
+    "sha256": "621a44ed2bc51735daad9de4d222a9b4100bf4bba5dec7dab79ccb7147935d31"
+   },
+   "data_compare.py": {
+    "bytes": 5011,
+    "sha256": "b56d0a1456abb1c91756f425fa95e7188eba2624e62275d7921cb02c9d5dae15"
+   },
+   "doc_evidencias.sh": {
+    "bytes": 3012,
+    "sha256": "6d7c01f17f243f499af936dcc4163a799003e6bbfc0e05264e068824b9c67bd9"
+   },
+   "dump0327.sh": {
+    "bytes": 1320,
+    "sha256": "6a49a23707fe6672327cdfac3fdfee461cafcc3b336d822d8c6f2803b9ec1b69"
+   },
+   "dumprows.py": {
+    "bytes": 3148,
+    "sha256": "e7b14a3d06ce50e9fb35d954acd0b78cae93175d71bf2ab462dfa4c388eb7796"
+   },
+   "extend_amostra.py": {
+    "bytes": 2851,
+    "sha256": "a7bb1e56ecc03bd21149895f2243022c8296c8c488ab2f7ba7a12cb867e1fbdc"
+   },
+   "extend_analysis.py": {
+    "bytes": 30116,
+    "sha256": "e00c8362950de0ec6c9ce14f6417a369148d3c11722a64fe742896fdc1dfb5a0"
+   },
+   "extend_from_link_405a10c.patch": {
+    "bytes": 4878,
+    "sha256": "d8427dd08f6fe763cfd25d7a5ac63c5c331ac4c86eb24f8078094ade92937e0a"
+   },
+   "geracao2024.py": {
+    "bytes": 1876,
+    "sha256": "869f39ba69753af216471b1f9413a72ea48c40865be4dc816d64d37e7d37d3ae"
+   },
+   "inventory.py": {
+    "bytes": 939,
+    "sha256": "c9245878cfb903cd4b95c10508e1e2cd3ee636d51be514ccdf6fee3379c60f2c"
+   },
+   "load.sh": {
+    "bytes": 1133,
+    "sha256": "954f05c5cc035620e73fb697013cc850d918d305bddf20b55aef671eeb3806e2"
+   },
+   "matriz.py": {
+    "bytes": 4764,
+    "sha256": "dd1f043f887cdba3ecc7953b008102e512804eb10c23563fdf9c0f4d153f68d7"
+   },
+   "mysql_up.sh": {
+    "bytes": 666,
+    "sha256": "a18ca5c4c875f961a9c101930ba33b4570b4ee0d0473619f5fc28639cff479ca"
+   },
+   "nlp_timeline.sh": {
+    "bytes": 4974,
+    "sha256": "6f3855c67aaadd7ab37c3caf6a764235e68ca78a17cf40d061452d33b87391cb"
+   },
+   "parse_ddl.py": {
+    "bytes": 4869,
+    "sha256": "67173163503943a79fe18a778c800f8260b715cbd3311e3761793d05acd5ff04"
+   },
+   "relatorio_template.md": {
+    "bytes": 15008,
+    "sha256": "e83fe139c17ae72dd1468de4d8b11f3780fb07eec3bc0e4c667c412114db1292"
+   },
+   "replay_405a10c.sh": {
+    "bytes": 2053,
+    "sha256": "f19809eddeb30923672a1f3442f1fa777cd7f71e9d357615c5f211fdb9efff92"
+   },
+   "replay_compare.py": {
+    "bytes": 6016,
+    "sha256": "80c190ac0405b110114230a5fa61c982f308c099d36db1807ab9f701022d9913"
+   },
+   "replay_driver.py": {
+    "bytes": 1660,
+    "sha256": "8514374dd95b88394da98343f1fc718100673814cfbd0fdb7e0826543e921b88"
+   },
+   "replay_extend.sh": {
+    "bytes": 2349,
+    "sha256": "a901e14694a483f3998ddfcd6bdae6ddf5ee9bb632d795cf76f2d90c4cc50bc9"
+   },
+   "replay_up.sh": {
+    "bytes": 2413,
+    "sha256": "6e37a61e6d7c989c59e380d63f2c0929149447f4a81bd574e042eed5da11a290"
+   },
+   "sources.py": {
+    "bytes": 1007,
+    "sha256": "7f3a4ef501d01ad080193e6bd3423eeab063f6070495e19f51a1acc516097078"
+   },
+   "v2_backspace_check.py": {
+    "bytes": 5496,
+    "sha256": "86f9a386c2ac8894b4eaa893ca52ad90eb3bce9613433cb3f2876ad62f53179e"
+   },
+   "xlsx_diff.py": {
+    "bytes": 2152,
+    "sha256": "d33d374d57a269c7aa3f128f093250e18e7abc2cab079e134cce28799c1988b0"
+   }
+  }
+ }
+}

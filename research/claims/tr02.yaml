@@ -1,0 +1,514 @@
+# Registro de afirmações do TR-02 (proveniência da pipeline NLP da V1). Fonte manual canônica.
+#
+# estado (habench.types.ClaimState, protocolo v0.2 §6.5):
+#   armazenado            lido diretamente de um artefato guardado
+#   rederivado_verificado recomputado e comparado exatamente (metodo: python_limpo | replay_historico | script_workspace)
+#   inferido_compativel   compatível com toda a evidência, sem observação direta (alternativas: as conhecidas)
+#   refutado              contradito pela evidência
+#   nao_determinado       nada registrado decide
+# verificacao: pacote (o HAB reexecutou) | workspace (saída de script com hash, não reexecutada pelo pacote)
+#              | git_doc (objetos git dos commits autorizados ou arquivos de doc/) | relato (só o texto de F1/F2)
+# ledger: id em repro/claims_study_a.yaml; um estado diferente do ledger exige `divergencia`.
+# formal: propriedades de research/formal/properties.yaml que tratam da afirmação. Um modelo formal nunca é a
+# única base de armazenado, rederivado_verificado ou refutado.
+
+report: TR-02
+source: research/sources/PROVENIENCIA_NLP_V1.md
+
+perguntas:
+- {id: RQ2-01, origem: "F1 §1, §2.1–2.3", texto: "O que é `hd_medication_disease_extend` e como ela se relaciona com md?"}
+- {id: RQ2-02, origem: "F1 §2.4–2.5", texto: "`extend` pode ser rederivada, e a rederivação identifica o programa que a gerou?"}
+- {id: RQ2-03, origem: "F1 §3", texto: "Que código gerou `entity`, `trait` e md, e o replay desse código reproduz a V1?"}
+- {id: RQ2-04, origem: "F1 §4.1–4.4", texto: "Que texto foi enviado ao ACM na V1, e com que grau de verificação?"}
+- {id: RQ2-05, origem: "F1 §4.5, §4.7, §8", texto: "Quando o ACM rodou, e o que o registro permite afirmar sobre tentativas e reenvios?"}
+- {id: RQ2-06, origem: "F1 §2.6, §4.6", texto: "Em que a V1 difere da V2 quanto ao texto enviado, ao código executado e às tabelas de NLP?"}
+- {id: RQ2-07, origem: "F1 §3.3–3.4", texto: "Os derivados publicados são coerentes com as respostas armazenadas, e o processo garante isso?"}
+- {id: RQ2-08, origem: "F1 §2.2, §6.1; protocolo §5.2", texto: "A ordem dos arrays da resposta e a duplicação do texto afetam o que é gravado e decidido?"}
+- {id: RQ2-09, origem: "F1 §5; protocolo §6", texto: "Que proveniência cada artefato da V1 oferece, e o que isso implica para os perfis do protocolo?"}
+
+claims:
+- id: TR2-C01
+  rq: RQ2-01
+  origem: "F1 §2.3"
+  afirmacao: >-
+    Funis de `entity` a md e a `extend`, na ordem do código: 274.010 → 265.587 (portão de hierarquia) → 259.198
+    (traços vetados) → 171.713 (HYPOTHETICAL acima de 0,65) → 43.194 (scores) → 43.194 (`valid_trait`); sem o
+    portão, 274.010 → 267.392 → 177.839 → 44.233 → 44.233.
+  estado: rederivado_verificado
+  verificacao: pacote
+  metodo: python_limpo
+  evidencias:
+  - "tests/test_pipeline_fidelity.py::test_v1_funnel"
+  - "out/extend_funil.csv (workspace)"
+  ledger: F1-2.3
+
+- id: TR2-C02
+  rq: RQ2-01
+  origem: "F1 §1, §2.2"
+  afirmacao: >-
+    O conjunto de pares de `extend` é exatamente o que as regras de md selecionam sem o portão de hierarquia:
+    os 43.194 pares de md mais 1.039 pares com código que só existe na CID-10-CM, todos com grupo, categoria e
+    subcategoria nulos.
+  estado: rederivado_verificado
+  verificacao: pacote
+  metodo: python_limpo
+  evidencias:
+  - "tests/test_pipeline_fidelity.py::test_extend_equal_dump_inferred_rule"
+  - "out/extend_resumo.json, out/extend_funil.csv (workspace)"
+  limites: >-
+    É uma igualdade de conjuntos verificada por computação. Não identifica o programa que gerou a tabela
+    (TR2-C04).
+  formal: [ALS-NLP-01]
+
+- id: TR2-C03
+  rq: RQ2-01
+  origem: "F1 §1, §2.3"
+  afirmacao: >-
+    Cada passo do `link` decide um par só com as colunas desse par; por isso o conjunto final não depende da
+    posição do portão, e as contagens intermediárias dos dois funis não são comparáveis passo a passo.
+  estado: armazenado
+  verificacao: git_doc
+  evidencias:
+  - "git 405a10c:src/nlp_extraction/link_medications_with_diseases.py, linhas 111–148"
+  - "tests/test_pipeline_fidelity.py::test_v1_funnel (os dois funis)"
+  limites: "A base é o código e o funil; ALS-NLP-01 e ALS-NLP-02 ilustram a consequência nos escopos registrados."
+  formal: [ALS-NLP-01, ALS-NLP-02]
+
+- id: TR2-C04
+  rq: RQ2-02
+  origem: "F1 §2.4"
+  afirmacao: >-
+    `extend` foi gerada por uma variante do `link@405a10c` sem o portão, com buscas independentes de categoria e
+    subcategoria e com o contador iniciado em 23.302.
+  estado: inferido_compativel
+  verificacao: pacote
+  evidencias:
+  - "tests/test_pipeline_fidelity.py::test_extend_equal_dump_inferred_rule (44.233 linhas, ids 23.302..67.534)"
+  - "out/replay_405a10c.csv: patch de F1 §2.4 aplicado ao código histórico, 0 diferenças (workspace)"
+  limites: >-
+    A regra de hierarquia e o deslocamento do id foram ajustados aos próprios dados; reproduzir a tabela não
+    identifica o programa. Nenhum código de `extend` foi commitado.
+  alternativas:
+  - "outro programa (por exemplo, SQL direto sobre `entity` e `trait`) com o mesmo resultado"
+  - "outra regra de hierarquia que coincida nas 44.233 linhas observadas"
+  ledger: P5
+
+- id: TR2-C05
+  rq: RQ2-02
+  origem: "F1 §2.5"
+  afirmacao: >-
+    Os ids de `extend` vão de 23.302 a 67.534, contíguos; 23.301 é exatamente o número de pares cujo código sem
+    ponto existe na hierarquia (5.062 de 3 caracteres e 18.239 de 4). Uma primeira carga com a regra estrita,
+    apagada com DELETE, explicaria o deslocamento.
+  estado: inferido_compativel
+  verificacao: pacote
+  evidencias:
+  - "docs/estudo_a/texto_v1.json: v1_md_code_system.nodot_exact_in_hierarchy = 23.301"
+  - "snapshot V1 hd_medication_disease_extend: ids 23.302..67.534, 44.233 pares distintos"
+  limites: "A contagem coincide; as linhas apagadas não existem para conferir."
+  alternativas:
+  - "contador fixado diretamente (ALTER TABLE ... AUTO_INCREMENT), como no próprio replay de F1"
+  - "valores consumidos por inserções que falharam ou foram desfeitas"
+  ledger: F1-2.5
+
+- id: TR2-C06
+  rq: RQ2-03
+  origem: "F1 §3.2, §3.3"
+  afirmacao: >-
+    O código de `405a10c` (`process_disease_data_json.py` e `link_medications_with_diseases.py`), reexecutado sem
+    modificação contra a V1 num MySQL 8.0.33, regenera `trait` e md sem diferenças, ids incluídos; em `entity`
+    sobra um único valor, o `vl_score` do par (560, C49.9), diferente em 1 ULP.
+  estado: rederivado_verificado
+  verificacao: pacote
+  metodo: replay_historico
+  evidencias:
+  - "repro/replay_manifest.json: compare"
+  - "out/replay_405a10c.csv (workspace)"
+  limites: >-
+    Uma execução bem-sucedida num ambiente reconstruído (conector 26.7.0); duas ações de operador fora do código:
+    carregar `hd_medication` e esvaziar md antes do `link`.
+  ledger: P1c
+
+- id: TR2-C07
+  rq: RQ2-03
+  origem: "F1 §3.3"
+  afirmacao: >-
+    A diferença de 1 ULP vem da recarga do JSON pelo MySQL: o texto decimal do dump dá, em Python, o double da
+    V1, e o parser do MySQL guarda o double vizinho.
+  estado: inferido_compativel
+  verificacao: pacote
+  evidencias:
+  - "repro/replay_manifest.json: compare (valores adjacentes 2.0729831362586998e-07 e 2.0729831362586995e-07)"
+  - "docs/estudo_a/relatorio_estudo_a.md §2: a rederivação em Python não mostra a diferença"
+  - "repro/claims_study_a.yaml: P1c, limites (causa compatível, não isolada)"
+  limites: "F1 §8 registra que a causa exata não foi esclarecida; o pacote também não a isolou."
+  alternativas:
+  - "outra etapa de conversão entre o dump e a leitura do replay"
+
+- id: TR2-C08
+  rq: RQ2-03
+  origem: "F1 §3.4"
+  afirmacao: >-
+    A V1 não é reexecutável de ponta a ponta com o código commitado: `main.py:10` importa um módulo com erro de
+    digitação; em `405a10c`, `main_nlp_extraction.py` só liga o `link`; a chamada ao ACM traz o filtro de teste
+    `(3205, 4139)`; a limpeza da md e o código de `extend` não estão no git.
+  estado: armazenado
+  verificacao: git_doc
+  evidencias:
+  - "git 405a10c:main.py:10; git 405a10c:src/nlp_extraction/main_nlp_extraction.py; git c5b0db1:src/nlp_extraction/main_nlp_extraction.py"
+  - "git 405a10c:src/nlp_extraction/extract_diseases_from_indications.py (SELECT com o filtro de teste)"
+  - "out/replay_main_import.txt (workspace)"
+  limites: >-
+    A falha do ponto de entrada foi registrada com `python -c 'import main'`, não com `python main.py`, como F1
+    escreve.
+
+- id: TR2-C09
+  rq: RQ2-04
+  origem: "F1 §4.2"
+  afirmacao: >-
+    O texto enviado ao ACM na V1 é `(P + s + "\n\n" + H + s)[:10000]`, com `s` a indicação traduzida sem espaços
+    nas pontas: os 235.557 trechos com posição das 7.189 respostas com entidades batem com ele.
+  estado: inferido_compativel
+  verificacao: pacote
+  evidencias:
+  - "docs/estudo_a/texto_v1.json: v1.hypotheses.v1_reconstructed"
+  - "tests/test_historical_text_v1.py::test_committed_results_match_f1"
+  limites: >-
+    Cobre 36,95% dos caracteres; H e o separador só são verificados pelo comprimento; 258 respostas não têm
+    verificação nenhuma; variantes de mesmo comprimento fora dos trechos não são distinguíveis.
+  alternativas:
+  - "variantes de mesmo comprimento em posições sem trecho (`\\r\\n` no lugar de `\\n\\n`, dois espaços, H em minúsculas)"
+  ledger: P3
+
+- id: TR2-C10
+  rq: RQ2-04
+  origem: "F1 §4.1, §4.3"
+  afirmacao: >-
+    A indicação foi enviada duas vezes, no lugar de indicação e funcionamento: na linha 52 de
+    `extract_diseases_from_indications.py@405a10c`, `ds_functionality_eng = row[1]` repete a coluna da indicação.
+  estado: armazenado
+  verificacao: git_doc
+  evidencias:
+  - "git 405a10c:src/nlp_extraction/extract_diseases_from_indications.py:52"
+  - "docs/estudo_a/texto_v1.json: hipóteses (a funcionalidade real como segunda seção bate em 9 respostas)"
+
+- id: TR2-C11
+  rq: RQ2-04
+  origem: "F1 §4.3"
+  afirmacao: >-
+    As alternativas derivadas do histórico estão refutadas: a indicação crua (código de `0e43ed9`) bate em 0
+    respostas; a funcionalidade real como segunda seção, em 9; só a indicação, em 8; separadores de 0, 1, 3 ou 4
+    caracteres, em 8.
+  estado: refutado
+  verificacao: pacote
+  evidencias:
+  - "docs/estudo_a/texto_v1.json: hipóteses refutadas"
+  - "out/acm_text_v1_resumo.json: e_hipoteses (workspace)"
+  - "repro/claims_study_a.yaml: P3, evidências (alternativas refutadas)"
+  limites: "A unicidade vale para o espaço de hipóteses testado em F1 §4.3, não para todos os textos possíveis."
+
+- id: TR2-C12
+  rq: RQ2-05
+  origem: "F1 §4.5"
+  afirmacao: >-
+    As datas HTTP das respostas dividem a V1 em três fases em 2025-05-29: 7.427, 18 e 2 respostas; os 20 textos
+    com mais de 10.000 caracteres são exatamente os das fases 2 e 3, e a fase 3 corresponde ao filtro commitado
+    `(3205, 4139)`.
+  estado: rederivado_verificado
+  verificacao: pacote
+  metodo: python_limpo
+  evidencias:
+  - "docs/estudo_a/texto_v1.json: v1.phases, v1.texts_over_10000_chars"
+  - "out/acm_text_v1_resumo.json: g_fases, f_truncamento (workspace)"
+  ledger: F1-4.5
+
+- id: TR2-C13
+  rq: RQ2-05
+  origem: "F1 §4.5, §8"
+  afirmacao: >-
+    A fase 1 rodou sem o corte; os textos longos falharam sem deixar registro e foram reenviados com o corte.
+  estado: inferido_compativel
+  verificacao: relato
+  evidencias:
+  - "out/acm_text_v1_resumo.json: f_truncamento, g_fases (workspace)"
+  - "git 405a10c:src/nlp_extraction/extract_diseases_from_indications.py (except + continue sem registro)"
+  limites: >-
+    Chamadas que falharam não deixam registro, e o upsert guarda só a última resposta de cada medicamento: o
+    estado gravado é o mesmo com ou sem as tentativas da leitura (TLA-ACM-04).
+  alternativas:
+  - "os textos longos não foram enviados na fase 1 (filtro de ids ou de comprimento)"
+  - "foram enviados e falharam por outra causa"
+  ledger: F1-4.5-reading
+  divergencia: >-
+    O ledger registra `nao_determinado`. Este relatório usa `inferido_compativel` com as alternativas
+    explícitas, porque a leitura é compatível com toda a evidência e F1 a apresenta como inferência; nenhuma
+    evidência a favorece contra as alternativas.
+  formal: [TLA-ACM-01, TLA-ACM-04]
+
+- id: TR2-C14
+  rq: RQ2-05
+  origem: "F1 §4.7"
+  afirmacao: >-
+    `ds_indication_eng` é igual em 0327 e na V1 para 7.471 de 7.473 medicamentos; as exceções, 3205 e 4139, tiveram
+    a indicação refeita entre os dumps, e as posições da V1 confirmam o texto novo (199 de 199 e 122 de 122).
+  estado: rederivado_verificado
+  verificacao: pacote
+  metodo: python_limpo
+  evidencias:
+  - "docs/estudo_a/texto_v1.json: translation_0327_vs_v1"
+  - "out/compare0327.json (workspace)"
+  limites: "Não exclui uma mudança seguida de reversão entre os dois dumps."
+  ledger: F1-4.7
+
+- id: TR2-C15
+  rq: RQ2-05
+  origem: "F1 §4.5, §4.7"
+  afirmacao: "3205 e 4139 foram enviados na fase 1 com a tradução antiga e reenviados na fase 3."
+  estado: inferido_compativel
+  verificacao: relato
+  evidencias:
+  - "out/compare0327.json; out/acm_text_v1_resumo.json: g_fases (workspace)"
+  limites: "Se houve resposta na fase 1, o upsert a substituiu; nada no banco registra essa tentativa."
+  alternativas:
+  - "a fase 3 foi o primeiro envio desses dois medicamentos"
+  formal: [TLA-ACM-02, TLA-ACM-04]
+
+- id: TR2-C16
+  rq: RQ2-05
+  origem: "F1 §4.1, §4.5"
+  afirmacao: >-
+    Cada resposta preservada traz a versão do modelo (`3.0.0.20231001` nas 7.447), o RequestId e a data HTTP;
+    nenhum RequestId é comum com a V2.
+  estado: armazenado
+  verificacao: pacote
+  evidencias:
+  - "docs/estudo_a/texto_v1.json: call_metadata, model_versions"
+  ledger: P2
+
+- id: TR2-C17
+  rq: RQ2-06
+  origem: "F1 §4.6"
+  afirmacao: >-
+    Na V2, o SQL commitado em `4895898` escreve `'\\b'` numa string não-raw; o MySQL recebe um backspace, e a troca
+    do nome do medicamento por `<drug>` nunca casa. Ele reproduz as 431 respostas da fase B e só 3.649 das 7.016
+    da fase A; a variante com fronteira de palavra correta reproduz as 7.016.
+  estado: rederivado_verificado
+  verificacao: workspace
+  metodo: script_workspace
+  evidencias:
+  - "out/v2_backspace_check.csv (workspace)"
+  limites: "O pacote HAB não reexecutou a verificação (precisa do REGEXP_REPLACE do MySQL)."
+  ledger: F1-4.6-backspace
+  divergencia: >-
+    O ledger registra `nao_determinado` porque o pacote não reexecutou. Aqui o estado descreve a saída do script
+    do workspace, com hash fixado; a verificação é `workspace`, não `pacote`.
+
+- id: TR2-C18
+  rq: RQ2-06
+  origem: "F1 §4.6, §1"
+  afirmacao: >-
+    Os textos da V1 e da V2 diferem (`ds_text_submitted` é igual à reconstrução da V1 em 0 de 7.447 linhas), e a
+    versão do modelo do ACM também (`3.0.0.20231001` e `3.2.0.20251001`).
+  estado: rederivado_verificado
+  verificacao: pacote
+  metodo: python_limpo
+  evidencias:
+  - "docs/estudo_a/texto_v1.json: model_versions; v2.submitted_equal_to_v1_reconstruction"
+  limites: "A diferença de texto herda os limites da reconstrução da V1 (TR2-C09)."
+  ledger: P4
+
+- id: TR2-C19
+  rq: RQ2-06
+  origem: "F1 §2.6"
+  afirmacao: >-
+    Partição dos 44.233 pares de `extend` contra a V2: 15.734 (35,57%) são top-1 de alguma entidade no
+    `cutoff_audit`; 38.045 (86,01%) estão no top-5 de `entity_icd`; dos 16.621 pares top-1 na V1, 14.807
+    (89,09%) continuam top-1.
+  estado: rederivado_verificado
+  verificacao: workspace
+  metodo: script_workspace
+  evidencias:
+  - "out/extend_v2_particao.csv (workspace)"
+  limites: "O pacote HAB não reexecutou a partição."
+  formal: [ALS-NLP-01]
+
+- id: TR2-C20
+  rq: RQ2-06
+  origem: "F1 §2.6"
+  afirmacao: >-
+    Os 35,6% medem sobretudo a mudança de desenho (o `cutoff_audit` guarda um conceito por entidade); o restante
+    reflete a reextração pelo ACM, com outro modelo e outro texto.
+  estado: inferido_compativel
+  verificacao: relato
+  evidencias:
+  - "out/extend_v2_particao.csv (workspace)"
+  - "docs/estudo_a/relatorio_estudo_a.md §6 (contraste só do pós-processamento)"
+  limites: >-
+    A partição separa o efeito do desenho, mas não separa modelo e texto: os dois mudaram juntos entre V1 e V2,
+    e nenhum dado histórico os varia isoladamente.
+  alternativas:
+  - "qualquer divisão do restante entre o modelo e o texto"
+
+- id: TR2-C21
+  rq: RQ2-07
+  origem: "F1 §3.3"
+  afirmacao: "A md foi esvaziada antes do último `link` da V1 (limpeza de operador)."
+  estado: inferido_compativel
+  verificacao: git_doc
+  evidencias:
+  - "snapshot V1 hd_medication_disease: ids 1..43.194, contíguos, 43.194 pares distintos"
+  - "git 405a10c:src/nlp_extraction/link_medications_with_diseases.py (INSERT sem limpeza)"
+  limites: >-
+    Os ids e a ausência de pares repetidos excluem reexecução sem limpeza e DELETE seguido de nova execução, mas
+    não distinguem a limpeza de uma execução única sobre a tabela vazia (TLA-DER-03).
+  alternativas:
+  - "uma única execução do `link` sobre a tabela recém-criada"
+  formal: [TLA-DER-02, TLA-DER-03]
+
+- id: TR2-C22
+  rq: RQ2-07
+  origem: "F1 §3.3, §5"
+  afirmacao: >-
+    O snapshot publicado da V1 é coerente: `entity`, `trait` e md são as derivações das respostas armazenadas.
+    O processo da V1 não garantia isso; a coerência é fato empírico do replay.
+  estado: rederivado_verificado
+  verificacao: pacote
+  metodo: replay_historico
+  evidencias:
+  - "repro/replay_manifest.json: compare"
+  - "tests/test_pipeline_tables_v1.py::test_v1_tables_equal_dump"
+  limites: "Só a segunda parte vem do modelo (TLA-DER-01); a primeira é a comparação do replay."
+  ledger: P1c
+  formal: [TLA-DER-01]
+
+- id: TR2-C23
+  rq: RQ2-07
+  origem: "Estudo A §7.1"
+  afirmacao: >-
+    O código histórico não propaga falhas de inserção: na primeira execução do replay do pacote, todas as
+    inserções em `entity` falharam numa FK, o driver terminou com rc=0 e exportou 0 linhas.
+  estado: armazenado
+  verificacao: pacote
+  evidencias:
+  - "repro/replay_manifest.json: failed_runs"
+  - "docs/estudo_a/relatorio_estudo_a.md §7.1"
+  formal: [TLA-ACM-01]
+
+- id: TR2-C24
+  rq: RQ2-08
+  origem: "F1 §2.2, §6.1"
+  afirmacao: >-
+    Em `entity`, quando um par aparece mais de uma vez na resposta, vale a última ocorrência (upsert por
+    medicamento e código); os traços do par são a união das ocorrências; `ds_attributes` guarda o array
+    `Attributes` da ocorrência gravada.
+  estado: armazenado
+  verificacao: git_doc
+  evidencias:
+  - "git 405a10c:src/nlp_extraction/process_disease_data_json.py (INSERT ... ON DUPLICATE KEY UPDATE)"
+  - "src/habench/pipeline/catalog.py: fator occ = last_upsert"
+  formal: [ALS-NLP-03]
+
+- id: TR2-C25
+  rq: RQ2-08
+  origem: "F1 §6.1; protocolo §5.2"
+  afirmacao: >-
+    Reordenar `Entities` pode mudar a decisão de md quando as ocorrências de um par têm scores de lados opostos
+    do limiar; reordenar `Attributes` não muda a decisão, mas muda o texto gravado em `ds_attributes`.
+  estado: armazenado
+  verificacao: git_doc
+  evidencias:
+  - "git 405a10c:src/nlp_extraction/process_disease_data_json.py e link_medications_with_diseases.py"
+  limites: >-
+    Propriedade do código, ilustrada por ALS-NLP-03; a frequência nos dados está em TR2-C31. Em 2024, as 15
+    diferenças de repetibilidade são só de ordem de `Attributes` (Estudo A §4): mudariam `ds_attributes`, não md.
+  formal: [ALS-NLP-03]
+
+- id: TR2-C26
+  rq: RQ2-08
+  origem: "F1 §6.1"
+  afirmacao: >-
+    A duplicação da indicação dobra as entidades (150.506 na V1 contra 75.913 na V2) e muda quais scores são
+    gravados, porque a ocorrência da segunda cópia vence o upsert.
+  estado: inferido_compativel
+  verificacao: pacote
+  evidencias:
+  - "docs/estudo_a/texto_v1.json (entidades por execução)"
+  - "out/acm_text_v1_resumo.json: a_totais_v1, b_controle_v2 (workspace)"
+  limites: >-
+    A contagem de entidades é armazenada. Que a segunda cópia mude scores gravados é admitido pelo código
+    (ALS-NLP-03, testemunha); F1 não mede em quantos pares isso ocorre. TR2-C31 mede a divergência entre a
+    primeira e a última ocorrência de cada par, sem separar as cópias.
+  alternativas:
+  - "as duas cópias recebem os mesmos scores, e só a ocorrência gravada muda"
+  formal: [ALS-NLP-03]
+
+- id: TR2-C27
+  rq: RQ2-08
+  origem: "F1 §6.2"
+  afirmacao: >-
+    A regra de HYPOTHETICAL executada na V1 é o veto acima de 0,65 do código, não a aceitação até 0,6 documentada
+    no cabeçalho e no PDF v11: a regra documentada daria 39.319 pares e perderia 3.875 pares da md.
+  estado: rederivado_verificado
+  verificacao: pacote
+  metodo: python_limpo
+  evidencias:
+  - "tests/test_pipeline_fidelity.py::test_documented_hypothetical_rule_does_not_reproduce_md"
+  ledger: F1-6.2
+
+- id: TR2-C28
+  rq: RQ2-09
+  origem: "F1 §5"
+  afirmacao: >-
+    Intermediários são dispensáveis nesta pipeline só quando a entrada está armazenada, o código está publicado e
+    o replay confere; na V1 isso vale para `entity`, `trait` e md, não para `extend`, o texto enviado nem a
+    resposta do ACM.
+  estado: inferido_compativel
+  verificacao: relato
+  evidencias:
+  - "TR2-C06, TR2-C04, TR2-C09"
+  limites: "Leitura de F1 sobre um único caso histórico; não é regra geral de proveniência."
+  alternativas:
+  - "outras combinações de condições, em pipelines com etapas não determinísticas diferentes"
+
+- id: TR2-C29
+  rq: RQ2-09
+  origem: "F1 §3.5"
+  afirmacao: >-
+    Os commits `0e43ed9`, `405a10c` e `4895898` estão em `marciaj-sp1/HealDB`, criado em 2025-05-22; o registro da
+    V1 no REDU não cita repositório de código.
+  estado: armazenado
+  verificacao: workspace
+  evidencias:
+  - "out/nlp_publico.tsv; out/redu_versions.json (workspace)"
+  limites: "Disponibilidade no GitHub registrada pelo workspace; o pacote não consultou a API (nenhuma chamada externa)."
+
+- id: TR2-C30
+  rq: RQ2-03
+  origem: "F1 §3.6"
+  afirmacao: >-
+    `entity`, `trait` e `extend` surgiram entre 2025-03-27 e 2025-06-05; o primeiro commit com o código de `entity`
+    e `trait` é `405a10c`.
+  estado: nao_determinado
+  verificacao: relato
+  evidencias: []
+  limites: >-
+    A conclusão de F1 usa uma inspeção local de um repositório aninhado que as regras deste repositório não
+    permitem ler; este relatório não a reverifica. Dos commits autorizados, `0e43ed9` não tem `entity` nem
+    `trait`, e `405a10c` tem.
+
+- id: TR2-C31
+  rq: RQ2-08
+  origem: "medição deste relatório"
+  afirmacao: >-
+    Nas respostas da V1, 227.213 dos 274.010 pares (medicamento, código) aparecem mais de uma vez, e 194.327 têm
+    scores diferentes entre as ocorrências; em 30.355 pares a primeira e a última ocorrência ficam de lados
+    opostos do filtro de scores do `link` (em 11.128 só a última passa).
+  estado: armazenado
+  verificacao: pacote
+  evidencias:
+  - "research/generated/rederived-values.json: ordem_das_ocorrencias"
+  - "src/habench/research/rederive.py::occurrence_order"
+  limites: >-
+    Mede só o filtro de scores, não a decisão completa de md (traços e hierarquia ficam de fora), e não separa
+    as ocorrências da primeira e da segunda cópia do texto.
+  formal: [ALS-NLP-03]

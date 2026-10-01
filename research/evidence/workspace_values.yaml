@@ -1,0 +1,67 @@
+# Valores que o TR-01 e o TR-02 tomam das saídas do workspace de reconstrução ($HAB_WORKSPACE/out, só leitura).
+# Fonte manual canônica. Cada arquivo tem o SHA-256 fixado: `python -m habench.research extract` recusa um
+# arquivo diferente e grava research/generated/evidence-values.json (valor, arquivo, hash).
+#   take: rows          todas as linhas do CSV (columns: só essas colunas)
+#   take: [ponteiros]   caminhos JSON Pointer (RFC 6901) de um JSON
+#   take: load_times    linhas "<fonte> <tabela> OK <n>s" de load.log: contagem e soma
+#   take: text          o arquivo inteiro (texto curto)
+# Os arquivos prehist_* nunca são lidos (CLAUDE.md, regras do repositório).
+
+files:
+  matriz.csv:
+    sha256: 89de5c422d620e87aac4dcde44ecbacc0d18af7039d31b470f85094a85f324a2
+    take: rows
+  dados.csv:
+    sha256: 94ef76309327aaa5e87761dba4c9605fdbc88835fe214be2af480b364bd3465d
+    take: rows
+  extend_funil.csv:
+    sha256: b8b093cf08802acda8fd2429e7bc52754a30ca8a9f627593c6ec7f30513a698a
+    take: rows
+    columns: [sequencia, passo, condicao, linhas_do_codigo_405a10c, restantes, removidos_no_passo]
+  extend_v2_particao.csv:
+    sha256: a3386ce7b8b2490e741130e0946ebc93547a6b05a652a6fa73c94c1e5a1af8c1
+    take: rows
+    columns: [secao, categoria, pares, pct, medicamentos, pares_top1_na_v1]
+  replay_405a10c.csv:
+    sha256: d24b9b7b7f5b4036f087f640ffc0a2647f6c3987516d9583f2adf935ccf2758e
+    take: rows
+    columns: [table, rows_healdb, rows_v1, fingerprint_equal, except_healdb_minus_v1, except_v1_minus_healdb,
+              key_in_both_other_cols_differ, id_range_healdb, id_range_v1]
+  v2_backspace_check.csv:
+    sha256: d288ca5e7e92a638da622f0b066757a307be256a7ad9fe5f1e97952983bdcdc9
+    take: rows
+  extend_resumo.json:
+    sha256: a97307d442aee0942b9ee7c6dd38477f6a514d301723ae2caa759aa0b1765162
+    take: [/verificacoes]
+  acm_text_v1_resumo.json:
+    sha256: 7eb6a1422064993a8382ebde7037d377f30ed36219efea4e78e1e310edfaede9
+    take:
+    - /a_totais_v1
+    - /b_controle_v2
+    - /c_cobertura/total
+    - /c_cobertura/so_entidades
+    - /c_cobertura/conteudo_s_uniao_das_copias
+    - /c_cobertura/distribuicao_frac_por_resposta
+    - /c_cobertura/cabecalho
+    - /d_camadas/camadas
+    - /d_camadas/cauda_apos_ultimo_span
+    - /e_hipoteses/hipoteses
+    - /f_truncamento/candidatos_acima_de_10000
+    - /f_truncamento/respostas_com_corte_no_meio_de_palavra
+    - /g_fases/v1
+    - /i_v2/fases_pelo_date
+    - /i_v2/ds_text_submitted_igual_a_f_v1
+    - /j_geracao_2024/teste_offsets_contra_ds_indication_eng_cru
+    - /j_geracao_2024/detalhe
+  compare0327.json:
+    sha256: 8e7bafb672a3ab88d059af4f30e3ab1dc591d697c7f8efd644957789b73f03c1
+    take: [/traducao/ds_indication_eng, /conclusao]
+  geracao2024.json:
+    sha256: 02f6b2896d9a0279ae28d7a1030accb78e2eeed89d7cfa3a836937c4dea4bfd7
+    take: [/linhas, /request_id_igual_csv_0327, /entities_iguais_csv_0327, /request_id_em_comum_0327_v1]
+  load.log:
+    sha256: 19593f657d3e38efe262cf080ef856ef0969f005f6d57b36bbb728794c6cd9ea
+    take: load_times
+  replay_main_import.txt:
+    sha256: d5899b007f547967901cc5d08cd644ada409b588cf0e1deca5b0f775ab549ede
+    take: text
