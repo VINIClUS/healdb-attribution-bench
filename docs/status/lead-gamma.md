@@ -89,7 +89,7 @@ zmq). Nada foi escrito sob `runs/{cal,dev}/cal-v1|dev-s60` nem na árvore princi
     com o padrão 3: 64–607 hipóteses por contraste, contra 8–17 com `max_dev = 1`. Esse ramo foi ≈ 75% do custo de
     identificação no piloto e não tem orçamento.
   - `identify.History.contrast` reconstrói o contraste sem os patches, e `make_contrast` levanta "has no patch
-    content" (ex.: `c9bfd41c1760d`). O runner conta essas células como não suportadas
+    content" (repro: `ca915ffcbee90`, dev, seed 20260930). O runner conta essas células como não suportadas
     (`PATCHED_HISTORIES`), inclusive as de resposta completa.
 
 ## Estado
