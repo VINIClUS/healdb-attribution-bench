@@ -175,3 +175,7 @@ Pelo P§14, nada disso pode virar código depois do pré-registro. Por isso entr
   - **Efeito em cal:** os totais de estado ficam iguais aos do `cal-v1` (291 ambiguo, 1.639 indeterminado, 6 identificado), com 8 células trocadas. É o mesmo número que a simples re-execução por relógio troca, ou seja, o ruído de carga do próprio `cal-v1`.
   - `--ident-budget` (segundos) fica só para re-rodar lotes antigos, rotulado como não determinístico.
   - **`K = ∅`:** custa +10,8% na verdade dos contrastes amostrados.
+- **`K = ∅` só com orçamento de trabalho** (pergunta do ζ, decidida pela sessão principal). Fica a opção (a) do ζ: `ident_k0` só é calculado com `--ident-work`. Os lotes por relógio (`cal-v1`, `dev-s60`) não têm `ident_k0`, e o fallback da pontuação faria a linha K0 de H1b repetir os números de K sob o rótulo K0.
+  - **Regra na avaliação, por registro.** Uma célula com entrada `ident` sem o gêmeo `ident_k0` torna a linha K0 indisponível: fica vazia, com o motivo.
+  - **Por que não pela meta do contraste.** Contrastes não cruzados não têm identificação sobre U, e `K = ∅` não os muda em nenhum dos modos. Uma regra pela meta os tiraria da linha K0 dos lotes por trabalho.
+  - **No teste**, o padrão do runner é o orçamento de trabalho, então toda entrada sobre U tem gêmeo. Em cal/dev, a linha K0 só existe para lotes rodados com `--ident-work`, como o `cal-eq`.
