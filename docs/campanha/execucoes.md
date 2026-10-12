@@ -273,6 +273,58 @@ As 5 repetições de cada texto dão a mesma comparação com a V2.
 - O CLI faz só leituras gratuitas. Toda chamada paga passa pelo runner e pelo ledger.
 - **Pendente:** recolocar as três entradas no `deny` ao fim da campanha e rodar `uv run pytest tests/test_guards.py`.
 
+**Cotas lidas em 2026-10-12.**
+- Fonte: Service Quotas, leituras gratuitas. Os JSON estão em `/home/vinicius/hab-data/campaign/quotas/2026-10-12/`, com o ID da conta mascarado.
+- A identidade do CLI é o usuário root da conta.
+- Em us-east-2, 45 das 911 cotas do Bedrock estão em 0. Em 2026-10-01 eram 257 das 265 cotas de inferência.
+
+| código | cota | us-east-2 | us-east-1 | us-west-2 | pico da agenda |
+|---|---|---|---|---|---|
+| `L-22EF3256` | On-demand RPM, Llama 3.3 70B | **4** | não existe | não existe | 30 |
+| `L-372A660C` | On-demand TPM, Llama 3.3 70B | 300.000 | não lida | não lida | 134K |
+| `L-DEDE703C` | Cross-region RPM, Llama 3.3 70B | **8** | **8** | 800 | 30 |
+| `L-0E7AA8B7` | Cross-region TPM, Llama 3.3 70B | 600.000 | 600.000 | 600.000 | 134K |
+| `L-89F8391A` | Cross-region RPM, Nova Lite | 200 | 200 | 4.000 | 51 |
+| `L-7C42E72A` | Cross-region TPM, Nova Lite | 8.000.000 | não lida | 8.000.000 | 227K |
+| `L-45E0AD92` | Max tokens per day, Nova Lite | 564.480.001 | não lida | 5.760.000.000 | 5,3M |
+
+- O Llama 3.3 70B não tem cota diária própria.
+- Os dois pedidos de cota seguem `CASE_OPENED` (casos 179088259000052 e 179088248700589). Os TPM pedidos estão aplicados. As RPM do Llama em us-east-2 e us-east-1 não subiram.
+
+**Simulação do pico** (local, sem custo).
+- Na ordem da agenda do piloto, supondo ACM de 1 s, Nova de 1–4 s e Llama de 2–10 s, o pico fica entre 5 e 15 chamadas do Llama por 60 s.
+- A rota on-demand (4 RPM) estoura em todos os cenários.
+- A rota geográfica de us-east-2 (8 RPM) estoura sempre que o Llama leva até 4 s. O watchdog pararia o runner no primeiro throttling.
+
+**Decisão.** Pela regra do usuário, a sessão parou e avisou. O usuário escolheu a rota geográfica a partir de us-west-2.
+
+### Plano em us-west-2 com perfis geográficos (2026-10-12)
+
+**O plano.** `repro/campaign_plan_us_west_2_geo.yaml`, SHA-256 `83e06fd518513591eb05fd71095702e7549a75a76ff4760635e6a61b4b910142`. As diferenças foram conferidas campo a campo.
+- Contra o plano geográfico de us-east-2: `region` e `price_source`.
+- Contra o plano congelado: essas duas, os ids dos três perfis (`us.`) e as chaves de preço.
+- O resto é idêntico.
+
+**O ACM também muda para us-west-2.** Uma única região cria os dois clientes.
+- O sucesso do ACM em us-east-2 (`smoke-02`) não vale para us-west-2. A sonda confere.
+- Uma chamada gratuita de controle (`ListICD10CMInferenceJobs`) respondeu em us-west-2.
+
+**Perfis.** `us.amazon.nova-lite-v1:0` e `us.meta.llama3-3-70b-instruct-v1:0` estão ativos em us-west-2 e encaminham para us-east-1, us-east-2 e us-west-2. O fator de confusão é o mesmo do plano geográfico de us-east-2: a região que atendeu não é informada.
+
+**Preços** (Price List de us-west-2, conferidos em 2026-10-12). Iguais aos do plano:
+- `InferICD10CM` síncrono: US$0,0005 por unidade até 2 M, vigência 2024-08-01;
+- Nova Lite: US$0,00006 por 1K tokens de entrada e US$0,00024 por 1K de saída;
+- Llama 3.3 70B: US$0,00072 por 1K, entrada e saída;
+- as duas cotações do Bedrock têm vigência 2026-10-01.
+
+**Agendas `*_usw2geo.json`.**
+- O smoke e o piloto foram regenerados com `plan-smoke`/`plan-pilot`. A sonda e o canário são cópias.
+- As quatro são idênticas às `*_use2geo.json` exceto pelo `plan_sha256`.
+- As execuções a seco da sonda e do canário passam.
+- O `estimate` do piloto dá os valores de sempre: ACM isolado US$2,72 (exato), pipeline esperado US$8,16 e traduções até US$3,46.
+
+**Ids de execução:** `probe-05`, `canary-bedrock-02` e `pilot-01`.
+
 ## Como retomar (quando a conta estiver liberada)
 
 **Ações do titular da conta (us-east-2).** A sessão principal não altera configurações de conta.
