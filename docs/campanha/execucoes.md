@@ -37,6 +37,8 @@ O esperado total fica abaixo de US$15, dentro do critério de seguir (≤ ~US$25
 | `probe-03` | 2026-10-01 18:48:45–18:49:02 UTC | `probe.json` | ACM: **ok** (HTTP 200, `ModelVersion` 3.3.0.20251001, 986 ms). Bedrock (Nova Lite, perfil AWS default): `ThrottlingException` (HTTP 429) "Too many tokens per day, please wait before trying again." nas 3 tentativas | US$0,0040: US$0,001 do ACM (2 unidades) e US$0,00297 de falhas pelo pior caso |
 | `probe-04` | 2026-10-01 19:13:27–19:13:44 UTC | `probe_use1.json` (us-east-1) | ACM: **ok** (HTTP 200, `comprehendmedical.us-east-1`, `ModelVersion` 3.3.0.20251001). Bedrock (Nova Lite on-demand, `bedrock-runtime.us-east-1`): `ThrottlingException` (HTTP 429) "Too many tokens per day" nas 3 tentativas; request ids `aecfa0c9-85f7-4dca-857e-e609816a866c`, `456f1e0a-96fa-4917-b84e-cc5088bf5019`, `39b24c32-9a8e-4dc3-b796-df042b9c9304` | US$0,0040: US$0,001 do ACM e US$0,00297 de falhas pelo pior caso |
 | `smoke-02` | 2026-10-01 19:41:09–19:43:19 UTC | `smoke.json`, plano congelado (us-east-2), com watchdog | **100/100 ok**, 1 tentativa cada; `ModelVersion` 3.3.0.20251001; latência mediana de 1,07 s | US$0,4875: 975 unidades × US$0,0005, igual ao estimado |
+| `probe-05` | 2026-10-12 17:50:33–17:50:35 UTC | `probe_usw2geo.json`, plano us-west-2 geográfico | **2/2 ok.** ACM (`comprehendmedical.us-west-2`, `ModelVersion` 3.3.0.20251001, 1,10 s). Nova Lite (`us.amazon.nova-lite-v1:0`, 25 → 13 tokens, 1,00 s, `end_turn`): a primeira tradução atendida na conta | US$0,0010046 |
+| `canary-bedrock-02` | 2026-10-12 17:51:00–17:51:02 UTC | `canary_bedrock_usw2geo.json` | **3/3 ok**, 1 tentativa cada. `commercial`, `commercial_t0` (t = 0 aceito) e `open_weights` (Llama, `maxTokens` = 4096 aceito) | US$0,00006324 |
 
 **Total do ledger:** US$0,995874, com 219 pares reserva/conciliação e nenhum pendente.
 - US$0,4895 vem de chamadas atendidas: o `smoke-02` e os ACM do `probe-03` e do `probe-04`.
@@ -324,6 +326,15 @@ As 5 repetições de cada texto dão a mesma comparação com a V2.
 - O `estimate` do piloto dá os valores de sempre: ACM isolado US$2,72 (exato), pipeline esperado US$8,16 e traduções até US$3,46.
 
 **Ids de execução:** `probe-05`, `canary-bedrock-02` e `pilot-01`.
+
+**Resultado da sonda e do canário (2026-10-12).**
+- **ACM.** Responde em us-west-2 com o mesmo `ModelVersion` de us-east-2 (3.3.0.20251001).
+- **Nova Lite.** Os perfis `commercial` e `commercial_t0` deram a mesma tradução da medicação 1895: "Cod is INDICATED for the relief of moderate pain.". Latência de 0,47 a 1,00 s; `latencyMs` do serviço de 271 a 338 ms.
+- **Llama 3.3 70B.** Aceitou `maxTokens` = 4096. Traduziu como "Codeine is INDICATED for the relief of moderate pain.": expandiu a marca para o princípio ativo. Usou 61 → 14 tokens, em 0,51 s.
+- **Região que atendeu.** Não aparece no corpo nem nos cabeçalhos HTTP, que trazem só `date`, `content-type`, `content-length`, `connection` e `x-amzn-requestid`. Fica registrada como limitação de todos os resultados de tradução, como previsto.
+- **Critério de seguir.** Com os tokens reais da ordem de 300 → 250 por tradução, as traduções custam cerca de US$0,3. O total esperado do piloto fica em ~US$11: US$2,72 do ACM isolado, ~US$8,16 do pipeline e ~US$0,3 das traduções. Está abaixo de ~US$25, então segue.
+- **Ledger:** US$0,996942, com 224/224 pares e nenhum pendente.
+- **Request ids.** `probe-05`: `eca9fcf1-1065-494a-bfa4-9247a0402e57` e `22fe57de-4fc4-41d7-95dc-7b62034e41a0`. `canary-bedrock-02`: `5691be50-197f-4735-ac81-bd3fede39dfa`, `21562b33-b59f-48a7-8c50-41b6f3829051` e `d1c13ada-83ac-4ff1-ac49-d703d1861f7f`.
 
 ## Como retomar (quando a conta estiver liberada)
 
