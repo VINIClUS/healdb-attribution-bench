@@ -9,9 +9,6 @@
   },
   "permissions": {
     "deny": [
-      "Bash(aws:*)",
-      "Bash(rtk aws:*)",
-      "Bash(rtk proxy aws:*)",
       "Bash(git push:*)",
       "Bash(rtk git push:*)",
       "Bash(git remote add:*)",

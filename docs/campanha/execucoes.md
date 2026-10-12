@@ -256,6 +256,23 @@ As 5 repetições de cada texto dão a mesma comparação com a V2.
 - Entre a coleta da V2 e hoje, a versão do modelo mudou, e as respostas mudaram com ela: os scores em todas as respostas, as entidades em 8 de 20 textos e o conjunto de códigos principais em 4 de 20.
 - Chamar o serviço de novo não reproduz as respostas da V2. A resposta armazenada é a única evidência do que a V2 recebeu.
 
+### Retomada de 2026-10-12
+
+**O que o usuário informou e autorizou.**
+- A AWS está funcionando: as cotas do Bedrock foram liberadas depois dos casos de suporte.
+- A sessão principal pode usar o AWS CLI com as credenciais root, "com cuidado".
+- A sessão principal edita `.claude/settings.json` durante a campanha.
+- O escopo é sonda, canário, piloto §9.2, análise exploratória e registro.
+- Se alguma cota necessária estiver em 0 ou abaixo do pico da agenda, a sessão para e avisa. Não pede aumento de cota.
+- Os relatórios de `docs/relatorios/` entram no git e o marcador do headroom entra no `.gitignore`. Assim a proveniência das execuções grava `git_dirty: false`.
+
+**Liberação do CLI (item aberto).**
+- Saíram do `deny` de `.claude/settings.json` só `Bash(aws:*)`, `Bash(rtk aws:*)` e `Bash(rtk proxy aws:*)`.
+- O env continua com `AWS_SHARED_CREDENTIALS_FILE` e `AWS_CONFIG_FILE` em `/dev/null`, então testes e subagentes seguem isolados.
+- Só os comandos da sessão principal usam `env -u AWS_SHARED_CREDENTIALS_FILE -u AWS_CONFIG_FILE -u AWS_EC2_METADATA_DISABLED`.
+- O CLI faz só leituras gratuitas. Toda chamada paga passa pelo runner e pelo ledger.
+- **Pendente:** recolocar as três entradas no `deny` ao fim da campanha e rodar `uv run pytest tests/test_guards.py`.
+
 ## Como retomar (quando a conta estiver liberada)
 
 **Ações do titular da conta (us-east-2).** A sessão principal não altera configurações de conta.

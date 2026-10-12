@@ -21,3 +21,4 @@ dist/
 # tool state created by MCP servers in headless sessions
 .serena/
 .tokensave/
+.claude/.headroom_wrap_marker.json
