@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Respostas ao suporte da AWS — cotas do Bedrock para o piloto do Estudo C · HealDB</title>
+<style>
+:root{--fg:#1d2330;--mut:#5b6474;--line:#d5d9e0;--bg:#fff;--soft:#f5f7fa;--acc:#1f5fa8;--ok:#1b7a3a;--bad:#b3261e;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--fg);background:var(--bg);margin:0;line-height:1.55}
+main{max-width:62rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.75rem;line-height:1.25;margin:.2rem 0 .4rem}
+h2{font-size:1.35rem;margin-top:2.8rem;padding-top:.6rem;border-top:2px solid var(--fg)}
+h3{font-size:1.08rem;margin-top:1.8rem}
+p,li{max-width:58rem}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;background:var(--soft);padding:0 .25em;border-radius:3px}
+pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;line-height:1.5;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:.8rem 1rem;white-space:pre-wrap;word-break:break-word}
+pre mark{background:#fde9b8;padding:0 .1em}
+.sub{color:var(--mut);margin:.1rem 0 1rem}
+.meta{font-size:.88rem;color:var(--mut);border:1px solid var(--line);padding:.6rem .8rem;border-radius:6px;background:var(--soft)}
+.box{border-left:4px solid var(--acc);background:#eef4fb;padding:.7rem 1rem;margin:1rem 0;border-radius:0 6px 6px 0}
+.box.warn{border-color:var(--warn);background:#fbf5e8}
+.box.bad{border-color:var(--bad);background:#fbeeed}
+.box.ok{border-color:var(--ok);background:#ecf6ef}
+.box>p:first-child{margin-top:0}.box>p:last-child{margin-bottom:0}
+.tw{overflow-x:auto;margin:.8rem 0 1.2rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+caption{caption-side:top;text-align:left;font-weight:600;padding:.2rem 0 .4rem;color:var(--fg)}
+th,td{text-align:left;vertical-align:top;padding:.35rem .5rem;border-bottom:1px solid var(--line)}
+thead th{border-bottom:2px solid var(--fg);background:var(--soft);font-weight:600}
+td:not(:first-child){font-variant-numeric:tabular-nums}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+nav.toc{columns:2;column-gap:2rem;font-size:.92rem;border:1px solid var(--line);border-radius:6px;padding:.6rem 1rem .6rem 2rem}
+nav.toc ol{margin:0;padding-left:1rem}nav.toc a{color:var(--acc);text-decoration:none}
+ol.chk li{margin:.4rem 0}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;padding:.05rem .4rem;border-radius:3px;border:1px solid currentColor;margin-left:.3rem;vertical-align:middle}
+footer{margin-top:3rem;font-size:.82rem;color:var(--mut);border-top:1px solid var(--line);padding-top:.8rem}
+@media print{nav.toc{display:none}.tw{overflow:visible}table{font-size:.78rem}main{max-width:none}a{color:inherit}pre{font-size:.72rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="sub">HealDB · Benchmark de atribuição de mudanças sob proveniência parcial · Estudo C (campanha prospectiva)</p>
+<h1>Respostas ao questionário do suporte da AWS para as cotas do Amazon Bedrock (Llama 3.3 70B e Nova Lite)</h1>
+<p class="meta">
+<b>Data do relatório:</b> 2026-10-10 · <b>Repositório:</b> <code>healdb-attribution-bench</code>, HEAD <code>e4a10ce</code> ·
+<b>Casos:</b> 179088248700589 (Meta Llama 3.3 70B Instruct) e 179088259000052 (Amazon Nova Lite) · <b>Região:</b> us-east-2 (Ohio).<br>
+<b>Fontes:</b> <code>docs/campanha/execucoes.md</code> (cotas lidas em 2026-10-01, sondas, smoke), <code>docs/campanha/protocolo_campanha.md</code>,
+<code>repro/campaign_plan_us_east_2_geo.yaml</code> e a agenda do piloto <code>/home/vinicius/hab-data/campaign/schedules/pilot_use2geo.json</code>.
+Nenhuma chamada à AWS foi feita para este relatório.
+</p>
+<div class="box warn">
+<p><b>Antes de colar qualquer resposta, faça a checagem da <a href="#checagem">seção 2</a>.</b> Os valores de cota daqui são de 2026-10-01, nove dias atrás. Os trechos <mark>marcados em amarelo</mark> nos blocos em inglês dependem dessa checagem: preencha-os ou apague-os.</p>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sumário">
+<ol>
+<li><a href="#resumo">Resumo</a></li>
+<li><a href="#checagem">Checagem no console antes de enviar</a></li>
+<li><a href="#llama">Caso Llama 3.3 70B — resposta pronta</a></li>
+<li><a href="#nova">Caso Nova Lite — resposta pré-preenchida</a></li>
+<li><a href="#calculo">Como os números foram calculados</a></li>
+<li><a href="#limites">Limitações e o que não foi verificado</a></li>
+<li><a href="#depois">Depois da aprovação</a></li>
+</ol>
+</nav>
+
+<h2 id="resumo">1. Resumo</h2>
+<p><b>O que o suporte pede.</b> Vinte respostas sobre o uso, o modelo, o tipo de cota e a demanda (TPM, RPM, TPD, tokens médios), além de uma data desejada. Também pede <b>um caso por modelo</b>: o Llama segue no caso 179088248700589, e o Nova Lite no caso 179088259000052.</p>
+<p><b>O que bloqueia o piloto.</b> Em 2026-10-01, 257 das 265 cotas de inferência do Bedrock da conta estavam aplicadas em 0, embora os padrões da AWS sejam positivos. Entre elas estavam todas as do Llama 3.3 70B e do Nova Lite.</p>
+<p>Os pedidos abertos pelo Service Quotas cobrem só <b>tokens por minuto</b>. As cotas de <b>requisições por minuto</b>, e a cota diária do Nova Lite, também estão em 0 e não são ajustáveis pelo Service Quotas. Se só os tokens por minuto subirem, toda chamada continua recusada. Por isso cada resposta pede, no mesmo caso, todas as cotas do modelo na rota escolhida.</p>
+<div class="tw"><table>
+<caption>O que pedir em cada caso (us-east-2, rota geográfica US)</caption>
+<thead><tr><th>caso</th><th>código</th><th>cota</th><th>aplicada em 2026-10-01</th><th>padrão AWS</th><th>pedir</th></tr></thead>
+<tbody>
+<tr><td>Llama</td><td><code>L-0E7AA8B7</code></td><td>Cross-region model inference tokens per minute for Meta Llama 3.3 70B Instruct</td><td>0</td><td>600.000</td><td><b>150.000</b></td></tr>
+<tr><td>Llama</td><td><code>L-DEDE703C</code></td><td>Cross-region model inference requests per minute for Meta Llama 3.3 70B Instruct (não ajustável)</td><td>0</td><td>800</td><td><b>60</b></td></tr>
+<tr><td>Llama</td><td>a conferir</td><td>Tokens por dia por modelo do Llama 3.3 70B, se existir (o repositório não registra)</td><td>?</td><td>?</td><td><b>5.000.000</b>, só se existir e estiver em 0</td></tr>
+<tr><td>Nova Lite</td><td><code>L-7C42E72A</code></td><td>Cross-region model inference tokens per minute for Amazon Nova Lite</td><td>0</td><td>8.000.000</td><td><b>300.000</b></td></tr>
+<tr><td>Nova Lite</td><td><code>L-89F8391A</code></td><td>Cross-region model inference requests per minute for Amazon Nova Lite (não ajustável)</td><td>0</td><td>4.000</td><td><b>100</b></td></tr>
+<tr><td>Nova Lite</td><td><code>L-45E0AD92</code></td><td>Model invocation max tokens per day for Amazon Nova Lite (doubled for cross-region calls) (não ajustável)</td><td>0</td><td>5.760.000.000</td><td><b>10.000.000</b></td></tr>
+</tbody></table></div>
+<p><b>Critério dos valores (decisão do usuário): modestos, com margem.</b> Cada valor cobre o pico calculado a partir da agenda real do piloto (seção 5), com folga, e fica bem abaixo do padrão da AWS. O objetivo é que os números do questionário sejam coerentes entre si e fáceis de aprovar numa conta nova.</p>
+<p><b>Data desejada:</b> o texto do usuário, "October 17, 2026, or as soon as possible…", igual nos dois casos.</p>
+
+<h2 id="checagem">2. Checagem no console antes de enviar</h2>
+<p>A regra do projeto proíbe chamar a AWS daqui. Faça você as leituras abaixo (gratuitas) no console, em <b>Service Quotas → AWS services → Amazon Bedrock</b>, com o seletor de região em <b>US East (Ohio) us-east-2</b>.</p>
+<ol class="chk">
+<li><b>Valores aplicados hoje.</b> Procure <code>L-0E7AA8B7</code>, <code>L-DEDE703C</code>, <code>L-7C42E72A</code>, <code>L-89F8391A</code> e <code>L-45E0AD92</code>.
+  <ul>
+    <li>Ainda em 0: as respostas valem como estão.</li>
+    <li>Alguma já positiva: troque "currently 0" pelo valor atual. Se o valor já atender ao que pedimos, tire a cota do pedido.</li>
+  </ul></li>
+<li><b>Cota diária por modelo do Llama.</b> Busque "Llama 3.3 70B" e veja se aparece algo como "Model invocation max tokens per day for Meta Llama 3.3 70B Instruct".
+  <ul>
+    <li>Se existir e estiver em 0: mantenha o trecho marcado da resposta 9, pondo o código e o valor, e preencha a resposta 16.</li>
+    <li>Se não existir: apague os trechos marcados correspondentes.</li>
+  </ul></li>
+<li><b>Histórico de pedidos.</b> Veja em <i>Quota request history</i> a situação dos pedidos de <code>L-0E7AA8B7</code> e <code>L-7C42E72A</code>: pendente, aprovado, aprovado parcialmente ou negado. Confira também se foram feitos em us-east-2.</li>
+<li><b>Perfis globais.</b> Em <b>Amazon Bedrock → Cross-region inference</b> (us-east-2), veja se existe um perfil <code>global.</code> para o Llama 3.3 70B ou para o Nova Lite. A resposta 7 dos dois casos usa o model card consultado em 2026-10-01, que não listava perfil global para nenhum deles. Se algum existir hoje, apague a frase marcada da resposta 7 daquele caso e deixe só a justificativa metodológica.</li>
+<li><b>Caso do Nova Lite.</b> Se o suporte ainda não mandou o questionário nesse caso, você pode responder antes, já com o bloco da seção 4. Isso costuma poupar um ciclo.</li>
+</ol>
+<div class="box">
+<p><b>Não enviar:</b> ID da conta, chaves, perfis de credencial, e-mail ou nomes de arquivos locais. Os blocos abaixo não contêm nada disso.</p>
+</div>
+
+<h2 id="llama">3. Caso Llama 3.3 70B (179088248700589) — resposta pronta</h2>
+<p>Responda no próprio caso, pelo console do Support Center; a API de suporte exige plano pago.</p>
+<p><b>Uma frase opcional</b>, no fim do bloco. Ela oferece ao suporte as cotas on-demand na região (<code>L-22EF3256</code> e <code>L-372A660C</code>) como alternativa equivalente.</p>
+<ul>
+<li><b>A favor:</b> com essas cotas, o piloto roda pelo plano congelado (<code>repro/campaign_plan.yaml</code>), sem desvio e sem o fator de confusão da região que atendeu.</li>
+<li><b>Contra:</b> pode ampliar o escopo do caso e atrasar a análise.</li>
+</ul>
+<p>Mantenha a frase se quiser dar essa saída ao suporte; apague se preferir um pedido mais enxuto.</p>
+<pre>Hello Dhriti,
+
+Thank you for the follow-up. Below are the answers for Meta Llama 3.3 70B Instruct (this case only; Amazon Nova Lite is handled in case 179088259000052).
+
+Region: us-east-2 (US East, Ohio). Quotas requested in this case, all for Meta Llama 3.3 70B Instruct:
+- L-0E7AA8B7  Cross-region model inference tokens per minute:   currently 0 (AWS default 600,000)  ->  150,000
+- L-DEDE703C  Cross-region model inference requests per minute: currently 0 (AWS default 800)      ->  60
+<mark>- [CODE]  Model invocation max tokens per day for Meta Llama 3.3 70B Instruct: currently 0  ->  5,000,000</mark>
+
+Please note that L-DEDE703C is not adjustable in Service Quotas and is applied at 0, so a tokens-per-minute increase alone would still reject every request. We kindly ask that both be raised in this case.
+
+1) A detailed use case:
+Non-commercial academic research. We are building a benchmark on how changes in a biomedical data pipeline (HealDB, a drug-disease association database built from Brazilian drug package inserts) can be attributed to their causes. One pipeline step translates the "Indications" section of public drug package inserts, published in Portuguese by the Brazilian health regulator (ANVISA), into English before coding the text with Amazon Comprehend Medical (InferICD10CM, which already works on our account: 100/100 calls succeeded on 2026-10-01).
+Our pilot measures how repeatable that translation step is: 60 texts, each translated 10 times by Llama 3.3 70B (600 requests in total), spread over 10 time blocks at least one hour apart. Llama 3.3 70B is the open-weights model of the study; Amazon Nova Lite is the commercial one (separate case).
+Each call uses the Converse API with a single user message ("Translate to English and return only the translation: &lt;text&gt;"), no system prompt, max_tokens = 4096 and the default temperature. Our client is single-threaded (one request in flight at a time), retries are capped at 3 attempts per call, and the whole campaign has a hard budget cap of USD 30. The input is public regulatory text with no personal or patient data.
+The pilot is currently blocked because every inference quota for this model in our account is applied at 0.
+
+2) Model Name: Meta Llama 3.3 70B Instruct
+
+3) Model ID: meta.llama3-3-70b-instruct-v1:0, invoked through the US cross-region inference profile us.meta.llama3-3-70b-instruct-v1:0
+
+4) Input Modalities: Text
+
+5) Output Modalities: Text
+
+6) Limit Type: CRIS (US geographic cross-region inference), source Region us-east-2
+
+7) Global CRIS Justification: <mark>When we checked the model card on 2026-10-01, it listed no Global inference profile for this model, only the US geographic profile. </mark>There is also a methodological reason: the study measures run-to-run repeatability, and the Converse response does not report which Region served a request. Keeping routing within the three US destination Regions (us-east-1, us-east-2, us-west-2) limits that source of variation.
+
+8) Can you enable cross-region inference? Yes. We already invoke the model through us.meta.llama3-3-70b-instruct-v1:0 from us-east-2.
+
+9) New limit value: L-0E7AA8B7 (tokens per minute) = 150,000; L-DEDE703C (requests per minute) = 60<mark>; per-model tokens per day = 5,000,000</mark>.
+
+10) Required TPM: 150,000. Bedrock deducts input tokens plus max_tokens (4,096) from the per-minute quota when it admits a request, so each request reserves about 4,400 tokens on average (up to about 5,900), although actual use is about 560 tokens. Our peak is about 134,000 tokens per minute on this reservation basis; 150,000 adds a small margin.
+
+11) Steady State TPM: about 22,000 on the reservation basis (about 5 requests per minute x about 4,400 tokens) during an active block; actual usage about 3,000 tokens per minute.
+
+12) Peak State TPM: about 134,000 on the reservation basis: at most 30 requests in any minute x about 4,500 tokens. This worst case comes from our call schedule, assuming every call in the sequence takes at least 0.5 s; it is about 90,000 if calls take at least 1 s.
+
+13) Steady State RPM: about 5 during an active block (60 Llama requests per block, interleaved with other services, in blocks of roughly 10-15 minutes); about 1 averaged over the roughly 10-hour pilot.
+
+14) Peak State RPM: 30 (worst case from the schedule; single-threaded client, one request in flight at a time).
+
+15) Required RPM: 60
+
+16) Current TPD: 0 tokens used; no request to this model has succeeded from our account yet. The account-level Cross-Model Max Tokens Per Day quota is 150,000,000. <mark>The per-model daily quota for this model is currently [VALUE].</mark>
+
+17) Required TPD: about 340,000 actual tokens (about 2.6 million on the max_tokens reservation basis) for the whole pilot, all inside a single 24-hour window. <mark>We request 5,000,000 per day to leave room for retries.</mark>
+
+18) Average Input Tokens: about 300 (estimate; the prompt averages 984 characters of Portuguese text and is truncated at 6,000 characters, so at most about 1,800 tokens).
+
+19) Average Output Tokens: about 250 (estimate; the output is the English translation of the input, capped at max_tokens = 4,096).
+
+20) Desired need-by date: October 17, 2026, or as soon as possible. The requested quota is needed to proceed with academic research experiments that are currently blocked by the existing quota limitations.
+
+<mark>Optional: if it is easier for the team, the on-demand in-Region quotas for this model in us-east-2 (L-22EF3256 requests per minute and L-372A660C tokens per minute, both currently 0) with the same values would serve the study equally well.</mark>
+
+Thank you for your help.
+Best regards</pre>
+
+<h3>Por que cada resposta é a que é</h3>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>resposta</th><th>base</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>pesquisa acadêmica; tradução PT→EN de indicações de bulas públicas</td><td><code>protocolo_campanha.md</code> §§2–3 (prompt histórico, Converse, uma mensagem, <code>max_tokens</code> fixo); teto de US$30 em <code>campaign_plan_us_east_2_geo.yaml</code>; smoke-02 100/100 em <code>execucoes.md</code></td></tr>
+<tr><td>3, 6, 8</td><td>perfil <code>us.meta.llama3-3-70b-instruct-v1:0</code> a partir de us-east-2</td><td>plano geográfico, perfil <code>open_weights</code></td></tr>
+<tr><td>4, 5</td><td>texto / texto</td><td>só texto entra e sai</td></tr>
+<tr><td>7</td><td>sem perfil global; motivo metodológico</td><td>model card consultado em 2026-10-01 (<code>execucoes.md</code>); o Converse não informa a região que atendeu</td></tr>
+<tr><td>9, 10, 15</td><td>150.000 TPM e 60 RPM</td><td>pico de 30 RPM e ~134K TPM com piso de 0,5 s por chamada (seção 5); cerca de 1,1× e 2×</td></tr>
+<tr><td>11, 13</td><td>~5 RPM, ~22K TPM</td><td>60 chamadas do Llama por bloco de 420; um bloco leva cerca de 10–15 min (estimativa: o ACM leva 1,07 s de mediana, e a latência do Bedrock é desconhecida)</td></tr>
+<tr><td>16</td><td>uso atual 0</td><td>nenhuma chamada ao Llama foi atendida. Ele foi chamado uma única vez (<code>canary-bedrock-01</code>, 2026-09-30) e recusado com <code>AccessDeniedException</code> durante a verificação da conta; nunca recebeu throttling. Todas as <code>ThrottlingException</code> foram do Nova Lite. Sobre as cotas do Llama, a única evidência é o valor aplicado 0</td></tr>
+<tr><td>17</td><td>~0,34 M real, ~2,6 M na base de reserva</td><td>600 × ~560 e 600 × ~4.400 tokens</td></tr>
+<tr><td>18, 19</td><td>~300 e ~250 tokens</td><td>estimativas (seção 5)</td></tr>
+</tbody></table></div>
+
+<h2 id="nova">4. Caso Nova Lite (179088259000052) — resposta pré-preenchida</h2>
+<p>O suporte deve mandar o mesmo questionário nesse caso. O piloto precisa dos dois modelos: o Nova Lite responde por dois dos três perfis de tradução, com temperatura padrão e com t = 0, e por 1.200 das 1.800 traduções.</p>
+<p>Aqui há evidência direta de recusa. Em 2026-10-01, o Nova Lite on-demand em us-east-2 foi recusado em todas as tentativas: na primeira chamada do novo dia UTC (<code>probe-02</code>, 00:01 UTC) e de novo às 18:48 UTC (<code>probe-03</code>). Os request ids das duas sondas vão na resposta.</p>
+<pre>Hello,
+
+Below are the answers for Amazon Nova Lite (this case only; Meta Llama 3.3 70B Instruct is handled in case 179088248700589).
+
+Region: us-east-2 (US East, Ohio). Quotas requested in this case, all for Amazon Nova Lite:
+- L-7C42E72A  Cross-region model inference tokens per minute:   currently 0 (AWS default 8,000,000)  ->  300,000
+- L-89F8391A  Cross-region model inference requests per minute: currently 0 (AWS default 4,000)      ->  100
+- L-45E0AD92  Model invocation max tokens per day (doubled for cross-region calls): currently 0 (AWS default 5,760,000,000)  ->  10,000,000
+
+L-89F8391A and L-45E0AD92 are not adjustable in Service Quotas and are applied at 0, so a tokens-per-minute increase alone would still reject every request. We kindly ask that all three be raised in this case.
+
+Evidence: on 2026-10-01, on-demand calls to amazon.nova-lite-v1:0 at bedrock-runtime.us-east-2.amazonaws.com were rejected on every attempt with ThrottlingException (HTTP 429) "Too many tokens per day, please wait before trying again.", including the first request of the new UTC day. No request to this model has ever succeeded from our account.
+- 00:01 UTC, request IDs: 7ac174c2-32d3-4f67-b000-52fd68f4990d, f7b2d115-df1e-41a9-848d-a97145d46da6, 15142324-31e9-4fc9-9a66-552b380d511d
+- 18:48 UTC, request IDs: 8fa417cc-b073-4c40-ac34-1295c0b11db7, 6d4be064-2a06-4f5b-8506-0632b3be6787, 2ebfbbb9-3961-418a-aee1-acbfd94cbba5
+
+1) A detailed use case:
+Non-commercial academic research. We are building a benchmark on how changes in a biomedical data pipeline (HealDB, a drug-disease association database built from Brazilian drug package inserts) can be attributed to their causes. One pipeline step translates the "Indications" section of public drug package inserts, published in Portuguese by the Brazilian health regulator (ANVISA), into English before coding the text with Amazon Comprehend Medical (InferICD10CM, which already works on our account).
+Our pilot measures how repeatable that translation step is: 60 texts, each translated 10 times by Nova Lite under two settings (service-default temperature and temperature 0), 1,200 requests in total, spread over 10 time blocks at least one hour apart. Nova Lite is the commercial model of the study; Llama 3.3 70B is the open-weights one (separate case).
+Each call uses the Converse API with a single user message ("Translate to English and return only the translation: &lt;text&gt;"), no system prompt and max_tokens = 4096. Our client is single-threaded (one request in flight at a time), retries are capped at 3 attempts per call, and the whole campaign has a hard budget cap of USD 30. The input is public regulatory text with no personal or patient data.
+
+2) Model Name: Amazon Nova Lite
+
+3) Model ID: amazon.nova-lite-v1:0, invoked through the US cross-region inference profile us.amazon.nova-lite-v1:0
+
+4) Input Modalities: Text
+
+5) Output Modalities: Text
+
+6) Limit Type: CRIS (US geographic cross-region inference), source Region us-east-2
+
+7) Global CRIS Justification: <mark>When we checked the model card on 2026-10-01, it listed no Global inference profile for this model. </mark>There is also a methodological reason: the study measures run-to-run repeatability, including a temperature-0 setting, and the Converse response does not report which Region served a request. Keeping routing within the three US destination Regions (us-east-1, us-east-2, us-west-2) limits that source of variation.
+
+8) Can you enable cross-region inference? Yes. We will invoke the model through us.amazon.nova-lite-v1:0 from us-east-2.
+
+9) New limit value: L-7C42E72A (tokens per minute) = 300,000; L-89F8391A (requests per minute) = 100; L-45E0AD92 (tokens per day) = 10,000,000.
+
+10) Required TPM: 300,000. Bedrock deducts input tokens plus max_tokens (4,096) from the per-minute quota when it admits a request, so each request reserves about 4,400 tokens on average (up to about 5,900), although actual use is about 560 tokens. Our peak is about 227,000 tokens per minute on this reservation basis; 300,000 adds a margin.
+
+11) Steady State TPM: about 45,000 on the reservation basis (about 10 requests per minute x about 4,400 tokens) during an active block; actual usage about 6,000 tokens per minute.
+
+12) Peak State TPM: about 227,000 on the reservation basis: at most 51 requests in any minute x about 4,450 tokens. This worst case comes from our call schedule, assuming every call in the sequence takes at least 0.5 s; it is about 151,000 if calls take at least 1 s.
+
+13) Steady State RPM: about 10 during an active block (120 Nova Lite requests per block, interleaved with other services, in blocks of roughly 10-15 minutes); about 2 averaged over the roughly 10-hour pilot.
+
+14) Peak State RPM: 51 (worst case from the schedule; single-threaded client, one request in flight at a time).
+
+15) Required RPM: 100
+
+16) Current TPD: 0 tokens used; every request so far was rejected. L-45E0AD92 is applied at 0 (AWS default 5,760,000,000). The account-level Cross-Model Max Tokens Per Day quota is 150,000,000.
+
+17) Required TPD: about 670,000 actual tokens (about 5.3 million on the max_tokens reservation basis) for the whole pilot, all inside a single 24-hour window. We request 10,000,000 per day to leave room for retries.
+
+18) Average Input Tokens: about 300 (estimate; the prompt averages 984 characters of Portuguese text and is truncated at 6,000 characters, so at most about 1,800 tokens).
+
+19) Average Output Tokens: about 250 (estimate; the output is the English translation of the input, capped at max_tokens = 4,096).
+
+20) Desired need-by date: October 17, 2026, or as soon as possible. The requested quota is needed to proceed with academic research experiments that are currently blocked by the existing quota limitations.
+
+Thank you for your help.
+Best regards</pre>
+<div class="box warn">
+<p><b>Atenção à resposta 7 (nos dois casos).</b> A frase marcada depende do item 4 da checagem. Se o console mostrar um perfil <code>global.</code> para o modelo em us-east-2, apague-a e deixe só o motivo metodológico.</p>
+</div>
+
+<h2 id="calculo">5. Como os números foram calculados</h2>
+<p><b>Fonte.</b> A agenda do piloto no plano geográfico, <code>pilot_use2geo.json</code>, lida só para contagem.</p>
+<ul>
+<li>Tem 4.200 chamadas em 10 blocos de 420.</li>
+<li>Em cada bloco: 60 ACM isoladas, 180 traduções (60 de cada perfil) e 180 ACM do pipeline.</li>
+<li>Total por modelo: 600 traduções do Llama e 1.200 do Nova Lite, sobre 60 textos distintos.</li>
+<li>O runner (<code>src/habench/campaign/runner.py</code>) executa as chamadas em sequência, uma por vez, na ordem embaralhada de cada bloco. Os blocos começam com pelo menos 3.600 s de intervalo.</li>
+</ul>
+<p><b>Pico por minuto.</b> Não há medida de latência do Bedrock, porque nenhuma tradução foi atendida. Por isso o pico vem da ordem da agenda: é o maior número de chamadas do modelo em qualquer sequência de N chamadas seguidas.</p>
+<ul>
+<li>N = 60 equivale a supor que cada chamada leva pelo menos 1 s. A mediana do ACM no smoke-02 foi 1,07 s.</li>
+<li>N = 120 equivale a um piso de 0,5 s. É o valor usado nas respostas.</li>
+</ul>
+<div class="tw"><table>
+<caption>Pico de chamadas e de tokens reservados por minuto (pior janela entre os 10 blocos)</caption>
+<thead><tr><th>modelo</th><th>chamadas</th><th>por bloco</th><th>pico, piso 1 s</th><th>tokens reservados, piso 1 s</th><th>pico, piso 0,5 s</th><th>tokens reservados, piso 0,5 s</th><th>pedido</th></tr></thead>
+<tbody>
+<tr><td>Llama 3.3 70B</td><td>600</td><td>60</td><td>20 RPM</td><td>~89K</td><td>30 RPM</td><td>~134K</td><td>60 RPM · 150K TPM</td></tr>
+<tr><td>Nova Lite (2 perfis)</td><td>1.200</td><td>120</td><td>33 RPM</td><td>~151K</td><td>51 RPM</td><td>~227K</td><td>100 RPM · 300K TPM</td></tr>
+</tbody></table></div>
+<p><b>Base de reserva.</b> O TPM desconta, na admissão, os tokens de entrada mais <code>max_tokens</code> (4.096, fixo no plano), e depois ajusta pelo uso real. É a regra que <code>execucoes.md</code> já usava para dimensionar a cota.</p>
+<ul>
+<li>Por isso uma requisição sozinha reserva ~4,4K tokens em média, e até ~5,9K.</li>
+<li>Uma cota de poucos milhares de tokens por minuto recusaria até a primeira chamada.</li>
+<li>Esta é a contagem conservadora: com uma requisição por vez, o consumo depois do ajuste é muito menor (~550 tokens por chamada).</li>
+</ul>
+<p><b>Tokens de entrada.</b> O prompt é o histórico, <code>Translate to English and return only the translation: {texto}</code>, com o texto cortado em 6.000 caracteres.</p>
+<ul>
+<li>Tamanho do prompt: média de 984 caracteres, mediana de 519, p95 de 4.668 e máximo de 6.054.</li>
+<li>Estimativa: caracteres ÷ 3,5, mais ~30 tokens de template de chat. Dá ~310 em média e ~1,8K no máximo.</li>
+<li>Limite superior duro: os bytes UTF-8, com média de 1.019 e máximo de 6.293. Um token tem pelo menos um byte.</li>
+</ul>
+<p><b>Tokens de saída.</b> Estimados em ~250: a tradução inglesa tem tamanho parecido com o do original, e o inglês rende mais caracteres por token. O teto é <code>max_tokens</code> = 4.096.</p>
+<p><b>Por dia.</b> O piloto leva cerca de 10 h, então toda a demanda cai numa única janela de 24 h.</p>
+<ul>
+<li>Llama: 600 × ~560 ≈ 0,34 M tokens reais, e 600 × ~4.400 ≈ 2,6 M na base de reserva.</li>
+<li>Nova Lite: 1.200 × ~560 ≈ 0,67 M reais e ≈ 5,3 M na base de reserva.</li>
+<li>Os pedidos (5 M e 10 M) dão cerca de 1,9× sobre a base de reserva. A folga cobre retentativas: até 3 tentativas por chamada, mas o watchdog para no primeiro throttling.</li>
+</ul>
+
+<h2 id="limites">6. Limitações e o que não foi verificado</h2>
+<ul>
+<li><b>Cotas de 2026-10-01.</b> Os valores aplicados podem ter mudado. A seção 2 cobre isso.</li>
+<li><b>Cota diária do Llama.</b> Não se sabe se a conta tem uma cota de tokens por dia própria do Llama 3.3 70B. A leitura de 2026-10-01 só registrou a do Nova Lite (<code>L-45E0AD92</code>). Se ela existir e estiver em 0, bloqueia o Llama mesmo com TPM e RPM liberados.</li>
+<li><b>Latência do Bedrock desconhecida.</b> O tamanho dos blocos (10–15 min) e o pico usam pisos de latência supostos, de 1 s e 0,5 s.</li>
+<li><b>Tokenização estimada.</b> Não há tokenizador do Llama nem do Nova no ambiente. Os valores médios de entrada e saída são aproximados; o limite superior da entrada (bytes UTF-8) é exato.</li>
+<li><b>Contagem por <code>max_tokens</code>.</b> A regra de que o TPM desconta <code>max_tokens</code> na admissão vem da documentação da AWS, como registrada em <code>execucoes.md</code>, e não foi conferida de novo nesta sessão. Se a AWS contar só os tokens reais, os pedidos ficam folgados, não curtos.</li>
+<li><b>"Doubled for cross-region calls"</b> na <code>L-45E0AD92</code>. Não se sabe se o valor aplicado dobra para chamadas entre regiões, ou se elas contam em dobro. Se o valor aplicado dobrar para essas chamadas, os 10 M pedidos viram 20 M efetivos e sobra folga. Se elas contarem em dobro, a demanda na base de reserva chega a ~10,6 M, pouco acima dos 10 M pedidos; o consumo real em dobro (~1,3 M) continua bem abaixo.</li>
+<li><b>Model card.</b> A ausência de perfil global vem da consulta de 2026-10-01 (<code>execucoes.md</code>). Nos dois casos, a frase está marcada para conferência.</li>
+</ul>
+
+<h2 id="depois">7. Depois da aprovação</h2>
+<ol>
+<li><b>Ler as cotas de novo, sem custo,</b> e escolher o plano pela regra de <code>execucoes.md</code> ("Escolha do plano na hora de rodar"):
+  <ul>
+    <li><code>L-45E0AD92</code>, <code>L-22EF3256</code> e <code>L-372A660C</code> positivas: plano congelado <code>repro/campaign_plan.yaml</code>, sem desvio;</li>
+    <li>só as da rota geográfica positivas: <code>repro/campaign_plan_us_east_2_geo.yaml</code> com as agendas <code>*_use2geo.json</code>;</li>
+    <li>caso contrário: continuar parado.</li>
+  </ul></li>
+<li><b>Sonda</b> (pior caso US$0,002) e <b>canário do Bedrock</b> (3 chamadas, uma por perfil). No canário, conferir se o corpo bruto traz algum campo de região. Se não trouxer, registrar a região que atendeu como limitação de todos os resultados de tradução.</li>
+<li><b>Piloto</b> (4.200 chamadas, ~10 h), com o watchdog, pelos comandos de "Como retomar" em <code>execucoes.md</code>. Teto cumulativo de US$30, com US$0,996 já registrados no ledger.</li>
+</ol>
+
+<footer>
+Gerado em 2026-10-10 pela sessão principal a partir dos registros do repositório e da agenda do piloto. Nenhuma chamada à AWS foi feita, e nenhum arquivo versionado foi alterado.
+Os blocos em inglês são para colar no Support Center. As explicações em português ficam só neste relatório.
+</footer>
+</main>
+</body>
+</html>
