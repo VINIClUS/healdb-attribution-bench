@@ -20,13 +20,20 @@
   "docs/campanha/fechamento_h2/check_engines.py": "4eaf25357c02d89d9be6bfa5f816ca0c0795a7f28ed7b57fb0aaa1e5e600f4f5",
   "docs/campanha/fechamento_h2/check_keys.py": "bc09a46437b74d6c82db65e52be02327cf2fd8062978b11d11eb57ef85eca8ac",
   "docs/campanha/fechamento_h2/check_manifest.py": "67f61a7caa32fc4c33adff08b920a06a439e807a5f4abbff9ef84a32f092c977",
+  "docs/campanha/fechamento_h2/check_patches.sh": "6bbcc16767abe9bc39dac826c99846dcea8badff04873e6cce2278022aee2830",
   "docs/campanha/fechamento_h2/check_preservation.py": "4f539c059945c8910a3e7cb51a748b0ab2a04db446b3570d3b77652b9d87b5d6",
-  "docs/campanha/fechamento_h2/check_science.py": "3b78824dc9a9474ec4083b969c2cc9c2f29051034430e00b68c2788aec03465f",
+  "docs/campanha/fechamento_h2/check_science.py": "b8aeac995d32c2877a2ed141437ef0d8535df925125659179c5352f2cc2dc548",
+  "docs/campanha/fechamento_h2/check_sim_delta.py": "40590972c17d23900c61693af61f6d21ca1b1d64c6ca520316141f5c52c5185c",
+  "docs/campanha/fechamento_h2/launches_sessao.py": "dce02e2182476c10101cfaf06922ae2880707f6848e9111259de33d16d11f168",
   "docs/campanha/fechamento_h2/make_closing_manifest.py": "34827e4115d50fc1c77ba0aa71520fbd6026418945f34c3ef00e750fe92db425",
+  "docs/campanha/fechamento_h2/patches/01-study-c-release-manifest-files.patch": "7820b2e4ccfab4f2b81fb717743d1410443b9fd8517cf9f7b3b9a5d5e1f17773",
+  "docs/campanha/fechamento_h2/patches/02-study-c-preregistro-c-secao6.patch": "a20378ce450e16cf8598701b00919c02c20e8eb7a33e42c1da18f576d97c1684",
+  "docs/campanha/fechamento_h2/patches/03-main-execucoes-fechamento-h2.patch": "5d0b88e19b2e56df7bcff82d050a213ca799d8cb80f4db92d36d10c93439a0a6",
   "docs/campanha/fechamento_h2/probe_syspath/h2probe_driver.py": "dacdfc2f3f2378700e5857bc14a901b1a9da2c3708543e766d4015439d3a98d0",
   "docs/campanha/fechamento_h2/probe_syspath/h2probe_method.py": "2dd3b1694d09f918d475ba2714c2cf573918d300d6292d8a0a4fd7a0cd35f42c",
+  "docs/campanha/fechamento_h2/rebind.py": "5a567064930ddbcf79091ae861d36ffe622157ef19930fd1713276e471fa316d",
   "docs/campanha/fechamento_h2/run_logged.py": "9511b9c4986445a425fc807a734e3763c1b272da97f7f8365b5891d826a69a09",
-  "docs/campanha/fechamento_h2/timeline_sessao.py": "13115932f84fa845b0162e7c7d7548ef39bfb1cd1de363b619a59f6c28858312"
+  "docs/campanha/fechamento_h2/timeline_sessao.py": "973f64dc5544844acb99a4fa33ecc3f6fb2190176efe7cc98c1248758d539a54"
  },
  "inventory_start": {
   "path": "/home/vinicius/hab-data/h2/closing/inventory-start.json",
@@ -41,10 +48,15 @@
    "check_manifest.json": "1e02b6621e84826a365e485d80614c8b92ac35781119a9874ec751a5373bdcfc",
    "check_preservation.json": "59197bf19ecd70560386a002a6be0c4c40f48a76fdf0120ec7ebdfebdfcc93cd",
    "check_science.json": "3fef56348e1d7c04bd30f9c3c54bd58e8e9caf595f5c943c93453fc2f804f2b1",
+   "check_science_v2.json": "5adb9a863f5442fe841d993153751e045917e3c0d1fad125caefe7e28ed93d41",
+   "check_sim_delta.json": "bdff58d82a31d5986175f69fd54b79c2ba114f7bbbb49d9649d0e7c7d4be487d",
    "guard/listing-00-baseline.json": "afcc768808a2150605df61796e0ade2622b560a88654185cc03cc306793df90f",
    "guard/listing-09-closing.json": "afcc768808a2150605df61796e0ade2622b560a88654185cc03cc306793df90f",
+   "launches_sessao.json": "2b5d74c58e78555fd24bb0d9483834e7ff540995f45c333a33017acbf046bdb5",
+   "launches_sessao_v2.json": "4b82b30edee2ba8f1decd1b5588169ee0b3314dc1c95888df76084ff83df68bd",
    "timeline_sessao.json": "a6cf24d6bed3e7977266ddf89d5af1d1e4030dab976ff9b47be4d71308a801c7",
-   "timeline_sessao_v2.json": "d308d1ba5e2d4b3c56df722e8d496fd2db88b8a6d4c95d723399104a6490bed6"
+   "timeline_sessao_v2.json": "d308d1ba5e2d4b3c56df722e8d496fd2db88b8a6d4c95d723399104a6490bed6",
+   "timeline_sessao_v3.json": "67b3ebf783df444f590bbf74004ddb26df2c9d2b8be0dadf37b1cc37a6e302b9"
   }
  },
  "logs": {
@@ -58,6 +70,8 @@
    "03-timeline.log": "5c9588cdeb4d266981a6108df0e0c4f9228adf4cc9f07f055b01acc245c833fb",
    "03b-timeline.json": "114f66dc641b15f6d9de8c75284787d9089d477769f6d05113c2aaa432d947e6",
    "03b-timeline.log": "73ae325f5dee1f98efb2186cf3210c3c48906730bcf6e0b8166248c3a96cfd9e",
+   "03c-timeline-window.json": "25843bd90e862e18135b5b7572fe5eef719c0b6b90302a9d7e1661b7d59bb30a",
+   "03c-timeline-window.log": "0e544270662507b11e212ea09b8506f3fb4a8bd46b37bc0931963737cf49f516",
    "04-probe-a-repo-cwd-m.json": "5b64a2d24ef9bb480a40787a1be33a860bbeb2bc9b1efe44844ebebb86540e19",
    "04-probe-a-repo-cwd-m.log": "5eea002396a1353e29cbda404bbcef70be588b65c5cc6a1f8b4f2ae1dcd42509",
    "04-probe-b-repo-cwd-P.json": "fd0e6cc8bc9d830ce761f67dac98a8138c65c3a6bdd7c8a10dd7c4f2b9fd5805",
@@ -80,6 +94,8 @@
    "09-check-science.log": "f9df321b04963828819ce610f708bff13a73f64078966bff82bd109405978358",
    "09b-check-science.json": "9eeec465ad123a9d558d9153fec644dc45465562d381ea3c32fabd7e89128ca5",
    "09b-check-science.log": "835cc75bb4f3923606dac1528310b0bc53a8c0a5ca63322efacaf18f8c6ee6af",
+   "09c-check-science.json": "aa04c88a752000cc0f860533fef2508badea3d45fceafbab80c44133c29117e8",
+   "09c-check-science.log": "a1f6d8f2a5f9e4520933230dcdddfb5acacf95cd6576488a7534888470024950",
    "10-check-preservation.json": "2f749dddbaab67df361367f7bf4891c975c8695d1194e83a2cfa1ff4606615f5",
    "10-check-preservation.log": "a0479d707d538dfb3cfb4aee00b74fa81d73b662b46d6245e371c7c1633c1a97",
    "11-pytest-default.json": "06428a9a92b4b008917ac6ac0d19206847649e8438d2ee5128faa22c3b97d910",
@@ -87,7 +103,19 @@
    "12-pytest-dumps-pilot-h2.json": "10edf41cc9d4616a58a5d1f3716c8dae3b9423c735c0b825b1160bf8708ee6e0",
    "12-pytest-dumps-pilot-h2.log": "51d27f6613b9e6c80c460309880bc96ac7b19f5112731112acdbe8786bb7ed47",
    "13-pytest-guards.json": "e97a8102c8fb37b8e7335a2a713af37cf614b98e56bc167bee47a1f8b854bce7",
-   "13-pytest-guards.log": "c98216cb00f6fb339aa317fd8aa55400d73ebfb8288c1c2acbbcc1eb1ec7d443"
+   "13-pytest-guards.log": "c98216cb00f6fb339aa317fd8aa55400d73ebfb8288c1c2acbbcc1eb1ec7d443",
+   "14-launches.json": "73593f088457034007ad46e9095bfb5d3a60c175ac00a16d0e386351134e889d",
+   "14-launches.log": "76872d667ac1530f01200f01f67b7353b1ac2ef72e7b7363c08c564801ddf446",
+   "14b-launches.json": "3b7cb336ac68bc853ca17b08b766f242c43fa6cf73c9b09732c9dd11f8a85ec8",
+   "14b-launches.log": "c42c2a738a524a0cb9f464bbbeea76d624a729a98b6a21c693c1e87d725e81e2",
+   "15-patch-release-tests.json": "81506b39c26bc20d7f758049c0f485580e1f33c0da31985aae746f662fecd855",
+   "15-patch-release-tests.log": "d9940d46c5dcb727a8e3f157ed772340bf8b7d6894b39ea10cc8959af068680a",
+   "16-patch-apply-check.json": "e81a2aa4e9bea2bb70a761fada69fea4516405839f79de4ab1c225a9f6f92500",
+   "16-patch-apply-check.log": "835343b94cb1f1d5800aa5fbcd459f044a8510c085eb2a35ffc09106d938810d",
+   "17-rebind.json": "0a3d798537acd5db2cf17884cb28a24ffa7f6c75f0a0a15a62289be001e841b6",
+   "17-rebind.log": "2f9ceb0a1ff3c38b620615c57467f13339e5927c56d82503a8998e62477d0893",
+   "18-check-sim-delta.json": "580c44076caa2cfa0e3aaf358ffe8cec1fee8e86da7e23e4d32d6887400ffc1e",
+   "18-check-sim-delta.log": "bdff58d82a31d5986175f69fd54b79c2ba114f7bbbb49d9649d0e7c7d4be487d"
   },
   "locks_left": []
  },
@@ -173,6 +201,31 @@
    ],
    "start": "2026-10-13T19:56:17.473598-03:00",
    "end": "2026-10-13T19:56:17.854852-03:00"
+  },
+  "03c-timeline-window": {
+   "exit_code": 0,
+   "seconds": 0.37,
+   "git_head": "7b399785b7882d54f20f97c41e52790fea851a5d",
+   "argv": [
+    "python3",
+    "-I",
+    "docs/campanha/fechamento_h2/timeline_sessao.py",
+    "--out",
+    "/home/vinicius/hab-data/h2/closing/out/timeline_sessao_v3.json",
+    "--window",
+    "2026-10-13T19:43:00Z",
+    "2026-10-13T19:48:10Z",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a6013f6cfc038e29c.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a659f3886e51abb58.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a88d904a2490c6aa0.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a90f59d5cad0e4141.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a9e772a7a698933c4.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-aed33834d3127bd6d.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-afcaf73cf4de5e0db.jsonl"
+   ],
+   "start": "2026-10-13T20:02:28.684671-03:00",
+   "end": "2026-10-13T20:02:29.055926-03:00"
   },
   "04-probe-a-repo-cwd-m": {
    "exit_code": 0,
@@ -365,6 +418,25 @@
    "start": "2026-10-13T19:51:36.035082-03:00",
    "end": "2026-10-13T19:51:51.615167-03:00"
   },
+  "09c-check-science": {
+   "exit_code": 0,
+   "seconds": 16.27,
+   "git_head": "7b399785b7882d54f20f97c41e52790fea851a5d",
+   "argv": [
+    "uv",
+    "run",
+    "--frozen",
+    "--offline",
+    "python",
+    "-I",
+    "docs/campanha/fechamento_h2/check_science.py",
+    "--out",
+    "/home/vinicius/hab-data/h2/closing/out/check_science_v2.json",
+    "--region"
+   ],
+   "start": "2026-10-13T20:02:40.710127-03:00",
+   "end": "2026-10-13T20:02:56.976273-03:00"
+  },
   "10-check-preservation": {
    "exit_code": 0,
    "seconds": 1.23,
@@ -437,6 +509,109 @@
    ],
    "start": "2026-10-13T19:57:24.349628-03:00",
    "end": "2026-10-13T19:57:25.062592-03:00"
+  },
+  "14-launches": {
+   "exit_code": 0,
+   "seconds": 0.26,
+   "git_head": "7b399785b7882d54f20f97c41e52790fea851a5d",
+   "argv": [
+    "python3",
+    "-I",
+    "docs/campanha/fechamento_h2/launches_sessao.py",
+    "--out",
+    "/home/vinicius/hab-data/h2/closing/out/launches_sessao.json",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a6013f6cfc038e29c.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a659f3886e51abb58.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a88d904a2490c6aa0.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a90f59d5cad0e4141.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a9e772a7a698933c4.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-aed33834d3127bd6d.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-afcaf73cf4de5e0db.jsonl"
+   ],
+   "start": "2026-10-13T20:01:02.479094-03:00",
+   "end": "2026-10-13T20:01:02.741962-03:00"
+  },
+  "14b-launches": {
+   "exit_code": 0,
+   "seconds": 0.26,
+   "git_head": "7b399785b7882d54f20f97c41e52790fea851a5d",
+   "argv": [
+    "python3",
+    "-I",
+    "docs/campanha/fechamento_h2/launches_sessao.py",
+    "--out",
+    "/home/vinicius/hab-data/h2/closing/out/launches_sessao_v2.json",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a6013f6cfc038e29c.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a659f3886e51abb58.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a88d904a2490c6aa0.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a90f59d5cad0e4141.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a9e772a7a698933c4.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-aed33834d3127bd6d.jsonl",
+    "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-afcaf73cf4de5e0db.jsonl"
+   ],
+   "start": "2026-10-13T20:02:05.548600-03:00",
+   "end": "2026-10-13T20:02:05.813178-03:00"
+  },
+  "15-patch-release-tests": {
+   "exit_code": 0,
+   "seconds": 2.29,
+   "git_head": "8147e958f8574d6b9e01326baeba01ce9b2d4e4a",
+   "argv": [
+    "env",
+    "PYTHONPATH=/tmp/h2-closing/patchtest/tree/src",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "/home/vinicius/code/hab-wt/h2-close/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "tests/test_campaign_release.py",
+    "tests/test_guards.py"
+   ],
+   "start": "2026-10-13T20:05:10.984614-03:00",
+   "end": "2026-10-13T20:05:13.279193-03:00"
+  },
+  "16-patch-apply-check": {
+   "exit_code": 0,
+   "seconds": 0.05,
+   "git_head": "7b399785b7882d54f20f97c41e52790fea851a5d",
+   "argv": [
+    "sh",
+    "/tmp/h2-closing/check_patches.sh"
+   ],
+   "start": "2026-10-13T20:06:21.162954-03:00",
+   "end": "2026-10-13T20:06:21.212205-03:00"
+  },
+  "17-rebind": {
+   "exit_code": 0,
+   "seconds": 68.62,
+   "git_head": "bc8bc3ff189d64c562266a1e6f2f8918a5c4266f",
+   "argv": [
+    "python3",
+    "-I",
+    "docs/campanha/fechamento_h2/rebind.py",
+    "--scratch",
+    "/tmp/h2-closing/rebind"
+   ],
+   "start": "2026-10-13T20:06:58.421586-03:00",
+   "end": "2026-10-13T20:08:07.039297-03:00"
+  },
+  "18-check-sim-delta": {
+   "exit_code": 0,
+   "seconds": 0.05,
+   "git_head": "bc8bc3ff189d64c562266a1e6f2f8918a5c4266f",
+   "argv": [
+    "python3",
+    "-I",
+    "docs/campanha/fechamento_h2/check_sim_delta.py",
+    "--out",
+    "/home/vinicius/hab-data/h2/closing/out/check_sim_delta.json"
+   ],
+   "start": "2026-10-13T20:08:26.031369-03:00",
+   "end": "2026-10-13T20:08:26.079475-03:00"
   }
  },
  "superseded_runs": {
