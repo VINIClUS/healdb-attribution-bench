@@ -47,6 +47,7 @@
    "check_keys.json": "8b57845c30992051d3eb3a3ffdcfd5f28a6bc30934c3fa12b2021a968b149f6d",
    "check_manifest.json": "1e02b6621e84826a365e485d80614c8b92ac35781119a9874ec751a5373bdcfc",
    "check_preservation.json": "59197bf19ecd70560386a002a6be0c4c40f48a76fdf0120ec7ebdfebdfcc93cd",
+   "check_preservation_final.json": "97e4c07913a0550d4c62eb565c8c83b6f78c3c0cf9450ad5c8a8e6033df1e56d",
    "check_science.json": "3fef56348e1d7c04bd30f9c3c54bd58e8e9caf595f5c943c93453fc2f804f2b1",
    "check_science_v2.json": "5adb9a863f5442fe841d993153751e045917e3c0d1fad125caefe7e28ed93d41",
    "check_sim_delta.json": "bdff58d82a31d5986175f69fd54b79c2ba114f7bbbb49d9649d0e7c7d4be487d",
@@ -121,7 +122,11 @@
    "20-patch-apply-check.json": "c0d2a1b87ae01947e50491c43a16a9a721835aa198b12e793607daa2f81aa2c4",
    "20-patch-apply-check.log": "835343b94cb1f1d5800aa5fbcd459f044a8510c085eb2a35ffc09106d938810d",
    "21-pytest-guards.json": "0821790442eb11d8c98bb280b9b1fb2183a2fadefa3edb98320101f3222d2add",
-   "21-pytest-guards.log": "3a714a917d65cbeb338b7513d34db7ea3b398de44df94e0cb4b01a1fa9b34bb3"
+   "21-pytest-guards.log": "3a714a917d65cbeb338b7513d34db7ea3b398de44df94e0cb4b01a1fa9b34bb3",
+   "22-check-preservation-final.json": "c8bafd2ba74bb2a8fac1ad5a277e9f26e756f517b63dc62009a7984955b957f7",
+   "22-check-preservation-final.log": "f8ff0179c44fd760689bb1897d1c844571609e7c695d18fff262b36cf8e71dc2",
+   "23-seal-status-main-final.json": "141b9783aac637a1dea0f6e1ad1a0002cbe3930b9224fea9119fdeddce0771f2",
+   "23-seal-status-main-final.log": "749de1ffddfcd2d7ee760a80116d7b40c7ef1e2b2825ab465e8934e8c3a12ebd"
   },
   "locks_left": []
  },
@@ -659,6 +664,40 @@
    ],
    "start": "2026-10-13T20:43:25.433762-03:00",
    "end": "2026-10-13T20:43:26.163029-03:00"
+  },
+  "22-check-preservation-final": {
+   "exit_code": 0,
+   "seconds": 1.31,
+   "git_head": "035e7d773e54e97cafcfa38aed16135fddc0ede0",
+   "argv": [
+    "python3",
+    "-I",
+    "docs/campanha/fechamento_h2/check_preservation.py",
+    "--inventory",
+    "/home/vinicius/hab-data/h2/closing/inventory-start.json",
+    "--candidate",
+    "4d75e6aa2834c725d86494fe8d0f1fa9ccc28e85",
+    "--out",
+    "/home/vinicius/hab-data/h2/closing/out/check_preservation_final.json"
+   ],
+   "start": "2026-10-13T20:43:57.459832-03:00",
+   "end": "2026-10-13T20:43:58.768563-03:00"
+  },
+  "23-seal-status-main-final": {
+   "exit_code": 0,
+   "seconds": 0.05,
+   "git_head": "80cf0a7e92c75c9aa910cef51de862a3970749c2",
+   "argv": [
+    "env",
+    "PYTHONDONTWRITEBYTECODE=1",
+    "/home/vinicius/code/healdb-attribution-bench/.venv/bin/python",
+    "-P",
+    "-m",
+    "habench.seal",
+    "status"
+   ],
+   "start": "2026-10-13T20:44:15.377609-03:00",
+   "end": "2026-10-13T20:44:15.429562-03:00"
   }
  },
  "superseded_runs": {

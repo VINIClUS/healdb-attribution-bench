@@ -595,3 +595,17 @@ O veredito, o custo e as negações de permissão estão no §14.
 **Logo, não houve congelamento.** Nenhuma tag e nenhum registro de congelamento foram criados ou movidos. A fase H2
 fica como **candidata exploratória não congelada**, com o pré-requisito 1 do Estudo C não atendido. Os portões B e C
 continuam fechados (§9).
+
+### 14.5 Conferências finais
+
+- **Preservação** (log 22):
+  - núcleo e coleta iguais às bases;
+  - nenhuma ref do inventário se moveu;
+  - refs novas: só `h2-close` @ `035e7d7` e `audit-h2-close` @ `0d3e742`;
+  - `main`, `iota`, `study-c`, `audit-iota`, `audit-h2-close` e `h2-close` limpos;
+  - a única tag é `freeze-v1.0`, intacta.
+- **Selo do Estudo B** (log 23, `habench.seal status` em `main`): "test: closed", com o único motivo "no unseal
+  record".
+- **Desvio registrado.** Antes do log 23, a ausência de `truth/sealed/unseal.json` foi conferida uma vez com
+  `test -e`. É um stat, sem leitura de conteúdo, mas fica fora do mecanismo autorizado. A conferência que vale é a do
+  log 23.
