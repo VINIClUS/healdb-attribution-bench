@@ -192,8 +192,8 @@ Todas no worktree `lead-iota`, em 2026-10-13.
 - `git diff 038fddbbda251950e931de7161fb76ea71150105 -- <14 arquivos da coleta>`: 0 linhas.
 
 **Guarda do Estudo B** (`uv run python -m habench.runner.campaign guard --data-dir /home/vinicius/hab-data/h2
---label <rótulo>`): `01-pre-smoke`, `02-post-smoke`, `03-post-cal`, `04-post-dev` e `05-post-sim` dão todas
-`"identical": true` e `"diffs": []`.
+--label <rótulo>`): `01-pre-smoke`, `02-post-smoke`, `03-post-cal`, `04-post-dev`, `05-post-sim` e, depois da
+auditoria, `06-post-audit`, `07-final` e `08-post-replay` dão todas `"identical": true` e `"diffs": []`.
 
 **Selagem.** Sob `/home/vinicius/hab-data/h2/{truth,runs,views}` só existem `cal/` e `dev/`, e nenhum caminho contém
 `test`.
@@ -249,3 +249,10 @@ não de MV; foi corrigido e testado (`2efd092`, `resultados_h2_devcal.md` §1).
   - `git diff 720f606 -- <255 arquivos do núcleo>`: 0 linhas;
   - `git diff 038fddb -- <14 arquivos da coleta>`: 0 linhas.
 - **Simulação literal:** 86.000 réplicas, saída de status 0, 29 min 59 s.
+- **Replay com o código final** (`d342778`), já que os replays anteriores rodaram antes da mudança em
+  `realizations.py`.
+  - Comando: `uv run python -m habench.runner.campaign run --data-dir /tmp/iota_replay --partition cal --batch
+    h2-cal-v1 --preset cal --groups g0c9de27d6a59,g44d39c6e5e7b --keep-views`, com a chave H2.
+  - Resultado: 8 unidades, 75 contrastes, 375 execuções e 0 vazamentos.
+  - Comparado arquivo a arquivo com as listagens do manifesto: verdade 758/758 e execuções 375/375 idênticas.
+  - Guarda `08-post-replay`: idêntica à base.

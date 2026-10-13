@@ -114,6 +114,8 @@ As perguntas bloqueantes 1–5 de `docs/tasks/lead-iota.md` ficam respondidas pe
   - A-5: digests por árvore no manifesto.
   - A-6: errata da base.
   - Suíte, `dumps` e invariantes de novo; guarda `07-final`; manifesto regenerado.
+  - Replay de 2 grupos de cal com o código final (`/tmp/iota_replay`): verdade 758/758 e execuções 375/375 iguais às
+    listagens do manifesto. Guarda `08-post-replay` idêntica à base.
   - Texto proposto para `execucoes.md`: `docs/campanha/execucoes_h2_proposta.md`.
 
 ## Em andamento

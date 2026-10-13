@@ -81,7 +81,9 @@ com n = 150.
 
 **Invariantes verificados.**
 - `git diff 720f606 -- <255 arquivos do núcleo>` e `git diff 038fddb -- <14 arquivos da coleta>`: vazios.
-- Guardas do Estudo B `01-pre-smoke` a `07-final`: idênticas à base `listing-00-baseline.json`.
+- Guardas do Estudo B `01-pre-smoke` a `08-post-replay`: idênticas à base `listing-00-baseline.json`.
+- **Replay de 2 grupos de cal com o código final:** verdade 758/758 e execuções 375/375 idênticas às listagens do
+  manifesto (`/home/vinicius/hab-data/h2/digests/`).
 - Nada do teste sob `/home/vinicius/hab-data/h2/`. Toda entrada de H2 recusa a partição de teste com `SealedError`.
 - Nenhuma chamada paga ou externa à AWS. A auditoria usou a API da Anthropic via `claude -p` (decisão U4).
 - Suíte padrão no fechamento: `1414 passed, 57 deselected, 3 xfailed, 3 warnings in 186.55s (0:03:06)`; `-m dumps`

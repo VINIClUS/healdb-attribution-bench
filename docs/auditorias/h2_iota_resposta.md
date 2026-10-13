@@ -70,6 +70,9 @@ O código não mudou: `views/isolation.py` é núcleo congelado.
 - **Conferência.** O replay de 2 grupos que o auditor fez (`/tmp/audit-iota/rerun`) foi comparado, arquivo a arquivo,
   com as listagens gravadas: verdade 758/758 e execuções 375/375 idênticas. Nenhum arquivo do replay falta nas
   listagens.
+- **Replay com o código final.** Os mesmos 2 grupos foram refeitos com o código final (`d342778`, depois da mudança em
+  `realizations.py`) em `/tmp/iota_replay`, com o mesmo resultado: 758/758 e 375/375. Guarda `08-post-replay`
+  idêntica à base.
 
 ## A-6 (menor): "x0 = V1" mais estreito que o implementado
 
