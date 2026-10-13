@@ -443,6 +443,18 @@ O nível 3 é a decisão V2 do HealDB sobre cada resposta: preset V2, espaço WH
 
 **Saídas** (em `/home/vinicius/hab-data/campaign/pilot-01/`):
 - `analysis.json`: SHA-256 `6f7d484a0a962a419e3fa376f963c20d6256f6a7d210f471754927712b7a569d`. O script reproduz o arquivo bit a bit (conferido em duas execuções e a partir de `docs/campanha/`).
+- `compare.json` (`habench.campaign compare --run-id pilot-01`, código congelado, 72 min de CPU): SHA-256 `3ff516c7aed62956718928bdc423be63613aaf722936ef0251154ee3c967ce79`. Tem 429 linhas: 249 do ACM e 180 de tradução.
+  - **Conferência cruzada com `analysis.json`: 0 divergências.** Foram comparadas 180 linhas de tradução (`n_ok`, saídas distintas exatas e normalizadas) e 240 do ACM (`n_ok`, distintas nos níveis 1 e 2 por `ModelVersion`). As duas implementações são independentes e dão as mesmas contagens por unidade.
+  - As 9 linhas restantes do ACM têm `model_version` nulo e `n_ok` = 0. São as 9 chamadas do pipeline não executadas, contadas à parte e sem conteúdo.
+- **Distância de edição entre traduções** (do `compare.json`):
+
+  | perfil | pares com texto diferente | distância normalizada média (média dos textos) | mediana das medianas por texto |
+  |---|---|---|---|
+  | `commercial` | 2.274/2.682 | 0,062 | 25 caracteres |
+  | `commercial_t0` | 1.156/2.673 | 0,0097 | 0 |
+  | `open_weights` | 1.666/2.664 | 0,040 | 9,5 caracteres |
+
+  Com t = 0, a maioria dos pares é idêntica, e as diferenças que sobram são pequenas. Mesmo assim, elas mudam a decisão em 21 de 60 unidades.
 
 ## Como retomar (quando a conta estiver liberada)
 
