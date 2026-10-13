@@ -34,8 +34,8 @@ As perguntas bloqueantes 1–5 de `docs/tasks/lead-iota.md` ficam respondidas pe
 
 - **Passo 1.** `docs/campanha/spec_h2.md` (adendo v0.3-H2) escrito antes de qualquer número de H2. Fixa D-H2.1–18,
   EX-H2-01..17, a região primária (§11), o cenário de planejamento (5 pp e 0,5 pp, §14), a regra de recomendação
-  (§14) e os critérios de reamostragem (§12). A revisão por um subagente de contexto novo está em andamento; as
-  correções entram em commit próprio, ainda antes de qualquer número.
+  (§14) e os critérios de reamostragem (§12). Revisado por um subagente de contexto novo (item "Revisão do spec",
+  abaixo).
 - **Passo 2** (worker 1, revisado). `src/habench/campaign/realizations.py`: lê `pilot-01` (agenda conferida por
   SHA-256, corpo bruto conferido contra o prov, nível 2 do corpo = nível 2 da resposta) e faz o sorteio 3 + 2.
   Conferência com o piloto (`-m dumps`): 60 grupos, 240 unidades de 6 + 4, não executadas por perfil 2/3/4, nível 2
@@ -125,5 +125,7 @@ Do spec §19, mais o que a fase mostrou:
 - `uv run pytest -q` (antes do commit do runner, das vistas e da avaliação em lote):
   `1333 passed, 57 deselected, 3 xfailed, 3 warnings in 163.94s`.
 - `uv run pytest -q` (depois da simulação): `1409 passed, 57 deselected, 3 xfailed, 3 warnings in 190.05s (0:03:10)`.
+- `uv run pytest -q` (candidato à auditoria, com `tests/test_eval_h2_manifest.py`):
+  `1411 passed, 57 deselected, 3 xfailed, 3 warnings in 190.93s (0:03:10)`.
 - `uv run pytest -q -m dumps tests/test_campaign_pilot_h2.py`: `8 passed in 7.65s`.
 - Detalhe e conferências em lote em `docs/campanha/relatorio_testes_h2.md`.

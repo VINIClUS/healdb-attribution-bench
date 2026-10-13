@@ -18,6 +18,10 @@
  },
  "commits": [
   {
+   "sha": "629037a1257258dcd7621be4aaa6c764b9b66e08",
+   "subject": "h2: manifest of the freeze candidate (files, hashes, commits, inputs, outputs, guards, decisions, commands)"
+  },
+  {
    "sha": "d1abeddc8cd38589dca81f391a062a8f6fa0df0c",
    "subject": "h2: simulation run and formal recommendation (exploratory), dev/cal report, prereg §6, test report"
   },
@@ -67,12 +71,12 @@
  },
  "files": {
   "docs/campanha/diagnostico_sim_h2.py": "4df37b0b349d1061ca56eab345f2f8c39428485acb5080927917faeefdfbfb8d",
-  "docs/campanha/preregistro_h2_secao6.md": "1f7617620156b8869bb1ea4e61f8641d37315557ccde2fdea59b5cb6b24cf661",
-  "docs/campanha/relatorio_testes_h2.md": "f647aef68a88c85e1c7ea2f3bbf4e1316a17d2056b1e656adcf26603bcfdb95c",
+  "docs/campanha/preregistro_h2_secao6.md": "10c8310c579943ae9a1a21c11e6cbd04b483a6648f72ba0dbe7b489f030f383f",
+  "docs/campanha/relatorio_testes_h2.md": "c9f2bd369cf50d019a3dbd5feebd5251e899de746e246d015dd103a943c6ae6f",
   "docs/campanha/resultados_h2_devcal.md": "2b3f386fc1c5d3b69fd6f4674a63c0a020cca5f962a33eb1e04ae4576bbc7c92",
-  "docs/campanha/simulacao_h2.md": "0b5e5b0a7b87ae6226ca117327081454807a895852cc71be8aa84db6f5a34930",
+  "docs/campanha/simulacao_h2.md": "0a198ffb1fcc4b8815791a72e473626e9d71e586a967e5fe3f2dbf552ada1437",
   "docs/campanha/spec_h2.md": "c2b438c95e3c0b2c0350eef9794697112af39e5c01fe9afd428a1fced30121ff",
-  "docs/status/lead-iota.md": "6e03e06a286033a06adb9051a8fc55a8e0404a3f3ad5614438bce616f6b0a325",
+  "docs/status/lead-iota.md": "160c72a2162146d553e29b169bf3c8eec4c1e05d8910376fe4232b7e149b7e45",
   "docs/tasks/auditor-iota.md": "6b3a0eb739b88b2fdc398a4778fd75d1ace4e085f4d22f87040b2312110b6391",
   "repro/analysis/h2_devcal/h2-cal-v1.json": "c1cf43ee34524d58293f20662d452744ad62e1d145210e0ecead86bfb47a1b99",
   "repro/analysis/h2_devcal/h2-dev-v1.json": "40463eb40785081b9255082ad8e956294b58c085810f9bd8ae8a0719189fbb98",
@@ -129,7 +133,7 @@
    "sha256": "afcc768808a2150605df61796e0ade2622b560a88654185cc03cc306793df90f"
   }
  },
- "head": "d1abeddc8cd38589dca81f391a062a8f6fa0df0c",
+ "head": "629037a1257258dcd7621be4aaa6c764b9b66e08",
  "inputs": {
   "h2_hmac_key_sha256": "393471eedc34fd3d541406b4305de3f8f4698665b936d7af94f505f6435329c1",
   "m_calibration": {

@@ -159,6 +159,10 @@ Pelos mesmos números:
 
 Nenhuma escolha deste documento foi feita depois de ver resultados confirmatórios: o teste segue selado.
 
+O veredito não depende da decisão 1. Com σ_v = 0, os nulos marginal e literal coincidem, salvo o termo de
+disponibilidade, de 0,2%. Ainda assim os nulos concentrados com K = 4 e K = 12 falham com (A): 0,232 e 0,137
+(diagnóstico, seção 8).
+
 ## 8. Ressalvas
 
 1. **O cenário de planejamento é otimista diante de dev/cal** (seção 3).

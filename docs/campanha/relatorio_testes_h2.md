@@ -164,8 +164,11 @@ O que se exige: as referências não recebem nada das avaliações, e a vista L2
 
 Todas no worktree `lead-iota`, em 2026-10-13.
 
-**Suíte** (padrão, sem `docker`, `paid` nem `dumps`), depois do commit da simulação:
-- `uv run pytest -q` → `1409 passed, 57 deselected, 3 xfailed, 3 warnings in 190.05s (0:03:10)`.
+**Suíte** (padrão, sem `docker`, `paid` nem `dumps`):
+- No candidato à auditoria, com `tests/test_eval_h2_manifest.py`: `uv run pytest -q` → `1411 passed, 57 deselected,
+  3 xfailed, 3 warnings in 190.93s (0:03:10)`.
+- Depois do commit da simulação, antes dos testes do manifesto: `1409 passed, 57 deselected, 3 xfailed, 3 warnings
+  in 190.05s (0:03:10)`.
 - Base da fase (`study-c` @ `038fddb`): `1174 passed, 49 deselected, 3 xfailed, 3 warnings in 130.38s`.
 
 **Testes avulsos:**

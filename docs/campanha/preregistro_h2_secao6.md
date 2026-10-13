@@ -53,9 +53,10 @@ Pela regra do spec §14.5, aplicada à simulação (`docs/campanha/simulacao_h2.
 - **Cenário literal do pedido**, sem perda esperada: poder(ii) = 0, também exploratória.
 
 Consequências:
-- O Estudo C **não testa H2 e não usa α para ela**. Se a classificação mudasse por decisão do usuário antes da
-  abertura, H2 confirmatória usaria α = 0,025 unilateral, próprio do Estudo C (DP-15), e a mudança teria de ser
-  pré-registrada antes da abertura.
+- O Estudo C **não testa H2 e não usa α para ela**.
+- Uma H2 confirmatória exigiria um teste novo para (ii), pré-registrado e simulado de novo, com o erro tipo I
+  validado antes da abertura do teste. Pela regra do pedido, não basta reclassificar. Nesse caso H2 usaria α = 0,025
+  unilateral, próprio do Estudo C (DP-15).
 - H2 é estimada e relatada sem alegação confirmatória:
   - Δ_i e Δ_ii com IC por grupo, com (A) e (B);
   - p_i e p_ii como descritivos;
