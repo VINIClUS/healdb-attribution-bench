@@ -1,6 +1,8 @@
 # Adendo H2 ao SPEC (v0.3-H2): L3 com referências e o teste composto H2 na campanha
 
 **Status:** especificação da fase H2 (lead ι), escrita **antes** de qualquer número de H2. Branch `lead-iota`.
+Revista por um subagente de contexto novo em 2026-10-13. Os achados entraram nesta versão, ainda antes de qualquer
+número de H2: §§2, 3, 5, 7, 8, 10, 12, 13 e 14 e D-H2.19–21. Os que dependem do usuário estão em §19.
 Proposta para revisão da sessão principal e auditoria independente. Não altera `docs/SPEC.md`,
 `docs/decisoes.md`, `docs/deviations.md` nem os protocolos, que estão congelados no manifesto P4. Toda diferença
 em relação a eles está listada em §17 (D-H2.x), para a sessão principal decidir se entra em `deviations.md`.
@@ -74,6 +76,11 @@ Falhas:
 
 O sorteio é feito uma vez, gravado no lado da verdade e reproduzível a partir da semente.
 
+**Orientação do par no teste (Estudo C).** O mesmo procedimento (`campaign.realizations.emulate`, a mesma semente)
+se aplica às unidades do teste: as 3 referências entram todas, e o par ordenado (E_a, E_b) é o sorteio semeado das 2
+avaliações, gravado do lado da verdade. A orientação nunca segue a ordem de repetição ou de bloco: x0 seria sempre a
+realização mais antiga, o que acrescentaria uma deriva temporal que a emulação não tem.
+
 ## 3. O patch de realização ρ (U1)
 
 - **Igualdade.** E_a e E_b são iguais se `level2_canonical(E_a) == level2_canonical(E_b)`. A mesma regra vale nos
@@ -82,10 +89,15 @@ O sorteio é feito uma vez, gravado no lado da verdade e reproduzível a partir 
   2. os bytes de `acm_response` nas vistas;
   3. os `hashes` das vistas.
 - **ρ.** Se E_a ≠ E_b no nível 2, ρ é um `Patch` com um `JsonEdit(med, (k,), E_b[k])` (valor congelado) para cada
-  chave de topo k ≠ `ResponseMetadata` cujo valor canônico difere. Na prática k é `Entities` e, se for o caso,
-  `ModelVersion`.
-  - Uma chave presente numa resposta e ausente na outra não é representável por `JsonEdit`. O par fica **não
-    formado** (contado).
+  chave de topo k ≠ `ResponseMetadata` cujo valor canônico difere. Na prática k é `Entities`.
+  - **Conjuntos de chaves diferentes.** O par fica **não formado** (contado). Uma chave presente em E_a e ausente em
+    E_b não é representável, porque `apply_edits` só atribui valores. A situação inversa seria representável, mas é
+    recusada também, pela simetria da regra.
+  - **`ModelVersion` nunca é editada.** As chaves CM embutem a versão do modelo (`acm:<ModelVersion>`), então uma
+    troca de versão tornaria alterada toda consulta CM. P§9.3 manda tratar uma versão nova como outro estrato, não
+    misturado ao nulo da mesma versão. Por isso, se alguma realização disponível do sorteio (o par ou uma referência)
+    tem `ModelVersion` diferente da de E_a, a unidade fica **não formada** (`mixed_model_version`, contada; D-H2.20).
+    O piloto tem uma só versão (3.3.0.20251001), então a regra não muda nada em dev/cal.
   - O id do patch é opaco (`p` + hash), como os demais.
 - **Membro de D.** ρ entra em D como o fator `patch:<id>`, falso em x0 e verdadeiro em x1. Isso é o mecanismo dos
   patches do Estudo B: o broker o expõe como `ev:<hmac8>` nas vistas com respostas. Se E_a = E_b, não há ρ.
@@ -158,9 +170,9 @@ Todos os contrastes da unidade usam o mesmo (E_a, E_b) e as mesmas referências.
 
 **Id do contraste** (cid).
 - O `cid` de campanha é `opaque_id("c", 20260930, marca_da_unidade, c.canonical())`. A marca da unidade junta:
-  - partição, grupo, condição e perfil;
-  - os uuids de E_a e E_b;
-  - os uuids das referências sorteadas, ordenados.
+  - partição, grupo, medicamento, condição e perfil;
+  - os `call_id` de E_a e E_b;
+  - os `call_id` das referências sorteadas, ordenados.
 - Sem a marca, o mesmo candidato sem ρ teria o mesmo `cid` em perfis, pares ou controles diferentes, e o runner
   reaproveitaria verdade, vistas e saídas de outra unidade.
 - A meta de verdade guarda os SHA-256 do nível 2 de E_a, E_b e das referências, e o runner recusa reaproveitar uma
@@ -169,9 +181,11 @@ Todos os contrastes da unidade usam o mesmo (E_a, E_b) e as mesmas referências.
 
 ## 5. Consultas
 
-- **Chaves candidatas.** A união das chaves candidatas de E_a e de E_b, sob os níveis de `map` de h_∅ e h_D. Com ρ, a
-  regra do Estudo B (`scenarios.queries.candidate_keys`) veria só E_a, e códigos presentes só em E_b ficariam de fora
-  (D-H2.15).
+- **Chaves candidatas.** A união das chaves candidatas de E_a e de E_b, sob os níveis de `map` de h_∅ e h_D
+  (D-H2.15). A regra do Estudo B (`scenarios.queries.candidate_keys`) já inclui as chaves presentes nas finais de h_∅
+  e de h_D (portanto as presentes sob E_b) e as chaves candidatas, presentes ou não, da evidência base E_a. A união
+  acrescenta as chaves candidatas de E_b que não estão presentes em nenhuma das duas finais: códigos que só E_b
+  propõe e que nenhuma configuração aprova.
 - **Estratos.** Alterada ou inalterada por h_∅ contra h_D, como no Estudo B. Chaves UNAVAILABLE são inelegíveis e
   contadas.
 - **Amostragem**, semeada por `cid`:
@@ -229,18 +243,23 @@ lado da verdade. A chave HMAC fica em `/home/vinicius/hab-data/h2/truth/hmac.key
 **L3-R e L3-M** são L2-R/L2-M mais, por referência válida, os tipos `final`, `translation_en`, `submitted_text`,
 `acm_response`, `hashes` e, em L3-M, `trace`:
 - `final` é a execução de h_∅ (a configuração de x0) sobre a evidência da referência.
-- Os rótulos de execução são opacos, `r1 … rk`, na ordem do HMAC dos uuids. Não carregam bloco, repetição, papel
-  nem horário.
+- Os rótulos de execução são opacos, `r1 … rk`, na ordem do HMAC dos `call_id` (chave por vista). Não carregam
+  bloco, repetição, papel nem horário.
 - Os artefatos de x0 e x1 são **byte-idênticos** entre L2 e L3 da mesma família (testado).
 
 **O que as vistas não carregam:** papéis, `call_id`, uuids, `request_id`, blocos, repetições, perfis, ids de patch,
 `cid`, grupo, nomes de família, semente e as palavras `realization`, `realizacao` e `variabilidade`.
 
 **Varredura de vazamento:**
-- **Termos sempre varridos:** os termos do Estudo B (`runner.batch.leak_terms`) mais uuids, `call_id` e `request_id`
-  de todas as realizações da unidade, `pilot-01`, `realization`, `realizacao` e `variabilidade`.
-- **Termos varridos só se ausentes dos textos públicos da unidade:** os papéis e os nomes de perfil. Nos textos
-  públicos, uma palavra como "evaluation" pode ocorrer legitimamente.
+- **Termos sempre varridos:**
+  - os termos do Estudo B (`runner.batch.leak_terms`);
+  - uuids, `call_id` e `request_id` de todas as realizações da unidade;
+  - o vocabulário da campanha: `pilot-01`, `realization`, `realizacao`, `variabilidade`, `campaign_origin`,
+    `realization_swap`, `null_qualified` e `reference_states`;
+  - os nomes estruturais de perfil e de condição, que nenhum texto natural contém: `commercial_t0`, `open_weights`,
+    `acm_isolated`, `full_pipeline` e `translation_isolated`.
+- **Termos varridos só se ausentes dos textos públicos da unidade:** as palavras de língua natural `reference`,
+  `evaluation` e `commercial`, que podem ocorrer legitimamente numa tradução.
 - **Teste estrutural com textos-canário:** o construtor não escreve nenhum desses campos.
 
 **Broker.** `BrokerEnv` não muda.
@@ -290,6 +309,19 @@ Propriedades testadas:
 | atribuição sustentada | `explicacao_verificada`, de M |
 | alternativas não identificáveis | `alternativas`, de M |
 
+**Leitura de P§9.2.** P§9.2 pede não criar "rótulos categóricos a partir de poucas chamadas" e ampliar a região de
+inconclusão quando as chamadas são insuficientes. A política é lida assim:
+- **Ao disparar**, MV troca uma atribuição causal (V/A de M) por `compativel_com_variabilidade`. Essa saída afirma só
+  que a configuração de x0 já produziu o estado de x1 em ≥ θ realizações independentes, e não aponta causa. Uma única
+  testemunha basta para essa afirmação de existência, que não é uma estimativa de probabilidade de presença.
+- **Ao não disparar**, a saída de M fica, inclusive quando `n_val < θ` (só a nota `referencias_insuficientes`
+  marca). Esse é o desenho aprovado no plano (EX-H2-14, EX-H2-17).
+- **Tensão registrada.** Pelo SPEC, `compativel_com_variabilidade` é estado categórico (S§10.2), e θ = 1 cria esse
+  rótulo a partir de uma chamada. A alternativa de abster (`informacao_insuficiente`) quando `n_val < θ` segue a
+  letra de P§9.2, mas troca coberturas de Q_c por abstenções. As duas leituras ficam para o usuário (§19).
+- **Prazo.** Qualquer restrição dos candidatos de θ só pode ser fixada **antes** do lote de cal, nunca depois de ver a
+  varredura.
+
 ## 9. Pontuação
 
 Os handles `ev:` são traduzidos para membros de D pelo `BrokerSide` (`eval.driver.translate`).
@@ -334,6 +366,10 @@ Na região de uma comparação, por braço:
 - **(i)** Para a unidade (grupo, perfil), `FA_u = 1` se algum dos seus contrastes N qualificados (§4) tem uma FA;
   senão 0.
   - Unidades sem N qualificado saem de (i) e são contadas.
+  - **Falha nunca é "sem FA"** (D-H2.21). Se alguma consulta de Q_u ∪ Q_v de um N qualificado da unidade tem
+    resultado `falha` (execução com erro, saída ausente ou inválida) em qualquer dos dois braços, a unidade sai de
+    (i) e é contada. Contá-la como `FA_u(L3) = 0` inflaria `Δ_i`. Abstenções legítimas (orçamento, informação
+    insuficiente) não são falha e ficam.
   - Estimando: `FA(braço)` = média de `FA_u` sobre as unidades da região. `Δ_i = FA(L2) − FA(L3)`.
 - **(ii)** `cob(braço) = #correto_sustentado(Q_c) / |Q_c|`: o estimador de razão de S§10.2, agregado por consulta,
   com `falha` no denominador. `Δ_ii = cob(L3) − cob(L2)`.
@@ -342,21 +378,30 @@ Na região de uma comparação, por braço:
 3 N por grupo do Estudo B. Um indicador único com os 9 N do grupo (3 perfis × 3) saturaria em 1 nos dois braços, com
 até 25 consultas alteradas por contraste, e daria `Δ_i ≈ 0` mesmo com a política funcionando. As taxas de FA por
 consulta e por contraste N ficam como secundárias.
+- **Atenuação possível, a medir.** O mesmo argumento vale, em menor grau, para `FA_u`: é um OU sobre até 3 × 25
+  consultas, e `FA_u(L3)` só cai a 0 se a política dispara em **todas** as consultas da unidade com FA. Com várias
+  associações instáveis por texto, `Δ_i` por unidade pode ser pequeno mesmo com a política acertando a maioria das
+  consultas. Os lotes de dev/cal medem isso.
+- **Indicador literal do pedido**, relatado ao lado (secundário): a fração de grupos com ≥ 1 FA entre todos os seus
+  N qualificados, nos dois braços, com o limite superior exato de Clopper–Pearson por grupo (S§13.4) para L3.
 
 **Secundárias.** Todas relatadas com IC bootstrap por grupo e rotuladas como secundárias ou exploratórias, sem ajuste:
 - **cobertura:**
   - cobertura bruta (`#categóricas(Q_c) / |Q_c|`);
   - cobertura sobre Q_u e Q_v (sob ruído, Q_u deixa de ser trivial, S§10.1);
 - **riscos:** risco literal e comprometido na versão S§10.2 (Q_c ∪ Q_inc) e na de campanha (Q_c ∪ Q_inc ∪ Q_v, U3);
-- **taxas de FA:** por contraste N e em todo Q_u ∪ Q_v;
+- **taxas de FA:** por contraste N e em todo Q_u ∪ Q_v; o indicador literal por grupo (acima);
+- **eventos raros ou zero** (S§13.4; v1.0 §4.5): limite superior exato de Clopper–Pearson por grupo, α = 0,025, para
+  a fração de grupos com FA em L3 e para a do controle ACM isolado;
 - **abstenção e alternativas:**
   - abstenção por estado, motivo e adequação;
   - taxa de `alternativas`;
   - |Q_v|, |Q_misto|, |Q_ind| e contagens de inelegíveis;
 - **custo:**
   - custo bruto e amortizado (avaliações, bytes lidos, contando os das referências, CPU e RSS);
-  - custo monetário das referências às taxas do `pilot-01`: tradução + ACM por realização e perfil, a partir do
-    ledger;
+  - custo monetário das referências às taxas do `pilot-01` (US$ reais por chamada no resumo de execução de
+    `analysis.json`, que vem do ledger): tradução + ACM por realização de pipeline e ACM por realização isolada, por
+    perfil, no lote e no desenho de teste (150 textos × 3 referências);
 - **outros:**
   - efeito médio de P§9.4, descritivo: por consulta de Q_c, a fração das referências sob c0 com o estado de x1;
   - por perfil e por família;
@@ -369,6 +414,10 @@ dispara. Por consulta, então, FA(L3) ≤ FA(L2) e `correto_sustentado`(L3) ≤ 
 - A superioridade de (i) equivale a haver unidades discordantes suficientes: com n = 150 grupos, cerca de 4 grupos
   discordantes já rejeitam.
 - A informação de (i) está no **tamanho** de `Δ_i`, e o risco de H2 está em (ii).
+- **O nulo de (i) é validado estruturalmente.** Sob H0 de (i) (`Δ_i = 0` na população), a monotonicidade por unidade
+  obriga `FA_u(L3) = FA_u(L2)` em toda unidade, então `Δ*_i ≡ 0`, o ramo é "identidade" e `p_i = 1`: o erro tipo I
+  de (i) é 0 por construção, e a simulação só o confere como sanidade. Os dois braços partilham as saídas de M (o
+  mesmo par, M determinístico), sem ruído de execução independente entre eles.
 
 ## 11. Região primária
 
@@ -412,22 +461,45 @@ referências.
 **Não monotonicidade da regra (ii)** (pendência para o usuário, §19).
 - Zero perdas não rejeitam com n = 150, enquanto poucas perdas pequenas podem rejeitar pelo bootstrap. Um resultado
   melhor pode falhar onde um pior passa.
+- Os dois ramos testam estimandos diferentes: o de zero eventos limita a **fração de grupos com evento** (< 2%); o
+  bootstrap compara a **diferença de cobertura por consulta** com −0,02.
+- O v1.0 §4.5 aplica limites exatos a toda taxa de erro "com 0 ou poucos eventos"; U2 cobre só o caso de zero
+  eventos. Estender U2 a poucos eventos é decisão do usuário (§19).
 - A regra U2 foi decidida pelo usuário e **não** é trocada aqui. A simulação (§14) a avalia **inteira**, nos dois
-  ramos, e relata a probabilidade do ramo de zero eventos no cenário de planejamento.
-- Também avalia, como sensibilidade não decisória, uma alternativa monótona para o usuário decidir.
+  ramos, e relata a probabilidade do ramo de zero eventos.
+- **Alternativa monótona** (sensibilidade não decisória, definida aqui): o limite exato por grupo de S§13.4 aplicado
+  a todo número de eventos, `p_ii^mono = P(Bin(n, 0,02) ≤ e)`, com e = grupos com evento de perda entre os n grupos
+  com Q_c. É monótona em e (mais eventos, p maior) e coincide com U2 em e = 0. Com n = 150 nunca rejeita a 0,025.
 
 **Escolha da reamostragem.** É pré-declarada e decidida pela simulação (§14). Os candidatos:
 - **(A)** grupos;
-- **(B)** grupos e, dentro de cada unidade reamostrada, as `k_eff` referências reamostradas com reposição. A política
-  é recalculada offline a partir das saídas de M e dos estados das referências guardados na verdade.
+- **(B)** grupos e, dentro de cada unidade (grupo, perfil) reamostrada, as suas `k_eff` referências reamostradas com
+  reposição.
+  - **Contagem por multiplicidade:** a referência sorteada duas vezes conta duas vezes em `m*`.
+  - A política é recalculada offline a partir das saídas de M e dos estados das referências guardados na verdade. O
+    par não é reamostrado, porque define o contraste.
+
+Relação com S§13.2: "na campanha real, a reamostragem também preserva os blocos temporais: os blocos são
+reamostrados dentro dos grupos". Cada referência está num bloco próprio, então (B) é a forma implementável dessa
+regra para as referências. Nem (A) nem (B) reamostra os blocos do par.
+
+**Efeito de (B) sobre o disparo.** Com contagem por multiplicidade, `E[m*] = m`, mas o disparo `[m* ≥ θ]` muda nos
+dois sentidos:
+- m = 1 e θ = 1: dispara com probabilidade 19/27, contra 1 na amostra;
+- m = 2 e θ = 3: dispara com probabilidade 8/27, contra 0.
+
+A distribuição bootstrap de (B) pode, portanto, se deslocar em relação à estimativa. O critério de deslocamento abaixo
+existe para isso e não é afrouxado depois da simulação.
 
 O critério:
-- **Aceitável:** cobertura do IC de 95% ≥ 0,94 para `Δ_i` e `Δ_ii`, sem deslocamento sistemático da distribuição
-  bootstrap (diferença de mediana ≤ ¼ do desvio-padrão bootstrap) e erro tipo I dentro da tolerância MC.
-- **Desempate:** se as duas forem aceitáveis, vale (B), que reamostra também as repetições (S§13.2).
+- **Aceitável**, as três condições juntas:
+  - cobertura do IC de 95% ≥ 0,94 para `Δ_i` e para `Δ_ii`;
+  - sem deslocamento sistemático: |média das réplicas de (mediana(Δ*) − Δ̂)| ≤ ¼ da média das réplicas de dp(Δ*),
+    para `Δ_i` e `Δ_ii`;
+  - erro tipo I dentro da tolerância MC em todo nulo (§14).
+- **Desempate:** se as duas forem aceitáveis, vale (B), que é a forma implementável de S§13.2.
 - **Falha:** se (B) falhar, vale (A).
-- **Viés esperado de (B):** reamostrar 3 referências com reposição perde referências distintas, e `m` tende a cair, o
-  que dá menos disparos. O critério de deslocamento existe para pegar isso.
+- As coberturas, as larguras e os deslocamentos de (A) e de (B) são relatados nos dois casos.
 
 **Blocos temporais** (diagnóstico, não inferencial).
 - Por bloco, a concordância da decisão de nível 3 com as demais realizações da unidade.
@@ -454,56 +526,134 @@ O critério:
   3. Empate de cobertura: menor risco.
   4. Empate restante: **maior θ**. É o mais estrito para afirmar variabilidade (exige mais referências) e o mais
      próximo de M congelado.
-  5. Sem admissível: o θ de **menor** risco comprometido de campanha (empate → maior θ), relatando o risco (análogo de
-     DP-7). Como o risco com Q_v não precisa ser monótono em θ, a regra não presume que θ = 1 seja o de menor risco.
+  5. Sem admissível: o θ **mais estrito**, θ = 3, relatando o seu risco. É o análogo de DP-7, em que o Estudo B
+     recai sobre M estrito, e segue a "regra global conservadora" do pedido: exige mais referências antes de afirmar
+     variabilidade e é o mais próximo de M congelado. A regra não escolhe o θ de menor risco, que com Q_v no risco
+     pode ser o mais permissivo.
 - **Saída:** `repro/calibration_h2.json`, novo; `repro/calibration.json` fica intacto.
 - **Dev:** recebe θ* congelado como conferência fora da amostra.
+- **Sensibilidade a novo sorteio** (relatada, não decisória). θ* vem de um único sorteio de referências. A varredura
+  é refeita offline com as referências re-sorteadas entre as 6 do piloto (par fixo, as saídas de M fixas, estados sob
+  c0 das 6 referências calculados offline). Relata-se a distribuição de θ* sobre os re-sorteios. O mesmo cálculo dos
+  estados das 6 referências alimenta a simulação (§14).
 - **Limitação:** 17 grupos de cal.
 
 ## 14. Simulação de precisão e regra de recomendação
 
-A simulação (`eval/h2_sim.py`) usa só dev/cal e dados sintéticos.
+A simulação (`eval/h2_sim.py`) usa só dev/cal e dados sintéticos. Tudo o que segue é fixado **antes** de rodá-la e
+não muda depois de ver os resultados. Se um nulo falhar a tolerância, a regra dá "exploratória": esse é um desfecho
+legítimo, não um defeito a corrigir.
 
-**Modelo**, no nível consulta × referência, por (grupo, perfil):
-- associações com probabilidade de presença por realização tirada das frequências nas 6 referências de dev/cal;
-- consultas Q_c com efeito deliberado;
-- o par de avaliação e 3 referências;
-- a taxa com que M-L2 atribui mudanças de ruído a ρ, medida em dev/cal;
-- a política θ*;
-- efeitos de grupo (ICC) e 5 blocos temporais compartilhados entre os grupos.
+### 14.1 Gerador (nível consulta × referência)
 
-O modelo permite avaliar os dois procedimentos de reamostragem (§12).
+**Moldes.** Os grupos de dev ∪ cal na condição pipeline, região primária (§11), com o θ* calibrado. Cada grupo-molde
+traz as suas unidades (grupo, perfil) e, por unidade:
+- as consultas nulas de (i), com: M atribui (V/A) ou não; diverge ou não; `π_q`;
+- as consultas de Q_c, com: M cobre (`correto_sustentado`) ou não; `π_q` (toda consulta de Q_c diverge);
+- se a unidade sai de (i) por `falha` (D-H2.21).
 
-**Tamanhos.** n = 150 grupos × 3 perfis, mais a grade 100–600 como contexto. Pelo menos 1.000 réplicas nos cenários
-de poder, B interno = 2000.
+**`π_q`** é a probabilidade de uma referência reproduzir, sob c0, o estado de x1 da consulta. Estima-se pelas 6
+referências do piloto da unidade (não só as 3 sorteadas), com estados sob c0 calculados offline e suavização de
+Jeffreys: `π_q = (c_q + ½) / (n_q + 1)`, com c_q referências com o estado de x1 entre as n_q disponíveis.
 
-**Cenário de planejamento** (fixado aqui):
-- redução absoluta de **5 pp** em `FA(braço)` por unidade nula;
-- perda de **0,5 pp** em `cob` de Q_c, com a dispersão entre grupos estimada em dev/cal.
+**Uma réplica** com n grupos:
+1. sorteia n grupos-moldes de dev ∪ cal com reposição. Os três perfis de um molde vão juntos, o que preserva a
+   dependência entre perfis e a heterogeneidade entre grupos observadas;
+2. por unidade:
+   - o par não se forma com a probabilidade observada em dev/cal (a unidade sai);
+   - cada uma das 3 referências fica indisponível com a probabilidade observada em dev/cal;
+3. por unidade, distribui os 5 blocos do desenho de teste: uma permutação semeada dos blocos 1–5 entre as 3
+   referências e as 2 avaliações;
+4. por referência r e consulta q, sorteia o estado: reproduz x1 com probabilidade
+   `σ(logit π'_q + u_g + v_b(r))`, em que:
+   - `π'_q` é `π_q` depois do ajuste do cenário (§14.2);
+   - `u_g ~ N(0, σ_u²)` é um efeito de grupo comum às consultas e aos perfis do grupo;
+   - `v_b ~ N(0, σ_v²)` é um efeito de bloco, comum a todos os grupos da réplica;
+5. aplica a política θ* (contagem com multiplicidade em (B)), recalcula `FA_u(L3)` e as coberturas, e roda o teste
+   H2 completo (`eval.h2.h2_test`) com (A) e com (B). As tabelas de sorteio de (B) saem dos estados sorteados.
+
+As saídas de M (atribui, cobre, falha) vêm dos moldes, então a taxa com que M-L2 atribui mudanças de ruído a ρ é a
+medida em dev/cal.
+
+**Parâmetros de base:**
+- `σ_u = 0`: a heterogeneidade entre grupos é a dos moldes;
+- `σ_v` estimado em dev/cal pelo método dos momentos: desvio-padrão, entre os 10 blocos do piloto, do logit da fração
+  de referências com o estado de x1 (consultas de Q_c e nulas), menos a variância binomial esperada, com piso 0.
+
+### 14.2 Cenários e mapeamento dos efeitos
+
+O efeito de um cenário é imposto por um deslocamento comum `s` no logit de `π_q` de um conjunto de consultas,
+resolvido por bissecção sobre a esperança exata, com `u_g = v_b = 0`:
+- `P(dispara) = P(Bin(k, π) ≥ θ*)`;
+- `E[Δ_i]` = média, sobre as unidades nulas dos moldes, de `[FA_u(L2) = 1] · Π_{q atribuída e divergente}
+  P(dispara_q)`; uma unidade com uma consulta atribuída sem divergência nunca é corrigida;
+- `E[Δ_ii]` = −Σ_{q ∈ Q_c coberta} P(dispara_q) / |Q_c|.
+
+Os cenários:
+- **(i), redução de FA:** `s_i` aplicado às consultas nulas atribuídas e divergentes. Os alvos são `E[Δ_i]` = 0,05
+  (planejamento) e 0,03 e 0,02 (sensibilidades).
+  - Se o alvo não é atingível com `s → +∞`, o cenário é **inviável**. É relatado assim, e o poder de (i) fica 0 nesse
+    cenário.
+- **(ii), perda de cobertura:** `s_ii` aplicado às consultas de Q_c cobertas.
+  - Os alvos são `E[Δ_ii]` = −0,005 (planejamento) e −0,010, −0,015 e a perda estimada em dev/cal (sensibilidades).
+  - O deslocamento comum preserva a dispersão de `π_q` entre grupos e consultas observada em dev/cal.
+- **Perda 0:** `π'_q = 0` nas consultas de Q_c cobertas. Nesse cenário a política nunca dispara em Q_c, não há evento
+  de perda e `p_ii = 0,98^n`. Com n = 150 isso dá 0,048, então **poder(ii) = 0 por construção**. O valor é relatado
+  analiticamente e conferido na simulação (D-H2.19).
+
+### 14.3 Nulos para o erro tipo I
+
+Cada nulo tem R ≥ 10.000 réplicas, com B = 2000 e n = 150. A tolerância é `0,025 + 1,96·√(0,025·0,975/R)`, ou 0,0281
+com R = 10.000.
+
+- **(ii) difuso.** Toda consulta coberta de Q_c dispara com a mesma probabilidade `λ = 0,02 / ĉ`, em que ĉ é a
+  cobertura média de L2 nos moldes. O π comum é resolvido por `P(Bin(3, π) ≥ θ*) = λ`. Assim `E[Δ_ii]` = −0,02.
+- **(ii) concentrado** (o que manda em (ii)):
+  - Em cada réplica, cada grupo é **vulnerável** independentemente, com probabilidade K/n. O conjunto vulnerável
+    muda a cada réplica.
+  - Nos grupos vulneráveis, toda consulta coberta de Q_c dispara com probabilidade `λ_K = 0,02 · n / (K · ĉ)`; nos
+    demais, nunca. Assim `E[Δ_ii]` = −0,02.
+  - **Grade:** K ∈ {K_min, 6, 12, 25, 50}, com `K_min = ⌈0,02 · n / ĉ⌉`, o menor K em que `λ_K ≤ 1`, ou seja, em
+    que a perda de 2 pp é atingível. Com ĉ ≈ 0,89 e n = 150, K_min = 4.
+  - "Todo nulo" quer dizer **cada** K da grade.
+- **(i) com Δ = 0.** `π'_q = 0` nas consultas nulas atribuídas. É validado estruturalmente (§10): `p_i = 1` em toda
+  réplica. A simulação só confere.
+
+Nos nulos de (ii), (i) fica no cenário de planejamento, e o erro tipo I medido é o do componente (ii): a fração de
+réplicas com `p_ii ≤ 0,025`. Pela interseção-união, o erro tipo I de H2 não passa do de cada componente.
+
+### 14.4 Tamanhos, sensibilidades e relatos
+
+**Tamanhos:**
+- n = 150 grupos × 3 perfis;
+- a grade n ∈ {100, 200, 300, 400, 600} como contexto, só de poder (R = 1.000);
+- cenários de poder com R ≥ 1.000 e B = 2000.
 
 **Sensibilidades** (relatadas, não decisórias):
-- redução de FA de 3 e 2 pp;
-- perda de 0, 1,0 e 1,5 pp, e a perda estimada em dev/cal;
-- ICC e variância de bloco maiores;
-- a alternativa monótona para (ii) (§19).
-
-**Nulos** para o erro tipo I, cada um com R ≥ 10.000 réplicas (tolerância MC ≈ 0,028):
-- (ii) com perda = 0,02 difusa, igual entre grupos;
-- (ii) com perda = 0,02 concentrada em poucos grupos, com eventos observados e bootstrap não degenerado. Este é o
-  caso que manda em (ii);
-- (i) com Δ = 0.
+- as reduções de FA de 3 e 2 pp e as perdas de 0, 1,0, 1,5 pp e a de dev/cal (§14.2);
+- ICC maior: `σ_u` ∈ {0,5, 1,0};
+- blocos: `σ_v` × 2 e `σ_v` + 0,5;
+- a alternativa monótona para (ii) (§12): poder e erro tipo I de `p_ii^mono`, com os mesmos nulos.
 
 **Relatos obrigatórios:**
-- poder de (i), de (ii) e de H2;
+- poder de (i), de (ii) e de H2, com (A) e com (B);
 - P(ramo de zero eventos de (ii));
-- cobertura dos IC de (A) e (B) e o deslocamento;
-- erro tipo I MC com IC.
+- para (A) e para (B): cobertura e largura dos IC de `Δ_i` e de `Δ_ii` em torno do valor verdadeiro do cenário (a
+  esperança exata do §14.2) e o deslocamento (§12);
+- o erro tipo I MC de cada nulo, com IC de Clopper–Pearson;
+- os parâmetros estimados (`π_q`, ĉ, `σ_v`, as taxas de falha e de par não formado) e os deslocamentos `s` resolvidos.
 
-**Regra de recomendação**, escrita antes de rodar:
+### 14.5 Regra de recomendação
+
+Escrita antes de rodar:
 - **H2 confirmatória** no Estudo C, com α = 0,025 unilateral e pré-registrada antes da abertura do teste, se e só se:
-  - poder(i) ≥ 0,80 **e** poder(ii) ≥ 0,80, no cenário de planejamento, com n = 150 e a regra U2 completa;
-  - **e** o erro tipo I MC ≤ 0,025 + 1,96·√(0,025·0,975/R) em **todo** nulo.
+  - poder(i) ≥ 0,80 **e** poder(ii) ≥ 0,80, no cenário de planejamento, com n = 150, a regra U2 completa e o
+    procedimento de reamostragem escolhido pelo critério do §12;
+  - **e** o erro tipo I MC ≤ 0,025 + 1,96·√(0,025·0,975/R) em **todo** nulo do §14.3.
 - **Senão**, recomendar H2 como **estimativa exploratória** antes do teste, sem alegação confirmatória.
+- O cenário de planejamento decisivo é o aprovado no plano (perda de 0,5 pp; D-H2.19). O cenário literal do pedido
+  ("sem perda de cobertura esperada") dá poder(ii) = 0 com n = 150 (§14.2) e é relatado ao lado, com a classificação
+  que implicaria.
 - A classificação não é escolhida depois de observar resultados confirmatórios.
 
 ## 15. Matriz de execução
@@ -549,16 +699,19 @@ capacidade, orçamento, método), em `/home/vinicius/hab-data/h2/runs/<partiçã
 | D-H2.6 | Famílias sem patch deliberado; X(ii)-campanha sem patch nem cota de formas. | §4 |
 | D-H2.7 | FA em Q_u ∪ Q_v; indicador de (i) por (grupo, perfil). | §10 |
 | D-H2.8 | Risco da calibração de θ com Q_v (U3). | §13 |
-| D-H2.9 | Regra de eventos zero de (ii) (U2) e sua não monotonicidade (pendente, §19). | §12 |
-| D-H2.10 | Reamostragem (A) ou (B) escolhida pela simulação; blocos como diagnóstico. | §12 |
+| D-H2.9 | Regra de eventos zero de (ii) (U2) e sua não monotonicidade (pendente, §19). U2 cobre zero eventos; v1.0 §4.5 aplica limites exatos a "0 ou poucos eventos". | §12 |
+| D-H2.10 | Reamostragem (A) ou (B) escolhida pela simulação; (B) é a forma implementável, para as referências, da reamostragem de blocos dentro dos grupos de S§13.2; o par não é reamostrado; blocos do par como diagnóstico. | §12 |
 | D-H2.11 | L3 ≠ L2 na campanha. D7.4 / `views/profiles.py` (L3 = L2) seguem valendo no núcleo determinístico. | §7 |
 | D-H2.12 | `translation_en` e `submitted_text` por execução nas vistas de campanha; no controle ACM isolado, `translation_en` = texto enviado. | §7, §16 |
 | D-H2.13 | Base x0 = V1 (configuração do Estudo B), não a configuração V2 de produção. | §4 |
 | D-H2.14 | Grupo de campanha com um medicamento (o representativo), com efeito sobre as famílias sensíveis ao tamanho. | §1, §4 |
-| D-H2.15 | Chaves candidatas sobre E_a ∪ E_b. | §5 |
+| D-H2.15 | Chaves candidatas sobre E_a ∪ E_b: acrescenta as chaves candidatas de E_b ausentes das duas finais. | §5 |
 | D-H2.16 | Limitação: todo `ev:` de campanha é ρ (inferível). | §7 |
 | D-H2.17 | R-C fora da campanha (sem U para contrastes com patch); I_H2 só em R-A. | §11 |
-| D-H2.18 | Emulação 3 + 2 a partir do piloto 6 + 4 por um sorteio semeado. | §2 |
+| D-H2.18 | Emulação 3 + 2 a partir do piloto 6 + 4 por um sorteio semeado; no teste, o par é orientado pelo mesmo sorteio. | §2 |
+| D-H2.19 | Cenário de planejamento de (ii) com perda de 0,5 pp, aprovado com o plano (2026-10-13). O pedido diz literalmente "sem perda de cobertura esperada"; nesse cenário poder(ii) = 0 com n = 150 por construção (U2), relatado ao lado. | §14 |
+| D-H2.20 | Unidade com `ModelVersion` misto (par ou referência) não formada e contada; ρ nunca edita `ModelVersion` (P§9.3). | §3 |
+| D-H2.21 | Em (i), unidade com `falha` numa consulta nula, em qualquer braço, sai e é contada (nunca lida como "sem FA"). | §10 |
 
 ## 18. Exemplos EX-H2 (`tests/data/h2_examples.json`)
 
@@ -591,12 +744,25 @@ capacidade, orçamento, método), em `/home/vinicius/hab-data/h2/runs/<partiçã
 
 ## 19. Pendências para o usuário (não resolvidas aqui)
 
-1. **Regra (ii) de U2.**
+1. **Cenário de planejamento de (ii)** (D-H2.19).
+   - O decisivo é o aprovado no plano: perda de 0,5 pp.
+   - O pedido diz "sem perda de cobertura esperada". Nesse cenário a regra U2 nunca rejeita com n = 150 (`p_ii` =
+     0,048 sempre), e H2 seria exploratória por construção.
+   - Os dois resultados são relatados lado a lado. A escolha final é do usuário, antes da abertura do teste.
+2. **Regra (ii) de U2.**
    - A regra não é monótona (§12).
    - Com n = 150 nenhuma regra que proteja contra perda concentrada em poucos grupos rejeita com zero eventos: são
      precisos n ≥ 183.
-   - A simulação mede o impacto. A troca da regra é decisão do usuário.
-2. **Inclusão no manifesto.** A inclusão dos arquivos de H2 em `release.MANIFEST_FILES` e da §6 no pré-registro do
+   - O v1.0 §4.5 aplica limites exatos a "0 ou poucos eventos"; U2 só a zero. Estender a poucos eventos cabe ao
+     usuário.
+   - A simulação mede o impacto, inclusive o da alternativa monótona (§12). A troca da regra é decisão do usuário.
+3. **Leitura de P§9.2 na política** (§8).
+   - θ ∈ {1, 2} cria o rótulo `compativel_com_variabilidade` a partir de 1 ou 2 chamadas.
+   - Com `n_val < θ`, a saída de M fica, em vez de uma abstenção.
+   - Ambos foram aprovados no plano. Uma restrição de θ só vale se fixada antes do lote de cal.
+4. **Atenuação do indicador de (i)** (§10). O indicador por unidade e o literal por grupo podem ficar perto de
+   saturar. Os lotes de dev/cal medem isso, e os dois são relatados.
+5. **Inclusão no manifesto.** A inclusão dos arquivos de H2 em `release.MANIFEST_FILES` e da §6 no pré-registro do
    Estudo C cabe à sessão principal.
-3. **Contrastes de teste.** A geração dos contrastes de teste com níveis selados só pode ocorrer depois da abertura do
+6. **Contrastes de teste.** A geração dos contrastes de teste com níveis selados só pode ocorrer depois da abertura do
    Estudo B, pela sessão principal.
