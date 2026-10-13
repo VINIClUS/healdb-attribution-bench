@@ -18,7 +18,6 @@ from pathlib import Path
 
 from habench.campaign.calls import Condition, Schedule, ScheduledCall, Service, pipeline_acm_text, sha256_text
 from habench.campaign.compare import level2_canonical
-from habench.campaign.runner import KIND_ACM, KIND_ORPHAN, KIND_SKIP, KIND_TRANSLATE
 from habench.data import splits
 from habench.prov.records import Activity, Entity, Relation, RelationKind, from_dict
 from habench.prov.store import read_json_lines
@@ -34,6 +33,11 @@ OK, FAILED, NOT_EXECUTED = "ok", "failed", "not_executed"
 EMULATION_SEED = 20260930
 OPEN_PARTITIONS = ("dev", "cal")
 _TERMINAL_STATES = (OK, FAILED, NOT_EXECUTED)  # campaign.cli.TERMINAL_STATES
+# The record kinds of campaign.runner, copied so that no H2 module imports the paid runner (test_h2_offline.py).
+KIND_ACM = "acm.infer_icd10_cm"
+KIND_TRANSLATE = "bedrock.converse"
+KIND_SKIP = "campaign.call_not_executed"
+KIND_ORPHAN = "campaign.attempt_interrupted"
 _CALL_KINDS = (KIND_ACM, KIND_TRANSLATE, KIND_ORPHAN, KIND_SKIP)
 _ROLES = (REFERENCE, EVALUATION)
 

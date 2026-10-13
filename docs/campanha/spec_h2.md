@@ -7,6 +7,14 @@ Proposta para revisão da sessão principal e auditoria independente. Não alter
 `docs/decisoes.md`, `docs/deviations.md` nem os protocolos, que estão congelados no manifesto P4. Toda diferença
 em relação a eles está listada em §17 (D-H2.x), para a sessão principal decidir se entra em `deviations.md`.
 
+**Acréscimos depois da auditoria** (`docs/auditorias/h2_iota.md`, 2026-10-13). Só registram o que já estava
+implementado e executado; nenhuma regra, número ou classificação muda:
+- a errata da base em §4 (achado A-6);
+- D-H2.22 em §14.3 (A-1);
+- D-H2.23 e D-H2.24 em §7 (A-3, A-4).
+
+Cada acréscimo está marcado no texto.
+
 **Fontes:**
 - o pedido "HAB — Execução autorizada da fase H2 (lead ι)" (2026-10-13), decisões 1–7;
 - as respostas U1–U4 do usuário (`docs/status/lead-iota.md`);
@@ -118,6 +126,11 @@ realização mais antiga, o que acrescentaria uma deriva temporal que a emulaç�
 **Base.** x0 = V1 (`pipeline.catalog.V1`), como no Estudo B. Os níveis vêm das listas de dev/cal
 (`scenarios.levels`), e a hierarquia é a do Estudo B (`load_hierarchy("v1")`). A configuração de base não é a
 configuração V2 de produção (D-H2.13).
+
+**Errata (depois da auditoria, A-6).** A redação acima é estreita demais. A base é V1, mas as famílias M e
+`I/declared_trait` partem do nível de origem do gerador do Estudo B: `map` em M e `trait` em `I/declared_trait`. É o
+comportamento dos geradores do Estudo B, e foi o implementado e executado: 379 dos 2.903 contrastes de cal e dev. As
+finais das referências usam o h_∅ de cada contraste. Nada mudou no código.
 
 **Candidatos deliberados.** Os geradores do Estudo B rodam com `Ctx` sobre a evidência de E_a (um medicamento),
 com a semente do Estudo B (20260930) e `repro/scenario_catalog.yaml`, e aceitam pela regra `scenarios.base.take` do
@@ -269,6 +282,21 @@ lado da verdade. A chave HMAC fica em `/home/vinicius/hab-data/h2/truth/hmac.key
 
 **Limitação** (tipo D8.1). Na campanha não há patch deliberado, então todo `ev:` numa vista de campanha é ρ. Um
 método poderia inferir isso; M não usa. Fica declarada (D-H2.16).
+
+**Limitações declaradas depois da auditoria** (A-3 e A-4). O código e os números não mudam.
+- **Canais laterais do isolamento** (D-H2.23).
+  - O hook do núcleo congelado (`views/isolation.py`) não nega `os.stat`. No processo do método dá para testar a
+    existência e o tamanho de arquivos da verdade, como `truth/<p>/campaign_views/<vid>.json`.
+  - Toda entrada de `sys.path` é legível. Se o runner é lançado da raiz do repositório, isso inclui `docs/` e
+    `repro/`, com `repro/corpus_groups.csv` (medicamento → grupo).
+  - Nenhum desses canais entrega papel, bloco, repetição, `call_id` ou rótulo, e M e MV não os usam.
+  - Os lotes da campanha de teste rodam com o cwd fora do repositório ou com `python -P`. Negar `os.stat` sob a raiz
+    da verdade muda o núcleo congelado e cabe à sessão principal (§19).
+- **Condição inferível** (D-H2.24).
+  - No controle ACM isolado, `translation_en` = `submitted_text` (D-H2.12). No pipeline, `submitted_text` =
+    `pipeline_acm_text(translation_en)`. Um método distingue as condições pela igualdade dos dois artefatos.
+  - O perfil pode transparecer no estilo da tradução. O rótulo não aparece nos bytes.
+  - O controle fica fora das primárias, e M e MV não usam essa informação.
 
 ## 8. Método MV: M com a política de variabilidade θ
 
@@ -622,6 +650,13 @@ com R = 10.000.
 Nos nulos de (ii), (i) fica no cenário de planejamento, e o erro tipo I medido é o do componente (ii): a fração de
 réplicas com `p_ii ≤ 0,025`. Pela interseção-união, o erro tipo I de H2 não passa do de cada componente.
 
+**Implementação dos nulos de (ii)** (D-H2.22, acréscimo depois da auditoria, A-1).
+- A execução decisória usou a forma marginal da decisão 1 de `simulacao_h2.md` §1. O π comum é resolvido sobre a
+  mistura de disponibilidade Bin(3, 1 − q), e o logit é corrigido pelo efeito de bloco para que E[σ(l + v_b)] = π.
+  Assim a perda realizada fica em 0,02.
+- A forma literal acima rodou depois, com os mesmos tamanhos e sementes
+  (`repro/analysis/h2_precision_sim_literal.json`). Dá a mesma classificação (`simulacao_h2.md` §10).
+
 ### 14.4 Tamanhos, sensibilidades e relatos
 
 **Tamanhos:**
@@ -703,7 +738,7 @@ capacidade, orçamento, método), em `/home/vinicius/hab-data/h2/runs/<partiçã
 | D-H2.10 | Reamostragem (A) ou (B) escolhida pela simulação; (B) é a forma implementável, para as referências, da reamostragem de blocos dentro dos grupos de S§13.2; o par não é reamostrado; blocos do par como diagnóstico. | §12 |
 | D-H2.11 | L3 ≠ L2 na campanha. D7.4 / `views/profiles.py` (L3 = L2) seguem valendo no núcleo determinístico. | §7 |
 | D-H2.12 | `translation_en` e `submitted_text` por execução nas vistas de campanha; no controle ACM isolado, `translation_en` = texto enviado. | §7, §16 |
-| D-H2.13 | Base x0 = V1 (configuração do Estudo B), não a configuração V2 de produção. | §4 |
+| D-H2.13 | Base x0 = V1 (configuração do Estudo B), não a configuração V2 de produção. As famílias M e `I/declared_trait` partem do nível de origem do gerador do Estudo B (errata depois da auditoria, A-6). | §4 |
 | D-H2.14 | Grupo de campanha com um medicamento (o representativo), com efeito sobre as famílias sensíveis ao tamanho. | §1, §4 |
 | D-H2.15 | Chaves candidatas sobre E_a ∪ E_b: acrescenta as chaves candidatas de E_b ausentes das duas finais. | §5 |
 | D-H2.16 | Limitação: todo `ev:` de campanha é ρ (inferível). | §7 |
@@ -712,6 +747,9 @@ capacidade, orçamento, método), em `/home/vinicius/hab-data/h2/runs/<partiçã
 | D-H2.19 | Cenário de planejamento de (ii) com perda de 0,5 pp, aprovado com o plano (2026-10-13). O pedido diz literalmente "sem perda de cobertura esperada"; nesse cenário poder(ii) = 0 com n = 150 por construção (U2), relatado ao lado. | §14 |
 | D-H2.20 | Unidade com `ModelVersion` misto (par ou referência) não formada e contada; ρ nunca edita `ModelVersion` (P§9.3). | §3 |
 | D-H2.21 | Em (i), unidade com `falha` numa consulta nula, em qualquer braço, sai e é contada (nunca lida como "sem FA"). | §10 |
+| D-H2.22 | Depois da auditoria (A-1): os nulos de (ii) da execução decisória usam a forma marginal (`--null-marginal`, `simulacao_h2.md` §1, decisão 1), não a literal; a literal roda ao lado. | §14.3 |
+| D-H2.23 | Depois da auditoria (A-3): canais laterais do isolamento (`os.stat`, `sys.path`) sem rótulo, declarados; campanha de teste com cwd fora do repositório. | §7 |
+| D-H2.24 | Depois da auditoria (A-4): a condição (controle ou pipeline) é inferível dos bytes da vista. | §7 |
 
 ## 18. Exemplos EX-H2 (`tests/data/h2_examples.json`)
 
@@ -766,3 +804,6 @@ capacidade, orçamento, método), em `/home/vinicius/hab-data/h2/runs/<partiçã
    Estudo C cabe à sessão principal.
 6. **Contrastes de teste.** A geração dos contrastes de teste com níveis selados só pode ocorrer depois da abertura do
    Estudo B, pela sessão principal.
+7. **Canais laterais** (D-H2.23, depois da auditoria). Na campanha de teste, a sessão principal lança os lotes com o
+   cwd fora do repositório ou com `python -P`. Negar `os.stat` sob a raiz da verdade no hook muda o núcleo congelado
+   e cabe à sessão principal.

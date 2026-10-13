@@ -1,9 +1,20 @@
 # Status — Lead ι (fase H2: L3 + H2 em dev/cal)
 
+DONE: ι — a fase H2 está implementada, auditada e é candidata a congelamento. **Não está congelada:** quem congela é a
+sessão principal.
+- **Auditoria.** Foi feita sobre o candidato `ebb94e0`. O veredito é **candidato com correções**: 0 bloqueantes,
+  0 importantes e 6 menores. As seis correções vieram depois, sem nova auditoria
+  (`docs/auditorias/h2_iota_resposta.md`).
+- **Recomendação formal:** H2 exploratória, também com os nulos literais.
+- **Testes:**
+  - `uv run pytest -q` → `1414 passed, 57 deselected, 3 xfailed, 3 warnings in 186.55s (0:03:06)`;
+  - `uv run pytest -q -m dumps tests/test_campaign_pilot_h2.py` → `8 passed in 6.65s`.
+
 ## Estado
 
-Em andamento. Fase autorizada pelo usuário em 2026-10-13 (pedido "HAB — Execução autorizada da fase H2 (lead ι)",
-plano aprovado). O Estudo B segue selado, o Estudo C segue BLOCKED e não há chamadas pagas nem coleta nova.
+Fase autorizada pelo usuário em 2026-10-13 (pedido "HAB — Execução autorizada da fase H2 (lead ι)", plano aprovado).
+O trabalho do lead terminou; as decisões pendentes são do usuário ou da sessão principal (abaixo). O Estudo B segue
+selado, o Estudo C segue BLOCKED e não houve chamadas pagas nem coleta nova.
 
 - Branch `lead-iota` a partir de `study-c` (`038fddb`), worktree `/home/vinicius/code/hab-wt/iota`.
 - Dados da fase só em `/home/vinicius/hab-data/h2/`. `pilot-01` é só leitura.
@@ -89,22 +100,38 @@ As perguntas bloqueantes 1–5 de `docs/tasks/lead-iota.md` ficam respondidas pe
   - `docs/campanha/preregistro_h2_secao6.md`;
   - `docs/campanha/relatorio_testes_h2.md`;
   - `repro/h2_manifest.json` (gerado por `python -m habench.eval.h2_manifest`).
+- **Passo 12. Auditoria (U4).**
+  - Um Opus headless separado (`claude -p --model opus`, `dontAsk`, sem MCP, teto de US$ 15) rodou no worktree
+    `audit-iota`, sobre o candidato `ebb94e0`.
+  - Relatório: `docs/auditorias/h2_iota.md`, trazido por `git checkout`, sem merge.
+  - Veredito: **candidato com correções**, com 6 achados menores. US$ 10,34.
+  - Nove comandos de shell foram negados ao auditor. Segundo ele, nenhuma negação bloqueou uma conferência.
+  - Guarda `06-post-audit`: idêntica à base.
+- **Passo 13. Correções e fechamento** (`docs/auditorias/h2_iota_resposta.md`).
+  - A-1: D-H2.22; simulação inteira com os nulos literais do §14.3, com a mesma classificação.
+  - A-2: o fecho transitivo dos imports testado; `realizations.py` sem o runner de coleta.
+  - A-3 e A-4: D-H2.23 e D-H2.24.
+  - A-5: digests por árvore no manifesto.
+  - A-6: errata da base.
+  - Suíte, `dumps` e invariantes de novo; guarda `07-final`; manifesto regenerado.
+  - Texto proposto para `execucoes.md`: `docs/campanha/execucoes_h2_proposta.md`.
 
 ## Em andamento
 
-Auditoria independente (U4) num worktree `audit-iota`, no commit candidato.
+Nada.
 
 ## Próximos
 
-Correções dos achados da auditoria, suíte de novo e fechamento.
+Nada do lead. As decisões abaixo são do usuário ou da sessão principal.
 
 ## Pendências para o usuário ou a sessão principal
 
 Do spec §19, mais o que a fase mostrou:
 
-1. **Modo de H2.** A regra pré-declarada dá exploratória: o erro tipo I de (ii) não é validado. Uma H2
-   confirmatória futura exigiria outro teste para (ii): limite exato por grupo, reamostragem com blocos entre grupos
-   ou outro estimando. Decisão do usuário, antes da abertura do teste.
+1. **Modo de H2.** A regra pré-declarada dá exploratória: o erro tipo I de (ii) não é validado, nem com os nulos
+   marginais nem com os literais. Uma H2 confirmatória futura exigiria outro teste para (ii), como um limite exato
+   por grupo, uma reamostragem com blocos entre grupos ou outro estimando. Esse teste teria de ser pré-registrado e
+   simulado de novo, com o erro tipo I validado antes da abertura. A decisão é do usuário.
 2. **Cenário de planejamento de (ii)** (D-H2.19). Com a letra do pedido (perda 0), poder(ii) = 0. A classificação
    é a mesma nos dois cenários.
 3. **Regra U2:** não é monótona, e a extensão a poucos eventos cabe ao usuário.
@@ -114,8 +141,13 @@ Do spec §19, mais o que a fase mostrou:
 7. **Sessão principal:**
    - inclusão dos arquivos de H2 em `release.MANIFEST_FILES`;
    - fusão da §6 (`preregistro_h2_secao6.md`) no pré-registro do Estudo C;
-   - texto de `execucoes.md`;
-   - contrastes de teste só depois da abertura do Estudo B.
+   - texto de `execucoes.md` (proposta em `docs/campanha/execucoes_h2_proposta.md`);
+   - contrastes de teste só depois da abertura do Estudo B;
+   - D-H2.1–24 em `deviations.md` ou não;
+   - campanha de teste com o cwd fora do repositório ou com `python -P`; negar `os.stat` sob a raiz da verdade no
+     hook é mudança do núcleo congelado (D-H2.23);
+   - o congelamento da fase. O código fica no branch, e trazê-lo aos caminhos congelados de `main` fecha o portão
+     do Estudo B.
 
 ## Testes
 
@@ -128,4 +160,7 @@ Do spec §19, mais o que a fase mostrou:
 - `uv run pytest -q` (candidato à auditoria, com `tests/test_eval_h2_manifest.py`):
   `1411 passed, 57 deselected, 3 xfailed, 3 warnings in 190.93s (0:03:10)`.
 - `uv run pytest -q -m dumps tests/test_campaign_pilot_h2.py`: `8 passed in 7.65s`.
+- Depois das correções da auditoria:
+  - `uv run pytest -q` → `1414 passed, 57 deselected, 3 xfailed, 3 warnings in 186.55s (0:03:06)`;
+  - `uv run pytest -q -m dumps tests/test_campaign_pilot_h2.py` → `8 passed in 6.65s`.
 - Detalhe e conferências em lote em `docs/campanha/relatorio_testes_h2.md`.

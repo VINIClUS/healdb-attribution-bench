@@ -47,6 +47,9 @@
 Pela regra do spec §14.5, aplicada à simulação (`docs/campanha/simulacao_h2.md`), **H2 é exploratória no Estudo C**.
 - **Poder no cenário de planejamento** (n = 150, U2, (A)): 1,000 em (i) e 1,000 em (ii). Passa.
 - **Erro tipo I de (ii) com (A):** de 0,091 a 0,254 nos seis nulos do §14.3, contra a tolerância de 0,0281. Falha.
+  - Os nulos da execução decisória são os marginais (D-H2.22).
+  - Os literais do §14.3, rodados depois da auditoria, dão de 0,091 a 0,256 e a mesma classificação
+    (`simulacao_h2.md` §10).
 - **Causa** (diagnóstico pós-hoc, não decisório):
   - o efeito de bloco comum a todos os grupos, que o bootstrap por grupo não vê;
   - a perda concentrada em poucos grupos.

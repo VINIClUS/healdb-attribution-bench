@@ -1,8 +1,10 @@
 # Relatório de testes da fase H2 (lead ι) — 2026-10-13
 
-**Estado:** relatório do lead, anterior à auditoria independente (`docs/auditorias/h2_iota.md`). Cada item do pedido
-(decisão 7) aponta para testes da suíte e para as conferências em lote sobre os dados reais de dev/cal. As linhas de
-resultado são as das execuções registradas na seção final, sem edição.
+**Estado:** relatório do lead. Cada item do pedido (decisão 7) aponta para testes da suíte e para as conferências em
+lote sobre os dados reais de dev/cal. As linhas de resultado são as das execuções registradas na seção final, sem
+edição.
+- A auditoria independente (`docs/auditorias/h2_iota.md`, sobre o candidato `ebb94e0`) veio depois deste relatório.
+- As correções estão em `docs/auditorias/h2_iota_resposta.md` e na seção "Depois da auditoria".
 
 Convenções:
 - `arquivo::teste` é um teste da suíte padrão (sem `docker`, `paid` ou `dumps`), salvo marca `[dumps]`.
@@ -84,6 +86,11 @@ O que se exige: as referências não recebem nada das avaliações, e a vista L2
 - **Nenhuma chamada externa ou paga:**
   - `test_h2_offline.py`: os módulos de H2 não carregam o SDK da AWS, não referenciam bibliotecas de rede, construtor
     de cliente nem `HAB_PAID_CALLS`, e o runner só executa métodos pelo runner isolado;
+  - depois da auditoria (A-2), o fecho transitivo dos imports:
+    - `test_h2_offline.py::test_the_import_closure_reaches_no_collection_or_aws_module_and_no_network_library` cobre
+      os módulos de H2 e o script de diagnóstico;
+    - `test_the_record_kinds_copied_in_realizations_are_those_of_the_collection_runner` confere as constantes que
+      substituem o import do runner de coleta;
   - `test_guards.py`: rede e credenciais bloqueadas nos testes.
 
 ## 5. Identificação de variabilidade e estados inconclusivos
@@ -115,6 +122,9 @@ O que se exige: as referências não recebem nada das avaliações, e a vista L2
   `test_resume_recomputes_nothing_and_a_stale_layer_is_refused`.
 - **Dados reais:** o smoke de 2 grupos de cal reconstruído do zero com a mesma chave
   (`/home/vinicius/hab-data/h2/reproduction.json`).
+- **Digests por árvore no manifesto** (depois da auditoria, A-5):
+  - teste: `test_eval_h2_manifest.py::test_tree_digests_ignore_timings_and_shard_manifests_and_name_their_listing`;
+  - listagens por arquivo em `/home/vinicius/hab-data/h2/digests/`.
 
 ## 7. Dependência por grupo e blocos temporais
 
@@ -205,3 +215,37 @@ não de MV; foi corrigido e testado (`2efd092`, `resultados_h2_devcal.md` §1).
 - Estados das 6 referências e sensibilidade a novo sorteio, refeitos com o código final: byte a byte idênticos.
 - A calibração refeita offline com o sorteio do lote reproduz `repro/calibration_h2.json` (12.654 linhas, 0
   divergências).
+
+## Depois da auditoria
+
+**Auditoria independente** (U4). Um Opus headless separado auditou o candidato `ebb94e0` no worktree `audit-iota`:
+`docs/auditorias/h2_iota.md`, US$ 10,34, 152 turnos, 40 min. O veredito é **candidato com correções**, com
+0 bloqueantes, 0 importantes e 6 menores. A resposta, achado a achado, está em `docs/auditorias/h2_iota_resposta.md`.
+- O relatório veio do branch do auditor (`00ba5d7`) por `git checkout audit-iota -- docs/auditorias/h2_iota.md`,
+  sem merge.
+- Guarda do Estudo B depois da auditoria: `06-post-audit` dá `"identical": true` e `"diffs": []`.
+
+**Correções:**
+- **Código** (A-2, A-5):
+  - `campaign/realizations.py` sem o import do runner de coleta;
+  - `eval/h2_manifest.py` com digests por árvore.
+- **Testes:** três novos, dois em `test_h2_offline.py` e um em `test_eval_h2_manifest.py`.
+  - Um mutante com o import do runner reposto faz 2 testes falharem.
+  - O arquivo voltou byte a byte.
+- **Documentos** (A-1, A-3, A-4, A-6): D-H2.22–24 e a errata da base no spec, marcadas como acréscimos depois da
+  auditoria; §6.2 do pré-registro; §10 da simulação.
+- **Simulação com os nulos literais do §14.3** (A-1, opcional): `repro/analysis/h2_precision_sim_literal.json`.
+  - Mesma classificação (**exploratória**, com (A)).
+  - Erro tipo I com (A) de 0,091 a 0,256.
+  - Fora dos nulos, a saída é idêntica à decisória.
+
+**Execuções** (no worktree `lead-iota`, com as correções):
+- **Suíte:** `uv run pytest -q` → `1414 passed, 57 deselected, 3 xfailed, 3 warnings in 186.55s (0:03:06)`.
+- **Avulsos:**
+  - `uv run pytest -q -m dumps tests/test_campaign_pilot_h2.py` → `8 passed in 6.65s`;
+  - `uv run pytest -q tests/test_h2_frozen_core.py tests/test_h2_offline.py tests/test_eval_confirmatory.py
+    tests/test_guards.py tests/test_isolation_hook.py tests/test_eval_h2_manifest.py` → `50 passed in 3.94s`.
+- **Invariantes:**
+  - `git diff 720f606 -- <255 arquivos do núcleo>`: 0 linhas;
+  - `git diff 038fddb -- <14 arquivos da coleta>`: 0 linhas.
+- **Simulação literal:** 86.000 réplicas, saída de status 0, 29 min 59 s.

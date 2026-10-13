@@ -208,3 +208,33 @@ No planejamento, a cobertura do IC de Δ_ii com (A) é 0,882 com σ_v = 0,202 e 
 - um limite exato por grupo para (ii), como p_ii^mono, que pede muito mais grupos;
 - uma reamostragem que inclua os blocos entre grupos;
 - outro estimando para (ii).
+
+## 10. Nulos literais do §14.3 (depois da auditoria, A-1)
+
+A execução decisória (§§4–7) usou os nulos marginais da decisão 1. A auditoria (`docs/auditorias/h2_iota.md`, achado
+A-1) pediu que a decisão fosse registrada (D-H2.22 no spec) e, como opção, que os nulos literais do §14.3 também
+rodassem. A simulação inteira rodou de novo sem `--null-marginal`, com os mesmos tamanhos e sementes:
+- saída em `repro/analysis/h2_precision_sim_literal.json`;
+- 86.000 réplicas em 29 min 59 s, mais lenta pela concorrência de CPU.
+
+Uma segunda cópia, lançada por engano às 18:23, foi encerrada em 80 s, antes de gravar qualquer coisa.
+
+**Fora dos nulos, a saída é idêntica à decisória.** A comparação campo a campo só acha diferença em `nulls`,
+`settings.null_marginal` e `timing`. Poder, parâmetros, contas analíticas e escolha da reamostragem coincidem, o que
+também mostra o determinismo dessas partes entre duas execuções.
+
+**Erro tipo I** (tolerância 0,0281, R = 10.000):
+
+| nulo | Δ_ii realizado (marginal / literal) | (A) marginal | (A) literal | (B) marginal | (B) literal |
+|---|---|---|---|---|---|
+| (ii) difuso | −0,0199 / −0,0202 | 0,254 | 0,234 | 0,000 | 0,000 |
+| (ii) K = 4 | −0,0201 / −0,0199 | 0,252 | 0,256 | 0,239 | 0,241 |
+| (ii) K = 6 | −0,0198 / −0,0196 | 0,238 | 0,242 | 0,181 | 0,186 |
+| (ii) K = 12 | −0,0200 / −0,0198 | 0,157 | 0,161 | 0,055 | 0,056 |
+| (ii) K = 25 | −0,0200 / −0,0199 | 0,095 | 0,097 | 0,003 | 0,003 |
+| (ii) K = 50 | −0,0201 / −0,0201 | 0,091 | 0,091 | 0,000 | 0,000 |
+| (i), Δ = 0 | — | 0 | 0 | 0 | 0 |
+
+**Mesma recomendação.** Pela regra do §14.5, a recomendação continua **exploratória**, com (A). `type1_ok` é falso nas
+duas execuções. A classificação não depende da decisão 1.
+
