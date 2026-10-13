@@ -10,7 +10,10 @@ timestamps, tool names, file paths, commands truncated to 240 characters and boo
   with what produced it (the Bash command truncated to 240 characters, or the path read) and two flags: the result
   mentions the H2 data dir (`hab-data/h2`), and it carries a stored simulation key (`"type1":` or `"nulls":`).
 
-Usage: python3 -I timeline_sessao.py --out <json> <transcript.jsonl> [<subagent.jsonl> ...]
+With `--window START END` (UTC ISO timestamps) it also lists every tool call in that window: timestamp, source, tool
+name and the command or path truncated to 140 characters.
+
+Usage: python3 -I timeline_sessao.py --out <json> [--window START END] <transcript.jsonl> [<subagent.jsonl> ...]
 """
 
 import argparse
@@ -55,6 +58,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--before", default="2026-10-13T19:48:07Z", help="UTC cutoff for type I results (16:48:07 -03)")
+    ap.add_argument("--window", nargs=2, metavar=("START", "END"))
     ap.add_argument("files", type=Path, nargs="+")
     a = ap.parse_args()
     rows = []
@@ -62,6 +66,9 @@ def main() -> int:
         src = "main" if "subagents" not in str(f) else f.stem
         use_name, use_what = {}, {}
         for ts, kind, name, payload, uid in events(f):
+            if kind == "use" and a.window and ts and a.window[0] <= ts <= a.window[1]:
+                rows.append({"ts": ts, "src": src, "tool": name, "window": True,
+                             "what": str(payload.get("command") or payload.get("file_path") or "")[:140]})
             if kind == "use":
                 use_name[uid] = name
                 use_what[uid] = str(payload.get("command") or payload.get("file_path") or payload.get("pattern") or

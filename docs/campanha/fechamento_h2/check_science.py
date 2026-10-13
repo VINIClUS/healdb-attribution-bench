@@ -11,7 +11,8 @@ Reads the committed analyses and simulations; nothing stored is corrected and no
 - the P§9.2 branch in the dev primary region (MV3@L3-R, R-A, b16, pipeline): (1) from the L3 run records, the
   divergent queries whose output carries `referencias_insuficientes` (n_val < θ* = 3); (2) with `--region`, the
   region's own PolicyUnits (`h2_batch.policy_units`, the analysis code: not independent), the null and Q_c queries
-  whose pair diverges with fewer than θ* available references.
+  whose pair diverges with fewer than θ* available references; (3) every L3 run record of both batches (all MV θ,
+  views, budgets and the k-reference sensitivities), by arm, to set the region's count beside the audit's total.
 
 Run from the closing worktree: `python3 -I docs/campanha/fechamento_h2/check_science.py --out <json>` (standard
 library only), or `uv run --frozen --offline python -I ... --region` for (2). Reads the H2 data dir; writes only --out.
@@ -171,6 +172,24 @@ def pq92_records(theta: int) -> dict:
             "by_output_state": dict(by_state), "units": len(units)}
 
 
+def pq92_all_records() -> dict:
+    """(3) `referencias_insuficientes` in every L3 run record of h2-cal-v1 and h2-dev-v1, by arm file name."""
+    by_arm: Counter = Counter()
+    records: Counter = Counter()
+    errors = 0
+    for part, batch in (("cal", "h2-cal-v1"), ("dev", "h2-dev-v1")):
+        for p in sorted((H2 / "runs" / part / batch).glob("*/L3-*.json")):
+            arm = f"{part}:{p.stem}"
+            records[arm] += 1
+            rec = json.loads(p.read_text())
+            if rec["error"] is not None:
+                errors += 1
+                continue
+            by_arm[arm] += sum("referencias_insuficientes" in e["notes"] for e in rec["explanations"].values())
+    return {"records": dict(sorted(records.items())), "records_with_error": errors,
+            "insufficient_by_arm": {k: by_arm[k] for k in sorted(records)}, "total": sum(by_arm.values())}
+
+
 def pq92_region(theta: int) -> dict:
     """(2) The region's PolicyUnits: null and Q_c queries whose pair diverges with fewer than θ available references."""
     from habench.eval import h2_batch
@@ -211,7 +230,7 @@ def main() -> int:
     out = {"dev_primary": dev_primary(), "theta": th,
            "sim_marginal": simulation(REPO / "repro/analysis/h2_precision_sim.json"),
            "sim_literal": simulation(REPO / "repro/analysis/h2_precision_sim_literal.json"),
-           "pq92_records": pq92_records(theta)}
+           "pq92_records": pq92_records(theta), "pq92_all_records": pq92_all_records()}
     if a.region:
         out["pq92_region"] = pq92_region(theta)
     a.out.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
@@ -220,7 +239,8 @@ def main() -> int:
          **{k: {"classification": (out[k]["recommendation_stored"]["classification"], out[k]["classification_matches"]),
                 "tolerance_matches": out[k]["tolerance_matches"], "cp_diff": out[k]["cp_max_abs_diff_vs_stored"],
                 "type1_range": out[k]["type1_range"]} for k in ("sim_marginal", "sim_literal")},
-         "pq92_records": out["pq92_records"], "pq92_region": out.get("pq92_region")}
+         "pq92_records": out["pq92_records"], "pq92_region": out.get("pq92_region"),
+         "pq92_all_records": {k: out["pq92_all_records"][k] for k in ("insufficient_by_arm", "total")}}
     print(json.dumps(s, indent=1, ensure_ascii=False))
     ok = (all(out["dev_primary"][p]["p_h2_matches"] for p in "AB") and th["matches"]
           and all(out[k]["classification_matches"] and out[k]["tolerance_matches"]

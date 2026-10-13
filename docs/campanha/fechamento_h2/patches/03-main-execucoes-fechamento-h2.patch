@@ -1,0 +1,39 @@
+H2 closing (main session, 2026-10-13) — PATCH NOT APPLIED. Proposal for the user / main session.
+
+What: appends to `docs/campanha/execucoes.md` on `main` a short record of the H2 closing (exploratory, verified, not
+frozen; prerequisite 1 of the Study C campaign not met; Study B and Study C still closed).
+
+Applies to: `main` @ 80cf0a7e92c75c9aa910cef51de862a3970749c2.
+
+Frozen paths (checked 2026-10-13): under `docs/`, outside Study B's `seal.FROZEN_PATHS` (a docs-only commit keeps the
+Study B gate's code check satisfied, `seal.py` docstring); not in `repro/freeze_manifest.json`.
+
+Checked: `git apply --check --cached` on a temporary index of `main` (log 16-patch-apply-check).
+
+diff --git a/docs/campanha/execucoes.md b/docs/campanha/execucoes.md
+index b1c1f5c..2c35fd4 100644
+--- a/docs/campanha/execucoes.md
++++ b/docs/campanha/execucoes.md
+@@ -656,3 +656,22 @@ Nesta preparação não há chamada paga nem abertura do teste.
+ - **Agenda de teste:** gerada duas vezes, com o SHA-256 registrado antes do primeiro `run`.
+ 
+ **Estado: BLOCKED**, com os quatro pré-requisitos acima, nesta ordem. Próximo passo: a sessão principal lança a fase de H2 (lead ι, `docs/tasks/lead-iota.md` no branch). As perguntas semânticas bloqueantes desse brief precisam de decisão do usuário antes da implementação.
++
++### Fase de H2 — fechamento exploratório (2026-10-13)
++
++O registro completo está em `docs/campanha/fechamento_h2.md`, no branch `h2-close`. O branch descende de `lead-iota` @ `4d75e6aa2834c725d86494fe8d0f1fa9ccc28e85`, que é descendente de `study-c` @ `038fddbbda251950e931de7161fb76ea71150105`.
++
++- **H2 está encerrada como exploratória.**
++  - Pela regra do spec §14.5, aplicada à simulação de precisão, a classificação é "exploratória".
++  - O Estudo C não testa H2 e não gasta α com ela.
++  - Rótulo dos resultados: `exploratório (dev/cal)`.
++- **Verificação da sessão principal.** Feita em 2026-10-13 (manifesto, delta pós-auditoria, as quatro lacunas, correspondência científica e preservação). Os resultados estão no registro.
++- **Auditorias.**
++  - A auditoria independente (U4) avaliou `ebb94e0d85bdfdfd70d603eb35977c9d529aaa1d`, com o veredito "candidato com correções".
++  - A revisão do estado final está registrada em `fechamento_h2.md`.
++- **Congelamento: não realizado.** Não existe mecanismo canônico de congelamento da fase de H2. A definição dele cabe ao usuário.
++- **Consequência para os pré-requisitos.** O pré-requisito 1 desta campanha ("a fase de desenvolvimento de H2 concluída, auditada e congelada") **não está atendido**.
++- **Estado: BLOCKED.**
++  - O Estudo B continua fechado: não há `truth/sealed/unseal.json`.
++  - O Estudo C continua sem pré-registro congelado e sem autorização.
++  - Nenhuma chamada paga foi feita.

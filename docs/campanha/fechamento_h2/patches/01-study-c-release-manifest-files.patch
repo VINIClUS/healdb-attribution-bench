@@ -1,0 +1,64 @@
+H2 closing (main session, 2026-10-13) — PATCH NOT APPLIED. Proposal for the user / main session.
+
+What: adds the H2 phase files to `release.MANIFEST_FILES` (the files the Study C campaign manifest pins by SHA-256,
+pre-registration C §9 "a lista pode crescer com a fase de H2"), and the matching fixture files in
+`tests/test_campaign_release.py`. The list is a proposal: the method (`methods/mv.py`), its calibrated θ
+(`repro/calibration_h2.json`), the analysis of the test batch (`eval/h2.py`, `eval/h2_batch.py`) and the normative
+addendum (`docs/campanha/spec_h2.md`).
+
+Applies to: `study-c` @ 038fddbbda251950e931de7161fb76ea71150105 and `lead-iota` @ 4d75e6aa2834c725d86494fe8d0f1fa9ccc28e85
+(both files are byte-identical in the two). The five listed files exist only on `lead-iota` (and `h2-close`): on
+`study-c` without the H2 branch, `campaign_manifest` would raise FileNotFoundError.
+
+Frozen paths (checked 2026-10-13):
+- both files are under `src/` and `tests/`, Study B's `seal.FROZEN_PATHS`: never apply on `main` while Study B's test
+  is open; on `main` it would close the Study B gate (`seal.code_reasons`);
+- `src/habench/campaign/release.py` is in the H2 phase's collection list (`repro/h2_frozen_core.json`, "collection",
+  base 038fddb): on a branch carrying the H2 phase, `tests/test_h2_frozen_core.py` fails until that list is updated;
+- not in `repro/freeze_manifest.json` (P4 freeze).
+
+Checked: `git apply --check --cached` on a temporary index of each base (log 16-patch-apply-check); on an export of
+4d75e6a with this patch applied, `tests/test_campaign_release.py` and `tests/test_guards.py`: 56 passed (log
+15-patch-release-tests).
+
+diff --git a/src/habench/campaign/release.py b/src/habench/campaign/release.py
+index ae0cc69..8cabde6 100644
+--- a/src/habench/campaign/release.py
++++ b/src/habench/campaign/release.py
+@@ -39,7 +39,10 @@ CAMPAIGN_MANIFEST = Path("repro") / "campaign_test_manifest.json"
+ PLAN_FILE = "repro/campaign_plan_test_usw2geo.yaml"
+ SPLIT_MANIFEST = "repro/split_manifest.csv"
+ MANIFEST_FILES = ("docs/campanha/preregistro_estudo_c_teste.md", PLAN_FILE, SPLIT_MANIFEST,
+-                  "scripts/campaign_watchdog.py")
++                  "scripts/campaign_watchdog.py",
++                  # the H2 phase (spec_h2.md): the method, its calibrated θ and the analysis of the test batch
++                  "docs/campanha/spec_h2.md", "repro/calibration_h2.json", "src/habench/methods/mv.py",
++                  "src/habench/eval/h2.py", "src/habench/eval/h2_batch.py")
+ DATA_FILES = ("snapshots/v2/hd_int_med_disease_api_response.parquet",
+               "snapshots/v2/hd_translate_eng_leaflet_section.parquet")
+ RELEASE_FIELDS = ("campaign_id", "preregistration", "date", "campaign_manifest_sha256", "code_commit",
+diff --git a/tests/test_campaign_release.py b/tests/test_campaign_release.py
+index 6881458..9954413 100644
+--- a/tests/test_campaign_release.py
++++ b/tests/test_campaign_release.py
+@@ -80,7 +80,9 @@ class Rel:
+ 
+     def __init__(self, tmp_path: Path) -> None:
+         self.repo, self.data = tmp_path / "repo", tmp_path / "data"
+-        for name, text in (("src/a.py", "code\n"), ("scripts/campaign_watchdog.py", "# watchdog\n")):
++        for name, text in (("src/a.py", "code\n"), ("scripts/campaign_watchdog.py", "# watchdog\n"),
++                           ("src/habench/methods/mv.py", "# mv\n"), ("src/habench/eval/h2.py", "# h2\n"),
++                           ("src/habench/eval/h2_batch.py", "# h2 batch\n")):
+             (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
+             (self.repo / name).write_text(text, encoding="utf-8")
+         git(self.repo, "init", "-q")
+@@ -89,7 +91,8 @@ class Rel:
+         self.code_commit = git(self.repo, "rev-parse", "HEAD")
+         for name, text in (("docs/campanha/preregistro_estudo_c_teste.md", "pré-registro\n"),
+                            (PLAN_FILE, yaml.safe_dump(plan_dict())), ("repro/split_manifest.csv", MANIFEST_CSV),
+-                           ("repro/freeze_manifest.json", json.dumps({"sealed_test_levels_sha256": LEVELS_SHA}))):
++                           ("repro/freeze_manifest.json", json.dumps({"sealed_test_levels_sha256": LEVELS_SHA})),
++                           ("docs/campanha/spec_h2.md", "spec H2\n"), ("repro/calibration_h2.json", '{"value": 3}')):
+             (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
+             (self.repo / name).write_text(text, encoding="utf-8")
+         self.snapshots = write_snapshots(self.data)
