@@ -1,4 +1,11 @@
 {
+ "audit": {
+  "branch": "audit-iota",
+  "candidate": "ebb94e0",
+  "report": "docs/auditorias/h2_iota.md",
+  "response": "docs/auditorias/h2_iota_resposta.md",
+  "verdict": "candidato com correções (0 bloqueante, 0 importante, 6 menores)"
+ },
  "bases": {
   "collection": "038fddbbda251950e931de7161fb76ea71150105",
   "frozen_core": "720f60675eb21366b82c36716ff69ea523dbf357"
@@ -14,9 +21,30 @@
   "lote de dev (3 shards)": "uv run python -m habench.runner.campaign run --data-dir /home/vinicius/hab-data/h2 --partition dev --batch h2-dev-v1 --preset dev --shard <i>/3",
   "manifesto": "uv run python -m habench.eval.h2_manifest",
   "simulação": "uv run python -m habench.eval.h2_sim --data-dir /home/vinicius/hab-data/h2 --cal-batch h2-cal-v1 --dev-batch h2-dev-v1 --states6 /home/vinicius/hab-data/h2/analysis/states6.json --out repro/analysis/h2_precision_sim.json --R-power 1000 --R-null 10000 -B 2000 --null-marginal --processes 6",
+  "simulação com os nulos literais (depois da auditoria)": "uv run python -m habench.eval.h2_sim --data-dir /home/vinicius/hab-data/h2 --cal-batch h2-cal-v1 --dev-batch h2-dev-v1 --states6 /home/vinicius/hab-data/h2/analysis/states6.json --out repro/analysis/h2_precision_sim_literal.json --R-power 1000 --R-null 10000 -B 2000 --processes 6",
   "suíte": "uv run pytest"
  },
  "commits": [
+  {
+   "sha": "2dc98df6278be47f0fd88bce6787de34fe860d3f",
+   "subject": "h2: audit response — the auditor's two-group replay matches the tree listings file by file (A-5)"
+  },
+  {
+   "sha": "dd2a236c9982acaed4cfcbe04d429e460cd73cef",
+   "subject": "h2: audit corrections (A-1..A-6), literal-null simulation, response, closing status"
+  },
+  {
+   "sha": "d792b84b8abbde39ca9abfd8a147efbcc2569bf8",
+   "subject": "audit: H2 phase (lead ι) — independent audit report, verdict 'candidato com correções' (0 bloqueante, 0 importante, 6 menores)"
+  },
+  {
+   "sha": "0ee33f992e100faccf3188ae55f9881b7c83356d",
+   "subject": "h2: simulation doc — the post-hoc diagnostic is section 9 (two sections were numbered 8)"
+  },
+  {
+   "sha": "ebb94e0d85bdfdfd70d603eb35977c9d529aaa1d",
+   "subject": "h2: audit candidate — suite 1411 passed, prereg §6.2 and sim §7 wording, manifest"
+  },
   {
    "sha": "629037a1257258dcd7621be4aaa6c764b9b66e08",
    "subject": "h2: manifest of the freeze candidate (files, hashes, commits, inputs, outputs, guards, decisions, commands)"
@@ -60,7 +88,7 @@
  ],
  "decisions": {
   "simulation": "docs/campanha/simulacao_h2.md §1 (decisões fixadas antes da execução)",
-  "spec": "docs/campanha/spec_h2.md §17 (D-H2.1–21) e §19 (pendências do usuário)",
+  "spec": "docs/campanha/spec_h2.md §17 (D-H2.1–24; 22–24 depois da auditoria) e §19 (pendências do usuário)",
   "user": [
    "U1 handle de realização",
    "U2 limite exato S§13.4 com perda zero",
@@ -70,29 +98,33 @@
   ]
  },
  "files": {
-  "docs/campanha/diagnostico_sim_h2.py": "4df37b0b349d1061ca56eab345f2f8c39428485acb5080927917faeefdfbfb8d",
-  "docs/campanha/preregistro_h2_secao6.md": "10c8310c579943ae9a1a21c11e6cbd04b483a6648f72ba0dbe7b489f030f383f",
-  "docs/campanha/relatorio_testes_h2.md": "c9f2bd369cf50d019a3dbd5feebd5251e899de746e246d015dd103a943c6ae6f",
+  "docs/auditorias/h2_iota.md": "b829857bc8fe44a420bd09e2e65dd585f806afb11c5a1f3a263050f3d0b871e5",
+  "docs/auditorias/h2_iota_resposta.md": "02c734a502a50db44556015adec38ed0930a860ffe5e715888c8b69ed9ab5d8b",
+  "docs/campanha/diagnostico_sim_h2.py": "e7170f96b836079f8d59932f36c580701b3701ced6117917871eb4b28cb67c7e",
+  "docs/campanha/execucoes_h2_proposta.md": "2d135d3bc59d3bfc840aecc731039cbbb9e93af027c9c2a4e5072baebf1dba1f",
+  "docs/campanha/preregistro_h2_secao6.md": "d1c55ef56fa339165515bd93f101a98bda7cea78e3a0b76d205cb66f8fcc47d6",
+  "docs/campanha/relatorio_testes_h2.md": "89bfa4e979c839c48358727548e8116c88c793c788c4740a2ad404e976b218a2",
   "docs/campanha/resultados_h2_devcal.md": "2b3f386fc1c5d3b69fd6f4674a63c0a020cca5f962a33eb1e04ae4576bbc7c92",
-  "docs/campanha/simulacao_h2.md": "0a198ffb1fcc4b8815791a72e473626e9d71e586a967e5fe3f2dbf552ada1437",
-  "docs/campanha/spec_h2.md": "c2b438c95e3c0b2c0350eef9794697112af39e5c01fe9afd428a1fced30121ff",
-  "docs/status/lead-iota.md": "160c72a2162146d553e29b169bf3c8eec4c1e05d8910376fe4232b7e149b7e45",
+  "docs/campanha/simulacao_h2.md": "83281825bd7236e4b350cb516108892ab25d61a1fda19eb017c597670c0ac946",
+  "docs/campanha/spec_h2.md": "f0651ed729bebc034dad33818b47b5d18296a39ce28b1f503619ca92d1fdf688",
+  "docs/status/lead-iota.md": "610e9e9a21d24d3bf6f16c895fd914c80b3a736cd184a38bd3ffa6c661feeae4",
   "docs/tasks/auditor-iota.md": "6b3a0eb739b88b2fdc398a4778fd75d1ace4e085f4d22f87040b2312110b6391",
   "repro/analysis/h2_devcal/h2-cal-v1.json": "c1cf43ee34524d58293f20662d452744ad62e1d145210e0ecead86bfb47a1b99",
   "repro/analysis/h2_devcal/h2-dev-v1.json": "40463eb40785081b9255082ad8e956294b58c085810f9bd8ae8a0719189fbb98",
   "repro/analysis/h2_devcal/h2_redraw_sweep.json": "ff528e93009368176142825c9be80d90461c0543798f9820aaba31f78a5d6da8",
   "repro/analysis/h2_precision_sim.json": "10090396d69b130a428c407e182b36d6b27fe47fbb0f4d2428ed637777f07150",
+  "repro/analysis/h2_precision_sim_literal.json": "23bc921e2b5cdc7d90d37a49ed20cb90d3e0b58b3e509e39bc28e149d71df9ca",
   "repro/analysis/h2_sim_diagnostico.json": "a956e2ec47d9b40c3aff12bb1fbe7a65de4853d7ba06ea312579a0deeb0f25c4",
   "repro/calibration_h2.json": "ebc9da168eae08d2bc9407dee37c6801fe9a8f1295c2dbb286f0f02929397c88",
   "repro/h2_frozen_core.json": "a6bd75b0cee5a8c44161010a24f51832df21075b28c891760f05f7b4c4fc94c3",
   "src/habench/campaign/contrasts.py": "7b22644af82cc90107ddfb6b347bb1719ef2ebbe46f0fb785ff6da769c672cd8",
   "src/habench/campaign/h2_guard.py": "78db462bf5c9ddd742114702eabe46664696e64dea6bdc2331714a4f8072fca3",
   "src/habench/campaign/h2_matrix.py": "68d74a64e4a557aae7e0981692575c0af92453c2bcb745cdac7223b9425143eb",
-  "src/habench/campaign/realizations.py": "2ed02c3faab179471272efa7ad16bea4d8e8df86c9a095d926461adff7a8f97e",
+  "src/habench/campaign/realizations.py": "4c4029efcbe96b7cb36f0bbcb29fb8d5f888a72322e07d80922fac013ef9d216",
   "src/habench/eval/h2.py": "c71332558d4d73a8ebd9a8da6d8a1603fa74a6f476ea96f60a5ed0a2f8a305f5",
   "src/habench/eval/h2_batch.py": "d69835e7aac190c0168388f44d311288ee3b6b9082772b950b7dd215089efcbf",
   "src/habench/eval/h2_calibrate.py": "d8944b3617e38a429eca8c5a2a50d7bba79d2b1f24d3493b0e7102dbff1a7cec",
-  "src/habench/eval/h2_manifest.py": "4f617c492f833749e31521272b7def21561ce8bfdd7fe7c29ee46d3000722f57",
+  "src/habench/eval/h2_manifest.py": "d7822ee3dc813401747b47c25baf5ae1242f2df0582711c769a7e03bb0078314",
   "src/habench/eval/h2_refs.py": "d805389f3cbb5488385d7dbc78b8b6d2c03cbc88a42efa83c2859c556440ecbf",
   "src/habench/eval/h2_sim.py": "467c75ad901ea886728a144bab2f8935d8f82b9f3a39bc1dfb756b4adf1416ab",
   "src/habench/methods/mv.py": "f0ead7218f974979bc52eff7de198682043daa4588b8bd48fa4d5c17e37dc6c6",
@@ -104,11 +136,11 @@
   "tests/test_campaign_realizations.py": "41b70ad8e11db5f61cd6fdddffa5852b9b807739718ee5a77372d550509fa063",
   "tests/test_eval_h2.py": "bbd90237c22c6dfeb69c0d03e38c894d01bcdac2b59872627c5228eca82c7c22",
   "tests/test_eval_h2_batch.py": "3acf10717c39f8095695fe14df13ae6fc31bb8a7a6f62a0a854ab6909e11acc5",
-  "tests/test_eval_h2_manifest.py": "5504d5de465a5f5d9940690918401af023c38571e30a33a709ef71cdca272ddf",
+  "tests/test_eval_h2_manifest.py": "21df26996ce823004c3103ae8d0cdf02a657d884d89ca26c997257ea8dcc0fc9",
   "tests/test_eval_h2_refs.py": "e3d5cc01798333a4581e2a68a9acdffdd222fbdc86005ab1ce5dc29c1c442eda",
   "tests/test_eval_h2_sim.py": "7e1a1ccb9e0a650537024da433a81c3da0f6980b2ecd1f52db76ded277f96b4d",
   "tests/test_h2_frozen_core.py": "7ed0e3c3a68a49098d69f114427e873ff1b5953258f1952f36dd2008e4cdf8be",
-  "tests/test_h2_offline.py": "e8952d910671650fd0a8eccac8bb5e6620faa233bdcaf4f2a576ed386c42bd02",
+  "tests/test_h2_offline.py": "9b3143dc2ce5d4ad69c4e118975be69ef162ef14d61040ae669ffeebd03be1d2",
   "tests/test_methods_mv.py": "6ac22b0638320aaff945cabeec5d306416035fa15ae36860235a13adb0bce81a",
   "tests/test_runner_campaign.py": "115493515c6b1f6a94ac6688307b6f278aa2d2c9f19b755f81aa359ab532f2d0",
   "tests/test_views_campaign.py": "6ed0f85fd0e28ccff37024a4d7ba931cb933365cd9b9e841dc1f68fbfcdfe2d5"
@@ -131,9 +163,16 @@
   },
   "listing-05-post-sim": {
    "sha256": "afcc768808a2150605df61796e0ade2622b560a88654185cc03cc306793df90f"
+  },
+  "listing-06-post-audit": {
+   "sha256": "afcc768808a2150605df61796e0ade2622b560a88654185cc03cc306793df90f"
+  },
+  "listing-07-final": {
+   "sha256": "afcc768808a2150605df61796e0ade2622b560a88654185cc03cc306793df90f"
   }
  },
- "head": "629037a1257258dcd7621be4aaa6c764b9b66e08",
+ "head": "2dc98df6278be47f0fd88bce6787de34fe860d3f",
+ "head_is": "o commit anterior ao que grava este manifesto",
  "inputs": {
   "h2_hmac_key_sha256": "393471eedc34fd3d541406b4305de3f8f4698665b936d7af94f505f6435329c1",
   "m_calibration": {
@@ -210,6 +249,32 @@
   "simulation_diagnostic": {
    "path": "/home/vinicius/code/hab-wt/iota/repro/analysis/h2_sim_diagnostico.json",
    "sha256": "a956e2ec47d9b40c3aff12bb1fbe7a65de4853d7ba06ea312579a0deeb0f25c4"
+  },
+  "simulation_literal_nulls": {
+   "path": "/home/vinicius/code/hab-wt/iota/repro/analysis/h2_precision_sim_literal.json",
+   "sha256": "23bc921e2b5cdc7d90d37a49ed20cb90d3e0b58b3e509e39bc28e149d71df9ca"
+  },
+  "trees": {
+   "runs/cal/h2-cal-v1": {
+    "files": 4045,
+    "listing": "/home/vinicius/hab-data/h2/digests/runs.cal.h2-cal-v1.tsv",
+    "sha256": "c48d86f68f9f5aa81fedb26fc6ac3eeb79500912481611a48bf908ddcdb999d6"
+   },
+   "runs/dev/h2-dev-v1": {
+    "files": 15291,
+    "listing": "/home/vinicius/hab-data/h2/digests/runs.dev.h2-dev-v1.tsv",
+    "sha256": "343b1a361093e238aa084c7c1decc6aed1f3fdff1cb8f586241b31f02ec3d37d"
+   },
+   "truth/cal": {
+    "files": 8158,
+    "listing": "/home/vinicius/hab-data/h2/digests/truth.cal.tsv",
+    "sha256": "4501c10d9959ec3a8320dfe23ff93ffd688e7c17b3ccc69d0004b98b55daa655"
+   },
+   "truth/dev": {
+    "files": 40396,
+    "listing": "/home/vinicius/hab-data/h2/digests/truth.dev.tsv",
+    "sha256": "0eaedd4b5585f979e15ee61d42626d38cc33643153a59b45664d857578b99cb8"
+   }
   }
  },
  "phase": "H2 (lead ι): L3 + H2 em dev/cal",
@@ -231,6 +296,14 @@
  },
  "results": {
   "recommendation": {
+   "classification": "exploratória",
+   "power_i": 1.0,
+   "power_ii": 1.0,
+   "power_ok": true,
+   "resampling": "A",
+   "type1_ok": false
+  },
+  "recommendation_literal_nulls": {
    "classification": "exploratória",
    "power_i": 1.0,
    "power_ii": 1.0,
