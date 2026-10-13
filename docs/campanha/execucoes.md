@@ -39,12 +39,25 @@ O esperado total fica abaixo de US$15, dentro do critério de seguir (≤ ~US$25
 | `smoke-02` | 2026-10-01 19:41:09–19:43:19 UTC | `smoke.json`, plano congelado (us-east-2), com watchdog | **100/100 ok**, 1 tentativa cada; `ModelVersion` 3.3.0.20251001; latência mediana de 1,07 s | US$0,4875: 975 unidades × US$0,0005, igual ao estimado |
 | `probe-05` | 2026-10-12 17:50:33–17:50:35 UTC | `probe_usw2geo.json`, plano us-west-2 geográfico | **2/2 ok.** ACM (`comprehendmedical.us-west-2`, `ModelVersion` 3.3.0.20251001, 1,10 s). Nova Lite (`us.amazon.nova-lite-v1:0`, 25 → 13 tokens, 1,00 s, `end_turn`): a primeira tradução atendida na conta | US$0,0010046 |
 | `canary-bedrock-02` | 2026-10-12 17:51:00–17:51:02 UTC | `canary_bedrock_usw2geo.json` | **3/3 ok**, 1 tentativa cada. `commercial`, `commercial_t0` (t = 0 aceito) e `open_weights` (Llama, `maxTokens` = 4096 aceito) | US$0,00006324 |
+| `pilot-01` | 2026-10-12 17:51:50 – 2026-10-13 03:02:30 UTC | `pilot_usw2geo.json`, plano us-west-2 geográfico, com watchdog | **4.182/4.200 ok.** 9 falhas `ConnectionClosedError`, a primeira chamada ao Bedrock dos blocos 1 a 9, e 9 filhos do pipeline não executados. `ModelVersion` 3.3.0.20251001 nas 2.391 respostas do ACM. O watchdog não interveio | US$11,5689624, com as 9 falhas pelo pior caso |
 
-**Total do ledger:** US$0,995874, com 219 pares reserva/conciliação e nenhum pendente.
-- US$0,4895 vem de chamadas atendidas: o `smoke-02` e os ACM do `probe-03` e do `probe-04`.
-- O resto é de falhas conciliadas pelo pior caso (D5). O serviço recusou essas requisições antes de processá-las.
+**Total do ledger (2026-10-13):** US$12,565904, com 4.415 pares reserva/conciliação.
+- Nenhum pendente e nenhuma conciliação acima da reserva.
+- Até 2026-10-01: US$0,995874 (219 pares).
+  - US$0,4895 vem de chamadas atendidas: o `smoke-02` e os ACM do `probe-03` e do `probe-04`.
+  - O resto é de falhas conciliadas pelo pior caso (D5). O serviço recusou essas requisições antes de processá-las.
+- Em 2026-10-12 e 13:
+  - `probe-05`: US$0,0010046;
+  - `canary-bedrock-02`: US$0,00006324;
+  - `pilot-01`: US$11,5689624.
 
-**Situação:** a campanha continua bloqueada (D6), por dois motivos.
+**Situação (2026-10-13).** O piloto §9.2 rodou (`pilot-01`), com o resultado na seção "Resultado do piloto".
+- O bloqueio D6 está resolvido: o ACM foi ativado e as cotas do Bedrock estão nos padrões da AWS em us-west-2.
+- `docs/deviations.md` está registrado no manifesto do congelamento e não muda. Por isso a resolução fica registrada aqui.
+
+O texto a seguir é a situação em 2026-10-01, mantida como histórico.
+
+**Situação (2026-10-01):** a campanha continua bloqueada (D6), por dois motivos.
 - O Comprehend Medical exige assinatura ou ativação da conta.
 - O Bedrock recusa por cota diária de tokens, já na primeira chamada. É um sintoma típico de cota zero ou mínima em conta nova.
 
@@ -273,7 +286,7 @@ As 5 repetições de cada texto dão a mesma comparação com a V2.
 - O env continua com `AWS_SHARED_CREDENTIALS_FILE` e `AWS_CONFIG_FILE` em `/dev/null`, então testes e subagentes seguem isolados.
 - Só os comandos da sessão principal usam `env -u AWS_SHARED_CREDENTIALS_FILE -u AWS_CONFIG_FILE -u AWS_EC2_METADATA_DISABLED`.
 - O CLI faz só leituras gratuitas. Toda chamada paga passa pelo runner e pelo ledger.
-- **Pendente:** recolocar as três entradas no `deny` ao fim da campanha e rodar `uv run pytest tests/test_guards.py`.
+- **Restaurado em 2026-10-13** (commit `87c4819`). As três entradas voltaram ao `deny`, e o `.claude/settings.json` ficou idêntico ao anterior à liberação. `tests/test_guards.py` passa (5/5), e `aws --version` volta a ser negado.
 
 **Cotas lidas em 2026-10-12.**
 - Fonte: Service Quotas, leituras gratuitas. Os JSON estão em `/home/vinicius/hab-data/campaign/quotas/2026-10-12/`, com o ID da conta mascarado.
@@ -336,7 +349,100 @@ As 5 repetições de cada texto dão a mesma comparação com a V2.
 - **Ledger:** US$0,996942, com 224/224 pares e nenhum pendente.
 - **Request ids.** `probe-05`: `eca9fcf1-1065-494a-bfa4-9247a0402e57` e `22fe57de-4fc4-41d7-95dc-7b62034e41a0`. `canary-bedrock-02`: `5691be50-197f-4735-ac81-bd3fede39dfa`, `21562b33-b59f-48a7-8c50-41b6f3829051` e `d1c13ada-83ac-4ff1-ac49-d703d1861f7f`.
 
+### Resultado do piloto (`pilot-01`, 2026-10-12 e 13)
+
+**Execução.**
+- O plano foi o `repro/campaign_plan_us_west_2_geo.yaml`, com a agenda `pilot_usw2geo.json` (`schedule_sha256` `cc0cf23a…7055`). A proveniência grava o commit `58a45da` com `git_dirty: false`.
+- Os 10 blocos começaram exatamente a cada 3.600 s, de 17:51:50 a 02:51:50 UTC. Cada bloco levou cerca de 11 min.
+- Foram 4.191 tentativas, uma por chamada; nenhuma chamada foi refeita.
+- O watchdog acompanhou tudo e saiu com "runner ended; 4191 service attempts seen".
+
+**Custo e consumo** (ledger a preço público):
+
+| componente | chamadas ok | custo | latência mediana | tokens de entrada / saída |
+|---|---|---|---|---|
+| ACM isolado | 600 | US$2,72, igual ao estimado | 1,32 s | — |
+| ACM do pipeline | 1.791 | US$8,54 (proxy da estimativa: US$8,16) | 1,31 s | — |
+| tradução `commercial` | 598 | US$0,039 | 0,87 s | 158.410 / 113.782 |
+| tradução `commercial_t0` | 597 | US$0,040 | 0,88 s | 158.029 / 113.546 |
+| tradução `open_weights` | 596 | US$0,234 | 1,04 s | 192.857 / 104.905 |
+
+- Todas as traduções terminaram em `end_turn`; nenhuma foi cortada por `max_tokens`.
+- O total do piloto foi de US$11,57, contra os ~US$11 esperados depois do canário.
+
+**As 9 falhas.**
+- **Onde aconteceram.** Cada uma foi a primeira chamada ao Bedrock de um dos blocos 1 a 9, de 0 a 3 s depois do início do bloco. A latência foi de 3 a 8 ms: a requisição não chegou ao serviço.
+- **Causa.** A conexão HTTP reaproveitada foi fechada durante a espera de 1 h entre blocos.
+- **Por que viraram falha.** `ConnectionClosedError` não está na lista de erros com retentativa do plano, e as retentativas do botocore estão desligadas (D5). Por isso a chamada terminou como falha, e o filho no pipeline ficou não executado.
+- **Unidades afetadas.** 9 unidades de tradução (2 `commercial`, 3 `commercial_t0`, 4 `open_weights`) e os pares delas no pipeline ficaram com 9 repetições em vez de 10. As falhas têm registro próprio e não são lidas como ausência.
+- **Para uma próxima execução:** pôr `ConnectionClosedError` na lista de retentativa. Isso muda o plano, então é um desvio.
+
+**Resultados** (exploratórios; `docs/campanha/analise_piloto.py` → `pilot-01/analysis.json`):
+
+| ACM | resultado |
+|---|---|
+| ACM isolado: textos com mais de uma resposta distinta nas 10 repetições, nos níveis 1, 2 e 3 | **0/60**. O limite de detecção é ≈ 3/60 = 0,05 por texto (95%) |
+| ACM com entrada idêntica (isolado e pipeline, por medicamento × SHA-256 do texto): grupos com variação | **0/258** |
+| `ModelVersion` | 3.3.0.20251001 nas 2.391 respostas |
+
+| tradução isolada | textos com variação | saídas distintas em 10 (média) | concordância com as outras repetições |
+|---|---|---|---|
+| `commercial` (Nova Lite, temperatura padrão) | **56/60** | 7,87 | ~0,15 |
+| `commercial_t0` (Nova Lite, t = 0) | **37/60** | 3,47 | ~0,57 |
+| `open_weights` (Llama 3.3 70B, temperatura padrão) | **50/60** | 4,75 | ~0,37 |
+
+- Colapsar espaços em branco não muda nenhuma contagem.
+- **Contraste de temperatura:** t = 0 teve menos saídas distintas que a temperatura padrão em 51 de 60 textos, o mesmo número em 9 e mais em nenhum.
+
+O nível 3 é a decisão V2 do HealDB sobre cada resposta: preset V2, espaço WHO, hierarquia v2.
+
+| pipeline (tradução → ACM → decisão) | unidades com conjunto de associações variável | com atributos variáveis (nível 3 estrito) | associações instáveis / presentes em alguma repetição | pares de repetições com decisão diferente | desses, com a mesma entrada |
+|---|---|---|---|---|---|
+| `commercial` | **38/60** | 49/60 | 267/499 (0,535) | 1.178/2.682 | **0** |
+| `commercial_t0` | **21/60** | 32/60 | 116/418 (0,278) | 529/2.673 | **0** |
+| `open_weights` | **29/60** | 38/60 | 221/448 (0,493) | 776/2.664 | **0** |
+
+- **Funções.** A pergunta é que fração das realizações de avaliação dá uma decisão que já aparece entre as 6 referências da unidade.
+  - Na decisão: 179/240 (0,746) em `commercial`, 221/238 (0,929) em `commercial_t0` e 211/238 (0,887) em `open_weights`.
+  - No texto traduzido: 60/240 (0,250), 187/238 (0,786) e 153/238 (0,643).
+- **Blocos.** A concordância com as outras repetições é plana ao longo das 9 h, sem tendência.
+  - Na decisão: `commercial` 0,52–0,59 por bloco, `commercial_t0` 0,77–0,82 e `open_weights` 0,66–0,74.
+  - Na tradução: 0,14–0,17, 0,55–0,59 e 0,35–0,40.
+- **Exemplo:** medicamento 2186, perfil `commercial_t0`.
+  - As 10 traduções são todas distintas, com 4.438 a 4.484 caracteres, e dão 9 conjuntos de associações distintos.
+  - Há 23 associações instáveis. Por exemplo, K51 aparece em 8 de 10 e E061 em 1 de 10.
+
+**Leitura (exploratória).**
+- **ACM.** Foi determinístico para entrada idêntica ao longo das 9 h, com uma única `ModelVersion`.
+- **Origem da variação.** Neste piloto, toda a variação da decisão acompanha a variação da tradução: nenhum par de repetições com o mesmo texto traduzido teve decisão diferente.
+- **Temperatura 0.** Reduz a variação, mas não a elimina. 37 de 60 textos ainda variam, e a decisão varia em 21 de 60 unidades. Isso confirma o cuidado do §9.2: temperatura zero não garante repetibilidade.
+- **Llama.** Na temperatura padrão, varia menos que o Nova na temperatura padrão e mais que o Nova com t = 0.
+
+**Decisão após o piloto (§9.5; exploratória, dev/cal).**
+- **Há variação relevante no desfecho** (presença de associação) no pipeline completo, nos três perfis de tradução, inclusive com t = 0. Ela não vem do tempo, porque é plana entre blocos, e acompanha a tradução, não o ACM.
+- **H2.** Não é declarada confirmada nem refutada. No protocolo confirmatório, continua com p = 1 no Holm (D7.3), porque a campanha de teste não está autorizada.
+- **Campanha de teste.** O piloto satisfaz a condição "se o piloto justificar" do §9.2 para essa campanha: 150 textos do teste × 5 execuções por perfil.
+  - **Custo estimado.** Ao custo medido de US$0,0193 por texto-repetição (US$11,57 / 600, com os três componentes e os três perfis), seriam ~US$14,5 para 750 textos-repetições, sem retentativas. O ledger tem US$17,43 de folga sob o teto de US$30.
+  - **O que ela exige, e não foi feito:**
+    - autorização do usuário;
+    - pré-registro próprio (DP-15);
+    - θ calibrado só em cal: deste piloto, só os 17 grupos de cal servem;
+    - a abertura do teste selado.
+
+**Limitações.**
+- **Região que atendeu.** É desconhecida, porque o perfil geográfico encaminha entre us-east-1, us-east-2 e us-west-2. A variação da tradução pode incluir a do roteamento, e isso também mistura o contraste de temperatura.
+- **Região do ACM.** O ACM rodou em us-west-2, e não em us-east-2 como no smoke. A `ModelVersion` é a mesma.
+- **Janela única.** Foram uma janela de 9 h e uma `ModelVersion`. O determinismo do ACM vale para essa janela.
+- **Falhas.** Há 9 unidades com 9 repetições, por causa das falhas de conexão.
+- **Pipeline.** Roda sem o mascaramento `<drug>` (D5). O piloto mistura 43 grupos de dev e 17 de cal.
+- **Estatuto.** Nada aqui é confirmatório.
+
+**Saídas** (em `/home/vinicius/hab-data/campaign/pilot-01/`):
+- `analysis.json`: SHA-256 `6f7d484a0a962a419e3fa376f963c20d6256f6a7d210f471754927712b7a569d`. O script reproduz o arquivo bit a bit (conferido em duas execuções e a partir de `docs/campanha/`).
+
 ## Como retomar (quando a conta estiver liberada)
+
+Esta seção é histórica. O piloto rodou em 2026-10-12, pelos passos abaixo, com o plano de us-west-2 e `env -u AWS_SHARED_CREDENTIALS_FILE -u AWS_CONFIG_FILE -u AWS_EC2_METADATA_DISABLED` na linha do runner.
 
 **Ações do titular da conta (us-east-2).** A sessão principal não altera configurações de conta.
 1. **Comprehend Medical.** Resolvido em 2026-10-01: `probe-03` respondeu com sucesso.
