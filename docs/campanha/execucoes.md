@@ -571,3 +571,88 @@ Esta seção é histórica. O piloto rodou em 2026-10-12, pelos passos abaixo, c
    - `env -u` só na linha do runner.
 
 Nesta preparação não há chamada paga nem abertura do teste.
+
+### Preparação — resumo de fechamento (2026-10-13)
+
+**Commits.** Nenhum push.
+- Em `main`: `1c81241` (registro de contexto e decisões) e este resumo.
+- No branch `study-c` (worktree `~/code/hab-wt/study-c`, a partir de `1c81241`):
+  - `c9340c3` desenho de teste provisório: `plan_test` com liberação e ensaio dev/cal, `campaign.release`, `plan-test` e `verify-release`, e o plano `repro/campaign_plan_test_usw2geo.yaml`;
+  - `2ffd38c` cópia literal do watchdog em `scripts/campaign_watchdog.py` (SHA-256 `597730e340fe02b3370ff19f312e09ecd51f8e3ac71aab064486b0f9f2002469`) e testes das regras de parada;
+  - `ef00a8f` os snapshots V2 dos textos ligados no manifesto da campanha; a agenda de teste recusa `--snapshots`;
+  - `e5bc0e9` script do orçamento preliminar, `docs/campanha/orcamento_estudo_c.py`;
+  - `a6d9d2a` rascunho do pré-registro (`docs/campanha/preregistro_estudo_c_teste.md`) e brief da fase de H2 (`docs/tasks/lead-iota.md`).
+
+**O que o código provisório faz** (no branch, não congelado).
+- **Agenda de teste.** `plan_test` só abre a partição `test` com uma `VerifiedRelease` do mesmo plano e da mesma campanha; sem ela, planeja um ensaio sobre dev/cal no mesmo desenho.
+  - Cotas por estrato, com o déficit de elegíveis redistribuído pelos maiores restos.
+  - 3 referências e 2 avaliações; repetição r no bloco r, em 5 blocos.
+  - O piloto continua byte a byte: os hashes de ouro sintéticos conferem, e a agenda real do `pilot-01` se regenera com SHA-256 `cc0cf23a…7055`.
+- **`verify_release` não escreve nada.** Exige:
+  - o registro do usuário em `<HAB_DATA_DIR>/campaign/release/<id>.json`;
+  - o `unseal.json` do Estudo B, conferido só por hash e com data anterior à liberação; a lista selada não é lida;
+  - o manifesto da campanha e os arquivos que ele lista, inclusive os dois parquet de textos;
+  - o código igual ao `code_commit`, e o plano;
+  - `cap_usd` = gasto do ledger na autorização + adicional, e nenhum outro gasto no ledger desde a autorização.
+- **`run` e `estimate`** de uma agenda de teste reconferem a liberação a cada início ou retomada.
+  - O teto passa a ser o da liberação; `--budget-usd` ≤ adicional.
+  - O SHA-256 do registro entra na proveniência.
+  - Ensaio nunca roda pago.
+- **O plano de teste** só difere do plano do piloto em `campaign_id`, `test`, `ConnectionClosedError` retentável e `price_source`. `cap_usd` continua 30,0.
+
+**Preços (D-C).** A Price List pública foi lida por HTTPS (curl, sem credenciais) e o índice de ofertas foi publicado em 2026-10-13T03:50:15Z. Os arquivos estão em `<HAB_DATA_DIR>/campaign/prices/2026-10-13/` e são dados não confiáveis, lidos com `python3 -I`.
+
+| arquivo | versão | SHA-256 |
+|---|---|---|
+| `offer_index.json` | — | `d2d7f2e3877e7eb20e23612432f94d41b85555118926b3662e622e667cabf83c` |
+| `region_index_comprehendmedical.json` | — | `ed84487ddff641596e4f5733d4a2488f647ae7f1b0ef6e702d9b0efeeda3263e` |
+| `region_index_AmazonBedrock.json` | — | `b13851e2602c96bed3e548a43752ccd870af00f29a76547d7f9b1761b0828d4e` |
+| `region_index_AmazonBedrockFoundationModels.json` | — | `9fb6940208c8378ae2b59df4567d799f27ce3449518a2be6f6f95b428af070c8` |
+| `comprehendmedical_us-west-2.json` | 20260911124629 | `7a08f7cb23ab0d442f3cb351d014f88971d96655e88dbf1e3d2db2d73525851c` |
+| `AmazonBedrock_us-west-2.json` | 20261010182242 | `a55bfd337456373adf9a8ef07127bee50f17e5c2ef68a959f0987e8f21be049b` |
+| `AmazonBedrockFoundationModels_us-west-2.json` | 20261012084008 | `2c5f5197573cb8d69506e610fcd52f230c75024fc5f7d48c5592292cc76f969b` (sem SKU de Nova Lite nem de Llama 3.3) |
+
+- **Preços conferidos (V), iguais aos do plano:**
+  - InferICD10CM: US$0,0005 por unidade até 2M unidades/mês (SKU `GP89PE5SUC898PW6`, vigência 2024-08-01);
+  - Nova Lite: US$0,00006/0,00024 por 1K tokens (`HJN3FHKSCN79D72P`, `KCCADSF94FEZMYTQ`);
+  - Llama 3.3 70B: US$0,00072 por 1K tokens nos dois sentidos (`YG6YJNWVVBZWXEPZ`, `4PHC4EWVFE6CZFY5`).
+
+  Os preços do Bedrock são sob demanda, com vigência 2026-10-01.
+- **Não verificáveis (N):**
+  - a unidade de 100 caracteres com mínimo de 1, que vem da página de preços registrada em 2026-10-12;
+  - qual SKU fatura o perfil geo;
+  - o arredondamento da fatura;
+  - saldo e créditos.
+
+**Verificações sem custo (V).**
+- **Suítes.**
+  - Branch `study-c`, numa execução: `1174 passed, 49 deselected, 3 xfailed`, inclusive `test_guards`.
+  - `main`: `1054 passed, 49 deselected, 3 xfailed`, o mesmo do congelamento.
+- **Selo do Estudo B.** `habench.seal status` em `main` dá `test: closed`, com o único motivo "no unseal record".
+- **Hashes de referência.**
+  - `sha256sum -c` em `docs/protocolo`: OK;
+  - protocolo v1.0: `ec98d7ca…34f9`;
+  - manifesto do congelamento: `1c1b3228…8c5d`.
+- **`analysis.json` do piloto.** Reproduzido num caminho temporário novo: `6f7d484a…569d`, igual ao original. `pilot-01/` ficou intacto.
+- **Ensaio dev/cal** (`<HAB_DATA_DIR>/campaign/schedules/rehearsal-150x5.json`, `e521b1bb07d2b30d56b003095cdb167bd38bd871241131f33d582203e10fc681`, igual em duas gerações).
+  - **Agenda:** 5.250 chamadas (750 + 2.250 + 2.250), 0 excluídos.
+  - **`estimate`:** pior caso de US$119,90 com uma tentativa e US$359,71 com três.
+  - **Execução a seco:** 815 chamadas planejadas sob o teto atual. É artefato das reservas pelo pior caso, não o custo esperado.
+- **Nada foi escrito.** O ledger continua com SHA-256 `7e0d42485dd8eae84ec60d479095bd5210e50b4cbd579934e63a9fd13ec32659`, e não há diretório de execução.
+- **Sem custo.** Nenhuma chamada à AWS, e nenhum processo de runner ou watchdog ativo.
+
+**Orçamento preliminar** (detalhes no §4 do rascunho; saída `<HAB_DATA_DIR>/campaign/budget/study-c-test-2026-10-13.json`, `5daddf56929bba31c2eb7df07f1a89da069da8deacf85c3a77101f69f681f912`).
+- **Custo da campanha:** esperado de US$14,52, P95 de US$17,09 e P99 de US$18,19, pelo bootstrap de 150 dos 60 textos do piloto. A conta já inclui US$0,055 das retentativas novas de `ConnectionClosedError`.
+- **Sensibilidade pelas faixas de comprimento do teste:** esperado de US$11,38 e P99 de US$12,82.
+- **Risco de parada pelo teto, por adicional A:** 36,5% com A = US$15; 3,1% com US$17,5; 0,1% com US$20; 0 com US$25 ou US$30. O teto é 12,565904 + A.
+- **Duração:** cerca de 4,45 h.
+
+**Achados registrados no rascunho.**
+- **Regra de sequência do watchdog.** As falhas contam por fluxo: falha no ACM, falha em `commercial` e nova falha no ACM param a execução.
+- **Condições do watchdog:**
+  - o pai do runner tem de colhê-lo; o lançamento do piloto, com `setsid nohup` a partir de um shell que termina, atende;
+  - uma linha JSON malformada encerra o watchdog com saída 1, sem `STOP`, e o operador para o runner (INTERRUPTED_SAFE).
+- **Canários depois da autorização entram em `run_ids`.** Qualquer outro gasto invalida a liberação.
+- **Agenda de teste:** gerada duas vezes, com o SHA-256 registrado antes do primeiro `run`.
+
+**Estado: BLOCKED**, com os quatro pré-requisitos acima, nesta ordem. Próximo passo: a sessão principal lança a fase de H2 (lead ι, `docs/tasks/lead-iota.md` no branch). As perguntas semânticas bloqueantes desse brief precisam de decisão do usuário antes da implementação.
