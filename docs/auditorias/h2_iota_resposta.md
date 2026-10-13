@@ -67,6 +67,9 @@ O código não mudou: `views/isolation.py` é núcleo congelado.
   Assim um replay parcial pode ser conferido arquivo a arquivo.
 - O campo `head_is` diz que `head` é o commit anterior ao que grava o manifesto.
 - Teste: `test_tree_digests_ignore_timings_and_shard_manifests_and_name_their_listing`.
+- **Conferência.** O replay de 2 grupos que o auditor fez (`/tmp/audit-iota/rerun`) foi comparado, arquivo a arquivo,
+  com as listagens gravadas: verdade 758/758 e execuções 375/375 idênticas. Nenhum arquivo do replay falta nas
+  listagens.
 
 ## A-6 (menor): "x0 = V1" mais estreito que o implementado
 
