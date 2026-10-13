@@ -1,0 +1,93 @@
+# Campaign plan of the Study C test campaign (confirmatory protocol v1.0 §9.1; protocol v0.2 §§9.2-9.3), drafted
+# on 2026-10-13 and PROVISIONAL: the H2 development phase (docs/tasks/lead-iota.md) comes first and may add conditions
+# or calls; the file is frozen only with the campaign manifest (repro/campaign_test_manifest.json).
+# Base: repro/campaign_plan_us_west_2_geo.yaml (pilot-01), which stays unchanged. Differences from it:
+# - campaign_id and the test section (150 texts of the test partition, 5 executions in total per text/profile:
+#   3 references + 2 evaluations, one repetition per temporal block);
+# - ConnectionClosedError is retryable (the 9 translation failures of pilot-01 were connection drops);
+# - price_source: prices re-checked in the public AWS Price List on 2026-10-13 (unchanged).
+# Everything else is identical, cap_usd included: a test run takes its cumulative cap from the user's release record
+# (ledger spending at the authorization + the authorized additional amount); this file never raises it.
+# Record: docs/campanha/execucoes.md ("Campanha de teste (150 × 5) — preparação").
+
+region: us-west-2
+
+price_source: >-
+  Public AWS Price List over HTTPS, checked 2026-10-13 (offer index published 2026-10-13T03:50:15Z; files and sha256
+  in <HAB_DATA_DIR>/campaign/prices/2026-10-13/).
+  InferICD10CM: offer comprehendmedical version 20260911124629, us-west-2, SKU GP89PE5SUC898PW6 (USW2-InferICD10CM,
+  synchronous, effective 2024-08-01): 0.0005 USD per unit up to 2M units/month.
+  Bedrock: offer AmazonBedrock version 20261010182242, us-west-2, on-demand, effective 2026-10-01: Nova Lite
+  0.00006/0.00024 USD per 1K input/output tokens (HJN3FHKSCN79D72P, KCCADSF94FEZMYTQ) and Llama 3.3 70B 0.00072 per
+  1K both (YG6YJNWVVBZWXEPZ, 4PHC4EWVFE6CZFY5); the same prices as checked on 2026-10-12. The unit of 100 characters
+  with a minimum of 1 comes from the Comprehend Medical pricing page as recorded on 2026-10-12, not the Price List.
+
+acm_price:
+  usd_per_unit: 0.0005   # one unit = 100 characters, minimum 1 unit per request
+  unit_chars: 100
+  min_units: 1
+
+# Price per million tokens, keyed by the exact Bedrock model id used in profiles.
+token_prices:
+  us.amazon.nova-lite-v1:0:
+    input_usd_per_mtok: 0.06
+    output_usd_per_mtok: 0.24
+  us.meta.llama3-3-70b-instruct-v1:0:
+    input_usd_per_mtok: 0.72
+    output_usd_per_mtok: 0.72
+
+# §9.2: a commercial model; the same with lower randomness; an open-weights model with identified weights.
+# temperature null = service default (not sent).
+profiles:
+  - name: commercial
+    model_id: us.amazon.nova-lite-v1:0
+    temperature: null
+  - name: commercial_t0
+    model_id: us.amazon.nova-lite-v1:0
+    temperature: 0.0
+  - name: open_weights
+    model_id: us.meta.llama3-3-70b-instruct-v1:0
+    temperature: null
+
+max_tokens: 4096   # fixed for every translation call; worst-case output cost uses it
+
+cap_usd: 30.0      # hard cumulative cap over the whole ledger, smoke test included (docs/decisoes.md)
+
+retry:
+  max_attempts: 3  # attempts per scheduled call, each with its own record and reservation
+  backoff_s: 5.0
+  retryable:
+    - ThrottlingException
+    - TooManyRequestsException
+    - ServiceUnavailableException
+    - InternalServerException
+    - InternalServerError
+    - ModelNotReadyException
+    - ModelTimeoutException
+    - ReadTimeoutError
+    - ConnectTimeoutError
+    - EndpointConnectionError
+    - ConnectionClosedError
+
+block_spacing_s: 3600   # minimum time between the starts of consecutive temporal blocks
+
+seed: 20260930
+
+smoke:
+  texts: 20
+  repetitions: 5
+
+pilot:
+  texts: 60
+  repetitions: 10   # total executions per text/profile
+  references: 6     # the other 4 are evaluation realizations (§9.2)
+  blocks: 10        # temporal blocks (§9.3)
+
+# Study C test campaign: one text per group of the test partition, proportional to stratum with the shortfall of
+# eligible groups redistributed (campaign.schedule.plan_test); without the release, a dev/cal rehearsal.
+campaign_id: study-c-test-v1
+test:
+  texts: 150
+  repetitions: 5    # total executions per text/profile
+  references: 3     # the other 2 are evaluation realizations
+  blocks: 5         # temporal blocks, one repetition each

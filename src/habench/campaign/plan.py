@@ -1,8 +1,11 @@
 """Campaign plan file (repro/campaign_plan.template.yaml): region, profiles, prices, cap, retries, blocks.
 
 Prices live in the plan, never in code. Model ids written as ``<...>`` are placeholders and have no price.
+An optional ``test:`` section, with ``campaign_id``, describes the Study C test campaign; the test partition opens
+for it only through a verified release (``campaign.release``).
 """
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -12,6 +15,9 @@ import yaml
 
 class PlanError(ValueError):
     """The plan file is malformed or incomplete."""
+
+
+CAMPAIGN_ID_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 
 
 def is_placeholder(model_id: str) -> bool:
@@ -54,6 +60,16 @@ class RetryPolicy:
 
 
 @dataclass(frozen=True, slots=True)
+class RepeatDesign:
+    """Texts, total executions per text/profile, reference repetitions and temporal blocks (§§9.2-9.3)."""
+
+    texts: int
+    repetitions: int  # total executions per text/profile
+    references: int  # per text/profile; the rest are evaluation realizations
+    blocks: int
+
+
+@dataclass(frozen=True, slots=True)
 class Plan:
     region: str
     acm_price: AcmPrice
@@ -71,6 +87,12 @@ class Plan:
     pilot_references: int  # per text/profile; the rest are evaluation realizations
     pilot_blocks: int
     price_source: str
+    campaign_id: str | None = None  # names the Study C release record; required with a test section
+    test: RepeatDesign | None = None  # Study C test campaign (§9.2: 150 texts, 5 executions, 3 references)
+
+    def pilot_design(self) -> RepeatDesign:
+        return RepeatDesign(texts=self.pilot_texts, repetitions=self.pilot_repetitions,
+                            references=self.pilot_references, blocks=self.pilot_blocks)
 
     def profile(self, name: str) -> Profile:
         for p in self.profiles:
@@ -94,6 +116,7 @@ def plan_from_dict(d: dict[str, Any]) -> Plan:
     retry = _req(d, "retry", "plan")
     pilot = _req(d, "pilot", "plan")
     smoke = _req(d, "smoke", "plan")
+    test = d.get("test")
     profiles = tuple(
         Profile(name=str(_req(p, "name", "profiles[]")), model_id=str(_req(p, "model_id", "profiles[]")),
                 temperature=None if p.get("temperature") is None else float(p["temperature"]))
@@ -126,6 +149,10 @@ def plan_from_dict(d: dict[str, Any]) -> Plan:
         pilot_references=int(_req(pilot, "references", "pilot")),
         pilot_blocks=int(_req(pilot, "blocks", "pilot")),
         price_source=str(_req(d, "price_source", "plan")),
+        campaign_id=None if d.get("campaign_id") is None else str(d["campaign_id"]),
+        test=None if test is None else RepeatDesign(
+            texts=int(_req(test, "texts", "test")), repetitions=int(_req(test, "repetitions", "test")),
+            references=int(_req(test, "references", "test")), blocks=int(_req(test, "blocks", "test"))),
     )
     if plan.retry.max_attempts < 1:
         raise PlanError("retry.max_attempts must be >= 1")
@@ -135,6 +162,15 @@ def plan_from_dict(d: dict[str, Any]) -> Plan:
         raise PlanError("pilot.blocks must be in [1, repetitions]")
     if plan.cap_usd <= 0:
         raise PlanError("cap_usd must be positive")
+    if plan.test is not None:
+        if plan.campaign_id is None or not CAMPAIGN_ID_RE.fullmatch(plan.campaign_id):
+            raise PlanError(f"a test section needs a campaign_id matching {CAMPAIGN_ID_RE.pattern}")
+        if plan.test.texts < 1:
+            raise PlanError("test.texts must be >= 1")
+        if not 0 < plan.test.references < plan.test.repetitions:
+            raise PlanError("test.references must be in (0, repetitions)")
+        if plan.test.blocks < 1 or plan.test.blocks > plan.test.repetitions:
+            raise PlanError("test.blocks must be in [1, repetitions]")
     return plan
 
 

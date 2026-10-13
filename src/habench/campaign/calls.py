@@ -96,7 +96,7 @@ class ScheduledCall:
 
 @dataclass(frozen=True, slots=True)
 class Schedule:
-    kind: str  # "smoke" | "pilot"
+    kind: str  # "smoke" | "pilot" | "rehearsal" | "test"
     seed: int
     plan_sha256: str
     manifest_sha256: str

@@ -1,7 +1,11 @@
-"""Command line of the Study C campaign: ``python -m habench.campaign {plan-smoke,plan-pilot,estimate,run,status,compare}``.
+"""Command line of the Study C campaign: ``python -m habench.campaign <command>``, one of plan-smoke, plan-pilot,
+plan-test, verify-release, estimate, run, status and compare.
 
 Runs are dry unless env HAB_PAID_CALLS=1, --paid and --budget-usd are all given and every model has a price.
 boto3 is imported only by ``real_backends`` (through campaign.aws), never on a dry run.
+A test schedule exists and runs only under the user's verified Study C release (campaign.release), re-checked at
+every start or resume of `run`; its cumulative cap is the release's, and --budget-usd must not exceed the released
+additional amount. A rehearsal (the test design over dev/cal) never runs paid.
 """
 
 import argparse
@@ -13,7 +17,7 @@ import subprocess
 import sys
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -26,8 +30,10 @@ from habench.campaign.calls import Condition, Schedule, Service
 from habench.campaign.estimator import estimate, format_estimate
 from habench.campaign.money import Ledger, PaidAuthorization, PaidCallRefused
 from habench.campaign.plan import Plan, PlanError, plan_from_dict
+from habench.campaign.release import ReleaseRefused, VerifiedRelease, verify_release
 from habench.campaign.runner import KIND_ACM, KIND_ORPHAN, KIND_TRANSLATE, Backends, RunError, Runner
-from habench.campaign.schedule import plan_pilot, plan_smoke, read_manifest
+from habench.campaign.schedule import (check_schedule, plan_pilot, plan_smoke, plan_test, read_manifest,
+                                       selection_summary)
 from habench.campaign.texts import ParquetTextSource
 from habench.prov.records import Activity, Entity, Relation, RelationKind
 from habench.prov.store import ProvStore
@@ -90,6 +96,13 @@ def _dump(obj: Any) -> str:
     return json.dumps(obj, indent=1, ensure_ascii=False, sort_keys=True)
 
 
+def _verified_release(plan: Plan, plan_path: Path, paths: Paths) -> VerifiedRelease:
+    if plan.campaign_id is None or plan.test is None:
+        raise CliError(f"{plan_path} has no campaign_id and test section")
+    return verify_release(plan.campaign_id, repo=REPO_ROOT, data_dir=paths.data_dir, plan_path=plan_path,
+                          ledger_path=paths.ledger)
+
+
 def git_code_ref() -> dict[str, Any] | None:
     """Commit and dirtiness of the repository, or None when git is unavailable."""
     try:
@@ -133,8 +146,47 @@ def _cmd_plan(args: argparse.Namespace, paths: Paths, env: Mapping[str, str]) ->
     return 0
 
 
+def _cmd_plan_test(args: argparse.Namespace, paths: Paths, env: Mapping[str, str]) -> int:
+    plan_path, out = Path(args.plan), Path(args.out)
+    plan, plan_sha = _load_plan(plan_path)
+    release = None
+    if not args.rehearsal:
+        if args.manifest:
+            raise CliError("a test schedule uses the repository's repro/split_manifest.csv: drop --manifest")
+        release = _verified_release(plan, plan_path, paths)
+    if out.exists():
+        raise CliError(f"{out} exists: schedules are never overwritten")
+    manifest = Path(args.manifest) if args.manifest else REPO_ROOT / "repro" / "split_manifest.csv"
+    snapshots = Path(args.snapshots) if args.snapshots else paths.data_dir / "snapshots"
+    rows, manifest_sha = read_manifest(manifest)
+    schedule = plan_test(rows, manifest_sha, plan, plan_sha, ParquetTextSource(snapshots), release)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600 if schedule.kind == "test" else 0o644)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(schedule.to_json())
+    by_condition = Counter(str(c.condition) for c in schedule.calls)
+    print(f"schedule {schedule.kind}: {len(schedule.calls)} calls written to {out}")
+    for condition, n in sorted(by_condition.items()):
+        print(f"  {condition}: {n}")
+    print(f"excluded medications: {len(schedule.excluded)}")
+    if args.summary:
+        print(_dump(selection_summary(schedule, rows)))
+    return 0
+
+
+def _cmd_verify_release(args: argparse.Namespace, paths: Paths, env: Mapping[str, str]) -> int:
+    plan_path = Path(args.plan)
+    plan, _ = _load_plan(plan_path)
+    release = _verified_release(plan, plan_path, paths)
+    print(_dump({k: getattr(release, k) for k in ("campaign_id", "record_sha256", "plan_sha256", "code_commit",
+                                                  "run_ids", "additional_usd", "cap_usd")}))
+    return 0
+
+
 def _cmd_estimate(args: argparse.Namespace, paths: Paths, env: Mapping[str, str]) -> int:
     plan, schedule = _load_matching(Path(args.plan), Path(args.schedule))
+    if schedule.kind == "test":
+        plan = replace(plan, cap_usd=_verified_release(plan, Path(args.plan), paths).cap_usd)
     print(format_estimate(estimate(schedule, plan)))
     totals = _open_ledger(paths.ledger).totals()
     print(f"ledger: spent={totals.spent_usd:.6f} outstanding={totals.outstanding_usd:.6f} "
@@ -148,6 +200,21 @@ def _cmd_estimate(args: argparse.Namespace, paths: Paths, env: Mapping[str, str]
 def _cmd_run(args: argparse.Namespace, paths: Paths, env: Mapping[str, str]) -> int:
     plan, schedule = _load_matching(Path(args.plan), Path(args.schedule))
     run_dir = paths.campaign_dir / args.run_id
+    release_ref: dict[str, Any] = {}
+    if schedule.kind == "rehearsal" and args.paid:
+        print("paid calls refused: a rehearsal schedule only runs dry", file=sys.stderr)
+        return EXIT_REFUSED
+    if schedule.kind == "test":
+        release = _verified_release(plan, Path(args.plan), paths)
+        if args.run_id not in release.run_ids:
+            raise ReleaseRefused([f"run id {args.run_id!r} is not one of the released {list(release.run_ids)}"])
+        if args.paid and (args.budget_usd is None or args.budget_usd > release.additional_usd + 1e-9):
+            print(f"paid calls refused: --budget-usd must be given and at most the released "
+                  f"{release.additional_usd} USD", file=sys.stderr)
+            return EXIT_REFUSED
+        check_schedule(schedule, plan)
+        plan = replace(plan, cap_usd=release.cap_usd)
+        release_ref = {"campaign_release_sha256": release.record_sha256}
     if args.paid:
         model_ids = {plan.profile(c.profile).model_id for c in schedule.calls
                      if c.service is Service.TRANSLATE and c.profile is not None}
@@ -159,6 +226,8 @@ def _cmd_run(args: argparse.Namespace, paths: Paths, env: Mapping[str, str]) -> 
             print(str(exc), file=sys.stderr)
             return EXIT_REFUSED
         budget, ledger, code_ref = auth.budget_usd, Ledger(paths.ledger), git_code_ref()
+        if code_ref is not None:
+            code_ref = {**code_ref, **release_ref}
     else:
         backends, code_ref = None, None
         budget = plan.cap_usd if args.budget_usd is None else args.budget_usd
@@ -304,6 +373,18 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--snapshots", help="default: <data-dir>/snapshots")
         p.add_argument("--out", required=True)
 
+    p = sub.add_parser("plan-test", parents=[common],
+                       help="write the Study C test schedule (needs the verified release) or its dev/cal rehearsal")
+    p.add_argument("--plan", required=True)
+    p.add_argument("--manifest", help="rehearsal only; default: repro/split_manifest.csv")
+    p.add_argument("--snapshots", help="default: <data-dir>/snapshots")
+    p.add_argument("--out", required=True)
+    p.add_argument("--rehearsal", action="store_true", help="the test design over dev/cal; no release needed")
+    p.add_argument("--summary", action="store_true", help="print groups chosen and rejected per stratum")
+
+    p = sub.add_parser("verify-release", parents=[common], help="check the Study C release of the plan's campaign")
+    p.add_argument("--plan", required=True)
+
     p = sub.add_parser("estimate", parents=[common], help="call counts, worst-case cost and ledger totals")
     p.add_argument("--schedule", required=True)
     p.add_argument("--plan", required=True)
@@ -325,7 +406,8 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-_COMMANDS = {"plan-smoke": _cmd_plan, "plan-pilot": _cmd_plan, "estimate": _cmd_estimate, "run": _cmd_run,
+_COMMANDS = {"plan-smoke": _cmd_plan, "plan-pilot": _cmd_plan, "plan-test": _cmd_plan_test,
+             "verify-release": _cmd_verify_release, "estimate": _cmd_estimate, "run": _cmd_run,
              "status": _cmd_status, "compare": _cmd_compare}
 
 
@@ -337,6 +419,11 @@ def main(argv: Sequence[str] | None = None, env: Mapping[str, str] | None = None
         return exc.code if isinstance(exc.code, int) else (0 if exc.code is None else EXIT_USAGE)
     try:
         return _COMMANDS[args.command](args, _resolve_paths(args, env), env)
+    except ReleaseRefused as exc:
+        print("release refused:", file=sys.stderr)
+        for reason in exc.reasons:
+            print(f"  - {reason}", file=sys.stderr)
+        return EXIT_REFUSED
     except (CliError, PlanError, RunError, SealedError, ValueError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_USAGE
