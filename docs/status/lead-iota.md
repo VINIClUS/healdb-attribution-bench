@@ -70,28 +70,60 @@ As perguntas bloqueantes 1–5 de `docs/tasks/lead-iota.md` ficam respondidas pe
   - Δ_ii = −0,0095 [−0,024; 0] em (A).
   - Por consulta, a FA cai 21%.
   - Detalhes em `docs/campanha/resultados_h2_devcal.md`.
-- **Guarda do Estudo B.** `01-pre-smoke`, `02-post-smoke`, `03-post-cal` e `04-post-dev`: idênticas à base.
+- **Guarda do Estudo B.** `01-pre-smoke`, `02-post-smoke`, `03-post-cal`, `04-post-dev` e `05-post-sim`: idênticas
+  à base.
+- **Passo 10.** Simulação (worker 3, revisado): `eval/h2_refs.py` e `eval/h2_sim.py`.
+  - Estados sob c0 das 6 referências (2.168 contrastes, conferidos contra a camada de verdade).
+  - Sensibilidade a novo sorteio: θ* = 3 em 87,6% dos sorteios.
+  - Execução completa: 86.000 réplicas, `repro/analysis/h2_precision_sim.json`, `docs/campanha/simulacao_h2.md`.
+  - **Recomendação formal pela regra do §14.5: H2 exploratória.**
+    - O poder no planejamento é 1,000 nos dois componentes com (A).
+    - O erro tipo I de (ii) com (A) fica entre 0,091 e 0,254 nos seis nulos, contra a tolerância de 0,0281.
+    - Nenhum procedimento passou no critério do §12; vale (A) pela regra.
+    - O cenário literal do pedido (perda 0) dá poder(ii) = 0.
+  - Diagnóstico pós-hoc, não decisório (`docs/campanha/diagnostico_sim_h2.py`): o efeito de bloco explica a falha
+    do nulo difuso, e a concentração da perda explica a dos nulos concentrados.
+- **Passo 11.** Pacote:
+  - `docs/campanha/resultados_h2_devcal.md`;
+  - `docs/campanha/simulacao_h2.md`;
+  - `docs/campanha/preregistro_h2_secao6.md`;
+  - `docs/campanha/relatorio_testes_h2.md`;
+  - `repro/h2_manifest.json` (gerado por `python -m habench.eval.h2_manifest`).
 
 ## Em andamento
 
-- Simulação (worker 3): `eval/h2_refs.py` e `eval/h2_sim.py`. Em seguida, os estados das 6 referências em cal e dev,
-  a sensibilidade a novo sorteio e a execução real da simulação.
-- Pacote: `resultados_h2_devcal.md`, `simulacao_h2.md`, `preregistro_h2_secao6.md`, `relatorio_testes_h2.md` e
-  `repro/h2_manifest.json`.
+Auditoria independente (U4) num worktree `audit-iota`, no commit candidato.
 
 ## Próximos
 
-Auditoria independente (U4), correções e fechamento.
+Correções dos achados da auditoria, suíte de novo e fechamento.
 
 ## Pendências para o usuário ou a sessão principal
 
-(nenhuma ainda)
+Do spec §19, mais o que a fase mostrou:
+
+1. **Modo de H2.** A regra pré-declarada dá exploratória: o erro tipo I de (ii) não é validado. Uma H2
+   confirmatória futura exigiria outro teste para (ii): limite exato por grupo, reamostragem com blocos entre grupos
+   ou outro estimando. Decisão do usuário, antes da abertura do teste.
+2. **Cenário de planejamento de (ii)** (D-H2.19). Com a letra do pedido (perda 0), poder(ii) = 0. A classificação
+   é a mesma nos dois cenários.
+3. **Regra U2:** não é monótona, e a extensão a poucos eventos cabe ao usuário.
+4. **Leitura de P§9.2 na política** (θ ∈ {1, 2}; saída de M com `n_val` < θ).
+5. **θ* = 3 veio do recuo:** nenhum θ teve risco comprometido de campanha ≤ 0,05 em cal.
+6. **Atenuação de (i):** completa em dev (Δ_i = 0), embora a FA por consulta caia 21%.
+7. **Sessão principal:**
+   - inclusão dos arquivos de H2 em `release.MANIFEST_FILES`;
+   - fusão da §6 (`preregistro_h2_secao6.md`) no pré-registro do Estudo C;
+   - texto de `execucoes.md`;
+   - contrastes de teste só depois da abertura do Estudo B.
 
 ## Testes
 
 - `uv run pytest tests/test_h2_frozen_core.py`: 5 passed.
 - `uv run pytest -q --ignore=tests/test_views_campaign.py` (suíte padrão, antes do commit dos passos 1–3):
   `1268 passed, 57 deselected, 3 xfailed, 3 warnings in 131.75s`.
-- `uv run pytest -m dumps tests/test_campaign_pilot_h2.py`: `8 passed in 6.75s`.
-- `uv run pytest -q` (suíte padrão, antes do commit do runner, das vistas e da avaliação em lote):
+- `uv run pytest -q` (antes do commit do runner, das vistas e da avaliação em lote):
   `1333 passed, 57 deselected, 3 xfailed, 3 warnings in 163.94s`.
+- `uv run pytest -q` (depois da simulação): `1409 passed, 57 deselected, 3 xfailed, 3 warnings in 190.05s (0:03:10)`.
+- `uv run pytest -q -m dumps tests/test_campaign_pilot_h2.py`: `8 passed in 7.65s`.
+- Detalhe e conferências em lote em `docs/campanha/relatorio_testes_h2.md`.

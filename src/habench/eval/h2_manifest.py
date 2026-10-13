@@ -27,9 +27,19 @@ COMMANDS = {
     "análise de um lote": "uv run python -m habench.eval.h2_batch --data-dir /home/vinicius/hab-data/h2 "
                           "--partition <p> --batch <b> --out repro/analysis/h2_devcal/<b>.json "
                           "--rows /home/vinicius/hab-data/h2/analysis/<p>/<b>.rows.parquet",
+    "estados das 6 referências e novo sorteio de θ": "uv run python -m habench.eval.h2_refs --data-dir "
+                                                     "/home/vinicius/hab-data/h2 --cal-batch h2-cal-v1 --dev-batch "
+                                                     "h2-dev-v1 --out /home/vinicius/hab-data/h2/analysis/states6.json "
+                                                     "--redraws 1000 --redraw-out "
+                                                     "repro/analysis/h2_devcal/h2_redraw_sweep.json",
     "simulação": "uv run python -m habench.eval.h2_sim --data-dir /home/vinicius/hab-data/h2 --cal-batch h2-cal-v1 "
                  "--dev-batch h2-dev-v1 --states6 /home/vinicius/hab-data/h2/analysis/states6.json "
-                 "--out repro/analysis/h2_precision_sim.json",
+                 "--out repro/analysis/h2_precision_sim.json --R-power 1000 --R-null 10000 -B 2000 --null-marginal "
+                 "--processes 6",
+    "diagnóstico pós-hoc da simulação": "uv run python docs/campanha/diagnostico_sim_h2.py --data-dir "
+                                        "/home/vinicius/hab-data/h2 --states6 "
+                                        "/home/vinicius/hab-data/h2/analysis/states6.json "
+                                        "--out repro/analysis/h2_sim_diagnostico.json",
     "guarda do Estudo B": "uv run python -m habench.runner.campaign guard --data-dir /home/vinicius/hab-data/h2 "
                           "--label <rótulo>",
     "manifesto": "uv run python -m habench.eval.h2_manifest",
@@ -77,6 +87,21 @@ def _maybe(path: Path) -> dict | None:
     return {"path": str(path), "sha256": sha256(path)} if path.is_file() else None
 
 
+def _results() -> dict:
+    """θ* and the formal recommendation, read from the committed outputs."""
+    out: dict = {}
+    cal = REPO / "repro" / "calibration_h2.json"
+    if cal.is_file():
+        c = json.loads(cal.read_text())
+        out["theta"] = {"value": c["value"], "fallback": c["fallback"], "admissible": c["admissible"]}
+    sim = REPO / "repro" / "analysis" / "h2_precision_sim.json"
+    if sim.is_file():
+        r = json.loads(sim.read_text())["recommendation"]
+        out["recommendation"] = {k: r[k] for k in ("classification", "resampling", "power_i", "power_ii", "power_ok",
+                                                   "type1_ok")}
+    return out
+
+
 def build(h2: Path = H2) -> dict:
     head = git("rev-parse", "HEAD")
     commits = git("log", "--format=%H %s", f"{h2_guard.COLLECTION_BASE}..HEAD").splitlines()
@@ -89,7 +114,10 @@ def build(h2: Path = H2) -> dict:
             "rows": _maybe(h2 / "analysis" / partition / f"{batch}.rows.parquet"),
         }
     outputs["calibration"] = _maybe(REPO / "repro" / "calibration_h2.json")
+    outputs["redraw_sweep"] = _maybe(REPO / "repro" / "analysis" / "h2_devcal" / "h2_redraw_sweep.json")
+    outputs["reference_states"] = _maybe(h2 / "analysis" / "states6.json")
     outputs["simulation"] = _maybe(REPO / "repro" / "analysis" / "h2_precision_sim.json")
+    outputs["simulation_diagnostic"] = _maybe(REPO / "repro" / "analysis" / "h2_sim_diagnostico.json")
     guards = {}
     for p in sorted((h2 / "guard").glob("listing-*.json")):
         guards[p.stem] = {"sha256": sha256(p)}
@@ -118,7 +146,9 @@ def build(h2: Path = H2) -> dict:
                      "U3 risco da calibração com Q_v", "U4 auditoria por Opus headless separado",
                      "pedido 2026-10-13, decisões 1–7"],
             "spec": "docs/campanha/spec_h2.md §17 (D-H2.1–21) e §19 (pendências do usuário)",
+            "simulation": "docs/campanha/simulacao_h2.md §1 (decisões fixadas antes da execução)",
         },
+        "results": _results(),
         "commands": COMMANDS,
         "reproduction": json.loads((h2 / "reproduction.json").read_text()) if (h2 / "reproduction.json").is_file()
         else None,
