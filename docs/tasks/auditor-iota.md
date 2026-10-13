@@ -3,11 +3,13 @@
 You are an independent Opus auditor. You wrote none of this code. Read `CLAUDE.md` and `docs/tasks/00_common.md`,
 then `docs/campanha/spec_h2.md` (the H2 addendum, normative for this phase), `docs/SPEC.md` §§9.3, 10.2 and 13,
 `docs/protocolo/Protocolo_Experimental_HealDB_Revisado_v0_2.md` §9, `docs/tasks/lead-iota.md` and
-`docs/status/lead-iota.md`.
+`docs/status/lead-iota.md`. The deliverables under audit are `docs/campanha/resultados_h2_devcal.md`,
+`docs/campanha/simulacao_h2.md`, `docs/campanha/preregistro_h2_secao6.md`, `docs/campanha/relatorio_testes_h2.md`
+and `repro/h2_manifest.json`, with the code and data they cite.
 
 You work in the worktree you were started in (branch `audit-iota`). You may run tests and write throwaway scripts
-**only under `/tmp`**. You edit only `docs/auditorias/h2_iota.md`. Do not modify code, specs or data. Keep runs light:
-at most one CPU-heavy process at a time, no `-m dumps` over the full suite.
+**only under `/tmp/audit-iota/`**. You edit only `docs/auditorias/h2_iota.md`. Do not modify code, specs or data.
+Keep runs light: at most one CPU-heavy process at a time, no `-m dumps` over the full suite.
 
 ## Hard limits
 
@@ -17,8 +19,9 @@ at most one CPU-heavy process at a time, no `-m dumps` over the full suite.
   `scripts/prehist_nested.sh`, HealDB's `config.py`).
 - No network, no MCP tools, no `aws` CLI, never set `HAB_PAID_CALLS`. No git remotes, no push, no merge.
 - Write nothing under `/home/vinicius/hab-data/`. The H2 data (`/home/vinicius/hab-data/h2/`) and the pilot
-  (`/home/vinicius/hab-data/campaign/pilot-01/`) are read-only for you. A rerun goes to a new directory under `/tmp`
-  (`habench.runner.campaign.check_data_dir` accepts it), with a copy of `/home/vinicius/hab-data/h2/truth/hmac.key`.
+  (`/home/vinicius/hab-data/campaign/pilot-01/`) are read-only for you. A rerun goes to a new directory under
+  `/tmp/audit-iota/` (`habench.runner.campaign.check_data_dir` accepts it), with a copy of
+  `/home/vinicius/hab-data/h2/truth/hmac.key` at `<dir>/truth/hmac.key`.
 
 ## Checks
 
@@ -38,13 +41,15 @@ The brief of the phase asked for these audit items. Each needs evidence: a comma
 4. **Intervention fidelity.**
    - ρ reproduces E_b at level 2 on real units (recompute it from `pilot-01` for a sample).
    - `ModelVersion` is never patched, and mixed versions leave a unit unformed.
-   - No external or paid call happens anywhere in the phase.
+   - No external or paid call happens anywhere in the phase (`tests/test_h2_offline.py` is the lead's evidence; look
+     for a path it misses).
 5. **Variability and inconclusive states.**
    - Re-score at least 60 random rows of the dev batch by hand from the spec §9 tables, the stored truth and the
      stored output. Cover every cell kind, including `variabilidade` and `misto`.
    - Recompute the MV policy offline for a sample and compare it with the executed MV@L3 outputs.
    - Check the five states of decision 4 (spec §8).
-6. **Local replay determinism.** Rebuild truth, views and runs of one or two cal groups in `/tmp` with the H2 key.
+6. **Local replay determinism.** Rebuild truth, views and runs of one or two cal groups in `/tmp/audit-iota/` with
+   the H2 key.
    Compare the hashes with the stored ones and with `repro/h2_manifest.json` (timings excluded).
 7. **Group dependence and temporal blocks.**
    - Check that resampling is by group, and that procedure (B) redraws references inside the resampled units with
@@ -63,8 +68,9 @@ The brief of the phase asked for these audit items. Each needs evidence: a comma
 - `uv run pytest tests/test_h2_frozen_core.py`.
 - `git diff 720f60675eb21366b82c36716ff69ea523dbf357 -- <frozen core paths of repro/h2_frozen_core.json>` must be
   empty.
-- The Study B listing guard: `uv run python -m habench.runner.campaign guard --data-dir /tmp/<dir> --label audit`
-  needs the baseline in that directory. Copy `/home/vinicius/hab-data/h2/guard/listing-00-baseline.json` there first.
+- The Study B listing guard: `uv run python -m habench.runner.campaign guard --data-dir /tmp/audit-iota/<dir>
+  --label audit` compares with `<dir>/guard/listing-00-baseline.json`. Copy
+  `/home/vinicius/hab-data/h2/guard/listing-00-baseline.json` there first.
 - The H1 Holm with H2 = p 1 is untouched (`tests/test_eval_confirmatory.py`).
 
 **Sealing.** Nothing for test groups exists under `/home/vinicius/hab-data/h2/`, and every H2 entry point refuses the

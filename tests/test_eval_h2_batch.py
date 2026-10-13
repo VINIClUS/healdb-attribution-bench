@@ -8,7 +8,8 @@ import pytest
 
 from habench.campaign.h2_matrix import CampaignCell
 from habench.eval import h2_batch as hb
-from habench.eval.h2 import Row
+from habench.eval.h2 import GroupStats, Row
+from habench.eval.stats import clopper_pearson_upper
 from habench.methods.mv import INSUFFICIENT
 
 V = "explicacao_verificada"
@@ -78,11 +79,11 @@ def explanation(state, families=(), notes=()):
 
 @pytest.fixture()
 def truth_dir(tmp_path):
-    for vid, h in (("v2", "ev:aaaaaaaa"), ("v3", "ev:bbbbbbbb"), ("v4", "ev:cccccccc")):
+    for vid, h in (("v2", "ev:aaaaaaaa"), ("v3", "ev:bbbbbbbb"), ("v4", "ev:cccccccc"), ("v5", "ev:dddddddd")):
         (tmp_path / "views").mkdir(exist_ok=True)
         (tmp_path / "views" / f"{vid}.json").write_text(json.dumps({"handles": [[h, "patch:rlz"]]}))
     (tmp_path / "campaign_views").mkdir()
-    for vid, labels in (("v3", [["r1", "ra"], ["r2", "rb"], ["r3", "rc"]]), ("v4", [["r1", "rc"]])):
+    for vid, labels in (("v3", [["r1", "ra"], ["r2", "rb"], ["r3", "rc"]]), ("v4", [["r1", "rc"]]), ("v5", [])):
         (tmp_path / "campaign_views" / f"{vid}.json").write_text(json.dumps({"labels": labels}))
     return tmp_path
 
@@ -106,6 +107,9 @@ def records(**over):
             V, [[["ev:bbbbbbbb"]]], ["hidden:ev:bbbbbbbb", *mv_tail(3)])}},
         CampaignCell("L3-R", "R-A", 16, "mv2", 1): {"vid": "v4", "explanations": {"q1": explanation(
             V, [[["ev:cccccccc"]]], ["hidden:ev:cccccccc", *mv_tail(2, refs=1, m=0), INSUFFICIENT])}},
+        # k = 0: no reference in the view, so MV is M without notes (EX-H2-17)
+        CampaignCell("L3-R", "R-A", 16, "mv2", 0): {"vid": "v5", "explanations": {"q1": explanation(
+            V, [[["ev:dddddddd"]]], ["hidden:ev:dddddddd"])}},
     }
     return recs | over
 
@@ -114,7 +118,7 @@ def test_consistent_records_pass_every_check(truth_dir):
     checks = hb.Checks()
     hb.check_contrast(checks, "c1", LAYER, STATES, records(), truth_dir)
     assert checks.ok, checks.to_json()
-    assert checks.compared == {"mv_l2_equals_m_l2": 1, "offline_policy": 3, "m_part_of_mv_l3": 3}
+    assert checks.compared == {"mv_l2_equals_m_l2": 1, "offline_policy": 4, "m_part_of_mv_l3": 4}
 
 
 @pytest.mark.parametrize("cell,rec,check", [
@@ -127,6 +131,8 @@ def test_consistent_records_pass_every_check(truth_dir):
      "m_part_of_mv_l3"),
     (CampaignCell("L3-R", "R-A", 16, "mv3"), {"vid": "v3", "explanations": {"q1": explanation(
         V, [[["ev:bbbbbbbb"], ["x"]]], ["hidden:ev:bbbbbbbb", *mv_tail(3)])}}, "m_part_of_mv_l3"),
+    (CampaignCell("L3-R", "R-A", 16, "mv2", 0), {"vid": "v5", "explanations": {"q1": explanation(
+        V, [[["ev:dddddddd"]]], ["hidden:ev:dddddddd", *mv_tail(2, refs=0, m=0), INSUFFICIENT])}}, "offline_policy"),
 ])
 def test_each_check_catches_its_mismatch(truth_dir, cell, rec, check):
     checks = hb.Checks()
@@ -196,3 +202,15 @@ def test_theta_rule_without_admissible_value_falls_back_to_the_strictest():
             + arm_rows("mv3", "L3-R", covered=10, wrong_qc=2, abst_qc=0, qv_ok=0, qv_wrong=0))  # 1/6
     got = select(rows, B=50, seed=1)
     assert got["fallback"] and got["admissible"] == [] and got["value"] == 3 and "strictest" in got["note"]
+
+
+def test_group_indicator_counts_groups_with_any_fa_and_bounds_l3_exactly():
+    """The literal per-group indicator of the brief, with the exact group-level upper bound of S§13.4; a group
+    without a null unit is not in its denominator, and zero groups with FA give 1 − α^(1/n)."""
+    gs = [GroupStats("g1", 1, 0, 3, 5, 5, 5), GroupStats("g2", 2, 1, 3, 5, 5, 5), GroupStats("g3", 0, 0, 3, 5, 5, 5),
+          GroupStats("g4", 0, 0, 0, 5, 5, 5)]
+    gi = hb._test(gs, B=200, seed=1)["group_indicator"]
+    assert (gi["groups"], gi["fa_l2_groups"], gi["fa_l3_groups"]) == (3, 2, 1)
+    assert gi["delta"] == pytest.approx(1 / 3) and gi["cp_upper_fa_l3"] == pytest.approx(clopper_pearson_upper(1, 3))
+    zero = hb._test([GroupStats(f"g{i}", 0, 0, 3, 5, 5, 5) for i in range(150)], B=200, seed=1)["group_indicator"]
+    assert zero["fa_l3_groups"] == 0 and zero["cp_upper_fa_l3"] == pytest.approx(1 - 0.025 ** (1 / 150))

@@ -1,0 +1,70 @@
+"""The H2 phase makes no external or paid call (docs/campanha/spec_h2.md §0): its modules load no AWS SDK, reference
+no client builder, network library or paid-call switch, and the method processes run under the network-blocking
+audit hook of the frozen core."""
+
+import ast
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+H2_MODULES = (
+    "habench.campaign.realizations", "habench.campaign.contrasts", "habench.campaign.h2_matrix",
+    "habench.campaign.h2_guard", "habench.views.campaign", "habench.methods.mv", "habench.runner.campaign",
+    "habench.eval.h2", "habench.eval.h2_batch", "habench.eval.h2_calibrate", "habench.eval.h2_manifest",
+    "habench.eval.h2_refs", "habench.eval.h2_sim",
+)
+NETWORK_IMPORTS = {"boto3", "botocore", "requests", "urllib", "http", "socket", "httpx", "aiohttp"}
+CALL_MODULES = {"habench.campaign.aws", "habench.campaign.cli", "habench.campaign.release"}
+FORBIDDEN_NAMES = {"HAB_PAID_CALLS", "build_client", "boto3", "botocore"}
+
+
+def _path(module: str) -> Path:
+    return ROOT / "src" / Path(*module.split(".")).with_suffix(".py")
+
+
+def _present() -> list[str]:
+    return [m for m in H2_MODULES if _path(m).is_file()]
+
+
+def test_importing_every_h2_module_loads_no_aws_sdk():
+    mods = _present()
+    code = ("import sys\n" + "".join(f"import {m}\n" for m in mods)
+            + "print(sorted(k for k in sys.modules if k.split('.')[0] in ('boto3', 'botocore')))\n")
+    out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "[]"
+    assert len(mods) >= 11
+
+
+def test_h2_sources_reference_no_network_library_client_or_paid_switch():
+    hits = []
+    for m in _present():
+        tree = ast.parse(_path(m).read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                names = [node.module or ""]
+            else:
+                names = []
+            for n in names:
+                if n.split(".")[0] in NETWORK_IMPORTS or n in CALL_MODULES:
+                    hits.append(f"{m}: import {n}")
+            if isinstance(node, ast.Name) and node.id in FORBIDDEN_NAMES:
+                hits.append(f"{m}: name {node.id}")
+            if isinstance(node, ast.Attribute) and node.attr in FORBIDDEN_NAMES:
+                hits.append(f"{m}: attribute {node.attr}")
+            if isinstance(node, ast.Constant) and node.value in FORBIDDEN_NAMES:
+                hits.append(f"{m}: string {node.value}")
+    assert not hits, hits
+
+
+def test_campaign_methods_run_only_through_the_isolated_runner():
+    """The batch runner imports no method implementation, so every campaign execution goes through
+    `env.rpc.run_isolated`, whose audit hook refuses sockets (`tests/test_isolation_hook.py::test_sockets`)."""
+    tree = ast.parse(_path("habench.runner.campaign").read_text(encoding="utf-8"))
+    method_imports = {n.module for n in ast.walk(tree)
+                      if isinstance(n, ast.ImportFrom) and (n.module or "").startswith("habench.methods")}
+    calls = {n.func.id for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+    assert method_imports == {"habench.methods.base"}
+    assert "run_isolated" in calls

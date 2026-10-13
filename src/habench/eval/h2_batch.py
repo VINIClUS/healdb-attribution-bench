@@ -202,7 +202,8 @@ def check_contrast(checks: Checks, cid: str, layer: Mapping, states: Mapping[str
             e3 = exps.get(qid)
             out3, notes3, conf3 = _translated(e3, None, h3)
             m_notes, tail = _mv_tail(notes3)
-            want = offline_policy(x0, x1, [layer["reference_states"][qid][c] for c in refs], theta)
+            # a view without references (k = 0) leaves MV = M, without notes (spec §8, item 5; EX-H2-17)
+            want = offline_policy(x0, x1, [layer["reference_states"][qid][c] for c in refs], theta) if refs else None
             checks.compared["offline_policy"] += 1
             got = None if tail is None else (out3.state.value == COMPATIVEL, int(tail["refs"]),
                                              int(tail["reproduz_x1"]))
