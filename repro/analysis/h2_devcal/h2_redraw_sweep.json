@@ -1,0 +1,57 @@
+{
+ "distribution": {
+  "1": 0,
+  "2": 124,
+  "3": 876
+ },
+ "fallback_draws": 775,
+ "fraction": {
+  "1": 0.0,
+  "2": 0.124,
+  "3": 0.876
+ },
+ "n_draws": 1000,
+ "own": {
+  "compared": 12654,
+  "executed_theta": 3,
+  "reproduces_executed": true,
+  "row_mismatches": 0,
+  "theta": 3,
+  "thetas_executed": [
+   1,
+   2,
+   3
+  ]
+ },
+ "per_theta": {
+  "1": {
+   "admissible_fraction": 0.0,
+   "coverage_mean": 0.8124517045454545,
+   "risk_max": 0.11964549483013294,
+   "risk_mean": 0.08988684039544473
+  },
+  "2": {
+   "admissible_fraction": 0.147,
+   "coverage_mean": 0.8500113636363636,
+   "risk_max": 0.1259259259259259,
+   "risk_mean": 0.0681194294318245
+  },
+  "3": {
+   "admissible_fraction": 0.101,
+   "coverage_mean": 0.8782755681818183,
+   "risk_max": 0.10119047619047619,
+   "risk_mean": 0.06667657358261624
+  }
+ },
+ "references_per_unit": 3,
+ "section": "docs/campanha/spec_h2.md \u00a713 (re-draw sensitivity)",
+ "seed": 20260930,
+ "theta_values": [
+  1,
+  2,
+  3
+ ],
+ "units": 51,
+ "units_not_redrawn": 0,
+ "units_with_policy_queries": 45
+}
