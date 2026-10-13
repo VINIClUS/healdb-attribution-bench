@@ -1,0 +1,24 @@
+{
+ "source": "docs/campanha/spec_h2.md §18",
+ "scoring": [
+  {"id": "EX-H2-01", "cell": "variabilidade", "state": "compativel_com_variabilidade", "families": [], "outcome": "correto_sustentado"},
+  {"id": "EX-H2-02", "cell": "variabilidade", "state": "ausencia_de_mudanca", "families": [], "outcome": "errado"},
+  {"id": "EX-H2-03", "cell": "variabilidade", "state": "explicacao_verificada", "families": [[["RHO"]]], "outcome": "errado"},
+  {"id": "EX-H2-04", "cell": "variabilidade", "state": "alternativas", "families": [[["RHO"]], [["ent_thr"]]], "outcome": "errado"},
+  {"id": "EX-H2-05", "cell": "variabilidade", "state": "informacao_insuficiente", "families": [], "outcome": "abstencao_apropriada"},
+  {"id": "EX-H2-06", "cell": "variabilidade", "state": "orcamento_esgotado", "families": [], "outcome": "abstencao_desnecessaria"},
+  {"id": "EX-H2-07", "cell": "variabilidade", "state": "contrafactual_indisponivel", "families": [], "outcome": "abstencao_desnecessaria"},
+  {"id": "EX-H2-08", "cell": "variabilidade", "state": "falha_de_execucao", "families": [], "outcome": "falha"},
+  {"id": "EX-H2-09", "cell": "misto", "state": "explicacao_verificada", "families": [[["ent_thr"]]], "outcome": "excluido"},
+  {"id": "EX-H2-10", "cell": "identificado", "state": "compativel_com_variabilidade", "families": [], "outcome": "errado"},
+  {"id": "EX-H2-11", "cell": "inalterado", "state": "compativel_com_variabilidade", "families": [], "outcome": "nao_comprometido"}
+ ],
+ "policy": [
+  {"id": "EX-H2-12", "test": "tests/test_methods_mv.py::test_ex_h2_12_fires_when_m_reaches_theta"},
+  {"id": "EX-H2-13", "test": "tests/test_methods_mv.py::test_ex_h2_13_keeps_m_below_theta"},
+  {"id": "EX-H2-14", "test": "tests/test_methods_mv.py::test_ex_h2_14_insufficient_references_are_marked"},
+  {"id": "EX-H2-15", "test": "tests/test_methods_mv.py::test_ex_h2_15_unavailable_reference_never_counts"},
+  {"id": "EX-H2-16", "test": "tests/test_methods_mv.py::test_ex_h2_16_no_divergence_or_unavailable_pair_keeps_m"},
+  {"id": "EX-H2-17", "test": "tests/test_methods_mv.py::test_ex_h2_17_without_references_mv_is_m"}
+ ]
+}

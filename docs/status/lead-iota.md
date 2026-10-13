@@ -32,14 +32,31 @@ As perguntas bloqueantes 1–5 de `docs/tasks/lead-iota.md` ficam respondidas pe
     (truth 85.514, runs 426.322, analysis 3 e views 9.806 arquivos). O SHA-256 de `truth/hmac.key` é igual ao do
     manifesto de congelamento.
 
+- **Passo 1.** `docs/campanha/spec_h2.md` (adendo v0.3-H2) escrito antes de qualquer número de H2. Fixa D-H2.1–18,
+  EX-H2-01..17, a região primária (§11), o cenário de planejamento (5 pp e 0,5 pp, §14), a regra de recomendação
+  (§14) e os critérios de reamostragem (§12). A revisão por um subagente de contexto novo está em andamento; as
+  correções entram em commit próprio, ainda antes de qualquer número.
+- **Passo 2** (worker 1, revisado). `src/habench/campaign/realizations.py`: lê `pilot-01` (agenda conferida por
+  SHA-256, corpo bruto conferido contra o prov, nível 2 do corpo = nível 2 da resposta) e faz o sorteio 3 + 2.
+  Conferência com o piloto (`-m dumps`): 60 grupos, 240 unidades de 6 + 4, não executadas por perfil 2/3/4, nível 2
+  variando em 56/37/47 unidades de pipeline e 0 de ACM isolado, decisão V2 variando em 38/21/29, decisão da avaliação
+  vista entre as referências em 179/240, 221/238 e 211/238. Sorteio real: todos os pares formados com `k_eff` 3,
+  exceto commercial_t0 (2 pares não formados) e open_weights (2 pares não formados e 1 unidade com `k_eff` 2).
+- **Passo 3.** `src/habench/campaign/contrasts.py`: ρ, famílias de campanha, regra do nulo, `cid` com a marca da
+  unidade, verdade e camada de campanha.
+- **Passo 5.** `src/habench/methods/mv.py`: MV1–MV3 sobre o M congelado (`L2Projection`).
+- **Passo 7 (parte).** `src/habench/eval/h2.py`: pontuação de campanha, estratos, estimandos e o teste composto; os
+  EX-H2-01..11 conferidos sobre verdades de oráculo (`tests/data/h2_examples.json`).
+
 ## Em andamento
 
-- Passo 1: `docs/campanha/spec_h2.md`.
+- Passo 4 (worker 2): `src/habench/views/campaign.py`.
+- Passo 6: `src/habench/runner/campaign.py` escrito, sem commit até os testes e o smoke.
+- Passo 7: lote, conferências MV ≡ M, procedimento (B), blocos, secundárias e calibração.
 
 ## Próximos
 
-Passos 2–13 do plano: realizações, contrastes, vistas, MV, runner, avaliação, lotes de cal e dev, simulação,
-pacote, auditoria e fechamento.
+Passos 8–13 do plano: lotes de cal e dev, simulação, pacote, auditoria e fechamento.
 
 ## Pendências para o usuário ou a sessão principal
 
@@ -48,3 +65,6 @@ pacote, auditoria e fechamento.
 ## Testes
 
 - `uv run pytest tests/test_h2_frozen_core.py`: 5 passed.
+- `uv run pytest -q --ignore=tests/test_views_campaign.py` (suíte padrão, antes do commit dos passos 1–3):
+  `1268 passed, 57 deselected, 3 xfailed, 3 warnings in 131.75s`.
+- `uv run pytest -m dumps tests/test_campaign_pilot_h2.py`: `8 passed in 6.75s`.
