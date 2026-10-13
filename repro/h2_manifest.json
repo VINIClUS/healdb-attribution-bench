@@ -1,0 +1,243 @@
+{
+ "bases": {
+  "collection": "038fddbbda251950e931de7161fb76ea71150105",
+  "frozen_core": "720f60675eb21366b82c36716ff69ea523dbf357"
+ },
+ "branch": "lead-iota",
+ "commands": {
+  "análise de um lote": "uv run python -m habench.eval.h2_batch --data-dir /home/vinicius/hab-data/h2 --partition <p> --batch <b> --out repro/analysis/h2_devcal/<b>.json --rows /home/vinicius/hab-data/h2/analysis/<p>/<b>.rows.parquet",
+  "calibração de θ": "uv run python -m habench.eval.h2_calibrate --data-dir /home/vinicius/hab-data/h2 --batch h2-cal-v1",
+  "diagnóstico pós-hoc da simulação": "uv run python docs/campanha/diagnostico_sim_h2.py --data-dir /home/vinicius/hab-data/h2 --states6 /home/vinicius/hab-data/h2/analysis/states6.json --out repro/analysis/h2_sim_diagnostico.json",
+  "estados das 6 referências e novo sorteio de θ": "uv run python -m habench.eval.h2_refs --data-dir /home/vinicius/hab-data/h2 --cal-batch h2-cal-v1 --dev-batch h2-dev-v1 --out /home/vinicius/hab-data/h2/analysis/states6.json --redraws 1000 --redraw-out repro/analysis/h2_devcal/h2_redraw_sweep.json",
+  "guarda do Estudo B": "uv run python -m habench.runner.campaign guard --data-dir /home/vinicius/hab-data/h2 --label <rótulo>",
+  "lote de cal": "uv run python -m habench.runner.campaign run --data-dir /home/vinicius/hab-data/h2 --partition cal --batch h2-cal-v1 --preset cal",
+  "lote de dev (3 shards)": "uv run python -m habench.runner.campaign run --data-dir /home/vinicius/hab-data/h2 --partition dev --batch h2-dev-v1 --preset dev --shard <i>/3",
+  "manifesto": "uv run python -m habench.eval.h2_manifest",
+  "simulação": "uv run python -m habench.eval.h2_sim --data-dir /home/vinicius/hab-data/h2 --cal-batch h2-cal-v1 --dev-batch h2-dev-v1 --states6 /home/vinicius/hab-data/h2/analysis/states6.json --out repro/analysis/h2_precision_sim.json --R-power 1000 --R-null 10000 -B 2000 --null-marginal --processes 6",
+  "suíte": "uv run pytest"
+ },
+ "commits": [
+  {
+   "sha": "d1abeddc8cd38589dca81f391a062a8f6fa0df0c",
+   "subject": "h2: simulation run and formal recommendation (exploratory), dev/cal report, prereg §6, test report"
+  },
+  {
+   "sha": "25e04b4a3f9b05cc0b938e71e9f9b6273cb3817b",
+   "subject": "h2: precision simulation (spec §14) and the c0 states of the six pilot references; θ re-draw sensitivity"
+  },
+  {
+   "sha": "b323fcf9f796e283f954c040644cae568f080253",
+   "subject": "h2: status — cal, calibration and dev batches done"
+  },
+  {
+   "sha": "2efd092e3fd6608f3607ece984e2a8b9d1ae1a9b",
+   "subject": "h2: dev batch h2-dev-v1 (172 units, 2,094 contrasts, §15 checks clean) and its analysis"
+  },
+  {
+   "sha": "c2e8529bab227370fa08d41fb4e9149bb6a3efc1",
+   "subject": "h2: cal batch h2-cal-v1 (68 units, 809 contrasts, §15 checks clean) and θ calibration (no admissible θ, strictest θ* = 3), manifest builder, auditor brief"
+  },
+  {
+   "sha": "53de990a85ff40d65f4747a2cc50a0cddfbc78f3",
+   "subject": "h2: campaign views L2/L3, campaign batch runner and matrix, batch scoring with the §15 checks, procedure (B), θ calibration"
+  },
+  {
+   "sha": "2552ec5e5f342e4571763259c1d5d1efa2f8d3fd",
+   "subject": "h2: spec corrections from the fresh-context review, before any H2 number"
+  },
+  {
+   "sha": "4bb4f41ca16b22a88ce21035b890db11e1dcc823",
+   "subject": "h2: spec addendum v0.3-H2, pilot realizations and 3+2 draw, campaign contrasts and truth, MV policy, H2 scoring and estimands"
+  },
+  {
+   "sha": "e6d69d0d43be310083614ff98db83eb941f49b1b",
+   "subject": "h2: phase setup — frozen-core hash guard, Study B listing guard, status"
+  }
+ ],
+ "decisions": {
+  "simulation": "docs/campanha/simulacao_h2.md §1 (decisões fixadas antes da execução)",
+  "spec": "docs/campanha/spec_h2.md §17 (D-H2.1–21) e §19 (pendências do usuário)",
+  "user": [
+   "U1 handle de realização",
+   "U2 limite exato S§13.4 com perda zero",
+   "U3 risco da calibração com Q_v",
+   "U4 auditoria por Opus headless separado",
+   "pedido 2026-10-13, decisões 1–7"
+  ]
+ },
+ "files": {
+  "docs/campanha/diagnostico_sim_h2.py": "4df37b0b349d1061ca56eab345f2f8c39428485acb5080927917faeefdfbfb8d",
+  "docs/campanha/preregistro_h2_secao6.md": "1f7617620156b8869bb1ea4e61f8641d37315557ccde2fdea59b5cb6b24cf661",
+  "docs/campanha/relatorio_testes_h2.md": "f647aef68a88c85e1c7ea2f3bbf4e1316a17d2056b1e656adcf26603bcfdb95c",
+  "docs/campanha/resultados_h2_devcal.md": "2b3f386fc1c5d3b69fd6f4674a63c0a020cca5f962a33eb1e04ae4576bbc7c92",
+  "docs/campanha/simulacao_h2.md": "0b5e5b0a7b87ae6226ca117327081454807a895852cc71be8aa84db6f5a34930",
+  "docs/campanha/spec_h2.md": "c2b438c95e3c0b2c0350eef9794697112af39e5c01fe9afd428a1fced30121ff",
+  "docs/status/lead-iota.md": "6e03e06a286033a06adb9051a8fc55a8e0404a3f3ad5614438bce616f6b0a325",
+  "docs/tasks/auditor-iota.md": "6b3a0eb739b88b2fdc398a4778fd75d1ace4e085f4d22f87040b2312110b6391",
+  "repro/analysis/h2_devcal/h2-cal-v1.json": "c1cf43ee34524d58293f20662d452744ad62e1d145210e0ecead86bfb47a1b99",
+  "repro/analysis/h2_devcal/h2-dev-v1.json": "40463eb40785081b9255082ad8e956294b58c085810f9bd8ae8a0719189fbb98",
+  "repro/analysis/h2_devcal/h2_redraw_sweep.json": "ff528e93009368176142825c9be80d90461c0543798f9820aaba31f78a5d6da8",
+  "repro/analysis/h2_precision_sim.json": "10090396d69b130a428c407e182b36d6b27fe47fbb0f4d2428ed637777f07150",
+  "repro/analysis/h2_sim_diagnostico.json": "a956e2ec47d9b40c3aff12bb1fbe7a65de4853d7ba06ea312579a0deeb0f25c4",
+  "repro/calibration_h2.json": "ebc9da168eae08d2bc9407dee37c6801fe9a8f1295c2dbb286f0f02929397c88",
+  "repro/h2_frozen_core.json": "a6bd75b0cee5a8c44161010a24f51832df21075b28c891760f05f7b4c4fc94c3",
+  "src/habench/campaign/contrasts.py": "7b22644af82cc90107ddfb6b347bb1719ef2ebbe46f0fb785ff6da769c672cd8",
+  "src/habench/campaign/h2_guard.py": "78db462bf5c9ddd742114702eabe46664696e64dea6bdc2331714a4f8072fca3",
+  "src/habench/campaign/h2_matrix.py": "68d74a64e4a557aae7e0981692575c0af92453c2bcb745cdac7223b9425143eb",
+  "src/habench/campaign/realizations.py": "2ed02c3faab179471272efa7ad16bea4d8e8df86c9a095d926461adff7a8f97e",
+  "src/habench/eval/h2.py": "c71332558d4d73a8ebd9a8da6d8a1603fa74a6f476ea96f60a5ed0a2f8a305f5",
+  "src/habench/eval/h2_batch.py": "d69835e7aac190c0168388f44d311288ee3b6b9082772b950b7dd215089efcbf",
+  "src/habench/eval/h2_calibrate.py": "d8944b3617e38a429eca8c5a2a50d7bba79d2b1f24d3493b0e7102dbff1a7cec",
+  "src/habench/eval/h2_manifest.py": "4f617c492f833749e31521272b7def21561ce8bfdd7fe7c29ee46d3000722f57",
+  "src/habench/eval/h2_refs.py": "d805389f3cbb5488385d7dbc78b8b6d2c03cbc88a42efa83c2859c556440ecbf",
+  "src/habench/eval/h2_sim.py": "467c75ad901ea886728a144bab2f8935d8f82b9f3a39bc1dfb756b4adf1416ab",
+  "src/habench/methods/mv.py": "f0ead7218f974979bc52eff7de198682043daa4588b8bd48fa4d5c17e37dc6c6",
+  "src/habench/runner/campaign.py": "a9e3c5f2f37c47a90e4a6dcdb2912c5f48a398f327e3a2d2a7bbbd3b6dade74e",
+  "src/habench/views/campaign.py": "dbd510ccb6af17e7233cd170d8475fb34524c24a009e30decfc3994e9ebbcdd8",
+  "tests/data/h2_examples.json": "ff1088a19af630af72ed95bf22cc85dd779852e3e1fbb0f96e89bee66be76a9a",
+  "tests/test_campaign_contrasts.py": "43732f1b797907e86ae27fe39f8d4597efea19f5de888ba16b3fdf16df55c47e",
+  "tests/test_campaign_pilot_h2.py": "1fca7f9ebd2b00eae143299d14aaf4fb896d76b81ebebcf120470644f91b7274",
+  "tests/test_campaign_realizations.py": "41b70ad8e11db5f61cd6fdddffa5852b9b807739718ee5a77372d550509fa063",
+  "tests/test_eval_h2.py": "bbd90237c22c6dfeb69c0d03e38c894d01bcdac2b59872627c5228eca82c7c22",
+  "tests/test_eval_h2_batch.py": "3acf10717c39f8095695fe14df13ae6fc31bb8a7a6f62a0a854ab6909e11acc5",
+  "tests/test_eval_h2_manifest.py": "5504d5de465a5f5d9940690918401af023c38571e30a33a709ef71cdca272ddf",
+  "tests/test_eval_h2_refs.py": "e3d5cc01798333a4581e2a68a9acdffdd222fbdc86005ab1ce5dc29c1c442eda",
+  "tests/test_eval_h2_sim.py": "7e1a1ccb9e0a650537024da433a81c3da0f6980b2ecd1f52db76ded277f96b4d",
+  "tests/test_h2_frozen_core.py": "7ed0e3c3a68a49098d69f114427e873ff1b5953258f1952f36dd2008e4cdf8be",
+  "tests/test_h2_offline.py": "e8952d910671650fd0a8eccac8bb5e6620faa233bdcaf4f2a576ed386c42bd02",
+  "tests/test_methods_mv.py": "6ac22b0638320aaff945cabeec5d306416035fa15ae36860235a13adb0bce81a",
+  "tests/test_runner_campaign.py": "115493515c6b1f6a94ac6688307b6f278aa2d2c9f19b755f81aa359ab532f2d0",
+  "tests/test_views_campaign.py": "6ed0f85fd0e28ccff37024a4d7ba931cb933365cd9b9e841dc1f68fbfcdfe2d5"
+ },
+ "guards": {
+  "listing-00-baseline": {
+   "sha256": "afcc768808a2150605df61796e0ade2622b560a88654185cc03cc306793df90f"
+  },
+  "listing-01-pre-smoke": {
+   "sha256": "afcc768808a2150605df61796e0ade2622b560a88654185cc03cc306793df90f"
+  },
+  "listing-02-post-smoke": {
+   "sha256": "afcc768808a2150605df61796e0ade2622b560a88654185cc03cc306793df90f"
+  },
+  "listing-03-post-cal": {
+   "sha256": "afcc768808a2150605df61796e0ade2622b560a88654185cc03cc306793df90f"
+  },
+  "listing-04-post-dev": {
+   "sha256": "afcc768808a2150605df61796e0ade2622b560a88654185cc03cc306793df90f"
+  },
+  "listing-05-post-sim": {
+   "sha256": "afcc768808a2150605df61796e0ade2622b560a88654185cc03cc306793df90f"
+  }
+ },
+ "head": "d1abeddc8cd38589dca81f391a062a8f6fa0df0c",
+ "inputs": {
+  "h2_hmac_key_sha256": "393471eedc34fd3d541406b4305de3f8f4698665b936d7af94f505f6435329c1",
+  "m_calibration": {
+   "path": "/home/vinicius/code/hab-wt/iota/repro/calibration.json",
+   "sha256": "e0e09f9b1bcbb825ff948b257af9af5342dfecc38ec2ce58ea1f4897ad5d8255"
+  },
+  "pilot_analysis": {
+   "path": "/home/vinicius/hab-data/campaign/pilot-01/analysis.json",
+   "sha256": "6f7d484a0a962a419e3fa376f963c20d6256f6a7d210f471754927712b7a569d"
+  },
+  "pilot_run_json": {
+   "path": "/home/vinicius/hab-data/campaign/pilot-01/run.json",
+   "sha256": "571580b215317427157f1bcc9b5f5f40871fabc9df82e77dd814ee09c070653b"
+  },
+  "pilot_schedule": {
+   "path": "/home/vinicius/hab-data/campaign/schedules/pilot_usw2geo.json",
+   "sha256": "cc0cf23a716b81e1d15cb3dd88150494d7eb5bf64b494d7123601ee39f127055"
+  },
+  "scenario_catalog": {
+   "path": "/home/vinicius/code/hab-wt/iota/repro/scenario_catalog.yaml",
+   "sha256": "9d18ea616a76681b0e90496145a8dc0319556cd63052279e14be82336eb4032e"
+  },
+  "split_manifest": {
+   "path": "/home/vinicius/code/hab-wt/iota/repro/split_manifest.csv",
+   "sha256": "19aaca6e8b527e1e97738e022d22f0e125e9fb669bbb6ea449a3a3ee8c41761b"
+  }
+ },
+ "label": "candidato a congelamento (não congelado; quem congela é a sessão principal)",
+ "outputs": {
+  "calibration": {
+   "path": "/home/vinicius/code/hab-wt/iota/repro/calibration_h2.json",
+   "sha256": "ebc9da168eae08d2bc9407dee37c6801fe9a8f1295c2dbb286f0f02929397c88"
+  },
+  "h2-cal-v1": {
+   "analysis": {
+    "path": "/home/vinicius/code/hab-wt/iota/repro/analysis/h2_devcal/h2-cal-v1.json",
+    "sha256": "c1cf43ee34524d58293f20662d452744ad62e1d145210e0ecead86bfb47a1b99"
+   },
+   "rows": {
+    "path": "/home/vinicius/hab-data/h2/analysis/cal/h2-cal-v1.rows.parquet",
+    "sha256": "a2724827c058d307c45546713276c9c1753f8c2160f93006674b1cac239da318"
+   },
+   "shard_manifests": {
+    "manifest.shard-0-of-1.json": "491754fb23ab8b497796ea3c7abd118b8ab5e249d2046abc8dca56219dcbea2d"
+   }
+  },
+  "h2-dev-v1": {
+   "analysis": {
+    "path": "/home/vinicius/code/hab-wt/iota/repro/analysis/h2_devcal/h2-dev-v1.json",
+    "sha256": "40463eb40785081b9255082ad8e956294b58c085810f9bd8ae8a0719189fbb98"
+   },
+   "rows": {
+    "path": "/home/vinicius/hab-data/h2/analysis/dev/h2-dev-v1.rows.parquet",
+    "sha256": "0ac3169a4f53e96f01200d0568617af2c78672484a01fca4362752bcc4c53f19"
+   },
+   "shard_manifests": {
+    "manifest.shard-0-of-3.json": "f7bbbd0ca5d2ffcabfbc25527d08d3ec5d8f0282f757f23c68f83cb46af78f6b",
+    "manifest.shard-1-of-3.json": "440516853174a16ad29d58ff91822bcb4636b5c4ff2abc7f6c628bb80ba0e9bb",
+    "manifest.shard-2-of-3.json": "ff0ffbc4b751b91986be112681bb5d0eb123bc821398c7580530b0728210913e"
+   }
+  },
+  "redraw_sweep": {
+   "path": "/home/vinicius/code/hab-wt/iota/repro/analysis/h2_devcal/h2_redraw_sweep.json",
+   "sha256": "ff528e93009368176142825c9be80d90461c0543798f9820aaba31f78a5d6da8"
+  },
+  "reference_states": {
+   "path": "/home/vinicius/hab-data/h2/analysis/states6.json",
+   "sha256": "c9a4a9320cb284cd6934ad50eca2fe48efda1cfb5e05863271473b45ca004b29"
+  },
+  "simulation": {
+   "path": "/home/vinicius/code/hab-wt/iota/repro/analysis/h2_precision_sim.json",
+   "sha256": "10090396d69b130a428c407e182b36d6b27fe47fbb0f4d2428ed637777f07150"
+  },
+  "simulation_diagnostic": {
+   "path": "/home/vinicius/code/hab-wt/iota/repro/analysis/h2_sim_diagnostico.json",
+   "sha256": "a956e2ec47d9b40c3aff12bb1fbe7a65de4853d7ba06ea312579a0deeb0f25c4"
+  }
+ },
+ "phase": "H2 (lead ι): L3 + H2 em dev/cal",
+ "reproduction": {
+  "batch": "h2-smoke-cal",
+  "original": "/home/vinicius/hab-data/h2",
+  "partition": "cal",
+  "rerun": "/home/vinicius/hab-data/h2/rerun-smoke",
+  "runs": {
+   "files_rerun": 655,
+   "identical": 655,
+   "present_in_original": 655
+  },
+  "truth": {
+   "files_rerun": 1318,
+   "identical": 1318,
+   "present_in_original": 1318
+  }
+ },
+ "results": {
+  "recommendation": {
+   "classification": "exploratória",
+   "power_i": 1.0,
+   "power_ii": 1.0,
+   "power_ok": true,
+   "resampling": "A",
+   "type1_ok": false
+  },
+  "theta": {
+   "admissible": [],
+   "fallback": true,
+   "value": 3
+  }
+ }
+}
