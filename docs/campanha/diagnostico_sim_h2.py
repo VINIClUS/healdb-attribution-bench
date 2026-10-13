@@ -1,4 +1,4 @@
-"""Post-hoc diagnostic of the H2 precision simulation (docs/campanha/simulacao_h2.md §8). Not decisive.
+"""Post-hoc diagnostic of the H2 precision simulation (docs/campanha/simulacao_h2.md §9). Not decisive.
 
 The pre-declared simulation (`habench.eval.h2_sim`, spec §14) put the type I error of the (ii) component far above
 the tolerance. This script reruns the planning scenario and three (ii) nulls (diffuse, concentrated K = K_min and

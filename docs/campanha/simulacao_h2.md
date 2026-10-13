@@ -161,7 +161,7 @@ Nenhuma escolha deste documento foi feita depois de ver resultados confirmatóri
 
 O veredito não depende da decisão 1. Com σ_v = 0, os nulos marginal e literal coincidem, salvo o termo de
 disponibilidade, de 0,2%. Ainda assim os nulos concentrados com K = 4 e K = 12 falham com (A): 0,232 e 0,137
-(diagnóstico, seção 8).
+(diagnóstico, seção 9).
 
 ## 8. Ressalvas
 
@@ -171,7 +171,7 @@ disponibilidade, de 0,2%. Ainda assim os nulos concentrados com K = 4 e K = 12 f
    - A recomendação não depende disso: a regra falha antes, no erro tipo I.
 2. **Os moldes vêm de 60 grupos**, com um medicamento cada (D-H2.14). Q_v se concentra em poucos grupos de dev
    (`resultados_h2_devcal.md`), e a reamostragem de moldes herda essa cauda.
-3. **σ_v** foi estimado com tentativas dependentes e tende a estar inflado. O diagnóstico (seção 8) mostra que, sem
+3. **σ_v** foi estimado com tentativas dependentes e tende a estar inflado. O diagnóstico (seção 9) mostra que, sem
    efeito de bloco, os nulos concentrados ainda falham.
 4. **Desvios de implementação registrados** (sem efeito sobre a regra):
    - motor rápido idêntico a `eval.h2.h2_test`, testado campo a campo;
@@ -182,7 +182,7 @@ disponibilidade, de 0,2%. Ainda assim os nulos concentrados com K = 4 e K = 12 f
    - a sensibilidade a novo sorteio (spec §13) sorteia entre as referências **disponíveis** do piloto, não entre as
      6. Duas unidades de cal têm uma referência com falha.
 
-## 8. Diagnóstico pós-hoc (não decisório)
+## 9. Diagnóstico pós-hoc (não decisório)
 
 `docs/campanha/diagnostico_sim_h2.py`, resultado em `repro/analysis/h2_sim_diagnostico.json`. Foi escrito depois da
 simulação, só para localizar a causa da falha de erro tipo I. Roda de novo o planejamento (R = 1.000) e três nulos
