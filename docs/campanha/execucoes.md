@@ -402,6 +402,10 @@ O nível 3 é a decisão V2 do HealDB sobre cada resposta: preset V2, espaço WH
 | `commercial_t0` | **21/60** | 32/60 | 116/418 (0,278) | 529/2.673 | **0** |
 | `open_weights` | **29/60** | 38/60 | 221/448 (0,493) | 776/2.664 | **0** |
 
+- **Status da decisão.** Todas as 2.391 respostas do ACM são válidas; não há nenhuma `failed` nem `missing`.
+  - 179 das 180 unidades do pipeline têm entidades (`ok`).
+  - A outra é o medicamento 2858 (Esmeron) no perfil `open_weights`. As 10 respostas são válidas e sem entidades (`empty`): é ausência real, de execução que aconteceu.
+  - As traduções do Llama dessa unidade são traduções completas, não recusas. Com as do Nova, o ACM acha entidades.
 - **Funções.** A pergunta é que fração das realizações de avaliação dá uma decisão que já aparece entre as 6 referências da unidade.
   - Na decisão: 179/240 (0,746) em `commercial`, 221/238 (0,929) em `commercial_t0` e 211/238 (0,887) em `open_weights`.
   - No texto traduzido: 60/240 (0,250), 187/238 (0,786) e 153/238 (0,643).
@@ -421,8 +425,8 @@ O nível 3 é a decisão V2 do HealDB sobre cada resposta: preset V2, espaço WH
 **Decisão após o piloto (§9.5; exploratória, dev/cal).**
 - **Há variação relevante no desfecho** (presença de associação) no pipeline completo, nos três perfis de tradução, inclusive com t = 0. Ela não vem do tempo, porque é plana entre blocos, e acompanha a tradução, não o ACM.
 - **H2.** Não é declarada confirmada nem refutada. No protocolo confirmatório, continua com p = 1 no Holm (D7.3), porque a campanha de teste não está autorizada.
-- **Campanha de teste.** O piloto satisfaz a condição "se o piloto justificar" do §9.2 para essa campanha: 150 textos do teste × 5 execuções por perfil.
-  - **Custo estimado.** Ao custo medido de US$0,0193 por texto-repetição (US$11,57 / 600, com os três componentes e os três perfis), seriam ~US$14,5 para 750 textos-repetições, sem retentativas. O ledger tem US$17,43 de folga sob o teto de US$30.
+- **Campanha de teste** (150 textos do teste × 5 execuções por perfil, §9.2). Cabe ao usuário decidir se o piloto a justifica, e também o orçamento: o teto de US$30 foi autorizado só para o smoke e o piloto.
+  - **Fatos para essa decisão.** Há variação no desfecho. O custo medido foi de US$0,0193 por texto-repetição (US$11,57 / 600, com os três componentes e os três perfis). Nesse ritmo, 750 textos-repetições custariam ~US$14,5, sem retentativas. Os textos do teste podem ter outro comprimento.
   - **O que ela exige, e não foi feito:**
     - autorização do usuário;
     - pré-registro próprio (DP-15);
