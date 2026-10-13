@@ -51,7 +51,8 @@ não mudam. Commits:
 - `bc8bc3f`: conferências acrescentadas e patches;
 - `dba98e4`: este registro e o brief da revisão (o estado revisado);
 - `32afc6f`: o relatório da revisão;
-- o commit das correções pós-revisão (§14).
+- `035e7d7`: as correções pós-revisão (§14);
+- `13866ec` e o commit seguinte: as conferências finais (§14.5).
 
 Execução: toda conferência que sustenta este registro passou por `docs/campanha/fechamento_h2/run_logged.py`, que
 grava argv, cwd, ambiente relevante, HEAD, exit code real e saída completa.
@@ -522,8 +523,16 @@ O veredito, o custo e as negações de permissão estão no §14.
   `patches/`.
 - `repro/h2_closing_manifest.json`: refs, scripts, saídas, logs e execuções, com SHA-256.
 - `/home/vinicius/hab-data/h2/closing/`: `inventory-start.json`, `out/` (saídas e cópia da guarda 09) e `logs/`.
-- Fora do repositório e intactas: `/tmp/audit-iota/`, `/tmp/iota_replay/`, `/home/vinicius/hab-data/h2/digests/`,
-  `logs/` e `guard/` (00–08).
+- Evidências anteriores, não apagadas:
+  - `/home/vinicius/hab-data/h2/digests/` e `guard/` (00–08) conferidos por hash pelo `check_manifest` (logs 01 e 25);
+  - `/home/vinicius/hab-data/h2/logs/` não escrito por esta sessão;
+  - `/tmp/audit-iota/` e `/tmp/iota_replay/` não escritos por esta sessão e não conferidos por hash.
+- Deixados no lugar por esta sessão:
+  - o branch e o worktree `audit-h2-close`;
+  - os repositórios descartáveis `/tmp/h2-closing/patchtest/`;
+  - as cópias de guarda em `/tmp/h2-closing/guard*`;
+  - em `hab-data/orchestration/`, as permissões, o prompt, a saída JSON e o `.err` da revisão;
+  - as cópias integrais das transcrições do lead em `/tmp/audit-h2-close/transcripts/`.
 
 ## 14. Adendo pós-revisão (2026-10-13)
 
@@ -609,3 +618,12 @@ continuam fechados (§9).
 - **Desvio registrado.** Antes do log 23, a ausência de `truth/sealed/unseal.json` foi conferida uma vez com
   `test -e`. É um stat, sem leitura de conteúdo, mas fica fora do mecanismo autorizado. A conferência que vale é a do
   log 23.
+- **Integridade depois da revisão.** O revisor podia rodar Python, e as regras de permissão não impedem um script de
+  escrever. Por isso, três conferências:
+  - **(A)** manifesto do fechamento em `dba98e4` contra o de HEAD, entrada por entrada (`check_post_review.py`,
+    log 24): só mudaram os 4 arquivos que esta sessão alterou depois da revisão (`make_closing_manifest.py` e os 3
+    patches). As 15 saídas, os 54 logs e o inventário estão iguais;
+  - **(B)** `check_manifest.py` refeito (log 25): saída idêntica byte a byte à do log 01 (`1e02b662…bdcfc`), com
+    árvores, guardas 00–08 e entradas e saídas iguais;
+  - **(C)** guarda do Estudo B numa cópia nova (`/tmp/h2-closing/guard2`, log 26, rótulo `10-post-review`): idêntica à
+    base `afcc7688…df90f`.
