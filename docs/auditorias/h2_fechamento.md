@@ -7,7 +7,7 @@ Brief: `docs/tasks/auditor-h2-fechamento.md`. Candidato da fase: `lead-iota` @ `
 
 **Resultado: conferido, sem achado.** Nenhuma mudança do delta altera número, regra, estimando ou classificação.
 
-- **Delta.** `git diff --name-status ebb94e0 4d75e6a` → 15 arquivos (5 `A`, 10 `M`), os mesmos da tabela de §3, 6.2.
+- **Delta.** `git diff --name-status ebb94e0 4d75e6a` → 15 arquivos (4 `A`, 11 `M`), os mesmos da tabela de §3, 6.2.
   `git log ebb94e0..4d75e6a` → 7 commits (`0ee33f9` 17:36:29, `d792b84` 18:15:21, `dd2a236`, `2dc98df`, `d342778`,
   `7da02cc`, `4d75e6a` 19:00:46), como o registro diz.
 - **A-1** (pedido: D-H2.22 no §17, citação na §6.2 do pré-registro; opcional, nulos literais). Feito: D-H2.22 em §14.3
@@ -76,6 +76,10 @@ com as saídas guardadas:
   `check_science.json` e `check_science_v2.json`. O registro cita 08b e 09c, que são as saídas vigentes, e o `rebind`
   (log 17) as liga aos scripts de `bc8bc3f`. Os scripts não mudaram entre `bc8bc3f` e `dba98e4`
   (`git diff --stat bc8bc3f dba98e4` → só o registro, o brief, `check_sim_delta.py` e o manifesto).
+- **Ligação do manifesto.** `python3 -I /tmp/audit-h2-close/manifest_bind.py` percorre
+  `repro/h2_closing_manifest.json`: os 89 pares (caminho, SHA-256) conferem com o disco e com o blob em `dba98e4` (1
+  manifesto do candidato, 1 inventário, 18 scripts, 15 saídas e 54 arquivos de log). Os 27 `log_sha256` dos registros
+  conferem com os `.log`. `mismatches: []`.
 - `03` (`timeline_sessao.json`) e `14` (`launches_sessao.json`) vêm de versões anteriores dos scripts e não foram
   religadas. O registro não se apoia nelas para nenhuma conclusão que 03b/03c/14b não sustentem.
 
@@ -139,7 +143,7 @@ com as saídas guardadas:
   - Lotes cal (15:04:57) e dev (15:13:15) lançados com `-m`, cwd `iota`, sem `-P` nem `cd`.
 - **Lacuna do método (F-2.3).** `timeline_sessao.py` só vê Write/Edit de `simulacao_h2.md` e comandos Bash com
   `h2_sim`. "h2_sim" não é substring de "simulacao_h2". `simdoc_edits.py` mostra que o documento foi editado por
-  heredoc Python depois de 16:03:41: 16:50:13, 16:50:30, 17:10:30, 17:10:54, 17:20:19 e 17:36:12, depois dos
+  Bash (heredoc Python; `sed -i` às 16:50:30) depois de 16:03:41: 16:50:13, 16:50:30, 17:10:30, 17:10:54, 17:20:19 e 17:36:12, depois dos
   resultados reais de 16:47:28 e 17:02. O registro mostra só o Write de 16:03:41 e não exclui uma reescrita da
   decisão 1.
 - **Conferência do revisor.** `decision1_compare.py`: a §1 ("Decisões de implementação fixadas antes da execução")
@@ -219,10 +223,10 @@ Um achado menor no cabeçalho do patch 01 (F-4.1).
   definir como.
 
 **Conclusão.** O registro está certo: não existe mecanismo canônico para congelar a fase de H2 em si.
-- O único procedimento é o congelamento do Estudo C. O roteiro do pré-registro C (§7) diz que ele "só vale depois dos
-  quatro pré-requisitos", e o primeiro desses pré-requisitos é a fase de H2 já congelada.
-- Lido literalmente, o único meio de congelar os scripts de H2 vem depois do pré-requisito que exige H2 congelada. A
-  definição cabe ao usuário, como o registro diz (§8, §12).
+- Não há mecanismo próprio da fase de H2. O único procedimento que congela os scripts de H2 é o manifesto da campanha
+  no congelamento do Estudo C (pré-registro C §7, item 2; brief do lead, item 8).
+- Se esse procedimento satisfaz o pré-requisito 1 ("concluída, auditada e congelada") é decisão do usuário, como o
+  registro diz (§8, §12).
 
 **Portão do Estudo B (`habench.seal`).** Lido do código em `main`, sem executar (`gates_code.py`, `git cat-file`).
 - `_gate_reasons` (`seal.py:111-165`) devolve "no unseal record at …" quando `truth/sealed/unseal.json` não existe.
@@ -348,8 +352,13 @@ Nenhum bloqueante, um importante e cinco menores.
 **F-2.3 (menor). A cronologia da decisão 1 não cobre edições por Bash.**
 - **Local:** `fechamento_h2.md` §3, 6.3, lacuna 4; `timeline_sessao.py:76-92`.
 - **Problema:** o script só registra Write/Edit de `simulacao_h2.md` e comandos com `h2_sim`. Seis edições do
-  documento por heredoc Python entre 16:50 e 17:36, posteriores aos primeiros resultados reais, ficam fora. A
-  evidência do registro, sozinha, não exclui que a decisão 1 tenha sido reescrita depois dos resultados.
+  documento por Bash entre 16:50 e 17:36 (cinco por heredoc Python e uma por `sed -i`, às 16:50:30), posteriores aos
+  primeiros resultados reais, ficam fora. A evidência do registro, sozinha, não exclui que a decisão 1 tenha sido
+  reescrita depois dos resultados.
+- **Nuance.** A decisão 1 escrita às 16:03:41 descreve só a correção do efeito de bloco, com k = 3. D-H2.22 também
+  resolve π sobre a mistura de disponibilidade Bin(3, 1 − q), e esse componente entrou no código entre 16:25 e
+  16:43:38, antes do primeiro resultado real (16:47:28). "Decidido antes dos resultados" vale para a implementação,
+  mas o texto escrito da decisão 1 é mais estreito que o nulo executado.
 - **Evidência:** `python3 -I /tmp/audit-h2-close/simdoc_edits.py` (lista das edições);
   `python3 -I /tmp/audit-h2-close/decision1_compare.py` → `{"d1abedd": {"equal": true}, "ebb94e0": {"equal": true},
   "4d75e6a": {"equal": true}}`.
@@ -407,7 +416,7 @@ Nenhum bloqueante, um importante e cinco menores.
 Scripts e saídas desta revisão: `/tmp/audit-h2-close/` (`rerun.py` e `rerun/`, `rederive.py`, `transcripts_check.py`,
 `simdoc_edits.py`, `decision1_compare.py`, `t1_count.py`, `scratch_check.py`, `show_cmds.py`, `engines_view.py`,
 `item3_numbers.py`, `branches_scan.py`, `gates_code.py`, `patches_check.py`, `core_lists.py`, `log_bytes.py`,
-`denials.py`).
+`denials.py`, `manifest_bind.py`).
 
 ## Veredito
 
