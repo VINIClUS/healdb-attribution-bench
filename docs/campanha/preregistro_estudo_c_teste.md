@@ -105,6 +105,7 @@ A campanha só passa a READY_FOR_AUTHORIZATION quando os três primeiros itens e
 - **Códigos retentáveis:** os do piloto mais `ConnectionClosedError`. As 9 falhas do `pilot-01` foram quedas de conexão marcadas como não retentáveis.
 - **Retentativa não é repetição.** Ela usa o mesmo `call_id` e fica ligada à anterior por `wasInformedBy`.
 - **Reservas.** Cada tentativa reserva o pior caso antes de rodar, e uma falha é conciliada pelo pior caso. Uma tentativa interrompida fica como reserva pendente: na retomada, é conciliada pelo pior caso e conta entre as 3.
+- **Interação com o watchdog (§3.6).** Throttling para a execução já na primeira falha, antes de qualquer retentativa. Um erro retentável de outro tipo, como `ConnectionClosedError`, ganha uma retentativa. Se ela também falhar, são duas falhas seguidas no mesmo fluxo, e o watchdog para a execução. A terceira tentativa só acontece depois de uma retomada (§3.7), com pausa de pelo menos 3.600 s.
 
 ### 3.6 Regras de interrupção (o watchdog com hash)
 
@@ -172,7 +173,7 @@ Script: `docs/campanha/orcamento_estudo_c.py`, que lê o ledger, a agenda e o `p
 - **Risco de parada.** P(custo + 0,05 > A), sendo 0,05 a maior reserva de uma chamada. O "teto" usa o gasto do ledger em 2026-10-13. Na autorização vale o gasto daquele dia.
 - **Limites por chamada:** ACM isolado ≤ US$0,045, pipeline ≤ US$0,05 e tradução ≤ US$0,0075.
 - **Pior caso de toda a agenda:** US$119,90 com uma tentativa por chamada e US$359,71 com três. "within cap: False" no `estimate` e as 815 chamadas planejadas no ensaio a seco sob o teto atual de US$30 vêm das reservas pelo pior caso. Não são o custo esperado.
-- **Duração:** cerca de 4,45 h, ou 4 × 3.600 s mais o último bloco, que leva uns 1.617 s com 1.050 chamadas a 1,54 s por chamada (mediana do piloto).
+- **Duração:** cerca de 4,45 h sem paradas, ou 4 × 3.600 s mais o último bloco, que leva uns 1.617 s com 1.050 chamadas a 1,54 s por chamada (mediana do piloto). Cada parada com retomada (§§3.5–3.7) acrescenta pelo menos 1 h.
 - **Regras:**
   - se a fase de H2 acrescentar chamadas, o orçamento é refeito;
   - se o conservador (P99) não couber no adicional autorizado, a campanha fica BLOCKED, sem reduzir amostra nem perfis.
@@ -228,9 +229,10 @@ Ver `docs/tasks/lead-iota.md`.
      - `additional_usd`, `ledger_spent_usd_at_authorization` (o `spent` que o `estimate` imprime naquele dia) e `cap_usd`.
 4. **Sessão:** `uv run --frozen python -m habench.campaign verify-release --plan repro/campaign_plan_test_usw2geo.yaml` tem de sair com 0.
 5. **Agenda:**
-   - rodar `plan-test --plan repro/campaign_plan_test_usw2geo.yaml --out <C>/schedules/study-c-test-v1.json` e, de novo, para um segundo caminho;
+   - rodar `plan-test --plan repro/campaign_plan_test_usw2geo.yaml --out <C>/schedules/study-c-test-v1.json` e, de novo, com `--out <C>/schedules/study-c-test-v1.check.json`;
+   - a segunda cópia também contém textos de teste: nunca vai para `/tmp`, fica com modo 0600 sob o prefixo negado aos workers e é apagada depois de os hashes conferirem;
    - conferir que os SHA-256 são iguais e registrá-los;
-   - o arquivo fica com modo 0600.
+   - a agenda fica com modo 0600.
 6. **Conferência:** `estimate` (com o teto da liberação) e `run` a seco.
 7. **Lançamento**, igual ao do piloto: primeiro o watchdog, depois o runner, os dois com `setsid nohup` a partir de um shell que termina. `env -u AWS_SHARED_CREDENTIALS_FILE -u AWS_CONFIG_FILE -u AWS_EC2_METADATA_DISABLED` vai só na linha do runner, que usa `--paid --budget-usd <A>`. Antes disso, a sessão principal acrescenta a exceção estreita no CLAUDE.md.
 8. **Supervisão:** o log do watchdog e o `status`. Se o watchdog falhar (§3.6): SIGTERM ao grupo do runner e INTERRUPTED_SAFE.
