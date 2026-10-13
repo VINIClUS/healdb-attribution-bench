@@ -151,8 +151,9 @@ def _cmd_plan_test(args: argparse.Namespace, paths: Paths, env: Mapping[str, str
     plan, plan_sha = _load_plan(plan_path)
     release = None
     if not args.rehearsal:
-        if args.manifest:
-            raise CliError("a test schedule uses the repository's repro/split_manifest.csv: drop --manifest")
+        if args.manifest or args.snapshots:
+            raise CliError("a test schedule reads repro/split_manifest.csv and <data-dir>/snapshots, the files the "
+                           "campaign manifest binds: drop --manifest and --snapshots")
         release = _verified_release(plan, plan_path, paths)
     if out.exists():
         raise CliError(f"{out} exists: schedules are never overwritten")
@@ -377,7 +378,7 @@ def build_parser() -> argparse.ArgumentParser:
                        help="write the Study C test schedule (needs the verified release) or its dev/cal rehearsal")
     p.add_argument("--plan", required=True)
     p.add_argument("--manifest", help="rehearsal only; default: repro/split_manifest.csv")
-    p.add_argument("--snapshots", help="default: <data-dir>/snapshots")
+    p.add_argument("--snapshots", help="rehearsal only; default: <data-dir>/snapshots")
     p.add_argument("--out", required=True)
     p.add_argument("--rehearsal", action="store_true", help="the test design over dev/cal; no release needed")
     p.add_argument("--summary", action="store_true", help="print groups chosen and rejected per stratum")

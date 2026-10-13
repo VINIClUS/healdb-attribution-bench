@@ -9,7 +9,8 @@ does not read it. verify_release accepts it only when all of these hold:
   records, and is dated no later than the release. The sealed list itself is not read;
 - the record has every `RELEASE_FIELDS` and names this campaign;
 - `campaign_manifest_sha256` is the sha256 of `repro/campaign_test_manifest.json`, which names the same campaign and
-  code commit, lists every `MANIFEST_FILES` path, and every file it lists still has its recorded sha256;
+  code commit, lists every `MANIFEST_FILES` path, and every file it lists still has its recorded sha256; so do the
+  text snapshots under the data dir (`DATA_FILES`, the files `campaign.texts.ParquetTextSource` reads);
 - the code is `code_commit` (`seal.code_reasons`: no difference under the frozen paths, no uncommitted change);
 - `plan_sha256` is the sha256 of the plan file, which is the manifest's plan, names the campaign and has a test
   section;
@@ -39,6 +40,8 @@ PLAN_FILE = "repro/campaign_plan_test_usw2geo.yaml"
 SPLIT_MANIFEST = "repro/split_manifest.csv"
 MANIFEST_FILES = ("docs/campanha/preregistro_estudo_c_teste.md", PLAN_FILE, SPLIT_MANIFEST,
                   "scripts/campaign_watchdog.py")
+DATA_FILES = ("snapshots/v2/hd_int_med_disease_api_response.parquet",
+              "snapshots/v2/hd_translate_eng_leaflet_section.parquet")
 RELEASE_FIELDS = ("campaign_id", "preregistration", "date", "campaign_manifest_sha256", "code_commit",
                   "plan_sha256", "run_ids", "additional_usd", "ledger_spent_usd_at_authorization", "cap_usd")
 USD_TOLERANCE = 1e-6
@@ -78,10 +81,12 @@ def release_path(data_dir: Path, campaign_id: str) -> Path:
     return data_dir / "campaign" / "release" / f"{campaign_id}.json"
 
 
-def campaign_manifest(repo: Path, campaign_id: str, code_commit: str) -> dict[str, Any]:
-    """The campaign manifest at the freeze: the sha256 of every `MANIFEST_FILES` path (the caller writes it)."""
+def campaign_manifest(repo: Path, data_dir: Path, campaign_id: str, code_commit: str) -> dict[str, Any]:
+    """The campaign manifest at the freeze: the sha256 of every `MANIFEST_FILES` and `DATA_FILES` path (the caller
+    writes it)."""
     return {"campaign_id": campaign_id, "code_commit": code_commit, "plan": PLAN_FILE,
-            "files": {p: _sha256(repo / p) for p in MANIFEST_FILES}}
+            "files": {p: _sha256(repo / p) for p in MANIFEST_FILES},
+            "data_files": {p: _sha256(data_dir / p) for p in DATA_FILES}}
 
 
 def _sha256(path: Path) -> str:
@@ -139,7 +144,7 @@ def _study_b_reasons(repo: Path, data_dir: Path, released_on: date | None) -> li
     return out
 
 
-def _manifest_reasons(repo: Path, rec: dict[str, Any]) -> list[str]:
+def _manifest_reasons(repo: Path, data_dir: Path, rec: dict[str, Any]) -> list[str]:
     out: list[str] = []
     path = repo / CAMPAIGN_MANIFEST
     manifest = _json_object(path, "campaign manifest", out)
@@ -165,6 +170,14 @@ def _manifest_reasons(repo: Path, rec: dict[str, Any]) -> list[str]:
             out.append(f"{p} is not the file recorded in {CAMPAIGN_MANIFEST} (sha256 {have!r})")
     if files.get(PLAN_FILE) is not None and files.get(PLAN_FILE) != rec.get("plan_sha256"):
         out.append(f"plan_sha256 is not the sha256 {CAMPAIGN_MANIFEST} records for {PLAN_FILE}")
+    data_files = manifest.get("data_files")
+    if not isinstance(data_files, dict) or sorted(data_files) != sorted(DATA_FILES):
+        out.append(f"{CAMPAIGN_MANIFEST} does not list exactly the data files {', '.join(DATA_FILES)}")
+        return out
+    for p, recorded in sorted(data_files.items()):
+        have = _sha256(data_dir / p) if (data_dir / p).is_file() else None
+        if have != recorded:
+            out.append(f"<data-dir>/{p} is not the file recorded in {CAMPAIGN_MANIFEST} (sha256 {have!r})")
     return out
 
 
@@ -225,7 +238,7 @@ def verify_release(campaign_id: str, *, repo: Path, data_dir: Path, plan_path: P
         out.append(f"release record names campaign {rec.get('campaign_id')!r}, not {campaign_id!r}")
     released_on = _date(rec.get("date"), "release date", out) if rec.get("date") else None
     out += _study_b_reasons(repo, data_dir, released_on)
-    out += _manifest_reasons(repo, rec)
+    out += _manifest_reasons(repo, data_dir, rec)
     if rec.get("code_commit"):
         out += seal.code_reasons(repo, str(rec["code_commit"]))
     out += _plan_reasons(plan_path, rec)

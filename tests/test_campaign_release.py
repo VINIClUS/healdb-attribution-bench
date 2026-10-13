@@ -23,7 +23,7 @@ from habench import seal
 from habench.campaign import cli, release
 from habench.campaign.calls import Schedule
 from habench.campaign.money import Ledger
-from habench.campaign.release import (MANIFEST_FILES, PLAN_FILE, ReleaseRefused, VerifiedRelease,
+from habench.campaign.release import (DATA_FILES, MANIFEST_FILES, PLAN_FILE, ReleaseRefused, VerifiedRelease,
                                       campaign_manifest, verify_release)
 from habench.prov.records import Agent
 from habench.prov.store import ProvStore
@@ -92,6 +92,7 @@ class Rel:
                            ("repro/freeze_manifest.json", json.dumps({"sealed_test_levels_sha256": LEVELS_SHA}))):
             (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
             (self.repo / name).write_text(text, encoding="utf-8")
+        self.snapshots = write_snapshots(self.data)
         self.write_manifest()
         self.sealed = self.data / "truth" / "sealed"
         self.sealed.mkdir(parents=True)
@@ -116,7 +117,7 @@ class Rel:
         return self.repo / "repro" / "campaign_test_manifest.json"
 
     def write_manifest(self, **over: Any) -> None:
-        m = {**campaign_manifest(self.repo, CAMPAIGN, self.code_commit), **over}
+        m = {**campaign_manifest(self.repo, self.data, CAMPAIGN, self.code_commit), **over}
         self.manifest.write_text(json.dumps(m), encoding="utf-8")
 
     def write_unseal(self, **over: Any) -> None:
@@ -279,6 +280,17 @@ def test_refused_when_a_required_file_is_not_listed(rel: Rel) -> None:
     rel.refused("does not list scripts/campaign_watchdog.py")
 
 
+def test_refused_when_a_text_snapshot_changed(rel: Rel) -> None:
+    (rel.data / DATA_FILES[1]).write_bytes(b"other texts")
+    rel.refused(f"<data-dir>/{DATA_FILES[1]} is not the file recorded")
+
+
+def test_refused_when_the_manifest_does_not_bind_the_snapshots(rel: Rel) -> None:
+    rel.write_manifest(data_files={})
+    rel.write_record()
+    rel.refused("does not list exactly the data files")
+
+
 def test_refused_when_the_manifest_names_another_commit(rel: Rel) -> None:
     rel.write_manifest(code_commit="0" * 40)
     rel.write_record()
@@ -338,7 +350,6 @@ def test_refused_when_another_run_spent_after_the_authorization(rel: Rel) -> Non
 class Cli:
     def __init__(self, rel: Rel, tmp_path: Path) -> None:
         self.rel = rel
-        self.snapshots = write_snapshots(tmp_path / "work")
         self.campaign = tmp_path / "campaign"
         self.schedule = tmp_path / "work" / "schedule.json"
 
@@ -347,8 +358,8 @@ class Cli:
                 "--campaign-dir", str(self.campaign)]
 
     def plan_test(self, *extra: str) -> int:
-        return cli.main(["plan-test", "--plan", str(self.rel.plan), "--snapshots", str(self.snapshots),
-                         "--out", str(self.schedule), *extra, *self.common()], env={})
+        return cli.main(["plan-test", "--plan", str(self.rel.plan), "--out", str(self.schedule), *extra,
+                         *self.common()], env={})
 
     def run(self, run_id: str, *extra: str, env: dict[str, str] | None = None) -> int:
         return cli.main(["run", "--schedule", str(self.schedule), "--plan", str(self.rel.plan), "--run-id", run_id,
@@ -391,9 +402,12 @@ def test_cli_test_schedule_reads_only_the_test_partition_and_is_private(c: Cli) 
     assert c.plan_test() == cli.EXIT_USAGE  # never overwritten
 
 
-def test_cli_test_schedule_refuses_another_split_manifest(c: Cli, capsys: pytest.CaptureFixture[str]) -> None:
-    assert c.plan_test("--manifest", str(c.rel.repo / "repro" / "split_manifest.csv")) == cli.EXIT_USAGE
-    assert "drop --manifest" in capsys.readouterr().err and not c.schedule.exists()
+@pytest.mark.parametrize("option, value", [("--manifest", "repro/split_manifest.csv"), ("--snapshots", "snapshots")])
+def test_cli_test_schedule_reads_only_the_bound_files(c: Cli, capsys: pytest.CaptureFixture[str], option: str,
+                                                      value: str) -> None:
+    base = c.rel.repo if option == "--manifest" else c.rel.data
+    assert c.plan_test(option, str(base / value)) == cli.EXIT_USAGE
+    assert "drop --manifest and --snapshots" in capsys.readouterr().err and not c.schedule.exists()
 
 
 def test_cli_estimate_of_a_test_schedule_uses_the_release_cap(c: Cli, capsys: pytest.CaptureFixture[str]) -> None:
