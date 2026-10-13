@@ -69,11 +69,17 @@ def test_rho_absent_when_equal_at_level_2_even_if_bytes_differ():
     assert cc.realization_patch(MED, level2_canonical(raw_a), level2_canonical(raw_b), ("t",)) is None
 
 
-def test_rho_covers_model_version_and_refuses_unrepresentable_differences():
-    p = cc.realization_patch(MED, A, l2(ents(0.65), model="9.9"), ("t",))
-    assert sorted(e.path for e in p.edits) == [("Entities",), ("ModelVersion",)]
-    with pytest.raises(cc.PairNotFormed):
+def test_rho_refuses_key_set_and_model_version_differences():
+    with pytest.raises(cc.PairNotFormed, match=cc.MIXED_MODEL_VERSION):
+        cc.realization_patch(MED, A, l2(ents(0.65), model="9.9"), ("t",))
+    with pytest.raises(cc.PairNotFormed, match="top-level keys"):
         cc.realization_patch(MED, A, level2_canonical({"Entities": ents(0.65)}), ("t",))
+
+
+def test_mixed_model_versions_leave_the_unit_unformed():
+    """P§9.3: another service version is a new stratum. A reference with another version is enough."""
+    b = cc.build_unit(*unit_and_draw(A, B, (A, l2(ents(0.62), model="9.9"))), HIER)
+    assert not b.formed and b.reason == cc.MIXED_MODEL_VERSION and not b.scenarios
 
 
 # ---------------------------------------------------------------------- cells and the null rule

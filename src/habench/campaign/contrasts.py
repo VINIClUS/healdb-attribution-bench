@@ -50,6 +50,8 @@ VARIABILIDADE = "variabilidade"
 MISTO = "misto"
 X_CAMPAIGN = "ii_campaign"
 N_CAMPAIGN = "c_campaign_repetition"
+MODEL_VERSION = "ModelVersion"
+MIXED_MODEL_VERSION = "mixed_model_version"
 X_K = (3, 4, 5)  # deliberate factors of X(ii)-campanha; with ρ, |D| <= 6
 X_MAX_ATTEMPTS = 30
 X_TARGET = 3
@@ -66,13 +68,20 @@ def level2_sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def model_version(level2: str) -> str | None:
+    return json.loads(level2).get(MODEL_VERSION)
+
+
 def realization_patch(med: int, level2_a: str, level2_b: str, tag: Sequence[str]) -> Patch | None:
-    """ρ: E_a's level-2 response edited into E_b's (one edit per differing top-level key); None if equal."""
+    """ρ: E_a's level-2 response edited into E_b's (one edit per differing top-level key); None if equal. A pair whose
+    key sets or model versions differ is not formed: ModelVersion is never patched (CM keys embed it; P§9.3)."""
     if level2_a == level2_b:
         return None
     a, b = json.loads(level2_a), json.loads(level2_b)
     if set(a) != set(b):
         raise PairNotFormed(f"top-level keys differ: {sorted(set(a) ^ set(b))}")
+    if a.get(MODEL_VERSION) != b.get(MODEL_VERSION):
+        raise PairNotFormed(MIXED_MODEL_VERSION)
     edits = tuple(JsonEdit(med, (k,), freeze_value(b[k])) for k in sorted(a)
                   if k != TRANSPORT_KEY and canonical_json(a[k]) != canonical_json(b[k]))
     if not edits:  # equal canonical values but different strings: not a level-2 difference
@@ -356,6 +365,8 @@ def build_unit(unit: Unit, draw: Draw, hier: Hierarchy, *, config: ScenarioConfi
         return UnitBuild(None, unit, draw, False, draw.reason)
     tag = unit_tag(unit, draw)
     E_a, E_b = draw.pair
+    if len({model_version(r.level2) for r in (*draw.pair, *draw.valid_references)}) > 1:
+        return UnitBuild(tag, unit, draw, False, MIXED_MODEL_VERSION)  # a new stratum, never mixed (P§9.3)
     try:
         rho = realization_patch(unit.med, E_a.level2, E_b.level2, tag.parts())
     except PairNotFormed as e:

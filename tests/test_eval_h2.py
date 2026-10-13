@@ -64,6 +64,18 @@ def test_unit_indicator_and_coverage_by_group():
     assert h2.delta_ii(stats) == pytest.approx(-0.5)
 
 
+def test_a_failed_null_query_leaves_its_unit_out_of_i():
+    """A `falha` in L3 is never read as "no false attribution": the unit leaves (i) and is counted."""
+    rows = [row(L2, cid="n1", qid="a", family="N", stratum="Q_v", null_qualified=True),
+            row(L3, cid="n1", qid="a", family="N", stratum="Q_v", null_qualified=True, state="falha_de_execucao",
+                outcome="falha"),
+            row(L2, cid="n2", qid="a", profile="open_weights", family="N", stratum="Q_v", null_qualified=True),
+            row(L3, cid="n2", qid="a", profile="open_weights", family="N", stratum="Q_v", null_qualified=True)]
+    (g,) = h2.group_stats(h2.pair_rows(rows, L2, L3))
+    assert (g.units, g.fa2, g.fa3, g.excluded) == (1, 1, 1, 1)
+    assert h2.delta_i([g]) == 0.0
+
+
 def test_unpaired_queries_are_refused():
     with pytest.raises(ValueError):
         h2.pair_rows([row(L2)], L2, L3)
@@ -107,11 +119,35 @@ def test_group_dependence_duplicated_groups_narrow_nothing_spuriously():
     assert a.i.ci == pytest.approx(b.i.ci) and a.ii.ci == pytest.approx(b.ii.ci)
 
 
-def test_bootstrap_is_the_stats_module_one():
-    gs = [GroupStats(f"g{i}", i % 2, 0, 1, 10, 9, 10) for i in range(30)]
-    ref = paired_cluster_bootstrap(gs, h2.delta_i, B=100, seed=7)
-    got = h2.h2_test(gs, B=100, seed=7).i
-    assert np.array_equal(got.replicates, ref.replicates)
+def test_procedure_a_draws_the_stats_module_bootstrap():
+    gs = [GroupStats(f"g{i}", i % 2, 0, 1, 10, 9 - (i % 4 == 0), 10) for i in range(30)]
+    got = h2.h2_test(gs, B=100, seed=7)
+    assert np.array_equal(got.i.replicates, paired_cluster_bootstrap(gs, h2.delta_i, B=100, seed=7).replicates)
+    assert np.array_equal(got.ii.replicates, paired_cluster_bootstrap(gs, h2.delta_ii, B=100, seed=7).replicates)
+
+
+def test_procedure_b_with_constant_draws_is_procedure_a():
+    gs = [GroupStats(f"g{i}", 1, i % 2, 1, 10, 9 + i % 2, 10,
+                     draws=(np.array([[i % 2, 4]] * 27), np.array([[0, 5 + i % 2]] * 4))) for i in range(40)]
+    a = h2.resample(gs, B=300, seed=3, procedure="A")
+    b = h2.resample(gs, B=300, seed=3, procedure="B")
+    assert np.array_equal(a, b)
+
+
+def test_procedure_b_redraws_the_references_inside_each_unit():
+    """A null unit where M attributes and one of three references reproduces x1: with θ = 1 the policy fires on the
+    observed references, and misses with probability (2/3)^3 = 8/27 when they are redrawn with replacement."""
+    table = np.array([[int(not any(sel_hits)), 0] for sel_hits in
+                      ((a == 0, b == 0, c == 0) for a in range(3) for b in range(3) for c in range(3))])
+    assert table[:, 0].sum() == 8
+    gs = [GroupStats(f"g{i}", 1, 0, 1, 0, 0, 0, draws=(table,)) for i in range(200)]
+    b = h2.resample(gs, B=400, seed=5, procedure="B")
+    assert np.all(h2.resample(gs, B=400, seed=5, procedure="A")[:, 1] == 0)
+    assert b[:, 1].mean() / 200 == pytest.approx(8 / 27, abs=0.01)
+    with pytest.raises(ValueError):
+        h2.resample(gs, B=10, seed=5, procedure="C")
+    with pytest.raises(ValueError):
+        h2.resample([GroupStats("g", 1, 0, 1, 0, 0, 0, draws=(np.zeros((0, 2)),))], B=10, seed=5, procedure="B")
 
 
 # ---------------------------------------------------------------------- campaign scoring (EX-H2-01..11)

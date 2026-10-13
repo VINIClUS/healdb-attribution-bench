@@ -48,15 +48,31 @@ As perguntas bloqueantes 1–5 de `docs/tasks/lead-iota.md` ficam respondidas pe
 - **Passo 7 (parte).** `src/habench/eval/h2.py`: pontuação de campanha, estratos, estimandos e o teste composto; os
   EX-H2-01..11 conferidos sobre verdades de oráculo (`tests/data/h2_examples.json`).
 
+- **Revisão do spec** (subagente de contexto novo). Achados incorporados no commit `2552ec5`, antes de qualquer
+  número de H2: orientação do par no teste, `ModelVersion` nunca editada (unidade mista não formada), redação das
+  chaves candidatas, termos estruturais de vazamento sempre varridos, leitura de P§9.2, `falha` nunca lida como
+  "sem FA" em (i), indicador literal por grupo e limites de Clopper–Pearson, multiplicidade e base de (B) em S§13.2,
+  recuo para o θ mais estrito, sensibilidade a novo sorteio, e o gerador, o mapeamento dos cenários e a grade de
+  nulos da simulação (§14). D-H2.19–21. Itens do usuário em §19 do spec.
+- **Passo 4** (worker 2, revisado). `src/habench/views/campaign.py`: vistas L2/L3 de campanha, rótulos opacos,
+  `CampaignViewSide` do lado da verdade, termos de vazamento.
+- **Passo 6.** `src/habench/runner/campaign.py` e `src/habench/campaign/h2_matrix.py`: smoke de ponta a ponta em
+  brinquedo (`tests/test_runner_campaign.py`), com retomada, recusa de verdade obsoleta, reexecução do zero idêntica
+  e execução ausente pontuada como `falha`.
+- **Passo 7.** `src/habench/eval/h2_batch.py` (pontuação em lote, conferências do §15, política offline, (B),
+  blocos, secundárias, custos) e `src/habench/eval/h2_calibrate.py` (regra de θ do §13).
+
 ## Em andamento
 
-- Passo 4 (worker 2): `src/habench/views/campaign.py`.
-- Passo 6: `src/habench/runner/campaign.py` escrito, sem commit até os testes e o smoke.
-- Passo 7: lote, conferências MV ≡ M, procedimento (B), blocos, secundárias e calibração.
+- Smoke real de 2 grupos de cal em `/home/vinicius/hab-data/h2`, com a listagem do Estudo B antes e depois; tempo e
+  RSS para dimensionar os shards.
+- Simulação (worker 3): `eval/h2_refs.py` e `eval/h2_sim.py`, desenvolvidos com moldes sintéticos; a execução real
+  vem depois dos lotes.
 
 ## Próximos
 
-Passos 8–13 do plano: lotes de cal e dev, simulação, pacote, auditoria e fechamento.
+Lotes de cal e de dev, calibração de θ, relatório de dev/cal, execução da simulação, pacote, auditoria e
+fechamento.
 
 ## Pendências para o usuário ou a sessão principal
 
@@ -68,3 +84,5 @@ Passos 8–13 do plano: lotes de cal e dev, simulação, pacote, auditoria e fec
 - `uv run pytest -q --ignore=tests/test_views_campaign.py` (suíte padrão, antes do commit dos passos 1–3):
   `1268 passed, 57 deselected, 3 xfailed, 3 warnings in 131.75s`.
 - `uv run pytest -m dumps tests/test_campaign_pilot_h2.py`: `8 passed in 6.75s`.
+- `uv run pytest -q` (suíte padrão, antes do commit do runner, das vistas e da avaliação em lote):
+  `1333 passed, 57 deselected, 3 xfailed, 3 warnings in 163.94s`.
