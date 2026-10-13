@@ -61,18 +61,27 @@ As perguntas bloqueantes 1–5 de `docs/tasks/lead-iota.md` ficam respondidas pe
   e execução ausente pontuada como `falha`.
 - **Passo 7.** `src/habench/eval/h2_batch.py` (pontuação em lote, conferências do §15, política offline, (B),
   blocos, secundárias, custos) e `src/habench/eval/h2_calibrate.py` (regra de θ do §13).
+- **Passo 8.** Lote de cal `h2-cal-v1`: 17 grupos, 68 unidades (todas formadas), 809 contrastes, 4.045 execuções,
+  0 erros, 0 vazamentos e conferências do §15 limpas. Calibração de θ (`repro/calibration_h2.json`): nenhum θ chega a
+  risco comprometido de campanha ≤ 0,05, e o recuo pré-declarado dá θ* = 3 (risco 0,0849, cobertura 0,8665).
+- **Passo 9.** Lote de dev `h2-dev-v1`, com θ* = 3: 43 grupos, 172 unidades (168 formadas), 2.094 contrastes, 15.291
+  execuções, 0 erros, 0 vazamentos e conferências do §15 limpas depois da correção da conferência k = 0 (`2efd092`).
+  - Exploratório: Δ_i = 0, porque a política não zera a FA de nenhuma unidade (atenuação completa, §19 item 4).
+  - Δ_ii = −0,0095 [−0,024; 0] em (A).
+  - Por consulta, a FA cai 21%.
+  - Detalhes em `docs/campanha/resultados_h2_devcal.md`.
+- **Guarda do Estudo B.** `01-pre-smoke`, `02-post-smoke`, `03-post-cal` e `04-post-dev`: idênticas à base.
 
 ## Em andamento
 
-- Smoke real de 2 grupos de cal em `/home/vinicius/hab-data/h2`, com a listagem do Estudo B antes e depois; tempo e
-  RSS para dimensionar os shards.
-- Simulação (worker 3): `eval/h2_refs.py` e `eval/h2_sim.py`, desenvolvidos com moldes sintéticos; a execução real
-  vem depois dos lotes.
+- Simulação (worker 3): `eval/h2_refs.py` e `eval/h2_sim.py`. Em seguida, os estados das 6 referências em cal e dev,
+  a sensibilidade a novo sorteio e a execução real da simulação.
+- Pacote: `resultados_h2_devcal.md`, `simulacao_h2.md`, `preregistro_h2_secao6.md`, `relatorio_testes_h2.md` e
+  `repro/h2_manifest.json`.
 
 ## Próximos
 
-Lotes de cal e de dev, calibração de θ, relatório de dev/cal, execução da simulação, pacote, auditoria e
-fechamento.
+Auditoria independente (U4), correções e fechamento.
 
 ## Pendências para o usuário ou a sessão principal
 
