@@ -26,6 +26,14 @@
  },
  "commits": [
   {
+   "sha": "7da02cc6465fffbff46caaf29b74268f087e80d6",
+   "subject": "h2: replay of two cal groups with the final code matches the manifest listings (758/758, 375/375); guard 08-post-replay"
+  },
+  {
+   "sha": "d342778fcf27415941bbabdb271d70203bed22a4",
+   "subject": "h2: manifest of the closing state (46 files, tree digests, audit record, literal-null simulation, guards 00–07)"
+  },
+  {
    "sha": "2dc98df6278be47f0fd88bce6787de34fe860d3f",
    "subject": "h2: audit response — the auditor's two-group replay matches the tree listings file by file (A-5)"
   },
@@ -99,15 +107,15 @@
  },
  "files": {
   "docs/auditorias/h2_iota.md": "b829857bc8fe44a420bd09e2e65dd585f806afb11c5a1f3a263050f3d0b871e5",
-  "docs/auditorias/h2_iota_resposta.md": "02c734a502a50db44556015adec38ed0930a860ffe5e715888c8b69ed9ab5d8b",
+  "docs/auditorias/h2_iota_resposta.md": "0e0cb8902f1e8258277b96b9a7b07d3a15aede6b8e28f84af3066618682798e3",
   "docs/campanha/diagnostico_sim_h2.py": "e7170f96b836079f8d59932f36c580701b3701ced6117917871eb4b28cb67c7e",
-  "docs/campanha/execucoes_h2_proposta.md": "2d135d3bc59d3bfc840aecc731039cbbb9e93af027c9c2a4e5072baebf1dba1f",
+  "docs/campanha/execucoes_h2_proposta.md": "61ee67e1ca497809da8ca2b8e3453400a1c0d7450b4bf16d9b08ce30f835dbbe",
   "docs/campanha/preregistro_h2_secao6.md": "d1c55ef56fa339165515bd93f101a98bda7cea78e3a0b76d205cb66f8fcc47d6",
-  "docs/campanha/relatorio_testes_h2.md": "89bfa4e979c839c48358727548e8116c88c793c788c4740a2ad404e976b218a2",
+  "docs/campanha/relatorio_testes_h2.md": "fb023279a536b20e6c07deedf286004b6ada01c31b1b048877a701da71107aca",
   "docs/campanha/resultados_h2_devcal.md": "2b3f386fc1c5d3b69fd6f4674a63c0a020cca5f962a33eb1e04ae4576bbc7c92",
   "docs/campanha/simulacao_h2.md": "83281825bd7236e4b350cb516108892ab25d61a1fda19eb017c597670c0ac946",
   "docs/campanha/spec_h2.md": "f0651ed729bebc034dad33818b47b5d18296a39ce28b1f503619ca92d1fdf688",
-  "docs/status/lead-iota.md": "610e9e9a21d24d3bf6f16c895fd914c80b3a736cd184a38bd3ffa6c661feeae4",
+  "docs/status/lead-iota.md": "2442d6a7598a26381cd549fef27c18cbdd3a43e1103b3c91937f6ca39b9ac436",
   "docs/tasks/auditor-iota.md": "6b3a0eb739b88b2fdc398a4778fd75d1ace4e085f4d22f87040b2312110b6391",
   "repro/analysis/h2_devcal/h2-cal-v1.json": "c1cf43ee34524d58293f20662d452744ad62e1d145210e0ecead86bfb47a1b99",
   "repro/analysis/h2_devcal/h2-dev-v1.json": "40463eb40785081b9255082ad8e956294b58c085810f9bd8ae8a0719189fbb98",
@@ -169,9 +177,12 @@
   },
   "listing-07-final": {
    "sha256": "afcc768808a2150605df61796e0ade2622b560a88654185cc03cc306793df90f"
+  },
+  "listing-08-post-replay": {
+   "sha256": "afcc768808a2150605df61796e0ade2622b560a88654185cc03cc306793df90f"
   }
  },
- "head": "2dc98df6278be47f0fd88bce6787de34fe860d3f",
+ "head": "7da02cc6465fffbff46caaf29b74268f087e80d6",
  "head_is": "o commit anterior ao que grava este manifesto",
  "inputs": {
   "h2_hmac_key_sha256": "393471eedc34fd3d541406b4305de3f8f4698665b936d7af94f505f6435329c1",
