@@ -1,20 +1,21 @@
 H2 closing (main session, 2026-10-13) — PATCH NOT APPLIED. Proposal for the user / main session.
 
 What: appends to `docs/campanha/execucoes.md` on `main` a short record of the H2 closing (exploratory, verified, not
-frozen; prerequisite 1 of the Study C campaign not met; Study B and Study C still closed).
+frozen; the review's verdict and cost; prerequisite 1 of the Study C campaign not met; Study B and
+Study C still closed).
 
 Applies to: `main` @ 80cf0a7e92c75c9aa910cef51de862a3970749c2.
 
 Frozen paths (checked 2026-10-13): under `docs/`, outside Study B's `seal.FROZEN_PATHS` (a docs-only commit keeps the
 Study B gate's code check satisfied, `seal.py` docstring); not in `repro/freeze_manifest.json`.
 
-Checked: `git apply --check --cached` on a temporary index of `main` (log 16-patch-apply-check).
+Checked: `git apply --check --cached` on a temporary index of `main` (logs 16 and 20).
 
 diff --git a/docs/campanha/execucoes.md b/docs/campanha/execucoes.md
-index b1c1f5c..2c35fd4 100644
+index b1c1f5c..df4bacd 100644
 --- a/docs/campanha/execucoes.md
 +++ b/docs/campanha/execucoes.md
-@@ -656,3 +656,22 @@ Nesta preparação não há chamada paga nem abertura do teste.
+@@ -656,3 +656,23 @@ Nesta preparação não há chamada paga nem abertura do teste.
  - **Agenda de teste:** gerada duas vezes, com o SHA-256 registrado antes do primeiro `run`.
  
  **Estado: BLOCKED**, com os quatro pré-requisitos acima, nesta ordem. Próximo passo: a sessão principal lança a fase de H2 (lead ι, `docs/tasks/lead-iota.md` no branch). As perguntas semânticas bloqueantes desse brief precisam de decisão do usuário antes da implementação.
@@ -30,7 +31,8 @@ index b1c1f5c..2c35fd4 100644
 +- **Verificação da sessão principal.** Feita em 2026-10-13 (manifesto, delta pós-auditoria, as quatro lacunas, correspondência científica e preservação). Os resultados estão no registro.
 +- **Auditorias.**
 +  - A auditoria independente (U4) avaliou `ebb94e0d85bdfdfd70d603eb35977c9d529aaa1d`, com o veredito "candidato com correções".
-+  - A revisão do estado final está registrada em `fechamento_h2.md`.
++  - A revisão independente do estado final foi autorizada pelo usuário: uma execução, com teto de US$ 15. Ela avaliou `dba98e4c8d651e91e95b58b7ef46ad5a4abfd698` e custou US$ 11,03, com o veredito "candidato com correções": 0 bloqueantes, 1 importante e 5 menores (`docs/auditorias/h2_fechamento.md`).
++  - As correções, todas de documentação, foram aplicadas no registro depois da revisão e não foram revisadas.
 +- **Congelamento: não realizado.** Não existe mecanismo canônico de congelamento da fase de H2. A definição dele cabe ao usuário.
 +- **Consequência para os pré-requisitos.** O pré-requisito 1 desta campanha ("a fase de desenvolvimento de H2 concluída, auditada e congelada") **não está atendido**.
 +- **Estado: BLOCKED.**

@@ -25,10 +25,10 @@
   "docs/campanha/fechamento_h2/check_science.py": "b8aeac995d32c2877a2ed141437ef0d8535df925125659179c5352f2cc2dc548",
   "docs/campanha/fechamento_h2/check_sim_delta.py": "40590972c17d23900c61693af61f6d21ca1b1d64c6ca520316141f5c52c5185c",
   "docs/campanha/fechamento_h2/launches_sessao.py": "dce02e2182476c10101cfaf06922ae2880707f6848e9111259de33d16d11f168",
-  "docs/campanha/fechamento_h2/make_closing_manifest.py": "34827e4115d50fc1c77ba0aa71520fbd6026418945f34c3ef00e750fe92db425",
-  "docs/campanha/fechamento_h2/patches/01-study-c-release-manifest-files.patch": "7820b2e4ccfab4f2b81fb717743d1410443b9fd8517cf9f7b3b9a5d5e1f17773",
-  "docs/campanha/fechamento_h2/patches/02-study-c-preregistro-c-secao6.patch": "a20378ce450e16cf8598701b00919c02c20e8eb7a33e42c1da18f576d97c1684",
-  "docs/campanha/fechamento_h2/patches/03-main-execucoes-fechamento-h2.patch": "5d0b88e19b2e56df7bcff82d050a213ca799d8cb80f4db92d36d10c93439a0a6",
+  "docs/campanha/fechamento_h2/make_closing_manifest.py": "12812a9ca726ae7b0c37719f5c6cb06918705128be5ac045324232aba02edd3a",
+  "docs/campanha/fechamento_h2/patches/01-study-c-release-manifest-files.patch": "7a046977a09d0f3e8cc9b6b466037c5d6646631e53ce67c20a5c2c39a2f015e4",
+  "docs/campanha/fechamento_h2/patches/02-study-c-preregistro-c-secao6.patch": "f300c0f10a3e4b788a24dc72c8fabb2741891ee5495919dd88188a87f9f06580",
+  "docs/campanha/fechamento_h2/patches/03-main-execucoes-fechamento-h2.patch": "eeea381b0403b112f13a2472f36c166271de411b85c56481ceab89bdae151ce9",
   "docs/campanha/fechamento_h2/probe_syspath/h2probe_driver.py": "dacdfc2f3f2378700e5857bc14a901b1a9da2c3708543e766d4015439d3a98d0",
   "docs/campanha/fechamento_h2/probe_syspath/h2probe_method.py": "2dd3b1694d09f918d475ba2714c2cf573918d300d6292d8a0a4fd7a0cd35f42c",
   "docs/campanha/fechamento_h2/rebind.py": "5a567064930ddbcf79091ae861d36ffe622157ef19930fd1713276e471fa316d",
@@ -115,7 +115,13 @@
    "17-rebind.json": "0a3d798537acd5db2cf17884cb28a24ffa7f6c75f0a0a15a62289be001e841b6",
    "17-rebind.log": "2f9ceb0a1ff3c38b620615c57467f13339e5927c56d82503a8998e62477d0893",
    "18-check-sim-delta.json": "580c44076caa2cfa0e3aaf358ffe8cec1fee8e86da7e23e4d32d6887400ffc1e",
-   "18-check-sim-delta.log": "bdff58d82a31d5986175f69fd54b79c2ba114f7bbbb49d9649d0e7c7d4be487d"
+   "18-check-sim-delta.log": "bdff58d82a31d5986175f69fd54b79c2ba114f7bbbb49d9649d0e7c7d4be487d",
+   "19-review-h2-close.json": "ba3b2fa3bd23128f0c28facbf9c51e28a2b81368df4fc830912647dcaacdfc00",
+   "19-review-h2-close.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "20-patch-apply-check.json": "c0d2a1b87ae01947e50491c43a16a9a721835aa198b12e793607daa2f81aa2c4",
+   "20-patch-apply-check.log": "835343b94cb1f1d5800aa5fbcd459f044a8510c085eb2a35ffc09106d938810d",
+   "21-pytest-guards.json": "0821790442eb11d8c98bb280b9b1fb2183a2fadefa3edb98320101f3222d2add",
+   "21-pytest-guards.log": "3a714a917d65cbeb338b7513d34db7ea3b398de44df94e0cb4b01a1fa9b34bb3"
   },
   "locks_left": []
  },
@@ -612,6 +618,47 @@
    ],
    "start": "2026-10-13T20:08:26.031369-03:00",
    "end": "2026-10-13T20:08:26.079475-03:00"
+  },
+  "19-review-h2-close": {
+   "exit_code": 0,
+   "seconds": 1507.39,
+   "git_head": "dba98e4c8d651e91e95b58b7ef46ad5a4abfd698",
+   "argv": [
+    "sh",
+    "-c",
+    "O=/home/vinicius/hab-data/orchestration; exec env ENABLE_CLAUDEAI_MCP_SERVERS=false claude -p --model opus --output-format json --max-budget-usd 15 --permission-mode dontAsk --strict-mcp-config --settings \"$O/audit-h2-close.settings.json\" --add-dir /tmp/audit-h2-close /home/vinicius/hab-data/h2 /home/vinicius/hab-data/campaign/pilot-01 < \"$O/prompt-audit-h2-close.md\" > \"$O/audit-h2-close.json\" 2> \"$O/audit-h2-close.err\""
+   ],
+   "start": "2026-10-13T20:14:38.106689-03:00",
+   "end": "2026-10-13T20:39:45.492789-03:00"
+  },
+  "20-patch-apply-check": {
+   "exit_code": 0,
+   "seconds": 0.04,
+   "git_head": "32afc6f89a9798a29791424dfd4441daf6e7255d",
+   "argv": [
+    "sh",
+    "docs/campanha/fechamento_h2/check_patches.sh"
+   ],
+   "start": "2026-10-13T20:41:41.689902-03:00",
+   "end": "2026-10-13T20:41:41.733264-03:00"
+  },
+  "21-pytest-guards": {
+   "exit_code": 0,
+   "seconds": 0.73,
+   "git_head": "32afc6f89a9798a29791424dfd4441daf6e7255d",
+   "argv": [
+    "uv",
+    "run",
+    "--frozen",
+    "--offline",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "tests/test_guards.py"
+   ],
+   "start": "2026-10-13T20:43:25.433762-03:00",
+   "end": "2026-10-13T20:43:26.163029-03:00"
   }
  },
  "superseded_runs": {
@@ -619,5 +666,15 @@
   "04-probe-c-outside-cwd-m": "refused by the core (`landlock: the truth root lies under an allowed path`): the cwd contained the synthetic truth root; relaunched as 04-probe-c2 from an empty cwd",
   "08-check-blocks": "check_blocks.py without version (d); 08b rewrote out/check_blocks.json with the same (a)-(c)",
   "09-check-science": "TypeError before any output (risk read as a number, it is an interval); fixed, run as 09b"
+ },
+ "transcripts": {
+  "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3.jsonl": "ccbf85d53ba77897979b6802c3b09cfeac452b11b9e2d7b9e1d92b19ab5ad297",
+  "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a6013f6cfc038e29c.jsonl": "770b9803cf0b41a66cd00913362b8e73ab3fff1838163238cb67d8f3c6abf533",
+  "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a659f3886e51abb58.jsonl": "59e7275be722930167ecc48be323a407cc9df2cfead728df24d24a7cca4e72f5",
+  "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a88d904a2490c6aa0.jsonl": "183d2635b1c85ec7733c50c3d1da7b274e5e103cd18af3fb183250af155492e2",
+  "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a90f59d5cad0e4141.jsonl": "ace3a071ccfd09d4a292b6e862f8fd9db70849ef2f537894766a4c22cce50470",
+  "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-a9e772a7a698933c4.jsonl": "017a0367d106157e29289717a474ee9768d3d8b0e23fee99bf5ccc38fb3ec484",
+  "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-aed33834d3127bd6d.jsonl": "6a18bd997b5737d8c43565e890d19b446759dda03c6a00b9d1268aaf9f6ecd9a",
+  "/home/vinicius/.claude/projects/-home-vinicius-code-healdb-attribution-bench/fa10905f-d103-4d0c-a6aa-16be0628c2c3/subagents/agent-afcaf73cf4de5e0db.jsonl": "8ade8be441bab8c70f405fe17c103f8f7ef74d93e9377015127e1560a92f900c"
  }
 }

@@ -2,8 +2,8 @@ H2 closing (main session, 2026-10-13) — PATCH NOT APPLIED. Proposal for the us
 
 What: replaces §6 ("Pendente da fase de H2") of the Study C pre-registration draft with the closing's text (H2
 exploratory in Study C; θ* = 3 from the fallback, not certified; P§9.2 branch left to the user; U2 covers zero events
-only; power 1.000 does not show that n = 150 is adequate; the 21% per-query drop is a diagnostic), and the status line
-at the top. The document stays "rascunho, não congelado"; nothing here declares Study C pre-registered.
+only; power 1.000 does not show that n = 150 is adequate; the 21% per-query drop is a diagnostic; `-P` or a cwd
+outside the repo does not close the D-H2.23 channel, review finding F-5.1), and the status line at the top. The document stays "rascunho, não congelado"; nothing here declares Study C pre-registered.
 
 Applies to: `study-c` @ 038fddbbda251950e931de7161fb76ea71150105 and `lead-iota` @ 4d75e6aa2834c725d86494fe8d0f1fa9ccc28e85
 (the file is byte-identical in the two). It does not exist on `main`.
@@ -12,10 +12,10 @@ Frozen paths (checked 2026-10-13): under `docs/`, outside Study B's `seal.FROZEN
 `repro/freeze_manifest.json`; not in `repro/h2_frozen_core.json`. It is in `release.MANIFEST_FILES` (Study C), which
 is not frozen yet.
 
-Checked: `git apply --check --cached` on a temporary index of each base (log 16-patch-apply-check).
+Checked: `git apply --check --cached` on a temporary index of each base (logs 16 and 20).
 
 diff --git a/docs/campanha/preregistro_estudo_c_teste.md b/docs/campanha/preregistro_estudo_c_teste.md
-index 63761e8..bee5a71 100644
+index 63761e8..aaf4dfe 100644
 --- a/docs/campanha/preregistro_estudo_c_teste.md
 +++ b/docs/campanha/preregistro_estudo_c_teste.md
 @@ -2,7 +2,7 @@
@@ -27,7 +27,7 @@ index 63761e8..bee5a71 100644
  - O código da coleta, no branch `study-c`, é provisório. Nada recebe hash de congelamento antes de a fase de H2 fechar, porque ela pode acrescentar condições ou chamadas.
  
  **Estado da campanha: BLOCKED** (§2). Nenhuma chamada paga foi feita para esta campanha, e o teste segue selado.
-@@ -200,16 +200,36 @@ Script: `docs/campanha/orcamento_estudo_c.py`, que lê o ledger, a agenda e o `p
+@@ -200,16 +200,37 @@ Script: `docs/campanha/orcamento_estudo_c.py`, que lê o ledger, a agenda e o `p
  - **(f) Concordância por bloco**, como no piloto.
  - **Falhas e `not_executed`** por condição e perfil, sempre à parte.
  
@@ -68,6 +68,7 @@ index 63761e8..bee5a71 100644
 +  - Isso não demonstra que n = 150 seja adequado. O erro tipo I de (ii) com (A) é incompatível com a tolerância de 0,0281: vai de 0,091 a 0,254 nos nulos marginais da execução decisória (D-H2.22) e de 0,091 a 0,256 nos nulos literais do spec §14.3.
 +  - Nenhum cenário de planejamento de H2(ii) é escolhido aqui.
 +- **Diagnóstico secundário.** A queda de 21% da falsa atribuição por consulta, em dev, é diagnóstico exploratório. Não é estimando nem substitui a métrica por grupo.
++- **Isolamento (D-H2.23).** Lançar os lotes com `python -P` ou com o cwd fora do repositório não fecha o canal lateral. Mesmo assim, o processo do método continua lendo `src/` e fazendo `os.stat` sob a raiz da verdade (sondagem do fechamento de H2; achado F-5.1 da revisão). Essa política de lançamento, sozinha, não basta para o Estudo C. Fechar o canal no hook muda o núcleo congelado e é decisão do usuário.
 +- **Coleta.** A fase de H2 não acrescenta condições nem chamadas. O §3 não muda.
 +- **Arquivos do manifesto da campanha.** A lista cresce com os arquivos da fase de H2 (§9). A proposta está em `docs/campanha/fechamento_h2/patches/`.
 +- **Para congelar esta seção:** o congelamento da fase de H2, pelo mecanismo que o usuário definir (§2, item 1).

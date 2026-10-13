@@ -22,7 +22,7 @@ Cada evento é registrado em separado. Um não implica o outro.
 | 1 | Encerramento exploratório pelo lead ι | feito | 2026-10-13 | `lead-iota` @ `4d75e6a`, `docs/status/lead-iota.md` |
 | 2 | Verificação pela sessão principal | feita | 2026-10-13 | §3; `repro/h2_closing_manifest.json` |
 | 3a | Auditoria independente U4 | feita sobre `ebb94e0`, **não** sobre `4d75e6a`; veredito "candidato com correções" (0 bloqueantes, 0 importantes, 6 menores) | 2026-10-13 | `docs/auditorias/h2_iota.md`; US$ 10,34 |
-| 3b | Revisão independente do estado final | autorizada pelo usuário: uma execução headless, teto próprio de US$ 15 | 2026-10-13 | §10 (adendo) |
+| 3b | Revisão independente do estado final | autorizada pelo usuário (uma execução headless, teto próprio de US$ 15) e feita sobre `dba98e4`: veredito "candidato com correções" (0 bloqueantes, 1 importante, 5 menores), US$ 11,03 | 2026-10-13 | `docs/auditorias/h2_fechamento.md`; §14 |
 | 4 | Congelamento pela sessão principal | **não realizado** | — | §8 |
 | 5 | Integração em outros branches | **não realizada**; patches preparados e não aplicados | — | §9.3 |
 | 6 | Autorização para abrir dados (Estudo B) | **inexistente** | — | §9.1 |
@@ -49,11 +49,19 @@ O branch `h2-close` parte de `4d75e6a` e é puramente aditivo. Os 46 arquivos do
 não mudam. Commits:
 - `7b39978`: scripts e manifesto do fechamento;
 - `bc8bc3f`: conferências acrescentadas e patches;
-- o commit deste documento.
+- `dba98e4`: este registro e o brief da revisão (o estado revisado);
+- `32afc6f`: o relatório da revisão;
+- o commit das correções pós-revisão (§14).
 
-Execução: todo comando passou por `docs/campanha/fechamento_h2/run_logged.py`, que grava argv, cwd, ambiente
-relevante, HEAD, exit code real e saída completa. Os registros ficam em `/home/vinicius/hab-data/h2/closing/logs/`,
-e as saídas em `.../closing/out/`. Os SHA-256 estão em `repro/h2_closing_manifest.json`.
+Execução: toda conferência que sustenta este registro passou por `docs/campanha/fechamento_h2/run_logged.py`, que
+grava argv, cwd, ambiente relevante, HEAD, exit code real e saída completa.
+- Algumas sondagens exploratórias rodaram fora do wrapper: leitura de chaves de JSON, a contagem prévia dos 975, a
+  unidade sem contrastes, a cópia das transcrições e um `test_guards` antes do commit 3.
+- O que delas entrou no registro foi refeito pelos scripts registrados, exceto a unidade sem contrastes (§3, 6.3,
+  lacuna 2), lida diretamente de `truth/dev/units/full_pipeline__gcf46eed0371a__open_weights.json`.
+
+Os registros ficam em `/home/vinicius/hab-data/h2/closing/logs/`, e as saídas em `.../closing/out/`. Os SHA-256 estão
+em `repro/h2_closing_manifest.json`.
 
 ## 3. Matriz de verificação
 
@@ -113,9 +121,14 @@ Cada linha traz: fonte canônica → evidência → resultado → limitação �
   - a amostra gravada é a amostra da união;
   - 977 das 17.974 consultas sorteadas vêm de chaves só de E_b;
   - sem D-H2.15, a amostra seria outra em 1.082 contrastes.
-- **Limitação:** a independência é parcial. A conferência reusa a regra de chaves congelada, o runner híbrido e o
-  amostrador.
-- **Consequência:** D-H2.15 está nos dados como especificada.
+- **Limitação** (corrigida depois da revisão, F-2.1): a independência é parcial.
+  - A reconstrução das unidades, dos contrastes e de ρ (`realizations.emulate`, `contrasts.build_unit`) e a amostragem
+    (`contrasts.sample_campaign_queries`) usam o próprio código da fase. "Consultas iguais à verdade gravada" e
+    "amostra gravada = amostra da união" mostram, portanto, o determinismo desse código.
+  - Independentes são só duas coisas: a comparação da união, recalculada com a regra congelada `candidate_keys`, contra
+    `campaign_keys`; e a ausência das chaves extras nas finais.
+  - A docstring de `check_keys.py` traz a descrição incompleta e não foi alterada.
+- **Consequência:** o conjunto de chaves segue D-H2.15 nos dados.
 
 #### Lacuna 2: concordância por bloco
 
@@ -136,6 +149,9 @@ Cada linha traz: fonte canônica → evidência → resultado → limitação �
 - **Limitação:** as quatro versões medem coisas diferentes. A definição não é escolhida aqui.
 - **Consequência:** é diagnóstico, não inferência. Fica registrada a divergência entre a definição do código e a
   letra.
+  - O número de `resultados_h2_devcal.md` (0,973–0,991 em dev) vem da definição do código.
+  - Quem escolhe a definição (código, letra do spec §12 ou piloto) é o usuário, no pré-registro C (§12; revisão,
+    F-2.2).
 
 #### Lacuna 3: motor rápido × referência
 
@@ -167,6 +183,13 @@ Cada linha traz: fonte canônica → evidência → resultado → limitação �
   - As marcas de lançamento de 16:48:23 e 18:48:41 são edições de `h2_manifest.py`: falsos positivos do filtro.
 - **Limitação:** a evidência vem de log de sessão escrito pelo harness, não atestado pelo git nem independente. O
   filtro de resultados usa palavras-chave.
+  - O filtro só vê Write/Edit do documento e comandos com `h2_sim`. Ficaram fora seis edições de `simulacao_h2.md`
+    por Bash, feitas entre 16:50 e 17:36, depois dos primeiros resultados reais (revisão, F-2.3).
+  - A revisão comparou a §1 ("Decisões de implementação fixadas antes da execução") do Write de 16:03:41 com
+    `d1abedd`, `ebb94e0` e `4d75e6a`: é idêntica byte a byte (`/tmp/audit-h2-close/decision1_compare.py`).
+  - Nuance que a revisão aponta: o texto da decisão 1 descreve só a correção do efeito de bloco, com k = 3. A mistura
+    de disponibilidade Bin(3, 1 − q) de D-H2.22 entrou no código entre 16:25 e 16:43:38, antes do primeiro resultado
+    real, mas não está no texto escrito da decisão 1.
 - **Consequência:**
   - Segundo o log, a decisão 1 foi escrita antes de qualquer resultado de erro tipo I sobre dados reais.
   - A execução literal (A-1) dá a mesma classificação. Isso tira a dependência da classificação em relação à decisão.
@@ -278,9 +301,12 @@ Cada linha traz: fonte canônica → evidência → resultado → limitação �
 
   - Os lotes cal (15:04:57) e dev (15:13:15, 3 shards) foram lançados com `uv run python -m
     habench.runner.campaign` a partir da raiz do worktree `iota`, sem `-P`.
+  - A primeira tentativa da variante (c), com o cwd acima da raiz da verdade sintética, foi recusada pelo núcleo
+    ("landlock: the truth root lies under an allowed path"). Ela foi refeita como (c2) e não é lida como resultado.
 - **Consequência:**
   - O canal "`sys.path` → repositório" esteve aberto em dev/cal. M e MV são código fixo que não o usa: é canal
-    aberto, não vazamento realizado.
+    aberto, não vazamento realizado. É **questão de integridade do isolamento** (§7), não limitação inferencial
+    (revisão, F-5.1).
   - `-P` ou cwd fora **não bastam**: a leitura de `src/` e `os.stat` sob a raiz da verdade continuam permitidos em
     todas as variantes.
   - Fechar `os.stat` no hook muda o núcleo congelado, e a decisão é do usuário.
@@ -329,7 +355,7 @@ Cada linha traz: fonte canônica → evidência → resultado → limitação �
 | D-H2.20 | Unidades com `ModelVersion` misto não formadas e contadas. Não reconferido nesta sessão. |
 | D-H2.21 | Falha em consulta nula exclui a unidade de (i). Em dev, 0 unidades excluídas. |
 | D-H2.22 | O nulo marginal, declarado depois da auditoria, aparece no log como anterior aos resultados reais; o nulo literal dá a mesma classificação. |
-| D-H2.23 | Canal aberto em dev/cal; `-P` e cwd fora não bastam. Ver a sondagem. |
+| D-H2.23 | Canal aberto em dev/cal e não realizado: questão de integridade (§7). `-P` e cwd fora não bastam. Ver a sondagem. |
 | D-H2.24 | A condição é inferível dos bytes da vista. Limitação; métodos fixos não a usam. |
 
 ## 5. Limitações inferenciais
@@ -353,7 +379,8 @@ Estas limitações não são falhas de integridade.
     chamadas".
 
   O ramo n_val < θ* mantém a saída de M (§3, 6.4).
-- **D-H2.23 e D-H2.24:** canais laterais do isolamento e condição inferível.
+- **D-H2.24:** a condição é inferível dos bytes da vista, uma diferença observável legítima (P§14). D-H2.23 saiu
+  desta lista depois da revisão (F-5.1), porque é questão de integridade (§7).
 - **Concordância por bloco:** a definição do código não é a letra do spec §12 nem a do piloto.
 - **Tamanho:** 17 grupos de cal, 43 de dev e um só sorteio de referências.
 
@@ -372,15 +399,22 @@ Todas datadas de 2026-10-13 e posteriores à análise. Nenhuma muda a análise.
 
 ## 7. Integridade e limitação inferencial
 
-- **Integridade:** nenhuma falha encontrada em 6.1–6.5. As imprecisões estão registradas: a frase sobre o
-  lançamento duplicado, a contagem 4 contra 9 de negações e o `0ee33f9` não auditado. Nenhuma delas muda dado ou
-  resultado.
+- **Integridade:** nenhuma falha de dado, resultado ou reprodutibilidade em 6.1–6.5.
+  - **Canal de isolamento D-H2.23** (corrigido depois da revisão, F-5.1): aberto em dev/cal e não realizado. Os lotes
+    foram lançados com `-m` a partir da raiz do repositório.
+    - O processo do método podia ler `docs/` e `repro/corpus_groups.csv`, ler `src/` e fazer `os.stat` sob a raiz da
+      verdade. A leitura da verdade foi negada em todas as variantes.
+    - M e MV são código fixo que não usa o canal, e ele não entrega rótulo, papel, bloco nem `call_id`.
+    - Não compromete dado nem resultado de dev/cal, mas é brecha de isolamento.
+  - **Imprecisões registradas:** a frase sobre o lançamento duplicado, a contagem 4 contra 9 de negações e o `0ee33f9`
+    não auditado. Nenhuma delas muda dado ou resultado.
 - **Limitação inferencial:** §5. São elas que fazem de H2 exploratória.
 
 ## 8. Congelamento: condições e estado
 
 São três condições, todas necessárias:
-1. **Nenhuma falha de integridade ou reprodutibilidade em 6.1–6.5:** atendida (§7).
+1. **Nenhuma falha de integridade ou reprodutibilidade em 6.1–6.5:** atendida, com a ressalva explícita do canal
+   D-H2.23, aberto em dev/cal e não realizado (§7; revisão, F-5.1).
 2. **Revisão independente do estado final sem correções científicas pendentes:** pendente da revisão do evento 3b
    (§10).
 3. **Mecanismo canônico de congelamento da fase de H2:** **não existe.**
@@ -435,7 +469,8 @@ congelados e a conferência feita (`check_patches.sh`, log 16: `git apply --chec
   - Acrescenta os arquivos de H2 a `release.MANIFEST_FILES` e o ajuste do fixture em
     `tests/test_campaign_release.py`.
   - Toca `src/` e `tests/`: nunca em `main` com o teste do B aberto.
-  - `release.py` está na lista de coleta de H2.
+  - `release.py` e `tests/test_campaign_release.py` estão na lista de coleta de H2 (revisão, F-4.1). Ao aplicar,
+    atualizar a lista `collection` de `repro/h2_frozen_core.json` e rodar `test_h2_frozen_core.py`.
   - Conferência: 56 testes passaram numa exportação de `4d75e6a` com o patch (log 15).
 - **`02-study-c-preregistro-c-secao6.patch`**
   - Troca a §6 do pré-registro C pelo texto do fechamento exploratório.
@@ -455,7 +490,7 @@ congelados e a conferência feita (`check_patches.sh`, log 16: `git apply --chec
   autorização.
 - Subagentes e o advisor desta sessão não contam como revisão independente.
 
-O veredito, o custo e as negações de permissão entram num adendo depois deste commit.
+O veredito, o custo e as negações de permissão estão no §14.
 
 ## 11. Custos
 
@@ -463,7 +498,7 @@ O veredito, o custo e as negações de permissão entram num adendo depois deste
 |---|---|
 | U4 (auditoria de `ebb94e0`) | US$ 10,3358 |
 | esta sessão | nenhuma chamada paga à AWS ou a outra API além da própria sessão |
-| revisão do estado final | teto de US$ 15; custo efetivo no adendo |
+| revisão do estado final | US$ 11,0315 (teto de US$ 15) |
 
 ## 12. Pendências e quem decide
 
@@ -473,7 +508,9 @@ O veredito, o custo e as negações de permissão entram num adendo depois deste
 | P§9.2 contra o ramo n_val < θ* (spec §19, item 3) | usuário |
 | U2 com poucos eventos; H2 confirmatória futura (planejamento prospectivo próprio) | usuário |
 | Relato dos ramos `empty` e `zero_events` (zeros gravados como marcadores) no Estudo C | usuário, no pré-registro C |
-| D-H2.23: `os.stat` e `src/` no hook (núcleo congelado); política de lançamento dos lotes de teste | usuário (hook); sessão principal no Estudo C (lançamento) |
+| D-H2.23: `os.stat` e `src/` no hook (núcleo congelado). `-P` ou cwd fora **não** fecham o canal, então a política de lançamento sozinha não basta para o Estudo C | usuário (hook); sessão principal no Estudo C (lançamento) |
+| Textos de mitigação de D-H2.23 que dizem o contrário (spec §7 e §19, item 7; `docs/status/lead-iota.md`; `execucoes_h2_proposta.md`, pendência 7). São arquivos do manifesto do lead e não foram editados aqui (revisão, F-5.1) | usuário; a sessão principal corrige com um novo manifesto da fase |
+| Definição da concordância por bloco (código × spec §12 × piloto; revisão, F-2.2) | usuário, no pré-registro C |
 | Aplicação dos patches de integração | usuário, ou sessão principal com autorização |
 | Abertura do Estudo B | usuário |
 | Pré-registro, congelamento e autorização do Estudo C | usuário |
@@ -487,3 +524,74 @@ O veredito, o custo e as negações de permissão entram num adendo depois deste
 - `/home/vinicius/hab-data/h2/closing/`: `inventory-start.json`, `out/` (saídas e cópia da guarda 09) e `logs/`.
 - Fora do repositório e intactas: `/tmp/audit-iota/`, `/tmp/iota_replay/`, `/home/vinicius/hab-data/h2/digests/`,
   `logs/` e `guard/` (00–08).
+
+## 14. Adendo pós-revisão (2026-10-13)
+
+### 14.1 Execução da revisão
+
+- **Mecanismo:** `claude -p --model opus --output-format json --max-budget-usd 15 --permission-mode dontAsk
+  --strict-mcp-config`, com as permissões de `hab-data/orchestration/audit-h2-close.settings.json`:
+  - sem subagentes, MCP, rede nem `~/.claude`;
+  - escrita só no relatório e em `/tmp/audit-h2-close/`.
+- **Execução:** branch `audit-h2-close` @ `dba98e4`, lançada uma vez pelo wrapper com lock (registro
+  `19-review-h2-close`), das 20:14:38 às 20:39:45.
+- **Resultado do processo:** exit 0; `is_error` falso; `terminal_reason` completed; 157 turnos.
+- **Custo:** US$ 11,0315, dentro do teto de US$ 15.
+- **Uso de recursos:** 0 subagentes e nenhuma ferramenta MCP na saída.
+- **Negações de permissão:** 4. Foram um `cd` composto, um `git grep` em pipe, um `git grep` em `release.py` e um
+  `rtk grep`. Nenhuma impediu uma conferência; todas foram refeitas por outro meio.
+- **Relatório:** commits `d68004b` e `0d3e742`, trazido ao `h2-close` em `32afc6f` por `git checkout` do arquivo,
+  idêntico byte a byte.
+
+### 14.2 Veredito e o que a revisão não verificou
+
+- **Veredito:** **candidato com correções**, com 0 bloqueantes, 1 importante (F-5.1) e 5 menores (F-2.1, F-2.2, F-2.3,
+  F-2.4 e F-4.1). Todas as correções são de documentação, sem efeito sobre números, regras, estimandos ou a
+  classificação.
+- **Conferido pela revisão:**
+  - as oito saídas reexecutadas são idênticas às guardadas;
+  - os 89 SHA-256 do manifesto e os 27 hashes de log conferem;
+  - "exploratória" segue do spec §14.5 qualquer que seja o procedimento e a forma do nulo;
+  - não existe mecanismo canônico de congelamento da fase de H2;
+  - os portões B e C estão fechados;
+  - os patches não estão aplicados e aplicam nas bases;
+  - a suíte padrão dá `1414 passed, 57 deselected, 3 xfailed`.
+- **Não verificado pela revisão:**
+  - a reexecução de `check_engines.py` e a ligação da sua saída ao script comitado;
+  - a reprodução da simulação literal a partir do código;
+  - o mutante de A-2;
+  - `seal status` e `verify_release` executados, porque leem caminhos proibidos;
+  - a igualdade entre as cópias das transcrições e os originais. Depois da revisão, os SHA-256 dos originais entraram
+    no manifesto e são iguais ao `SHA256SUMS` das cópias (F-2.4).
+- **Outra imprecisão apontada:** a resposta do lead dá 9 negações, mas lista quatro tipos e omite o `rtk grep`.
+
+### 14.3 Correções aplicadas depois da revisão
+
+| achado | correção | onde |
+|---|---|---|
+| F-5.1 (importante) | O canal D-H2.23 deixa as limitações inferenciais e passa a ser questão de integridade, aberta e não realizada. A condição 1 fica atendida com essa ressalva. Registrado que `-P` ou cwd fora não fecham o canal. | §3 (sondagem), §4, §5, §7, §8, §12; patch 02 (pré-registro C §6) |
+| F-2.1 | Independência de `check_keys` descrita por completo | §3, lacuna 1 |
+| F-2.2 | Definição da concordância por bloco encaminhada ao usuário; o número relatado é qualificado | §3, lacuna 2; §12 |
+| F-2.3 | O filtro da cronologia não cobre edições por Bash. Registradas a identidade da §1 de `simulacao_h2.md`, conferida pela revisão, e a nuance da mistura de disponibilidade | §3, lacuna 4 |
+| F-2.4 | SHA-256 das 8 transcrições no manifesto do fechamento | `repro/h2_closing_manifest.json` (`transcripts`); `make_closing_manifest.py` |
+| F-4.1 | `tests/test_campaign_release.py` citado na lista de coleta | patch 01 (cabeçalho); §9.3 |
+
+- O patch 03 (`execucoes.md` de `main`) ganhou o veredito e o custo da revisão.
+- Os três patches foram reconferidos com `git apply --check --cached` (log 20).
+
+**Estas correções não tiveram revisão independente.** Elas foram aplicadas depois da revisão, e o diff entre
+`dba98e4` e o commit deste adendo mostra exatamente o que mudou. Ficaram de fora:
+- a correção dos textos de mitigação de D-H2.23 nos arquivos do manifesto do lead (spec, status e proposta de
+  `execucoes.md`), que fica pendente (§12);
+- a docstring de `check_keys.py`.
+
+### 14.4 Estado depois da revisão
+
+- **Condição 1:** atendida, com a ressalva do canal D-H2.23 (§7).
+- **Condição 2:** a revisão do estado final não pede correção de conteúdo científico; as correções que pediu são de
+  documentação e foram aplicadas sem nova revisão.
+- **Condição 3:** **ausente.** Não há mecanismo canônico de congelamento da fase de H2.
+
+**Logo, não houve congelamento.** Nenhuma tag e nenhum registro de congelamento foram criados ou movidos. A fase H2
+fica como **candidata exploratória não congelada**, com o pré-requisito 1 do Estudo C não atendido. Os portões B e C
+continuam fechados (§9).

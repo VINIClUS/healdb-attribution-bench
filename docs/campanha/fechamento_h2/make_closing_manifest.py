@@ -5,7 +5,9 @@ what they produced, by SHA-256. It records evidence; it is not a freeze record.
   (`repro/h2_manifest.json`, SHA-256 of its blob in the candidate);
 - the closing scripts (`docs/campanha/fechamento_h2/**`, this file included), the start inventory, every output
   under `<closing>/out` and every run log and record under `<closing>/logs`, each with its SHA-256;
-- per run: exit code, duration, git HEAD, argv.
+- per run: exit code, duration, git HEAD, argv;
+- the session transcripts the timeline and launch checks read (the paths of run 03's argv), with their SHA-256 (added
+  after the review, finding F-2.4).
 
 Run from the closing worktree: `python3 -I docs/campanha/fechamento_h2/make_closing_manifest.py`.
 """
@@ -50,6 +52,12 @@ def files(root: Path) -> dict[str, str]:
     return out
 
 
+def transcripts() -> dict[str, str]:
+    argv = json.loads((CLOSING / "logs" / "03-timeline.json").read_text())["argv"]
+    paths = argv[argv.index("--out") + 2:]
+    return {p: sha(Path(p)) for p in paths}
+
+
 def main() -> int:
     refs = {k: git("rev-parse", v) for k, v in REFS.items()}
     original = subprocess.run(["git", "-C", str(REPO), "cat-file", "blob", f"{refs['candidate']}:repro/h2_manifest.json"],
@@ -72,6 +80,7 @@ def main() -> int:
         "logs": {"root": str(CLOSING / "logs"), "files": files(CLOSING / "logs"), "locks_left": locks},
         "runs": runs,
         "superseded_runs": SUPERSEDED,
+        "transcripts": transcripts(),
     }
     OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(OUT, len(out["scripts"]), len(out["outputs"]["files"]), len(out["logs"]["files"]), locks)
