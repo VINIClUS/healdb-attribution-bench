@@ -9,7 +9,7 @@ from test_campaign_contrasts import HIER, MED, A, B, ents, l2
 
 from habench.campaign.h2_matrix import cal_cells
 from habench.campaign.realizations import ACM_ISOLATED, EVALUATION, OK, PIPELINE, REFERENCE, Realization, Unit
-from habench.eval import h2, h2_batch
+from habench.eval import h2, h2_batch, h2_manifest
 from habench.eval.h2 import Arm
 from habench.oracle import toy
 from habench.runner import campaign as rc
@@ -119,6 +119,9 @@ def test_rerun_from_scratch_is_identical(ran, tmp_path):
         b = {p.relative_to(again / sub): p for p in (again / sub).rglob("*.json") if "manifest.shard" not in p.name}
         assert a.keys() == b.keys() and a
         assert all(_stable(a[k]) == _stable(b[k]) for k in a), sub
+    rep = h2_manifest.compare_rerun(data, again, "cal", "toy")  # the manifest's reproduction record
+    for part in ("truth", "runs"):
+        assert rep[part]["identical"] == rep[part]["present_in_original"] == rep[part]["files_rerun"] > 0
 
 
 def test_batch_analysis_checks_pass_on_real_runs(ran):

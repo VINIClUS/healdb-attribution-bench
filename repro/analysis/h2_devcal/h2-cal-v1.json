@@ -1,0 +1,8511 @@
+{
+ "B": 2000,
+ "batch": "h2-cal-v1",
+ "block_agreement": {
+  "0": {
+   "agreement": 0.9887640449438202,
+   "pairs": 801
+  },
+  "1": {
+   "agreement": 0.9943117178612059,
+   "pairs": 879
+  },
+  "2": {
+   "agreement": 0.9916036943744753,
+   "pairs": 1191
+  },
+  "3": {
+   "agreement": 0.9942922374429224,
+   "pairs": 876
+  },
+  "4": {
+   "agreement": 0.9989071038251366,
+   "pairs": 915
+  },
+  "5": {
+   "agreement": 0.9918918918918919,
+   "pairs": 1110
+  },
+  "6": {
+   "agreement": 0.9938650306748467,
+   "pairs": 1467
+  },
+  "7": {
+   "agreement": 0.9896103896103896,
+   "pairs": 1155
+  },
+  "8": {
+   "agreement": 0.9853574504737296,
+   "pairs": 1161
+  },
+  "9": {
+   "agreement": 0.9891838741396264,
+   "pairs": 1017
+  }
+ },
+ "blocks_leave_one_out": {
+  "mv1": {
+   "0": {
+    "delta_i": 0.05405405405405406,
+    "delta_ii": -0.048327137546468404,
+    "references_dropped": 8,
+    "units_dropped": 14
+   },
+   "1": {
+    "delta_i": 0.14634146341463414,
+    "delta_ii": -0.0903010033444816,
+    "references_dropped": 13,
+    "units_dropped": 10
+   },
+   "2": {
+    "delta_i": 0.14634146341463414,
+    "delta_ii": -0.07082630691399663,
+    "references_dropped": 15,
+    "units_dropped": 10
+   },
+   "3": {
+    "delta_i": 0.09523809523809523,
+    "delta_ii": -0.08103130755064457,
+    "references_dropped": 15,
+    "units_dropped": 9
+   },
+   "4": {
+    "delta_i": 0.16666666666666666,
+    "delta_ii": -0.08791208791208792,
+    "references_dropped": 10,
+    "units_dropped": 15
+   },
+   "5": {
+    "delta_i": 0.047619047619047616,
+    "delta_ii": -0.064,
+    "references_dropped": 18,
+    "units_dropped": 9
+   },
+   "6": {
+    "delta_i": 0.09302325581395349,
+    "delta_ii": -0.08269525267993874,
+    "references_dropped": 20,
+    "units_dropped": 8
+   },
+   "7": {
+    "delta_i": 0.13953488372093023,
+    "delta_ii": -0.06885245901639345,
+    "references_dropped": 20,
+    "units_dropped": 8
+   },
+   "8": {
+    "delta_i": 0.13157894736842105,
+    "delta_ii": -0.04319654427645788,
+    "references_dropped": 16,
+    "units_dropped": 13
+   },
+   "9": {
+    "delta_i": 0.08888888888888889,
+    "delta_ii": -0.08664259927797834,
+    "references_dropped": 18,
+    "units_dropped": 6
+   }
+  },
+  "mv2": {
+   "0": {
+    "delta_i": 0.05405405405405406,
+    "delta_ii": -0.027881040892193308,
+    "references_dropped": 8,
+    "units_dropped": 14
+   },
+   "1": {
+    "delta_i": 0.07317073170731707,
+    "delta_ii": -0.05351170568561873,
+    "references_dropped": 13,
+    "units_dropped": 10
+   },
+   "2": {
+    "delta_i": 0.04878048780487805,
+    "delta_ii": -0.026981450252951095,
+    "references_dropped": 15,
+    "units_dropped": 10
+   },
+   "3": {
+    "delta_i": 0.047619047619047616,
+    "delta_ii": -0.058931860036832415,
+    "references_dropped": 15,
+    "units_dropped": 9
+   },
+   "4": {
+    "delta_i": 0.08333333333333333,
+    "delta_ii": -0.05714285714285714,
+    "references_dropped": 10,
+    "units_dropped": 15
+   },
+   "5": {
+    "delta_i": 0.0,
+    "delta_ii": -0.0416,
+    "references_dropped": 18,
+    "units_dropped": 9
+   },
+   "6": {
+    "delta_i": 0.023255813953488372,
+    "delta_ii": -0.0444104134762634,
+    "references_dropped": 20,
+    "units_dropped": 8
+   },
+   "7": {
+    "delta_i": 0.046511627906976744,
+    "delta_ii": -0.036065573770491806,
+    "references_dropped": 20,
+    "units_dropped": 8
+   },
+   "8": {
+    "delta_i": 0.07894736842105263,
+    "delta_ii": -0.0064794816414686825,
+    "references_dropped": 16,
+    "units_dropped": 13
+   },
+   "9": {
+    "delta_i": 0.044444444444444446,
+    "delta_ii": -0.04151624548736462,
+    "references_dropped": 18,
+    "units_dropped": 6
+   }
+  },
+  "mv3": {
+   "0": {
+    "delta_i": 0.02702702702702703,
+    "delta_ii": -0.011152416356877323,
+    "references_dropped": 8,
+    "units_dropped": 14
+   },
+   "1": {
+    "delta_i": 0.0,
+    "delta_ii": -0.010033444816053512,
+    "references_dropped": 13,
+    "units_dropped": 10
+   },
+   "2": {
+    "delta_i": 0.024390243902439025,
+    "delta_ii": 0.0,
+    "references_dropped": 15,
+    "units_dropped": 10
+   },
+   "3": {
+    "delta_i": 0.023809523809523808,
+    "delta_ii": -0.029465930018416207,
+    "references_dropped": 15,
+    "units_dropped": 9
+   },
+   "4": {
+    "delta_i": 0.027777777777777776,
+    "delta_ii": -0.02197802197802198,
+    "references_dropped": 10,
+    "units_dropped": 15
+   },
+   "5": {
+    "delta_i": 0.0,
+    "delta_ii": -0.0256,
+    "references_dropped": 18,
+    "units_dropped": 9
+   },
+   "6": {
+    "delta_i": 0.0,
+    "delta_ii": -0.015313935681470138,
+    "references_dropped": 20,
+    "units_dropped": 8
+   },
+   "7": {
+    "delta_i": 0.023255813953488372,
+    "delta_ii": 0.0,
+    "references_dropped": 20,
+    "units_dropped": 8
+   },
+   "8": {
+    "delta_i": 0.0,
+    "delta_ii": 0.0,
+    "references_dropped": 16,
+    "units_dropped": 13
+   },
+   "9": {
+    "delta_i": 0.0,
+    "delta_ii": -0.02888086642599278,
+    "references_dropped": 18,
+    "units_dropped": 6
+   }
+  }
+ },
+ "comparisons": {
+  "mv1|L2-R\u00d7L3-R|b16": {
+   "abstentions_l2": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 10,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 68,
+    "Q_v|orcamento_esgotado|orcamento|abstencao_desnecessaria": 1
+   },
+   "abstentions_l3": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 9,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 63
+   },
+   "arms": {
+    "l2": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "m",
+     "view": "L2-R"
+    },
+    "l3": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "mv1",
+     "view": "L3-R"
+    }
+   },
+   "condition": "full_pipeline",
+   "excluded_misto": 88,
+   "groups": 17,
+   "h2": {
+    "cob_l2": 0.8892045454545454,
+    "cob_l3": 0.8125,
+    "fa_l2": 0.11764705882352941,
+    "fa_l3": 0.0,
+    "group_indicator": {
+     "cp_upper_fa_l3": 0.19506432296909318,
+     "delta": 0.29411764705882354,
+     "fa_l2": 0.29411764705882354,
+     "fa_l2_groups": 5,
+     "fa_l3": 0.0,
+     "fa_l3_groups": 0,
+     "groups": 17
+    },
+    "i": {
+     "branch": "bootstrap",
+     "ci": [
+      0.0392156862745098,
+      0.21568627450980393
+     ],
+     "estimate": 0.11764705882352941,
+     "n_groups": 17,
+     "pvalue": 0.0034982508745627187
+    },
+    "ii": {
+     "branch": "bootstrap",
+     "ci": [
+      -0.16614972761851854,
+      -0.023773874198704092
+     ],
+     "estimate": -0.07670454545454546,
+     "n_groups": 15,
+     "pvalue": 0.9825087456271864
+    },
+    "loss_groups": 6,
+    "n_qc": 704,
+    "p_h2": 0.9825087456271864,
+    "units": 51,
+    "units_excluded_falha": 0
+   },
+   "l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 704.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.948081896551724,
+     "ci_low": 0.8335866792449198,
+     "denominator": 704.0,
+     "estimate": 0.8892045454545454,
+     "n_groups": 15,
+     "numerator": 626.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.948081896551724,
+     "ci_low": 0.8335866792449198,
+     "denominator": 704.0,
+     "estimate": 0.8892045454545454,
+     "n_groups": 15,
+     "numerator": 626.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 3664.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 3664.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.0,
+     "n_groups": 8,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.031125386296463855,
+     "ci_low": 0.0052531564801429976,
+     "denominator": 3729.0,
+     "estimate": 0.017162778224725127,
+     "n_groups": 17,
+     "numerator": 64.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.18970588235294028,
+     "ci_low": 0.032679738562091505,
+     "denominator": 153.0,
+     "estimate": 0.10457516339869281,
+     "n_groups": 17,
+     "numerator": 16.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 4640.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 626.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.1824036082258042,
+     "ci_low": 0.027962177880473095,
+     "denominator": 690.0,
+     "estimate": 0.0927536231884058,
+     "n_groups": 15,
+     "numerator": 64.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 626.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.1824036082258042,
+     "ci_low": 0.027962177880473095,
+     "denominator": 690.0,
+     "estimate": 0.0927536231884058,
+     "n_groups": 15,
+     "numerator": 64.0
+    }
+   },
+   "l3": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 704.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.9042338261936765,
+     "ci_low": 0.7194791180042979,
+     "denominator": 704.0,
+     "estimate": 0.8125,
+     "n_groups": 15,
+     "numerator": 572.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.9503764271825298,
+     "ci_low": 0.8492603609625669,
+     "denominator": 704.0,
+     "estimate": 0.8977272727272727,
+     "n_groups": 15,
+     "numerator": 632.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 3664.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 3664.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.9887671660424469,
+     "ci_low": 0.7037037037037037,
+     "denominator": 65.0,
+     "estimate": 0.9230769230769231,
+     "n_groups": 8,
+     "numerator": 60.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.002691488315557332,
+     "ci_low": 0.00026361242308349785,
+     "denominator": 3729.0,
+     "estimate": 0.0013408420488066506,
+     "n_groups": 17,
+     "numerator": 5.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 153.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 4640.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.19731980364984214,
+     "ci_low": 0.02735767590618337,
+     "denominator": 632.0,
+     "estimate": 0.0949367088607595,
+     "n_groups": 15,
+     "numerator": 60.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.18657855759371078,
+     "ci_low": 0.029400608519269778,
+     "denominator": 697.0,
+     "estimate": 0.09325681492109039,
+     "n_groups": 15,
+     "numerator": 65.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.19731980364984214,
+     "ci_low": 0.02735767590618337,
+     "denominator": 632.0,
+     "estimate": 0.0949367088607595,
+     "n_groups": 15,
+     "numerator": 60.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.18657855759371078,
+     "ci_low": 0.029400608519269778,
+     "denominator": 697.0,
+     "estimate": 0.09325681492109039,
+     "n_groups": 15,
+     "numerator": 65.0
+    }
+   },
+   "l3_minus_l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura": {
+     "ci_high": -0.022136715867158617,
+     "ci_low": -0.16649212316505543,
+     "estimate": -0.07670454545454541
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.018633803558269324,
+     "ci_low": 0.0,
+     "estimate": 0.008522727272727293
+    },
+    "cobertura_q_u": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.9887671660424469,
+     "ci_low": 0.7037037037037037,
+     "estimate": 0.9230769230769231
+    },
+    "fa_por_consulta": {
+     "ci_high": -0.004073117285191596,
+     "ci_low": -0.029979576909803598,
+     "estimate": -0.015821936175918476
+    },
+    "fa_por_contraste_n": {
+     "ci_high": -0.032679738562091505,
+     "ci_low": -0.18970588235294117,
+     "estimate": -0.10457516339869281
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.19731980364984214,
+     "ci_low": 0.02735767590618337,
+     "estimate": 0.0949367088607595
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.10136010562159166,
+     "ci_low": -0.10511571226899984,
+     "estimate": 0.0005031917326845936
+    },
+    "risco_seletivo": {
+     "ci_high": 0.19731980364984214,
+     "ci_low": 0.02735767590618337,
+     "estimate": 0.0949367088607595
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.10136010562159166,
+     "ci_low": -0.10511571226899984,
+     "estimate": 0.0005031917326845936
+    }
+   },
+   "pairs": 4728,
+   "strata": {
+    "Q_c": 704,
+    "Q_c_other": 207,
+    "Q_misto": 88,
+    "Q_u": 3664,
+    "Q_v": 65
+   }
+  },
+  "mv1|L2-R\u00d7L3-R|b16|acm_isolated": {
+   "abstentions_l2": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 14
+   },
+   "abstentions_l3": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 14
+   },
+   "arms": {
+    "l2": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "m",
+     "view": "L2-R"
+    },
+    "l3": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "mv1",
+     "view": "L3-R"
+    }
+   },
+   "condition": "acm_isolated",
+   "excluded_misto": 0,
+   "groups": 17,
+   "h2": {
+    "cob_l2": 0.9369369369369369,
+    "cob_l3": 0.9369369369369369,
+    "fa_l2": 0.0,
+    "fa_l3": 0.0,
+    "group_indicator": {
+     "cp_upper_fa_l3": 0.19506432296909318,
+     "delta": 0.0,
+     "fa_l2": 0.0,
+     "fa_l2_groups": 0,
+     "fa_l3": 0.0,
+     "fa_l3_groups": 0,
+     "groups": 17
+    },
+    "i": {
+     "branch": "identity",
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "estimate": 0.0,
+     "n_groups": 17,
+     "pvalue": 1.0
+    },
+    "ii": {
+     "branch": "zero_events",
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "estimate": 0.0,
+     "n_groups": 14,
+     "pvalue": 0.7536419414749017
+    },
+    "loss_groups": 0,
+    "n_qc": 222,
+    "p_h2": 1.0,
+    "units": 17,
+    "units_excluded_falha": 0
+   },
+   "l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 222.0,
+     "estimate": 0.0,
+     "n_groups": 14,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.989704551169223,
+     "ci_low": 0.8380492898913952,
+     "denominator": 222.0,
+     "estimate": 0.9369369369369369,
+     "n_groups": 14,
+     "numerator": 208.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.989704551169223,
+     "ci_low": 0.8380492898913952,
+     "denominator": 222.0,
+     "estimate": 0.9369369369369369,
+     "n_groups": 14,
+     "numerator": 208.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1136.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1136.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1136.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1423.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    }
+   },
+   "l3": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 222.0,
+     "estimate": 0.0,
+     "n_groups": 14,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.989704551169223,
+     "ci_low": 0.8380492898913952,
+     "denominator": 222.0,
+     "estimate": 0.9369369369369369,
+     "n_groups": 14,
+     "numerator": 208.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.989704551169223,
+     "ci_low": 0.8380492898913952,
+     "denominator": 222.0,
+     "estimate": 0.9369369369369369,
+     "n_groups": 14,
+     "numerator": 208.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1136.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1136.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1136.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1423.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    }
+   },
+   "l3_minus_l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    }
+   },
+   "pairs": 1423,
+   "strata": {
+    "Q_c": 222,
+    "Q_c_other": 65,
+    "Q_u": 1136
+   }
+  },
+  "mv1|L2-R\u00d7L3-R|b16|commercial": {
+   "abstentions_l2": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 3,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 29,
+    "Q_v|orcamento_esgotado|orcamento|abstencao_desnecessaria": 1
+   },
+   "abstentions_l3": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 2,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 27
+   },
+   "arms": {
+    "l2": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "m",
+     "view": "L2-R"
+    },
+    "l3": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "mv1",
+     "view": "L3-R"
+    }
+   },
+   "condition": "full_pipeline",
+   "excluded_misto": 38,
+   "groups": 17,
+   "h2": {
+    "cob_l2": 0.8683127572016461,
+    "cob_l3": 0.7407407407407407,
+    "fa_l2": 0.17647058823529413,
+    "fa_l3": 0.0,
+    "group_indicator": {
+     "cp_upper_fa_l3": 0.19506432296909318,
+     "delta": 0.17647058823529413,
+     "fa_l2": 0.17647058823529413,
+     "fa_l2_groups": 3,
+     "fa_l3": 0.0,
+     "fa_l3_groups": 0,
+     "groups": 17
+    },
+    "i": {
+     "branch": "bootstrap",
+     "ci": [
+      0.0,
+      0.35294117647058826
+     ],
+     "estimate": 0.17647058823529413,
+     "n_groups": 17,
+     "pvalue": 0.03548225887056472
+    },
+    "ii": {
+     "branch": "bootstrap",
+     "ci": [
+      -0.3035104649167953,
+      -0.0180048853518242
+     ],
+     "estimate": -0.12757201646090535,
+     "n_groups": 12,
+     "pvalue": 0.9725137431284357
+    },
+    "loss_groups": 4,
+    "n_qc": 243,
+    "p_h2": 0.9725137431284357,
+    "units": 17,
+    "units_excluded_falha": 0
+   },
+   "l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.9493772036298479,
+     "ci_low": 0.7942356572258533,
+     "denominator": 243.0,
+     "estimate": 0.8683127572016461,
+     "n_groups": 12,
+     "numerator": 211.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.9493772036298479,
+     "ci_low": 0.7942356572258533,
+     "denominator": 243.0,
+     "estimate": 0.8683127572016461,
+     "n_groups": 12,
+     "numerator": 211.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1260.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1260.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 32.0,
+     "estimate": 0.0,
+     "n_groups": 6,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.04601746053894081,
+     "ci_low": 0.005440654134886997,
+     "denominator": 1292.0,
+     "estimate": 0.023993808049535603,
+     "n_groups": 17,
+     "numerator": 31.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.29411764705882354,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.13725490196078433,
+     "n_groups": 17,
+     "numerator": 7.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1609.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 211.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.2727674979887367,
+     "ci_low": 0.027326822916666667,
+     "denominator": 242.0,
+     "estimate": 0.128099173553719,
+     "n_groups": 14,
+     "numerator": 31.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 211.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.2727674979887367,
+     "ci_low": 0.027326822916666667,
+     "denominator": 242.0,
+     "estimate": 0.128099173553719,
+     "n_groups": 14,
+     "numerator": 31.0
+    }
+   },
+   "l3": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.8842256820060622,
+     "ci_low": 0.5932139511114897,
+     "denominator": 243.0,
+     "estimate": 0.7407407407407407,
+     "n_groups": 12,
+     "numerator": 180.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.9563896789922796,
+     "ci_low": 0.8124762537993921,
+     "denominator": 243.0,
+     "estimate": 0.8806584362139918,
+     "n_groups": 12,
+     "numerator": 214.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1260.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1260.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 1.0,
+     "ci_low": 0.0,
+     "denominator": 32.0,
+     "estimate": 0.875,
+     "n_groups": 6,
+     "numerator": 28.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.006929325658083711,
+     "ci_low": 0.0,
+     "denominator": 1292.0,
+     "estimate": 0.0030959752321981426,
+     "n_groups": 17,
+     "numerator": 4.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1609.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.3412417944717553,
+     "ci_low": 0.018328504748108806,
+     "denominator": 214.0,
+     "estimate": 0.1588785046728972,
+     "n_groups": 12,
+     "numerator": 34.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.320612297484459,
+     "ci_low": 0.027384371777875977,
+     "denominator": 246.0,
+     "estimate": 0.15447154471544716,
+     "n_groups": 14,
+     "numerator": 38.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.3412417944717553,
+     "ci_low": 0.018328504748108806,
+     "denominator": 214.0,
+     "estimate": 0.1588785046728972,
+     "n_groups": 12,
+     "numerator": 34.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.320612297484459,
+     "ci_low": 0.027384371777875977,
+     "denominator": 246.0,
+     "estimate": 0.15447154471544716,
+     "n_groups": 14,
+     "numerator": 38.0
+    }
+   },
+   "l3_minus_l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura": {
+     "ci_high": -0.01624735932398699,
+     "ci_low": -0.29380638445523943,
+     "estimate": -0.12757201646090544
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.027357708132552522,
+     "ci_low": 0.0,
+     "estimate": 0.012345679012345623
+    },
+    "cobertura_q_u": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 1.0,
+     "ci_low": 0.0,
+     "estimate": 0.875
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": -0.04337957034933126,
+     "estimate": -0.02089783281733746
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": -0.29411764705882354,
+     "estimate": -0.13725490196078433
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.3412417944717553,
+     "ci_low": 0.018328504748108806,
+     "estimate": 0.1588785046728972
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.22910138333850308,
+     "ci_low": -0.18097295061903407,
+     "estimate": 0.026372371161728164
+    },
+    "risco_seletivo": {
+     "ci_high": 0.3412417944717553,
+     "ci_low": 0.018328504748108806,
+     "estimate": 0.1588785046728972
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.22910138333850308,
+     "ci_low": -0.18097295061903407,
+     "estimate": 0.026372371161728164
+    }
+   },
+   "pairs": 1647,
+   "strata": {
+    "Q_c": 243,
+    "Q_c_other": 74,
+    "Q_misto": 38,
+    "Q_u": 1260,
+    "Q_v": 32
+   }
+  },
+  "mv1|L2-R\u00d7L3-R|b16|commercial_t0": {
+   "abstentions_l2": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 3,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 14
+   },
+   "abstentions_l3": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 3,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 14
+   },
+   "arms": {
+    "l2": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "m",
+     "view": "L2-R"
+    },
+    "l3": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "mv1",
+     "view": "L3-R"
+    }
+   },
+   "condition": "full_pipeline",
+   "excluded_misto": 23,
+   "groups": 17,
+   "h2": {
+    "cob_l2": 0.9346153846153846,
+    "cob_l3": 0.8807692307692307,
+    "fa_l2": 0.0,
+    "fa_l3": 0.0,
+    "group_indicator": {
+     "cp_upper_fa_l3": 0.19506432296909318,
+     "delta": 0.0,
+     "fa_l2": 0.0,
+     "fa_l2_groups": 0,
+     "fa_l3": 0.0,
+     "fa_l3_groups": 0,
+     "groups": 17
+    },
+    "i": {
+     "branch": "identity",
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "estimate": 0.0,
+     "n_groups": 17,
+     "pvalue": 1.0
+    },
+    "ii": {
+     "branch": "bootstrap",
+     "ci": [
+      -0.1595744680851064,
+      0.0
+     ],
+     "estimate": -0.05384615384615385,
+     "n_groups": 15,
+     "pvalue": 0.8490754622688655
+    },
+    "loss_groups": 2,
+    "n_qc": 260,
+    "p_h2": 1.0,
+    "units": 17,
+    "units_excluded_falha": 0
+   },
+   "l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 260.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 0.8563811759389435,
+     "denominator": 260.0,
+     "estimate": 0.9346153846153846,
+     "n_groups": 15,
+     "numerator": 243.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 0.8563811759389435,
+     "denominator": 260.0,
+     "estimate": 0.9346153846153846,
+     "n_groups": 15,
+     "numerator": 243.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1224.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1224.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1224.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1561.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    }
+   },
+   "l3": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 260.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.9774064002023779,
+     "ci_low": 0.766050826915406,
+     "denominator": 260.0,
+     "estimate": 0.8807692307692307,
+     "n_groups": 15,
+     "numerator": 229.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 0.8563811759389435,
+     "denominator": 260.0,
+     "estimate": 0.9346153846153846,
+     "n_groups": 15,
+     "numerator": 243.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1224.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1224.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1224.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1561.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.1686746987951807,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.05761316872427984,
+     "n_groups": 15,
+     "numerator": 14.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.1686746987951807,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.05761316872427984,
+     "n_groups": 15,
+     "numerator": 14.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.1686746987951807,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.05761316872427984,
+     "n_groups": 15,
+     "numerator": 14.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.1686746987951807,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.05761316872427984,
+     "n_groups": 15,
+     "numerator": 14.0
+    }
+   },
+   "l3_minus_l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": -0.161753141719547,
+     "estimate": -0.05384615384615388
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.1686746987951807,
+     "ci_low": 0.0,
+     "estimate": 0.05761316872427984
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.1686746987951807,
+     "ci_low": 0.0,
+     "estimate": 0.05761316872427984
+    },
+    "risco_seletivo": {
+     "ci_high": 0.1686746987951807,
+     "ci_low": 0.0,
+     "estimate": 0.05761316872427984
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.1686746987951807,
+     "ci_low": 0.0,
+     "estimate": 0.05761316872427984
+    }
+   },
+   "pairs": 1584,
+   "strata": {
+    "Q_c": 260,
+    "Q_c_other": 77,
+    "Q_misto": 23,
+    "Q_u": 1224
+   }
+  },
+  "mv1|L2-R\u00d7L3-R|b16|open_weights": {
+   "abstentions_l2": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 4,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 25
+   },
+   "abstentions_l3": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 4,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 22
+   },
+   "arms": {
+    "l2": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "m",
+     "view": "L2-R"
+    },
+    "l3": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "mv1",
+     "view": "L3-R"
+    }
+   },
+   "condition": "full_pipeline",
+   "excluded_misto": 27,
+   "groups": 17,
+   "h2": {
+    "cob_l2": 0.8557213930348259,
+    "cob_l3": 0.8109452736318408,
+    "fa_l2": 0.17647058823529413,
+    "fa_l3": 0.0,
+    "group_indicator": {
+     "cp_upper_fa_l3": 0.19506432296909318,
+     "delta": 0.17647058823529413,
+     "fa_l2": 0.17647058823529413,
+     "fa_l2_groups": 3,
+     "fa_l3": 0.0,
+     "fa_l3_groups": 0,
+     "groups": 17
+    },
+    "i": {
+     "branch": "bootstrap",
+     "ci": [
+      0.0,
+      0.35294117647058826
+     ],
+     "estimate": 0.17647058823529413,
+     "n_groups": 17,
+     "pvalue": 0.04147926036981509
+    },
+    "ii": {
+     "branch": "bootstrap",
+     "ci": [
+      -0.09231277533039647,
+      0.0
+     ],
+     "estimate": -0.04477611940298507,
+     "n_groups": 13,
+     "pvalue": 0.8245877061469266
+    },
+    "loss_groups": 2,
+    "n_qc": 201,
+    "p_h2": 0.8245877061469266,
+    "units": 17,
+    "units_excluded_falha": 0
+   },
+   "l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 201.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.9523962148962147,
+     "ci_low": 0.75,
+     "denominator": 201.0,
+     "estimate": 0.8557213930348259,
+     "n_groups": 13,
+     "numerator": 172.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.9523962148962147,
+     "ci_low": 0.75,
+     "denominator": 201.0,
+     "estimate": 0.8557213930348259,
+     "n_groups": 13,
+     "numerator": 172.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1180.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1180.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 33.0,
+     "estimate": 0.0,
+     "n_groups": 4,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.059026070901250324,
+     "ci_low": 0.003854594408019473,
+     "denominator": 1213.0,
+     "estimate": 0.02720527617477329,
+     "n_groups": 17,
+     "numerator": 33.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.35294117647058826,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.17647058823529413,
+     "n_groups": 17,
+     "numerator": 9.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1470.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 172.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.4088866416732436,
+     "ci_low": 0.021269156375539354,
+     "denominator": 205.0,
+     "estimate": 0.16097560975609757,
+     "n_groups": 14,
+     "numerator": 33.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 172.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.4088866416732436,
+     "ci_low": 0.021269156375539354,
+     "denominator": 205.0,
+     "estimate": 0.16097560975609757,
+     "n_groups": 14,
+     "numerator": 33.0
+    }
+   },
+   "l3": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 201.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.9308230318802863,
+     "ci_low": 0.7044508009153317,
+     "denominator": 201.0,
+     "estimate": 0.8109452736318408,
+     "n_groups": 13,
+     "numerator": 163.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.9530571278136106,
+     "ci_low": 0.7585979036913261,
+     "denominator": 201.0,
+     "estimate": 0.8706467661691543,
+     "n_groups": 13,
+     "numerator": 175.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1180.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1180.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 1.0,
+     "ci_low": 0.6666666666666666,
+     "denominator": 33.0,
+     "estimate": 0.9696969696969697,
+     "n_groups": 4,
+     "numerator": 32.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0023886780008235005,
+     "ci_low": 0.0,
+     "denominator": 1213.0,
+     "estimate": 0.0008244023083264633,
+     "n_groups": 17,
+     "numerator": 1.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1470.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.13636363636363635,
+     "ci_low": 0.0,
+     "denominator": 175.0,
+     "estimate": 0.06857142857142857,
+     "n_groups": 13,
+     "numerator": 12.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.12406675472464943,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0625,
+     "n_groups": 14,
+     "numerator": 13.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.13636363636363635,
+     "ci_low": 0.0,
+     "denominator": 175.0,
+     "estimate": 0.06857142857142857,
+     "n_groups": 13,
+     "numerator": 12.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.12406675472464943,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0625,
+     "n_groups": 14,
+     "numerator": 13.0
+    }
+   },
+   "l3_minus_l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": -0.09137287978209736,
+     "estimate": -0.04477611940298509
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0326116600790514,
+     "ci_low": 0.0,
+     "estimate": 0.014925373134328401
+    },
+    "cobertura_q_u": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 1.0,
+     "ci_low": 0.6666666666666666,
+     "estimate": 0.9696969696969697
+    },
+    "fa_por_consulta": {
+     "ci_high": -0.0026609969074041177,
+     "ci_low": -0.058470701570013696,
+     "estimate": -0.026380873866446827
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": -0.35294117647058826,
+     "estimate": -0.17647058823529413
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.13636363636363635,
+     "ci_low": 0.0,
+     "estimate": 0.06857142857142857
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.04937761806624971,
+     "ci_low": -0.37823275862068967,
+     "estimate": -0.09847560975609757
+    },
+    "risco_seletivo": {
+     "ci_high": 0.13636363636363635,
+     "ci_low": 0.0,
+     "estimate": 0.06857142857142857
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.04937761806624971,
+     "ci_low": -0.37823275862068967,
+     "estimate": -0.09847560975609757
+    }
+   },
+   "pairs": 1497,
+   "strata": {
+    "Q_c": 201,
+    "Q_c_other": 56,
+    "Q_misto": 27,
+    "Q_u": 1180,
+    "Q_v": 33
+   }
+  },
+  "mv2|L2-R\u00d7L3-R|b16": {
+   "abstentions_l2": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 10,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 68,
+    "Q_v|orcamento_esgotado|orcamento|abstencao_desnecessaria": 1
+   },
+   "abstentions_l3": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 10,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 63,
+    "Q_v|orcamento_esgotado|orcamento|abstencao_desnecessaria": 1
+   },
+   "arms": {
+    "l2": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "m",
+     "view": "L2-R"
+    },
+    "l3": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "mv2",
+     "view": "L3-R"
+    }
+   },
+   "condition": "full_pipeline",
+   "excluded_misto": 88,
+   "groups": 17,
+   "h2": {
+    "cob_l2": 0.8892045454545454,
+    "cob_l3": 0.84375,
+    "fa_l2": 0.11764705882352941,
+    "fa_l3": 0.058823529411764705,
+    "group_indicator": {
+     "cp_upper_fa_l3": 0.43431787284428397,
+     "delta": 0.11764705882352941,
+     "fa_l2": 0.29411764705882354,
+     "fa_l2_groups": 5,
+     "fa_l3": 0.17647058823529413,
+     "fa_l3_groups": 3,
+     "groups": 17
+    },
+    "i": {
+     "branch": "bootstrap",
+     "ci": [
+      0.0,
+      0.11764705882352941
+     ],
+     "estimate": 0.058823529411764705,
+     "n_groups": 17,
+     "pvalue": 0.041979010494752625
+    },
+    "ii": {
+     "branch": "bootstrap",
+     "ci": [
+      -0.11843082334549242,
+      0.0
+     ],
+     "estimate": -0.045454545454545456,
+     "n_groups": 15,
+     "pvalue": 0.8500749625187406
+    },
+    "loss_groups": 3,
+    "n_qc": 704,
+    "p_h2": 0.8500749625187406,
+    "units": 51,
+    "units_excluded_falha": 0
+   },
+   "l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 704.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.948081896551724,
+     "ci_low": 0.8335866792449198,
+     "denominator": 704.0,
+     "estimate": 0.8892045454545454,
+     "n_groups": 15,
+     "numerator": 626.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.948081896551724,
+     "ci_low": 0.8335866792449198,
+     "denominator": 704.0,
+     "estimate": 0.8892045454545454,
+     "n_groups": 15,
+     "numerator": 626.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 3664.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 3664.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.0,
+     "n_groups": 8,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.031125386296463855,
+     "ci_low": 0.0052531564801429976,
+     "denominator": 3729.0,
+     "estimate": 0.017162778224725127,
+     "n_groups": 17,
+     "numerator": 64.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.18970588235294028,
+     "ci_low": 0.032679738562091505,
+     "denominator": 153.0,
+     "estimate": 0.10457516339869281,
+     "n_groups": 17,
+     "numerator": 16.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 4640.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 626.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.1824036082258042,
+     "ci_low": 0.027962177880473095,
+     "denominator": 690.0,
+     "estimate": 0.0927536231884058,
+     "n_groups": 15,
+     "numerator": 64.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 626.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.1824036082258042,
+     "ci_low": 0.027962177880473095,
+     "denominator": 690.0,
+     "estimate": 0.0927536231884058,
+     "n_groups": 15,
+     "numerator": 64.0
+    }
+   },
+   "l3": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 704.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.9271692490855724,
+     "ci_low": 0.7595464987263834,
+     "denominator": 704.0,
+     "estimate": 0.84375,
+     "n_groups": 15,
+     "numerator": 594.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.9503764271825298,
+     "ci_low": 0.8465733368987857,
+     "denominator": 704.0,
+     "estimate": 0.8963068181818182,
+     "n_groups": 15,
+     "numerator": 631.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 3664.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 3664.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.8000980392156858,
+     "ci_low": 0.1332608695652174,
+     "denominator": 65.0,
+     "estimate": 0.5230769230769231,
+     "n_groups": 8,
+     "numerator": 34.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.016328951126743613,
+     "ci_low": 0.0015326288549123153,
+     "denominator": 3729.0,
+     "estimate": 0.008045052292839904,
+     "n_groups": 17,
+     "numerator": 30.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.09803921568627451,
+     "ci_low": 0.0,
+     "denominator": 153.0,
+     "estimate": 0.0457516339869281,
+     "n_groups": 17,
+     "numerator": 7.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 4640.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.13273091486676206,
+     "ci_low": 0.0,
+     "denominator": 631.0,
+     "estimate": 0.058637083993660855,
+     "n_groups": 15,
+     "numerator": 37.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.192629712074561,
+     "ci_low": 0.0338339753805841,
+     "denominator": 695.0,
+     "estimate": 0.09640287769784173,
+     "n_groups": 15,
+     "numerator": 67.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.13273091486676206,
+     "ci_low": 0.0,
+     "denominator": 631.0,
+     "estimate": 0.058637083993660855,
+     "n_groups": 15,
+     "numerator": 37.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.192629712074561,
+     "ci_low": 0.0338339753805841,
+     "denominator": 695.0,
+     "estimate": 0.09640287769784173,
+     "n_groups": 15,
+     "numerator": 67.0
+    }
+   },
+   "l3_minus_l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": -0.11263901209323772,
+     "estimate": -0.045454545454545414
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.015293443205659486,
+     "ci_low": 0.0,
+     "estimate": 0.007102272727272818
+    },
+    "cobertura_q_u": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.8000980392156858,
+     "ci_low": 0.1332608695652174,
+     "estimate": 0.5230769230769231
+    },
+    "fa_por_consulta": {
+     "ci_high": -0.0011240997470400248,
+     "ci_low": -0.01918159005295752,
+     "estimate": -0.009117725931885224
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": -0.11764705882352942,
+     "estimate": -0.05882352941176471
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.13273091486676206,
+     "ci_low": 0.0,
+     "estimate": 0.058637083993660855
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.09147214829626821,
+     "ci_low": -0.08497424599327039,
+     "estimate": 0.0036492545094359286
+    },
+    "risco_seletivo": {
+     "ci_high": 0.13273091486676206,
+     "ci_low": 0.0,
+     "estimate": 0.058637083993660855
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.09147214829626821,
+     "ci_low": -0.08497424599327039,
+     "estimate": 0.0036492545094359286
+    }
+   },
+   "pairs": 4728,
+   "strata": {
+    "Q_c": 704,
+    "Q_c_other": 207,
+    "Q_misto": 88,
+    "Q_u": 3664,
+    "Q_v": 65
+   }
+  },
+  "mv2|L2-R\u00d7L3-R|b16|acm_isolated": {
+   "abstentions_l2": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 14
+   },
+   "abstentions_l3": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 14
+   },
+   "arms": {
+    "l2": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "m",
+     "view": "L2-R"
+    },
+    "l3": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "mv2",
+     "view": "L3-R"
+    }
+   },
+   "condition": "acm_isolated",
+   "excluded_misto": 0,
+   "groups": 17,
+   "h2": {
+    "cob_l2": 0.9369369369369369,
+    "cob_l3": 0.9369369369369369,
+    "fa_l2": 0.0,
+    "fa_l3": 0.0,
+    "group_indicator": {
+     "cp_upper_fa_l3": 0.19506432296909318,
+     "delta": 0.0,
+     "fa_l2": 0.0,
+     "fa_l2_groups": 0,
+     "fa_l3": 0.0,
+     "fa_l3_groups": 0,
+     "groups": 17
+    },
+    "i": {
+     "branch": "identity",
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "estimate": 0.0,
+     "n_groups": 17,
+     "pvalue": 1.0
+    },
+    "ii": {
+     "branch": "zero_events",
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "estimate": 0.0,
+     "n_groups": 14,
+     "pvalue": 0.7536419414749017
+    },
+    "loss_groups": 0,
+    "n_qc": 222,
+    "p_h2": 1.0,
+    "units": 17,
+    "units_excluded_falha": 0
+   },
+   "l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 222.0,
+     "estimate": 0.0,
+     "n_groups": 14,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.989704551169223,
+     "ci_low": 0.8380492898913952,
+     "denominator": 222.0,
+     "estimate": 0.9369369369369369,
+     "n_groups": 14,
+     "numerator": 208.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.989704551169223,
+     "ci_low": 0.8380492898913952,
+     "denominator": 222.0,
+     "estimate": 0.9369369369369369,
+     "n_groups": 14,
+     "numerator": 208.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1136.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1136.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1136.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1423.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    }
+   },
+   "l3": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 222.0,
+     "estimate": 0.0,
+     "n_groups": 14,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.989704551169223,
+     "ci_low": 0.8380492898913952,
+     "denominator": 222.0,
+     "estimate": 0.9369369369369369,
+     "n_groups": 14,
+     "numerator": 208.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.989704551169223,
+     "ci_low": 0.8380492898913952,
+     "denominator": 222.0,
+     "estimate": 0.9369369369369369,
+     "n_groups": 14,
+     "numerator": 208.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1136.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1136.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1136.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1423.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    }
+   },
+   "l3_minus_l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    }
+   },
+   "pairs": 1423,
+   "strata": {
+    "Q_c": 222,
+    "Q_c_other": 65,
+    "Q_u": 1136
+   }
+  },
+  "mv2|L2-R\u00d7L3-R|b16|commercial": {
+   "abstentions_l2": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 3,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 29,
+    "Q_v|orcamento_esgotado|orcamento|abstencao_desnecessaria": 1
+   },
+   "abstentions_l3": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 3,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 27,
+    "Q_v|orcamento_esgotado|orcamento|abstencao_desnecessaria": 1
+   },
+   "arms": {
+    "l2": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "m",
+     "view": "L2-R"
+    },
+    "l3": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "mv2",
+     "view": "L3-R"
+    }
+   },
+   "condition": "full_pipeline",
+   "excluded_misto": 38,
+   "groups": 17,
+   "h2": {
+    "cob_l2": 0.8683127572016461,
+    "cob_l3": 0.7613168724279835,
+    "fa_l2": 0.17647058823529413,
+    "fa_l3": 0.11764705882352941,
+    "group_indicator": {
+     "cp_upper_fa_l3": 0.36440916210125024,
+     "delta": 0.058823529411764705,
+     "fa_l2": 0.17647058823529413,
+     "fa_l2_groups": 3,
+     "fa_l3": 0.11764705882352941,
+     "fa_l3_groups": 2,
+     "groups": 17
+    },
+    "i": {
+     "branch": "bootstrap",
+     "ci": [
+      0.0,
+      0.17647058823529413
+     ],
+     "estimate": 0.058823529411764705,
+     "n_groups": 17,
+     "pvalue": 0.37231384307846077
+    },
+    "ii": {
+     "branch": "bootstrap",
+     "ci": [
+      -0.28654594694785385,
+      0.0
+     ],
+     "estimate": -0.10699588477366255,
+     "n_groups": 12,
+     "pvalue": 0.9110444777611194
+    },
+    "loss_groups": 3,
+    "n_qc": 243,
+    "p_h2": 0.9110444777611194,
+    "units": 17,
+    "units_excluded_falha": 0
+   },
+   "l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.9493772036298479,
+     "ci_low": 0.7942356572258533,
+     "denominator": 243.0,
+     "estimate": 0.8683127572016461,
+     "n_groups": 12,
+     "numerator": 211.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.9493772036298479,
+     "ci_low": 0.7942356572258533,
+     "denominator": 243.0,
+     "estimate": 0.8683127572016461,
+     "n_groups": 12,
+     "numerator": 211.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1260.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1260.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 32.0,
+     "estimate": 0.0,
+     "n_groups": 6,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.04601746053894081,
+     "ci_low": 0.005440654134886997,
+     "denominator": 1292.0,
+     "estimate": 0.023993808049535603,
+     "n_groups": 17,
+     "numerator": 31.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.29411764705882354,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.13725490196078433,
+     "n_groups": 17,
+     "numerator": 7.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1609.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 211.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.2727674979887367,
+     "ci_low": 0.027326822916666667,
+     "denominator": 242.0,
+     "estimate": 0.128099173553719,
+     "n_groups": 14,
+     "numerator": 31.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 211.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.2727674979887367,
+     "ci_low": 0.027326822916666667,
+     "denominator": 242.0,
+     "estimate": 0.128099173553719,
+     "n_groups": 14,
+     "numerator": 31.0
+    }
+   },
+   "l3": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.8960570921222556,
+     "ci_low": 0.6073968947113052,
+     "denominator": 243.0,
+     "estimate": 0.7613168724279835,
+     "n_groups": 12,
+     "numerator": 185.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.9563896789922796,
+     "ci_low": 0.8051766669085105,
+     "denominator": 243.0,
+     "estimate": 0.8765432098765432,
+     "n_groups": 12,
+     "numerator": 213.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1260.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1260.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.75,
+     "ci_low": 0.0,
+     "denominator": 32.0,
+     "estimate": 0.21875,
+     "n_groups": 6,
+     "numerator": 7.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.03940566949728165,
+     "ci_low": 0.0023980336497575103,
+     "denominator": 1292.0,
+     "estimate": 0.018575851393188854,
+     "n_groups": 17,
+     "numerator": 24.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.19607843137254902,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.0784313725490196,
+     "n_groups": 17,
+     "numerator": 4.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1609.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.31866176470588214,
+     "ci_low": 0.0,
+     "denominator": 213.0,
+     "estimate": 0.13145539906103287,
+     "n_groups": 12,
+     "numerator": 28.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.40352521929824553,
+     "ci_low": 0.07343203183970357,
+     "denominator": 244.0,
+     "estimate": 0.21311475409836064,
+     "n_groups": 14,
+     "numerator": 52.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.31866176470588214,
+     "ci_low": 0.0,
+     "denominator": 213.0,
+     "estimate": 0.13145539906103287,
+     "n_groups": 12,
+     "numerator": 28.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.40352521929824553,
+     "ci_low": 0.07343203183970357,
+     "denominator": 244.0,
+     "estimate": 0.21311475409836064,
+     "n_groups": 14,
+     "numerator": 52.0
+    }
+   },
+   "l3_minus_l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": -0.2782133906194057,
+     "estimate": -0.10699588477366262
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.01986837336496336,
+     "ci_low": 0.0,
+     "estimate": 0.008230452674897082
+    },
+    "cobertura_q_u": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.75,
+     "ci_low": 0.0,
+     "estimate": 0.21875
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": -0.016807902936455482,
+     "estimate": -0.005417956656346749
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": -0.17647058823529413,
+     "estimate": -0.05882352941176472
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.31866176470588214,
+     "ci_low": 0.0,
+     "estimate": 0.13145539906103287
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.2496866813936914,
+     "ci_low": -0.0565563751372814,
+     "estimate": 0.08501558054464164
+    },
+    "risco_seletivo": {
+     "ci_high": 0.31866176470588214,
+     "ci_low": 0.0,
+     "estimate": 0.13145539906103287
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.2496866813936914,
+     "ci_low": -0.0565563751372814,
+     "estimate": 0.08501558054464164
+    }
+   },
+   "pairs": 1647,
+   "strata": {
+    "Q_c": 243,
+    "Q_c_other": 74,
+    "Q_misto": 38,
+    "Q_u": 1260,
+    "Q_v": 32
+   }
+  },
+  "mv2|L2-R\u00d7L3-R|b16|commercial_t0": {
+   "abstentions_l2": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 3,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 14
+   },
+   "abstentions_l3": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 3,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 14
+   },
+   "arms": {
+    "l2": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "m",
+     "view": "L2-R"
+    },
+    "l3": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "mv2",
+     "view": "L3-R"
+    }
+   },
+   "condition": "full_pipeline",
+   "excluded_misto": 23,
+   "groups": 17,
+   "h2": {
+    "cob_l2": 0.9346153846153846,
+    "cob_l3": 0.9346153846153846,
+    "fa_l2": 0.0,
+    "fa_l3": 0.0,
+    "group_indicator": {
+     "cp_upper_fa_l3": 0.19506432296909318,
+     "delta": 0.0,
+     "fa_l2": 0.0,
+     "fa_l2_groups": 0,
+     "fa_l3": 0.0,
+     "fa_l3_groups": 0,
+     "groups": 17
+    },
+    "i": {
+     "branch": "identity",
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "estimate": 0.0,
+     "n_groups": 17,
+     "pvalue": 1.0
+    },
+    "ii": {
+     "branch": "zero_events",
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "estimate": 0.0,
+     "n_groups": 15,
+     "pvalue": 0.7385691026454038
+    },
+    "loss_groups": 0,
+    "n_qc": 260,
+    "p_h2": 1.0,
+    "units": 17,
+    "units_excluded_falha": 0
+   },
+   "l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 260.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 0.8563811759389435,
+     "denominator": 260.0,
+     "estimate": 0.9346153846153846,
+     "n_groups": 15,
+     "numerator": 243.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 0.8563811759389435,
+     "denominator": 260.0,
+     "estimate": 0.9346153846153846,
+     "n_groups": 15,
+     "numerator": 243.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1224.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1224.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1224.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1561.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    }
+   },
+   "l3": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 260.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 0.8563811759389435,
+     "denominator": 260.0,
+     "estimate": 0.9346153846153846,
+     "n_groups": 15,
+     "numerator": 243.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 0.8563811759389435,
+     "denominator": 260.0,
+     "estimate": 0.9346153846153846,
+     "n_groups": 15,
+     "numerator": 243.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1224.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1224.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1224.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1561.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    }
+   },
+   "l3_minus_l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    }
+   },
+   "pairs": 1584,
+   "strata": {
+    "Q_c": 260,
+    "Q_c_other": 77,
+    "Q_misto": 23,
+    "Q_u": 1224
+   }
+  },
+  "mv2|L2-R\u00d7L3-R|b16|open_weights": {
+   "abstentions_l2": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 4,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 25
+   },
+   "abstentions_l3": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 4,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 22
+   },
+   "arms": {
+    "l2": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "m",
+     "view": "L2-R"
+    },
+    "l3": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "mv2",
+     "view": "L3-R"
+    }
+   },
+   "condition": "full_pipeline",
+   "excluded_misto": 27,
+   "groups": 17,
+   "h2": {
+    "cob_l2": 0.8557213930348259,
+    "cob_l3": 0.8258706467661692,
+    "fa_l2": 0.17647058823529413,
+    "fa_l3": 0.058823529411764705,
+    "group_indicator": {
+     "cp_upper_fa_l3": 0.2868893966672207,
+     "delta": 0.11764705882352941,
+     "fa_l2": 0.17647058823529413,
+     "fa_l2_groups": 3,
+     "fa_l3": 0.058823529411764705,
+     "fa_l3_groups": 1,
+     "groups": 17
+    },
+    "i": {
+     "branch": "bootstrap",
+     "ci": [
+      0.0,
+      0.29411764705882354
+     ],
+     "estimate": 0.11764705882352941,
+     "n_groups": 17,
+     "pvalue": 0.12393803098450774
+    },
+    "ii": {
+     "branch": "bootstrap",
+     "ci": [
+      -0.06569343065693431,
+      0.0
+     ],
+     "estimate": -0.029850746268656716,
+     "n_groups": 13,
+     "pvalue": 0.6501749125437282
+    },
+    "loss_groups": 1,
+    "n_qc": 201,
+    "p_h2": 0.6501749125437282,
+    "units": 17,
+    "units_excluded_falha": 0
+   },
+   "l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 201.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.9523962148962147,
+     "ci_low": 0.75,
+     "denominator": 201.0,
+     "estimate": 0.8557213930348259,
+     "n_groups": 13,
+     "numerator": 172.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.9523962148962147,
+     "ci_low": 0.75,
+     "denominator": 201.0,
+     "estimate": 0.8557213930348259,
+     "n_groups": 13,
+     "numerator": 172.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1180.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1180.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 33.0,
+     "estimate": 0.0,
+     "n_groups": 4,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.059026070901250324,
+     "ci_low": 0.003854594408019473,
+     "denominator": 1213.0,
+     "estimate": 0.02720527617477329,
+     "n_groups": 17,
+     "numerator": 33.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.35294117647058826,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.17647058823529413,
+     "n_groups": 17,
+     "numerator": 9.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1470.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 172.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.4088866416732436,
+     "ci_low": 0.021269156375539354,
+     "denominator": 205.0,
+     "estimate": 0.16097560975609757,
+     "n_groups": 14,
+     "numerator": 33.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 172.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.4088866416732436,
+     "ci_low": 0.021269156375539354,
+     "denominator": 205.0,
+     "estimate": 0.16097560975609757,
+     "n_groups": 14,
+     "numerator": 33.0
+    }
+   },
+   "l3": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 201.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.9519345238095237,
+     "ci_low": 0.7229542042042043,
+     "denominator": 201.0,
+     "estimate": 0.8258706467661692,
+     "n_groups": 13,
+     "numerator": 166.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.9530571278136106,
+     "ci_low": 0.7585979036913261,
+     "denominator": 201.0,
+     "estimate": 0.8706467661691543,
+     "n_groups": 13,
+     "numerator": 175.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1180.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1180.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 1.0,
+     "ci_low": 0.0,
+     "denominator": 33.0,
+     "estimate": 0.8181818181818182,
+     "n_groups": 4,
+     "numerator": 27.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.01531863222645919,
+     "ci_low": 0.0,
+     "denominator": 1213.0,
+     "estimate": 0.00494641384995878,
+     "n_groups": 17,
+     "numerator": 6.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.17647058823529413,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.058823529411764705,
+     "n_groups": 17,
+     "numerator": 3.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1470.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.11614788437369072,
+     "ci_low": 0.0,
+     "denominator": 175.0,
+     "estimate": 0.05142857142857143,
+     "n_groups": 13,
+     "numerator": 9.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.15707217886660738,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.07211538461538461,
+     "n_groups": 14,
+     "numerator": 15.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.11614788437369072,
+     "ci_low": 0.0,
+     "denominator": 175.0,
+     "estimate": 0.05142857142857143,
+     "n_groups": 13,
+     "numerator": 9.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.15707217886660738,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.07211538461538461,
+     "n_groups": 14,
+     "numerator": 15.0
+    }
+   },
+   "l3_minus_l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": -0.06522332015810273,
+     "estimate": -0.02985074626865669
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0326116600790514,
+     "ci_low": 0.0,
+     "estimate": 0.014925373134328401
+    },
+    "cobertura_q_u": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 1.0,
+     "ci_low": 0.0,
+     "estimate": 0.8181818181818182
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": -0.05312391686165588,
+     "estimate": -0.02225886232481451
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": -0.29411764705882354,
+     "estimate": -0.11764705882352942
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.11614788437369072,
+     "ci_low": 0.0,
+     "estimate": 0.05142857142857143
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.05781675027391584,
+     "ci_low": -0.3452668671840221,
+     "estimate": -0.08886022514071296
+    },
+    "risco_seletivo": {
+     "ci_high": 0.11614788437369072,
+     "ci_low": 0.0,
+     "estimate": 0.05142857142857143
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.05781675027391584,
+     "ci_low": -0.3452668671840221,
+     "estimate": -0.08886022514071296
+    }
+   },
+   "pairs": 1497,
+   "strata": {
+    "Q_c": 201,
+    "Q_c_other": 56,
+    "Q_misto": 27,
+    "Q_u": 1180,
+    "Q_v": 33
+   }
+  },
+  "mv3|L2-R\u00d7L3-R|b16": {
+   "abstentions_l2": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 10,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 68,
+    "Q_v|orcamento_esgotado|orcamento|abstencao_desnecessaria": 1
+   },
+   "abstentions_l3": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 10,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 67,
+    "Q_v|orcamento_esgotado|orcamento|abstencao_desnecessaria": 1
+   },
+   "arms": {
+    "l2": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "m",
+     "view": "L2-R"
+    },
+    "l3": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "mv3",
+     "view": "L3-R"
+    }
+   },
+   "condition": "full_pipeline",
+   "excluded_misto": 88,
+   "groups": 17,
+   "h2": {
+    "cob_l2": 0.8892045454545454,
+    "cob_l3": 0.8664772727272727,
+    "fa_l2": 0.11764705882352941,
+    "fa_l3": 0.09803921568627451,
+    "group_indicator": {
+     "cp_upper_fa_l3": 0.4989932732045801,
+     "delta": 0.058823529411764705,
+     "fa_l2": 0.29411764705882354,
+     "fa_l2_groups": 5,
+     "fa_l3": 0.23529411764705882,
+     "fa_l3_groups": 4,
+     "groups": 17
+    },
+    "i": {
+     "branch": "bootstrap",
+     "ci": [
+      0.0,
+      0.058823529411764705
+     ],
+     "estimate": 0.0196078431372549,
+     "n_groups": 17,
+     "pvalue": 0.37231384307846077
+    },
+    "ii": {
+     "branch": "bootstrap",
+     "ci": [
+      -0.0719740617598834,
+      0.0
+     ],
+     "estimate": -0.022727272727272728,
+     "n_groups": 15,
+     "pvalue": 0.5172413793103449
+    },
+    "loss_groups": 2,
+    "n_qc": 704,
+    "p_h2": 0.5172413793103449,
+    "units": 51,
+    "units_excluded_falha": 0
+   },
+   "l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 704.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.948081896551724,
+     "ci_low": 0.8335866792449198,
+     "denominator": 704.0,
+     "estimate": 0.8892045454545454,
+     "n_groups": 15,
+     "numerator": 626.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.948081896551724,
+     "ci_low": 0.8335866792449198,
+     "denominator": 704.0,
+     "estimate": 0.8892045454545454,
+     "n_groups": 15,
+     "numerator": 626.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 3664.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 3664.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.0,
+     "n_groups": 8,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.031125386296463855,
+     "ci_low": 0.0052531564801429976,
+     "denominator": 3729.0,
+     "estimate": 0.017162778224725127,
+     "n_groups": 17,
+     "numerator": 64.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.18970588235294028,
+     "ci_low": 0.032679738562091505,
+     "denominator": 153.0,
+     "estimate": 0.10457516339869281,
+     "n_groups": 17,
+     "numerator": 16.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 4640.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 626.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.1824036082258042,
+     "ci_low": 0.027962177880473095,
+     "denominator": 690.0,
+     "estimate": 0.0927536231884058,
+     "n_groups": 15,
+     "numerator": 64.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 626.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.1824036082258042,
+     "ci_low": 0.027962177880473095,
+     "denominator": 690.0,
+     "estimate": 0.0927536231884058,
+     "n_groups": 15,
+     "numerator": 64.0
+    }
+   },
+   "l3": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 704.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.9297407120743034,
+     "ci_low": 0.8053333804542455,
+     "denominator": 704.0,
+     "estimate": 0.8664772727272727,
+     "n_groups": 15,
+     "numerator": 610.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.9503764271825298,
+     "ci_low": 0.8345669749658237,
+     "denominator": 704.0,
+     "estimate": 0.890625,
+     "n_groups": 15,
+     "numerator": 627.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 3664.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 3664.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.42857142857142855,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.1076923076923077,
+     "n_groups": 8,
+     "numerator": 7.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.029881821211904774,
+     "ci_low": 0.0038296760710553814,
+     "denominator": 3729.0,
+     "estimate": 0.015285599356395816,
+     "n_groups": 17,
+     "numerator": 57.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.16993464052287582,
+     "ci_low": 0.019444444444444455,
+     "denominator": 153.0,
+     "estimate": 0.08496732026143791,
+     "n_groups": 17,
+     "numerator": 13.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 4640.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.08320757637474538,
+     "ci_low": 0.0,
+     "denominator": 627.0,
+     "estimate": 0.02711323763955343,
+     "n_groups": 15,
+     "numerator": 17.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.20914410890593962,
+     "ci_low": 0.03317844235275428,
+     "denominator": 691.0,
+     "estimate": 0.10709117221418235,
+     "n_groups": 15,
+     "numerator": 74.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.08320757637474538,
+     "ci_low": 0.0,
+     "denominator": 627.0,
+     "estimate": 0.02711323763955343,
+     "n_groups": 15,
+     "numerator": 17.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.20914410890593962,
+     "ci_low": 0.03317844235275428,
+     "denominator": 691.0,
+     "estimate": 0.10709117221418235,
+     "n_groups": 15,
+     "numerator": 74.0
+    }
+   },
+   "l3_minus_l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": -0.07113717872086074,
+     "estimate": -0.022727272727272707
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.005906388867233165,
+     "ci_low": 0.0,
+     "estimate": 0.0014204545454545858
+    },
+    "cobertura_q_u": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.42857142857142855,
+     "ci_low": 0.0,
+     "estimate": 0.1076923076923077
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": -0.005607425781809107,
+     "estimate": -0.0018771788683293114
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": -0.05882352941176472,
+     "estimate": -0.0196078431372549
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.08320757637474538,
+     "ci_low": 0.0,
+     "estimate": 0.02711323763955343
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.06535243152708202,
+     "ci_low": -0.023839066188444318,
+     "estimate": 0.014337549025776553
+    },
+    "risco_seletivo": {
+     "ci_high": 0.08320757637474538,
+     "ci_low": 0.0,
+     "estimate": 0.02711323763955343
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.06535243152708202,
+     "ci_low": -0.023839066188444318,
+     "estimate": 0.014337549025776553
+    }
+   },
+   "pairs": 4728,
+   "strata": {
+    "Q_c": 704,
+    "Q_c_other": 207,
+    "Q_misto": 88,
+    "Q_u": 3664,
+    "Q_v": 65
+   }
+  },
+  "mv3|L2-R\u00d7L3-R|b16|acm_isolated": {
+   "abstentions_l2": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 14
+   },
+   "abstentions_l3": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 14
+   },
+   "arms": {
+    "l2": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "m",
+     "view": "L2-R"
+    },
+    "l3": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "mv3",
+     "view": "L3-R"
+    }
+   },
+   "condition": "acm_isolated",
+   "excluded_misto": 0,
+   "groups": 17,
+   "h2": {
+    "cob_l2": 0.9369369369369369,
+    "cob_l3": 0.9369369369369369,
+    "fa_l2": 0.0,
+    "fa_l3": 0.0,
+    "group_indicator": {
+     "cp_upper_fa_l3": 0.19506432296909318,
+     "delta": 0.0,
+     "fa_l2": 0.0,
+     "fa_l2_groups": 0,
+     "fa_l3": 0.0,
+     "fa_l3_groups": 0,
+     "groups": 17
+    },
+    "i": {
+     "branch": "identity",
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "estimate": 0.0,
+     "n_groups": 17,
+     "pvalue": 1.0
+    },
+    "ii": {
+     "branch": "zero_events",
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "estimate": 0.0,
+     "n_groups": 14,
+     "pvalue": 0.7536419414749017
+    },
+    "loss_groups": 0,
+    "n_qc": 222,
+    "p_h2": 1.0,
+    "units": 17,
+    "units_excluded_falha": 0
+   },
+   "l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 222.0,
+     "estimate": 0.0,
+     "n_groups": 14,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.989704551169223,
+     "ci_low": 0.8380492898913952,
+     "denominator": 222.0,
+     "estimate": 0.9369369369369369,
+     "n_groups": 14,
+     "numerator": 208.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.989704551169223,
+     "ci_low": 0.8380492898913952,
+     "denominator": 222.0,
+     "estimate": 0.9369369369369369,
+     "n_groups": 14,
+     "numerator": 208.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1136.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1136.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1136.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1423.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    }
+   },
+   "l3": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 222.0,
+     "estimate": 0.0,
+     "n_groups": 14,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.989704551169223,
+     "ci_low": 0.8380492898913952,
+     "denominator": 222.0,
+     "estimate": 0.9369369369369369,
+     "n_groups": 14,
+     "numerator": 208.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.989704551169223,
+     "ci_low": 0.8380492898913952,
+     "denominator": 222.0,
+     "estimate": 0.9369369369369369,
+     "n_groups": 14,
+     "numerator": 208.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1136.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1136.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1136.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1423.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 208.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    }
+   },
+   "l3_minus_l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    }
+   },
+   "pairs": 1423,
+   "strata": {
+    "Q_c": 222,
+    "Q_c_other": 65,
+    "Q_u": 1136
+   }
+  },
+  "mv3|L2-R\u00d7L3-R|b16|commercial": {
+   "abstentions_l2": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 3,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 29,
+    "Q_v|orcamento_esgotado|orcamento|abstencao_desnecessaria": 1
+   },
+   "abstentions_l3": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 3,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 28,
+    "Q_v|orcamento_esgotado|orcamento|abstencao_desnecessaria": 1
+   },
+   "arms": {
+    "l2": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "m",
+     "view": "L2-R"
+    },
+    "l3": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "mv3",
+     "view": "L3-R"
+    }
+   },
+   "condition": "full_pipeline",
+   "excluded_misto": 38,
+   "groups": 17,
+   "h2": {
+    "cob_l2": 0.8683127572016461,
+    "cob_l3": 0.8024691358024691,
+    "fa_l2": 0.17647058823529413,
+    "fa_l3": 0.11764705882352941,
+    "group_indicator": {
+     "cp_upper_fa_l3": 0.36440916210125024,
+     "delta": 0.058823529411764705,
+     "fa_l2": 0.17647058823529413,
+     "fa_l2_groups": 3,
+     "fa_l3": 0.11764705882352941,
+     "fa_l3_groups": 2,
+     "groups": 17
+    },
+    "i": {
+     "branch": "bootstrap",
+     "ci": [
+      0.0,
+      0.17647058823529413
+     ],
+     "estimate": 0.058823529411764705,
+     "n_groups": 17,
+     "pvalue": 0.37231384307846077
+    },
+    "ii": {
+     "branch": "bootstrap",
+     "ci": [
+      -0.18826625386996898,
+      0.0
+     ],
+     "estimate": -0.06584362139917696,
+     "n_groups": 12,
+     "pvalue": 0.862568715642179
+    },
+    "loss_groups": 2,
+    "n_qc": 243,
+    "p_h2": 0.862568715642179,
+    "units": 17,
+    "units_excluded_falha": 0
+   },
+   "l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.9493772036298479,
+     "ci_low": 0.7942356572258533,
+     "denominator": 243.0,
+     "estimate": 0.8683127572016461,
+     "n_groups": 12,
+     "numerator": 211.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.9493772036298479,
+     "ci_low": 0.7942356572258533,
+     "denominator": 243.0,
+     "estimate": 0.8683127572016461,
+     "n_groups": 12,
+     "numerator": 211.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1260.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1260.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 32.0,
+     "estimate": 0.0,
+     "n_groups": 6,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.04601746053894081,
+     "ci_low": 0.005440654134886997,
+     "denominator": 1292.0,
+     "estimate": 0.023993808049535603,
+     "n_groups": 17,
+     "numerator": 31.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.29411764705882354,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.13725490196078433,
+     "n_groups": 17,
+     "numerator": 7.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1609.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 211.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.2727674979887367,
+     "ci_low": 0.027326822916666667,
+     "denominator": 242.0,
+     "estimate": 0.128099173553719,
+     "n_groups": 14,
+     "numerator": 31.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 211.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.2727674979887367,
+     "ci_low": 0.027326822916666667,
+     "denominator": 242.0,
+     "estimate": 0.128099173553719,
+     "n_groups": 14,
+     "numerator": 31.0
+    }
+   },
+   "l3": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.9017882412398922,
+     "ci_low": 0.6947625797306874,
+     "denominator": 243.0,
+     "estimate": 0.8024691358024691,
+     "n_groups": 12,
+     "numerator": 195.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.9563896789922796,
+     "ci_low": 0.7973529774190566,
+     "denominator": 243.0,
+     "estimate": 0.8724279835390947,
+     "n_groups": 12,
+     "numerator": 212.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1260.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1260.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.75,
+     "ci_low": 0.0,
+     "denominator": 32.0,
+     "estimate": 0.21875,
+     "n_groups": 6,
+     "numerator": 7.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.03940566949728165,
+     "ci_low": 0.0023980336497575103,
+     "denominator": 1292.0,
+     "estimate": 0.018575851393188854,
+     "n_groups": 17,
+     "numerator": 24.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.19607843137254902,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.0784313725490196,
+     "n_groups": 17,
+     "numerator": 4.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1609.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.2164060887512898,
+     "ci_low": 0.0,
+     "denominator": 212.0,
+     "estimate": 0.08018867924528301,
+     "n_groups": 12,
+     "numerator": 17.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.3248220802919708,
+     "ci_low": 0.04837550242193136,
+     "denominator": 243.0,
+     "estimate": 0.16872427983539096,
+     "n_groups": 14,
+     "numerator": 41.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.2164060887512898,
+     "ci_low": 0.0,
+     "denominator": 212.0,
+     "estimate": 0.08018867924528301,
+     "n_groups": 12,
+     "numerator": 17.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.3248220802919708,
+     "ci_low": 0.04837550242193136,
+     "denominator": 243.0,
+     "estimate": 0.16872427983539096,
+     "n_groups": 14,
+     "numerator": 41.0
+    }
+   },
+   "l3_minus_l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": -0.1842621259029928,
+     "estimate": -0.06584362139917699
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.016673728813559333,
+     "ci_low": 0.0,
+     "estimate": 0.004115226337448541
+    },
+    "cobertura_q_u": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.75,
+     "ci_low": 0.0,
+     "estimate": 0.21875
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": -0.016807902936455482,
+     "estimate": -0.005417956656346749
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": -0.17647058823529413,
+     "estimate": -0.05882352941176472
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.2164060887512898,
+     "ci_low": 0.0,
+     "estimate": 0.08018867924528301
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.16433525888520806,
+     "ci_low": -0.07531775479592642,
+     "estimate": 0.04062510628167196
+    },
+    "risco_seletivo": {
+     "ci_high": 0.2164060887512898,
+     "ci_low": 0.0,
+     "estimate": 0.08018867924528301
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.16433525888520806,
+     "ci_low": -0.07531775479592642,
+     "estimate": 0.04062510628167196
+    }
+   },
+   "pairs": 1647,
+   "strata": {
+    "Q_c": 243,
+    "Q_c_other": 74,
+    "Q_misto": 38,
+    "Q_u": 1260,
+    "Q_v": 32
+   }
+  },
+  "mv3|L2-R\u00d7L3-R|b16|commercial_t0": {
+   "abstentions_l2": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 3,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 14
+   },
+   "abstentions_l3": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 3,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 14
+   },
+   "arms": {
+    "l2": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "m",
+     "view": "L2-R"
+    },
+    "l3": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "mv3",
+     "view": "L3-R"
+    }
+   },
+   "condition": "full_pipeline",
+   "excluded_misto": 23,
+   "groups": 17,
+   "h2": {
+    "cob_l2": 0.9346153846153846,
+    "cob_l3": 0.9346153846153846,
+    "fa_l2": 0.0,
+    "fa_l3": 0.0,
+    "group_indicator": {
+     "cp_upper_fa_l3": 0.19506432296909318,
+     "delta": 0.0,
+     "fa_l2": 0.0,
+     "fa_l2_groups": 0,
+     "fa_l3": 0.0,
+     "fa_l3_groups": 0,
+     "groups": 17
+    },
+    "i": {
+     "branch": "identity",
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "estimate": 0.0,
+     "n_groups": 17,
+     "pvalue": 1.0
+    },
+    "ii": {
+     "branch": "zero_events",
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "estimate": 0.0,
+     "n_groups": 15,
+     "pvalue": 0.7385691026454038
+    },
+    "loss_groups": 0,
+    "n_qc": 260,
+    "p_h2": 1.0,
+    "units": 17,
+    "units_excluded_falha": 0
+   },
+   "l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 260.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 0.8563811759389435,
+     "denominator": 260.0,
+     "estimate": 0.9346153846153846,
+     "n_groups": 15,
+     "numerator": 243.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 0.8563811759389435,
+     "denominator": 260.0,
+     "estimate": 0.9346153846153846,
+     "n_groups": 15,
+     "numerator": 243.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1224.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1224.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1224.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1561.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    }
+   },
+   "l3": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 260.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 0.8563811759389435,
+     "denominator": 260.0,
+     "estimate": 0.9346153846153846,
+     "n_groups": 15,
+     "numerator": 243.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 0.8563811759389435,
+     "denominator": 260.0,
+     "estimate": 0.9346153846153846,
+     "n_groups": 15,
+     "numerator": 243.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1224.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1224.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1224.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1561.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    }
+   },
+   "l3_minus_l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    }
+   },
+   "pairs": 1584,
+   "strata": {
+    "Q_c": 260,
+    "Q_c_other": 77,
+    "Q_misto": 23,
+    "Q_u": 1224
+   }
+  },
+  "mv3|L2-R\u00d7L3-R|b16|open_weights": {
+   "abstentions_l2": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 4,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 25
+   },
+   "abstentions_l3": {
+    "Q_c|orcamento_esgotado|orcamento|abstencao_apropriada": 4,
+    "Q_c|orcamento_esgotado|orcamento|abstencao_desnecessaria": 25
+   },
+   "arms": {
+    "l2": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "m",
+     "view": "L2-R"
+    },
+    "l3": {
+     "budget": 16,
+     "capability": "R-A",
+     "k": null,
+     "method": "mv3",
+     "view": "L3-R"
+    }
+   },
+   "condition": "full_pipeline",
+   "excluded_misto": 27,
+   "groups": 17,
+   "h2": {
+    "cob_l2": 0.8557213930348259,
+    "cob_l3": 0.8557213930348259,
+    "fa_l2": 0.17647058823529413,
+    "fa_l3": 0.17647058823529413,
+    "group_indicator": {
+     "cp_upper_fa_l3": 0.43431787284428397,
+     "delta": 0.0,
+     "fa_l2": 0.17647058823529413,
+     "fa_l2_groups": 3,
+     "fa_l3": 0.17647058823529413,
+     "fa_l3_groups": 3,
+     "groups": 17
+    },
+    "i": {
+     "branch": "identity",
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "estimate": 0.0,
+     "n_groups": 17,
+     "pvalue": 1.0
+    },
+    "ii": {
+     "branch": "zero_events",
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "estimate": 0.0,
+     "n_groups": 13,
+     "pvalue": 0.7690223892601038
+    },
+    "loss_groups": 0,
+    "n_qc": 201,
+    "p_h2": 1.0,
+    "units": 17,
+    "units_excluded_falha": 0
+   },
+   "l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 201.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.9523962148962147,
+     "ci_low": 0.75,
+     "denominator": 201.0,
+     "estimate": 0.8557213930348259,
+     "n_groups": 13,
+     "numerator": 172.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.9523962148962147,
+     "ci_low": 0.75,
+     "denominator": 201.0,
+     "estimate": 0.8557213930348259,
+     "n_groups": 13,
+     "numerator": 172.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1180.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1180.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 33.0,
+     "estimate": 0.0,
+     "n_groups": 4,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.059026070901250324,
+     "ci_low": 0.003854594408019473,
+     "denominator": 1213.0,
+     "estimate": 0.02720527617477329,
+     "n_groups": 17,
+     "numerator": 33.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.35294117647058826,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.17647058823529413,
+     "n_groups": 17,
+     "numerator": 9.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1470.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 172.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.4088866416732436,
+     "ci_low": 0.021269156375539354,
+     "denominator": 205.0,
+     "estimate": 0.16097560975609757,
+     "n_groups": 14,
+     "numerator": 33.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 172.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.4088866416732436,
+     "ci_low": 0.021269156375539354,
+     "denominator": 205.0,
+     "estimate": 0.16097560975609757,
+     "n_groups": 14,
+     "numerator": 33.0
+    }
+   },
+   "l3": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 201.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.9523962148962147,
+     "ci_low": 0.75,
+     "denominator": 201.0,
+     "estimate": 0.8557213930348259,
+     "n_groups": 13,
+     "numerator": 172.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.9523962148962147,
+     "ci_low": 0.75,
+     "denominator": 201.0,
+     "estimate": 0.8557213930348259,
+     "n_groups": 13,
+     "numerator": 172.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 1180.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 1180.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 33.0,
+     "estimate": 0.0,
+     "n_groups": 4,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.059026070901250324,
+     "ci_low": 0.003854594408019473,
+     "denominator": 1213.0,
+     "estimate": 0.02720527617477329,
+     "n_groups": 17,
+     "numerator": 33.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.35294117647058826,
+     "ci_low": 0.0,
+     "denominator": 51.0,
+     "estimate": 0.17647058823529413,
+     "n_groups": 17,
+     "numerator": 9.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 1470.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 172.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.4088866416732436,
+     "ci_low": 0.021269156375539354,
+     "denominator": 205.0,
+     "estimate": 0.16097560975609757,
+     "n_groups": 14,
+     "numerator": 33.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 172.0,
+     "estimate": 0.0,
+     "n_groups": 13,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.4088866416732436,
+     "ci_low": 0.021269156375539354,
+     "denominator": 205.0,
+     "estimate": 0.16097560975609757,
+     "n_groups": 14,
+     "numerator": 33.0
+    }
+   },
+   "l3_minus_l2": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "estimate": 0.0
+    }
+   },
+   "pairs": 1497,
+   "strata": {
+    "Q_c": 201,
+    "Q_c_other": 56,
+    "Q_misto": 27,
+    "Q_u": 1180,
+    "Q_v": 33
+   }
+  }
+ },
+ "consistency": {
+  "m_part_of_mv_l3": {
+   "compared": 18453,
+   "first": [],
+   "mismatches": 0
+  },
+  "mv_l2_equals_m_l2": {
+   "compared": 809,
+   "first": [],
+   "mismatches": 0
+  },
+  "offline_policy": {
+   "compared": 18453,
+   "first": [],
+   "mismatches": 0
+  }
+ },
+ "consistency_ok": true,
+ "costs": {
+  "acm_isolated|L2-R|b16|m": {
+   "bytes_read_per_contrast": 21886.905263157896,
+   "bytes_read_per_query": 2922.355586788475,
+   "cpu_seconds_per_contrast": 0.13516940367368427,
+   "cpu_seconds_per_query": 0.018047917567111743,
+   "errors": 0,
+   "evaluations_per_contrast": 3.3105263157894735,
+   "evaluations_per_query": 0.44202389318341534,
+   "executions": 190,
+   "peak_rss_max": 254828544,
+   "queries": 1423,
+   "wall_seconds_per_contrast": 0.08323148822620217,
+   "wall_seconds_per_query": 0.011113129137722005
+  },
+  "acm_isolated|L2-R|b16|mv1": {
+   "bytes_read_per_contrast": 21886.905263157896,
+   "bytes_read_per_query": 2922.355586788475,
+   "cpu_seconds_per_contrast": 0.1429644085421053,
+   "cpu_seconds_per_query": 0.01908871231412509,
+   "errors": 0,
+   "evaluations_per_contrast": 3.3105263157894735,
+   "evaluations_per_query": 0.44202389318341534,
+   "executions": 190,
+   "peak_rss_max": 254828544,
+   "queries": 1423,
+   "wall_seconds_per_contrast": 0.08730267617418001,
+   "wall_seconds_per_query": 0.011656717127965005
+  },
+  "acm_isolated|L3-R|b16|mv1": {
+   "bytes_read_per_contrast": 22170.042105263157,
+   "bytes_read_per_query": 2960.1602248770205,
+   "cpu_seconds_per_contrast": 0.1430980713157893,
+   "cpu_seconds_per_query": 0.01910655906535486,
+   "errors": 0,
+   "evaluations_per_contrast": 3.3105263157894735,
+   "evaluations_per_query": 0.44202389318341534,
+   "executions": 190,
+   "peak_rss_max": 254828544,
+   "queries": 1423,
+   "wall_seconds_per_contrast": 0.08800217857313232,
+   "wall_seconds_per_query": 0.011750115199504666
+  },
+  "acm_isolated|L3-R|b16|mv2": {
+   "bytes_read_per_contrast": 22170.042105263157,
+   "bytes_read_per_query": 2960.1602248770205,
+   "cpu_seconds_per_contrast": 0.1439357894578946,
+   "cpu_seconds_per_query": 0.01921841180393533,
+   "errors": 0,
+   "evaluations_per_contrast": 3.3105263157894735,
+   "evaluations_per_query": 0.44202389318341534,
+   "executions": 190,
+   "peak_rss_max": 254828544,
+   "queries": 1423,
+   "wall_seconds_per_contrast": 0.08816899016850296,
+   "wall_seconds_per_query": 0.011772388005632864
+  },
+  "acm_isolated|L3-R|b16|mv3": {
+   "bytes_read_per_contrast": 22170.042105263157,
+   "bytes_read_per_query": 2960.1602248770205,
+   "cpu_seconds_per_contrast": 0.14385101719473675,
+   "cpu_seconds_per_query": 0.019207092949402656,
+   "errors": 0,
+   "evaluations_per_contrast": 3.3105263157894735,
+   "evaluations_per_query": 0.44202389318341534,
+   "executions": 190,
+   "peak_rss_max": 254828544,
+   "queries": 1423,
+   "wall_seconds_per_contrast": 0.08824324884787385,
+   "wall_seconds_per_query": 0.011782303078774443
+  },
+  "full_pipeline|L2-R|b16|m": {
+   "bytes_read_per_contrast": 20243.39256865913,
+   "bytes_read_per_query": 2650.308798646362,
+   "cpu_seconds_per_contrast": 0.1387899594458803,
+   "cpu_seconds_per_query": 0.018170682084813854,
+   "errors": 0,
+   "evaluations_per_contrast": 4.1082390953150245,
+   "evaluations_per_query": 0.5378595600676819,
+   "executions": 619,
+   "peak_rss_max": 254828544,
+   "queries": 4728,
+   "wall_seconds_per_contrast": 0.08666704182938284,
+   "wall_seconds_per_query": 0.011346636821571061
+  },
+  "full_pipeline|L2-R|b16|mv1": {
+   "bytes_read_per_contrast": 20243.39256865913,
+   "bytes_read_per_query": 2650.308798646362,
+   "cpu_seconds_per_contrast": 0.1462013256348956,
+   "cpu_seconds_per_query": 0.01914099419796962,
+   "errors": 0,
+   "evaluations_per_contrast": 4.1082390953150245,
+   "evaluations_per_query": 0.5378595600676819,
+   "executions": 619,
+   "peak_rss_max": 254828544,
+   "queries": 4728,
+   "wall_seconds_per_contrast": 0.0904939816267435,
+   "wall_seconds_per_query": 0.01184766806830673
+  },
+  "full_pipeline|L3-R|b16|mv1": {
+   "bytes_read_per_contrast": 20556.89983844911,
+   "bytes_read_per_query": 2691.3538494077834,
+   "cpu_seconds_per_contrast": 0.1469783362988693,
+   "cpu_seconds_per_query": 0.019242722116962797,
+   "errors": 0,
+   "evaluations_per_contrast": 4.1082390953150245,
+   "evaluations_per_query": 0.5378595600676819,
+   "executions": 619,
+   "peak_rss_max": 254828544,
+   "queries": 4728,
+   "wall_seconds_per_contrast": 0.09137883126177683,
+   "wall_seconds_per_query": 0.011963514498950901
+  },
+  "full_pipeline|L3-R|b16|mv2": {
+   "bytes_read_per_contrast": 20556.89983844911,
+   "bytes_read_per_query": 2691.3538494077834,
+   "cpu_seconds_per_contrast": 0.1467753154426494,
+   "cpu_seconds_per_query": 0.019216142186759724,
+   "errors": 0,
+   "evaluations_per_contrast": 4.1082390953150245,
+   "evaluations_per_query": 0.5378595600676819,
+   "executions": 619,
+   "peak_rss_max": 254828544,
+   "queries": 4728,
+   "wall_seconds_per_contrast": 0.09128364540082391,
+   "wall_seconds_per_query": 0.011951052559879442
+  },
+  "full_pipeline|L3-R|b16|mv3": {
+   "bytes_read_per_contrast": 20556.89983844911,
+   "bytes_read_per_query": 2691.3538494077834,
+   "cpu_seconds_per_contrast": 0.14673668793537953,
+   "cpu_seconds_per_query": 0.0192110849898477,
+   "errors": 0,
+   "evaluations_per_contrast": 4.1082390953150245,
+   "evaluations_per_query": 0.5378595600676819,
+   "executions": 619,
+   "peak_rss_max": 254828544,
+   "queries": 4728,
+   "wall_seconds_per_contrast": 0.09130554336676282,
+   "wall_seconds_per_query": 0.011953919489007231
+  }
+ },
+ "counts": {
+  "contrasts": 809,
+  "executions": 4045,
+  "executions_error": 0,
+  "executions_missing": 0,
+  "queries_ineligible": 0,
+  "units": 68,
+  "units_formed": 68
+ },
+ "families": {
+  "mv1|L2-R": {
+   "F": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 216.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 216.0,
+     "estimate": 1.0,
+     "n_groups": 12,
+     "numerator": 216.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 216.0,
+     "estimate": 1.0,
+     "n_groups": 12,
+     "numerator": 216.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 240.0,
+     "estimate": 1.0,
+     "n_groups": 12,
+     "numerator": 240.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 7.0,
+     "estimate": 0.0,
+     "n_groups": 4,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.06857589285714284,
+     "ci_low": 0.004148948938650938,
+     "denominator": 247.0,
+     "estimate": 0.02834008097165992,
+     "n_groups": 12,
+     "numerator": 7.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 463.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 216.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0800114942528735,
+     "ci_low": 0.004423808414842416,
+     "denominator": 223.0,
+     "estimate": 0.03139013452914798,
+     "n_groups": 12,
+     "numerator": 7.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 216.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0800114942528735,
+     "ci_low": 0.004423808414842416,
+     "denominator": 223.0,
+     "estimate": 0.03139013452914798,
+     "n_groups": 12,
+     "numerator": 7.0
+    }
+   },
+   "I": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 255.0,
+     "estimate": 1.0,
+     "n_groups": 14,
+     "numerator": 255.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 20.0,
+     "estimate": 0.0,
+     "n_groups": 8,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.11245205904001858,
+     "ci_low": 0.0382764565156206,
+     "denominator": 275.0,
+     "estimate": 0.07272727272727272,
+     "n_groups": 14,
+     "numerator": 20.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 482.0,
+     "estimate": 0.0,
+     "n_groups": 14,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 20.0,
+     "estimate": 1.0,
+     "n_groups": 8,
+     "numerator": 20.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 20.0,
+     "estimate": 1.0,
+     "n_groups": 8,
+     "numerator": 20.0
+    }
+   },
+   "M": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 220.0,
+     "estimate": 0.0,
+     "n_groups": 10,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 220.0,
+     "estimate": 1.0,
+     "n_groups": 10,
+     "numerator": 220.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 220.0,
+     "estimate": 1.0,
+     "n_groups": 10,
+     "numerator": 220.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 236.0,
+     "estimate": 1.0,
+     "n_groups": 11,
+     "numerator": 236.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 7.0,
+     "estimate": 0.0,
+     "n_groups": 2,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.07922772277227712,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.02880658436213992,
+     "n_groups": 11,
+     "numerator": 7.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 463.0,
+     "estimate": 0.0,
+     "n_groups": 11,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 220.0,
+     "estimate": 0.0,
+     "n_groups": 10,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0944642857142856,
+     "ci_low": 0.0,
+     "denominator": 227.0,
+     "estimate": 0.030837004405286344,
+     "n_groups": 10,
+     "numerator": 7.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 220.0,
+     "estimate": 0.0,
+     "n_groups": 10,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0944642857142856,
+     "ci_low": 0.0,
+     "denominator": 227.0,
+     "estimate": 0.030837004405286344,
+     "n_groups": 10,
+     "numerator": 7.0
+    }
+   },
+   "N": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 2621.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 2621.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 21.0,
+     "estimate": 0.0,
+     "n_groups": 5,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.015304872334730898,
+     "ci_low": 0.0018832391713747645,
+     "denominator": 2642.0,
+     "estimate": 0.007948523845571537,
+     "n_groups": 17,
+     "numerator": 21.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.18970588235294028,
+     "ci_low": 0.032679738562091505,
+     "denominator": 153.0,
+     "estimate": 0.10457516339869281,
+     "n_groups": 17,
+     "numerator": 16.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 2642.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 21.0,
+     "estimate": 1.0,
+     "n_groups": 5,
+     "numerator": 21.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 21.0,
+     "estimate": 1.0,
+     "n_groups": 5,
+     "numerator": 21.0
+    }
+   },
+   "O": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.0,
+     "n_groups": 9,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 65.0,
+     "estimate": 1.0,
+     "n_groups": 9,
+     "numerator": 65.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 65.0,
+     "estimate": 1.0,
+     "n_groups": 9,
+     "numerator": 65.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 82.0,
+     "estimate": 1.0,
+     "n_groups": 10,
+     "numerator": 82.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 6.0,
+     "estimate": 0.0,
+     "n_groups": 1,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.16826397460765274,
+     "ci_low": 0.0,
+     "denominator": 88.0,
+     "estimate": 0.06818181818181818,
+     "n_groups": 10,
+     "numerator": 6.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 153.0,
+     "estimate": 0.0,
+     "n_groups": 10,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.0,
+     "n_groups": 9,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.2500880281690136,
+     "ci_low": 0.0,
+     "denominator": 71.0,
+     "estimate": 0.08450704225352113,
+     "n_groups": 9,
+     "numerator": 6.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.0,
+     "n_groups": 9,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.2500880281690136,
+     "ci_low": 0.0,
+     "denominator": 71.0,
+     "estimate": 0.08450704225352113,
+     "n_groups": 9,
+     "numerator": 6.0
+    }
+   },
+   "X": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 203.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.8194525193798449,
+     "ci_low": 0.43649749373433583,
+     "denominator": 203.0,
+     "estimate": 0.6157635467980296,
+     "n_groups": 15,
+     "numerator": 125.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.8194525193798449,
+     "ci_low": 0.43649749373433583,
+     "denominator": 203.0,
+     "estimate": 0.6157635467980296,
+     "n_groups": 15,
+     "numerator": 125.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 230.0,
+     "estimate": 1.0,
+     "n_groups": 15,
+     "numerator": 230.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 4.0,
+     "estimate": 0.0,
+     "n_groups": 2,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0326098047914818,
+     "ci_low": 0.0,
+     "denominator": 234.0,
+     "estimate": 0.01282051282051282,
+     "n_groups": 15,
+     "numerator": 3.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 437.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 125.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0551819923371647,
+     "ci_low": 0.0,
+     "denominator": 128.0,
+     "estimate": 0.0234375,
+     "n_groups": 15,
+     "numerator": 3.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 125.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0551819923371647,
+     "ci_low": 0.0,
+     "denominator": 128.0,
+     "estimate": 0.0234375,
+     "n_groups": 15,
+     "numerator": 3.0
+    }
+   }
+  },
+  "mv1|L3-R": {
+   "F": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 216.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.9761928289102202,
+     "ci_low": 0.8484683794466403,
+     "denominator": 216.0,
+     "estimate": 0.9305555555555556,
+     "n_groups": 12,
+     "numerator": 201.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 216.0,
+     "estimate": 1.0,
+     "n_groups": 12,
+     "numerator": 216.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 240.0,
+     "estimate": 1.0,
+     "n_groups": 12,
+     "numerator": 240.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 7.0,
+     "estimate": 1.0,
+     "n_groups": 4,
+     "numerator": 7.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 247.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 463.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.1515316205533596,
+     "ci_low": 0.023807171089779783,
+     "denominator": 216.0,
+     "estimate": 0.06944444444444445,
+     "n_groups": 12,
+     "numerator": 15.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.1458391853932584,
+     "ci_low": 0.02303361960620025,
+     "denominator": 223.0,
+     "estimate": 0.06726457399103139,
+     "n_groups": 12,
+     "numerator": 15.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.1515316205533596,
+     "ci_low": 0.023807171089779783,
+     "denominator": 216.0,
+     "estimate": 0.06944444444444445,
+     "n_groups": 12,
+     "numerator": 15.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.1458391853932584,
+     "ci_low": 0.02303361960620025,
+     "denominator": 223.0,
+     "estimate": 0.06726457399103139,
+     "n_groups": 12,
+     "numerator": 15.0
+    }
+   },
+   "I": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 255.0,
+     "estimate": 1.0,
+     "n_groups": 14,
+     "numerator": 255.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.9473684210526315,
+     "ci_low": 0.39961538461538465,
+     "denominator": 20.0,
+     "estimate": 0.75,
+     "n_groups": 8,
+     "numerator": 15.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.04424778761061947,
+     "ci_low": 0.003533257850992883,
+     "denominator": 275.0,
+     "estimate": 0.01818181818181818,
+     "n_groups": 14,
+     "numerator": 5.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 482.0,
+     "estimate": 0.0,
+     "n_groups": 14,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.6003846153846133,
+     "ci_low": 0.05263157894736842,
+     "denominator": 20.0,
+     "estimate": 0.25,
+     "n_groups": 8,
+     "numerator": 5.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.6003846153846133,
+     "ci_low": 0.05263157894736842,
+     "denominator": 20.0,
+     "estimate": 0.25,
+     "n_groups": 8,
+     "numerator": 5.0
+    }
+   },
+   "M": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 220.0,
+     "estimate": 0.0,
+     "n_groups": 10,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 0.8052989423699547,
+     "denominator": 220.0,
+     "estimate": 0.9181818181818182,
+     "n_groups": 10,
+     "numerator": 202.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 220.0,
+     "estimate": 1.0,
+     "n_groups": 10,
+     "numerator": 220.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 236.0,
+     "estimate": 1.0,
+     "n_groups": 11,
+     "numerator": 236.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 1.0,
+     "ci_low": 0.0,
+     "denominator": 7.0,
+     "estimate": 1.0,
+     "n_groups": 2,
+     "numerator": 7.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.0,
+     "n_groups": 11,
+     "numerator": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 463.0,
+     "estimate": 0.0,
+     "n_groups": 11,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.19470105763004528,
+     "ci_low": 0.0,
+     "denominator": 220.0,
+     "estimate": 0.08181818181818182,
+     "n_groups": 10,
+     "numerator": 18.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.18707495542027902,
+     "ci_low": 0.0,
+     "denominator": 227.0,
+     "estimate": 0.07929515418502203,
+     "n_groups": 10,
+     "numerator": 18.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.19470105763004528,
+     "ci_low": 0.0,
+     "denominator": 220.0,
+     "estimate": 0.08181818181818182,
+     "n_groups": 10,
+     "numerator": 18.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.18707495542027902,
+     "ci_low": 0.0,
+     "denominator": 227.0,
+     "estimate": 0.07929515418502203,
+     "n_groups": 10,
+     "numerator": 18.0
+    }
+   },
+   "N": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 2621.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 2621.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 21.0,
+     "estimate": 1.0,
+     "n_groups": 5,
+     "numerator": 21.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 2642.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 153.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 2642.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 21.0,
+     "estimate": 0.0,
+     "n_groups": 5,
+     "numerator": 0.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 21.0,
+     "estimate": 0.0,
+     "n_groups": 5,
+     "numerator": 0.0
+    }
+   },
+   "O": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.0,
+     "n_groups": 9,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 0.7021276595744681,
+     "denominator": 65.0,
+     "estimate": 0.9076923076923077,
+     "n_groups": 9,
+     "numerator": 59.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 65.0,
+     "estimate": 1.0,
+     "n_groups": 9,
+     "numerator": 65.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 82.0,
+     "estimate": 1.0,
+     "n_groups": 10,
+     "numerator": 82.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 1.0,
+     "ci_low": 0.0,
+     "denominator": 6.0,
+     "estimate": 1.0,
+     "n_groups": 1,
+     "numerator": 6.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 88.0,
+     "estimate": 0.0,
+     "n_groups": 10,
+     "numerator": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 153.0,
+     "estimate": 0.0,
+     "n_groups": 10,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.2978723404255319,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.09230769230769231,
+     "n_groups": 9,
+     "numerator": 6.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.27450980392156865,
+     "ci_low": 0.0,
+     "denominator": 71.0,
+     "estimate": 0.08450704225352113,
+     "n_groups": 9,
+     "numerator": 6.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.2978723404255319,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.09230769230769231,
+     "n_groups": 9,
+     "numerator": 6.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.27450980392156865,
+     "ci_low": 0.0,
+     "denominator": 71.0,
+     "estimate": 0.08450704225352113,
+     "n_groups": 9,
+     "numerator": 6.0
+    }
+   },
+   "X": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 203.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.7391304347826086,
+     "ci_low": 0.3718938740293356,
+     "denominator": 203.0,
+     "estimate": 0.541871921182266,
+     "n_groups": 15,
+     "numerator": 110.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.8311744941105407,
+     "ci_low": 0.4945034519383962,
+     "denominator": 203.0,
+     "estimate": 0.645320197044335,
+     "n_groups": 15,
+     "numerator": 131.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 230.0,
+     "estimate": 1.0,
+     "n_groups": 15,
+     "numerator": 230.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 1.0,
+     "ci_low": 0.0,
+     "denominator": 4.0,
+     "estimate": 1.0,
+     "n_groups": 2,
+     "numerator": 4.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 234.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 437.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.31453784119106687,
+     "ci_low": 0.040610708841463415,
+     "denominator": 131.0,
+     "estimate": 0.16030534351145037,
+     "n_groups": 15,
+     "numerator": 21.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.3087302886451683,
+     "ci_low": 0.03758697115924139,
+     "denominator": 135.0,
+     "estimate": 0.15555555555555556,
+     "n_groups": 15,
+     "numerator": 21.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.31453784119106687,
+     "ci_low": 0.040610708841463415,
+     "denominator": 131.0,
+     "estimate": 0.16030534351145037,
+     "n_groups": 15,
+     "numerator": 21.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.3087302886451683,
+     "ci_low": 0.03758697115924139,
+     "denominator": 135.0,
+     "estimate": 0.15555555555555556,
+     "n_groups": 15,
+     "numerator": 21.0
+    }
+   }
+  },
+  "mv2|L3-R": {
+   "F": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 216.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 0.8971114878835498,
+     "denominator": 216.0,
+     "estimate": 0.9675925925925926,
+     "n_groups": 12,
+     "numerator": 209.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 216.0,
+     "estimate": 1.0,
+     "n_groups": 12,
+     "numerator": 216.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 240.0,
+     "estimate": 1.0,
+     "n_groups": 12,
+     "numerator": 240.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 1.0,
+     "ci_low": 0.0,
+     "denominator": 7.0,
+     "estimate": 0.5714285714285714,
+     "n_groups": 4,
+     "numerator": 4.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.04592425431711143,
+     "ci_low": 0.0,
+     "denominator": 247.0,
+     "estimate": 0.012145748987854251,
+     "n_groups": 12,
+     "numerator": 3.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 463.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.10288851211644978,
+     "ci_low": 0.0,
+     "denominator": 216.0,
+     "estimate": 0.032407407407407406,
+     "n_groups": 12,
+     "numerator": 7.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.12767005554973265,
+     "ci_low": 0.006090470788428815,
+     "denominator": 223.0,
+     "estimate": 0.04484304932735426,
+     "n_groups": 12,
+     "numerator": 10.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.10288851211644978,
+     "ci_low": 0.0,
+     "denominator": 216.0,
+     "estimate": 0.032407407407407406,
+     "n_groups": 12,
+     "numerator": 7.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.12767005554973265,
+     "ci_low": 0.006090470788428815,
+     "denominator": 223.0,
+     "estimate": 0.04484304932735426,
+     "n_groups": 12,
+     "numerator": 10.0
+    }
+   },
+   "I": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 255.0,
+     "estimate": 1.0,
+     "n_groups": 14,
+     "numerator": 255.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.7333333333333333,
+     "ci_low": 0.23529411764705882,
+     "denominator": 20.0,
+     "estimate": 0.5,
+     "n_groups": 8,
+     "numerator": 10.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.07035352820440229,
+     "ci_low": 0.013791918473752815,
+     "denominator": 275.0,
+     "estimate": 0.03636363636363636,
+     "n_groups": 14,
+     "numerator": 10.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 482.0,
+     "estimate": 0.0,
+     "n_groups": 14,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.7647058823529411,
+     "ci_low": 0.26666666666666666,
+     "denominator": 20.0,
+     "estimate": 0.5,
+     "n_groups": 8,
+     "numerator": 10.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.7647058823529411,
+     "ci_low": 0.26666666666666666,
+     "denominator": 20.0,
+     "estimate": 0.5,
+     "n_groups": 8,
+     "numerator": 10.0
+    }
+   },
+   "M": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 220.0,
+     "estimate": 0.0,
+     "n_groups": 10,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 0.8461538461538461,
+     "denominator": 220.0,
+     "estimate": 0.9318181818181818,
+     "n_groups": 10,
+     "numerator": 205.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 220.0,
+     "estimate": 1.0,
+     "n_groups": 10,
+     "numerator": 220.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 236.0,
+     "estimate": 1.0,
+     "n_groups": 11,
+     "numerator": 236.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.75,
+     "ci_low": 0.0,
+     "denominator": 7.0,
+     "estimate": 0.42857142857142855,
+     "n_groups": 2,
+     "numerator": 3.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.04701257861635218,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.01646090534979424,
+     "n_groups": 11,
+     "numerator": 4.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 463.0,
+     "estimate": 0.0,
+     "n_groups": 11,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.15384615384615385,
+     "ci_low": 0.0,
+     "denominator": 220.0,
+     "estimate": 0.06818181818181818,
+     "n_groups": 10,
+     "numerator": 15.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.16799971727452612,
+     "ci_low": 0.022830616177925932,
+     "denominator": 227.0,
+     "estimate": 0.08370044052863436,
+     "n_groups": 10,
+     "numerator": 19.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.15384615384615385,
+     "ci_low": 0.0,
+     "denominator": 220.0,
+     "estimate": 0.06818181818181818,
+     "n_groups": 10,
+     "numerator": 15.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.16799971727452612,
+     "ci_low": 0.022830616177925932,
+     "denominator": 227.0,
+     "estimate": 0.08370044052863436,
+     "n_groups": 10,
+     "numerator": 19.0
+    }
+   },
+   "N": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 2621.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 2621.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 1.0,
+     "ci_low": 0.0,
+     "denominator": 21.0,
+     "estimate": 0.5714285714285714,
+     "n_groups": 5,
+     "numerator": 12.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.00818490519051923,
+     "ci_low": 0.0,
+     "denominator": 2642.0,
+     "estimate": 0.0034065102195306586,
+     "n_groups": 17,
+     "numerator": 9.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.09803921568627451,
+     "ci_low": 0.0,
+     "denominator": 153.0,
+     "estimate": 0.0457516339869281,
+     "n_groups": 17,
+     "numerator": 7.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 2642.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 1.0,
+     "ci_low": 0.0,
+     "denominator": 21.0,
+     "estimate": 0.42857142857142855,
+     "n_groups": 5,
+     "numerator": 9.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 1.0,
+     "ci_low": 0.0,
+     "denominator": 21.0,
+     "estimate": 0.42857142857142855,
+     "n_groups": 5,
+     "numerator": 9.0
+    }
+   },
+   "O": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.0,
+     "n_groups": 9,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 0.8666666666666667,
+     "denominator": 65.0,
+     "estimate": 0.9692307692307692,
+     "n_groups": 9,
+     "numerator": 63.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 65.0,
+     "estimate": 1.0,
+     "n_groups": 9,
+     "numerator": 65.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 82.0,
+     "estimate": 1.0,
+     "n_groups": 10,
+     "numerator": 82.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.5,
+     "ci_low": 0.0,
+     "denominator": 6.0,
+     "estimate": 0.5,
+     "n_groups": 1,
+     "numerator": 3.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.08413198730382637,
+     "ci_low": 0.0,
+     "denominator": 88.0,
+     "estimate": 0.03409090909090909,
+     "n_groups": 10,
+     "numerator": 3.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 153.0,
+     "estimate": 0.0,
+     "n_groups": 10,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.13333333333333333,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.03076923076923077,
+     "n_groups": 9,
+     "numerator": 2.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.18841263330598848,
+     "ci_low": 0.0,
+     "denominator": 71.0,
+     "estimate": 0.07042253521126761,
+     "n_groups": 9,
+     "numerator": 5.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.13333333333333333,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.03076923076923077,
+     "n_groups": 9,
+     "numerator": 2.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.18841263330598848,
+     "ci_low": 0.0,
+     "denominator": 71.0,
+     "estimate": 0.07042253521126761,
+     "n_groups": 9,
+     "numerator": 5.0
+    }
+   },
+   "X": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 203.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.7692434210526315,
+     "ci_low": 0.40725806451612906,
+     "denominator": 203.0,
+     "estimate": 0.5763546798029556,
+     "n_groups": 15,
+     "numerator": 117.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.8311744941105407,
+     "ci_low": 0.48442596241873165,
+     "denominator": 203.0,
+     "estimate": 0.6403940886699507,
+     "n_groups": 15,
+     "numerator": 130.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 230.0,
+     "estimate": 1.0,
+     "n_groups": 15,
+     "numerator": 230.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 1.0,
+     "ci_low": 0.0,
+     "denominator": 4.0,
+     "estimate": 0.5,
+     "n_groups": 2,
+     "numerator": 2.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.013953488372093023,
+     "ci_low": 0.0,
+     "denominator": 234.0,
+     "estimate": 0.004273504273504274,
+     "n_groups": 15,
+     "numerator": 1.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 437.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.21951681448632665,
+     "ci_low": 0.0,
+     "denominator": 130.0,
+     "estimate": 0.1,
+     "n_groups": 15,
+     "numerator": 13.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.2222222222222222,
+     "ci_low": 0.019287634408602154,
+     "denominator": 133.0,
+     "estimate": 0.10526315789473684,
+     "n_groups": 15,
+     "numerator": 14.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.21951681448632665,
+     "ci_low": 0.0,
+     "denominator": 130.0,
+     "estimate": 0.1,
+     "n_groups": 15,
+     "numerator": 13.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.2222222222222222,
+     "ci_low": 0.019287634408602154,
+     "denominator": 133.0,
+     "estimate": 0.10526315789473684,
+     "n_groups": 15,
+     "numerator": 14.0
+    }
+   }
+  },
+  "mv3|L3-R": {
+   "F": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 216.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 0.9329858439759964,
+     "denominator": 216.0,
+     "estimate": 0.9814814814814815,
+     "n_groups": 12,
+     "numerator": 212.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 216.0,
+     "estimate": 1.0,
+     "n_groups": 12,
+     "numerator": 216.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 240.0,
+     "estimate": 1.0,
+     "n_groups": 12,
+     "numerator": 240.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 1.0,
+     "ci_low": 0.0,
+     "denominator": 7.0,
+     "estimate": 0.14285714285714285,
+     "n_groups": 4,
+     "numerator": 1.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.06289308176100629,
+     "ci_low": 0.0,
+     "denominator": 247.0,
+     "estimate": 0.024291497975708502,
+     "n_groups": 12,
+     "numerator": 6.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 463.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.06701415602400367,
+     "ci_low": 0.0,
+     "denominator": 216.0,
+     "estimate": 0.018518518518518517,
+     "n_groups": 12,
+     "numerator": 4.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.11112459546925559,
+     "ci_low": 0.010546210163264203,
+     "denominator": 223.0,
+     "estimate": 0.04484304932735426,
+     "n_groups": 12,
+     "numerator": 10.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.06701415602400367,
+     "ci_low": 0.0,
+     "denominator": 216.0,
+     "estimate": 0.018518518518518517,
+     "n_groups": 12,
+     "numerator": 4.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.11112459546925559,
+     "ci_low": 0.010546210163264203,
+     "denominator": 223.0,
+     "estimate": 0.04484304932735426,
+     "n_groups": 12,
+     "numerator": 10.0
+    }
+   },
+   "I": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 255.0,
+     "estimate": 1.0,
+     "n_groups": 14,
+     "numerator": 255.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.40029411764705725,
+     "ci_low": 0.0,
+     "denominator": 20.0,
+     "estimate": 0.15,
+     "n_groups": 8,
+     "numerator": 3.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.1,
+     "ci_low": 0.026785714285714284,
+     "denominator": 275.0,
+     "estimate": 0.06181818181818182,
+     "n_groups": 14,
+     "numerator": 17.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 482.0,
+     "estimate": 0.0,
+     "n_groups": 14,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 1.0,
+     "ci_low": 0.5997058823529412,
+     "denominator": 20.0,
+     "estimate": 0.85,
+     "n_groups": 8,
+     "numerator": 17.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 1.0,
+     "ci_low": 0.5997058823529412,
+     "denominator": 20.0,
+     "estimate": 0.85,
+     "n_groups": 8,
+     "numerator": 17.0
+    }
+   },
+   "M": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 220.0,
+     "estimate": 0.0,
+     "n_groups": 10,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 0.9173381542699725,
+     "denominator": 220.0,
+     "estimate": 0.9772727272727273,
+     "n_groups": 10,
+     "numerator": 215.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 220.0,
+     "estimate": 1.0,
+     "n_groups": 10,
+     "numerator": 220.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 236.0,
+     "estimate": 1.0,
+     "n_groups": 11,
+     "numerator": 236.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 7.0,
+     "estimate": 0.0,
+     "n_groups": 2,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.07922772277227712,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.02880658436213992,
+     "n_groups": 11,
+     "numerator": 7.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 463.0,
+     "estimate": 0.0,
+     "n_groups": 11,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.08266184573002745,
+     "ci_low": 0.0,
+     "denominator": 220.0,
+     "estimate": 0.022727272727272728,
+     "n_groups": 10,
+     "numerator": 5.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.143916802042237,
+     "ci_low": 0.009661447411342559,
+     "denominator": 227.0,
+     "estimate": 0.05286343612334802,
+     "n_groups": 10,
+     "numerator": 12.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.08266184573002745,
+     "ci_low": 0.0,
+     "denominator": 220.0,
+     "estimate": 0.022727272727272728,
+     "n_groups": 10,
+     "numerator": 5.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.143916802042237,
+     "ci_low": 0.009661447411342559,
+     "denominator": 227.0,
+     "estimate": 0.05286343612334802,
+     "n_groups": 10,
+     "numerator": 12.0
+    }
+   },
+   "N": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 2621.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 2621.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.6,
+     "ci_low": 0.0,
+     "denominator": 21.0,
+     "estimate": 0.14285714285714285,
+     "n_groups": 5,
+     "numerator": 3.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.014642967563074073,
+     "ci_low": 0.0009642969288539827,
+     "denominator": 2642.0,
+     "estimate": 0.006813020439061317,
+     "n_groups": 17,
+     "numerator": 18.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.16993464052287582,
+     "ci_low": 0.019444444444444455,
+     "denominator": 153.0,
+     "estimate": 0.08496732026143791,
+     "n_groups": 17,
+     "numerator": 13.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 2642.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 1.0,
+     "ci_low": 0.35714285714285715,
+     "denominator": 21.0,
+     "estimate": 0.8571428571428571,
+     "n_groups": 5,
+     "numerator": 18.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 1.0,
+     "ci_low": 0.35714285714285715,
+     "denominator": 21.0,
+     "estimate": 0.8571428571428571,
+     "n_groups": 5,
+     "numerator": 18.0
+    }
+   },
+   "O": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.0,
+     "n_groups": 9,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 0.8666666666666667,
+     "denominator": 65.0,
+     "estimate": 0.9692307692307692,
+     "n_groups": 9,
+     "numerator": 63.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 65.0,
+     "estimate": 1.0,
+     "n_groups": 9,
+     "numerator": 65.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 82.0,
+     "estimate": 1.0,
+     "n_groups": 10,
+     "numerator": 82.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 6.0,
+     "estimate": 0.0,
+     "n_groups": 1,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.16826397460765274,
+     "ci_low": 0.0,
+     "denominator": 88.0,
+     "estimate": 0.06818181818181818,
+     "n_groups": 10,
+     "numerator": 6.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 153.0,
+     "estimate": 0.0,
+     "n_groups": 10,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.13333333333333333,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.03076923076923077,
+     "n_groups": 9,
+     "numerator": 2.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.30138278624967685,
+     "ci_low": 0.0,
+     "denominator": 71.0,
+     "estimate": 0.11267605633802817,
+     "n_groups": 9,
+     "numerator": 8.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.13333333333333333,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.03076923076923077,
+     "n_groups": 9,
+     "numerator": 2.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.30138278624967685,
+     "ci_low": 0.0,
+     "denominator": 71.0,
+     "estimate": 0.11267605633802817,
+     "n_groups": 9,
+     "numerator": 8.0
+    }
+   },
+   "X": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 203.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.7834522686168122,
+     "ci_low": 0.4199838709677419,
+     "denominator": 203.0,
+     "estimate": 0.5911330049261084,
+     "n_groups": 15,
+     "numerator": 120.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.8311744941105407,
+     "ci_low": 0.440137323943662,
+     "denominator": 203.0,
+     "estimate": 0.6206896551724138,
+     "n_groups": 15,
+     "numerator": 126.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 230.0,
+     "estimate": 1.0,
+     "n_groups": 15,
+     "numerator": 230.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 4.0,
+     "estimate": 0.0,
+     "n_groups": 2,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0326098047914818,
+     "ci_low": 0.0,
+     "denominator": 234.0,
+     "estimate": 0.01282051282051282,
+     "n_groups": 15,
+     "numerator": 3.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 437.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.12096774193548387,
+     "ci_low": 0.0,
+     "denominator": 126.0,
+     "estimate": 0.047619047619047616,
+     "n_groups": 15,
+     "numerator": 6.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.14184215906767503,
+     "ci_low": 0.015996825396825398,
+     "denominator": 129.0,
+     "estimate": 0.06976744186046512,
+     "n_groups": 15,
+     "numerator": 9.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.12096774193548387,
+     "ci_low": 0.0,
+     "denominator": 126.0,
+     "estimate": 0.047619047619047616,
+     "n_groups": 15,
+     "numerator": 6.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.14184215906767503,
+     "ci_low": 0.015996825396825398,
+     "denominator": 129.0,
+     "estimate": 0.06976744186046512,
+     "n_groups": 15,
+     "numerator": 9.0
+    }
+   }
+  },
+  "m|L2-R": {
+   "F": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 216.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 216.0,
+     "estimate": 1.0,
+     "n_groups": 12,
+     "numerator": 216.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 216.0,
+     "estimate": 1.0,
+     "n_groups": 12,
+     "numerator": 216.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 240.0,
+     "estimate": 1.0,
+     "n_groups": 12,
+     "numerator": 240.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 7.0,
+     "estimate": 0.0,
+     "n_groups": 4,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.06857589285714284,
+     "ci_low": 0.004148948938650938,
+     "denominator": 247.0,
+     "estimate": 0.02834008097165992,
+     "n_groups": 12,
+     "numerator": 7.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 463.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 216.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0800114942528735,
+     "ci_low": 0.004423808414842416,
+     "denominator": 223.0,
+     "estimate": 0.03139013452914798,
+     "n_groups": 12,
+     "numerator": 7.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 216.0,
+     "estimate": 0.0,
+     "n_groups": 12,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0800114942528735,
+     "ci_low": 0.004423808414842416,
+     "denominator": 223.0,
+     "estimate": 0.03139013452914798,
+     "n_groups": 12,
+     "numerator": 7.0
+    }
+   },
+   "I": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 255.0,
+     "estimate": 1.0,
+     "n_groups": 14,
+     "numerator": 255.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 20.0,
+     "estimate": 0.0,
+     "n_groups": 8,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.11245205904001858,
+     "ci_low": 0.0382764565156206,
+     "denominator": 275.0,
+     "estimate": 0.07272727272727272,
+     "n_groups": 14,
+     "numerator": 20.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 482.0,
+     "estimate": 0.0,
+     "n_groups": 14,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 20.0,
+     "estimate": 1.0,
+     "n_groups": 8,
+     "numerator": 20.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 20.0,
+     "estimate": 1.0,
+     "n_groups": 8,
+     "numerator": 20.0
+    }
+   },
+   "M": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 220.0,
+     "estimate": 0.0,
+     "n_groups": 10,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 220.0,
+     "estimate": 1.0,
+     "n_groups": 10,
+     "numerator": 220.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 220.0,
+     "estimate": 1.0,
+     "n_groups": 10,
+     "numerator": 220.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 236.0,
+     "estimate": 1.0,
+     "n_groups": 11,
+     "numerator": 236.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 7.0,
+     "estimate": 0.0,
+     "n_groups": 2,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.07922772277227712,
+     "ci_low": 0.0,
+     "denominator": 243.0,
+     "estimate": 0.02880658436213992,
+     "n_groups": 11,
+     "numerator": 7.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 463.0,
+     "estimate": 0.0,
+     "n_groups": 11,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 220.0,
+     "estimate": 0.0,
+     "n_groups": 10,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0944642857142856,
+     "ci_low": 0.0,
+     "denominator": 227.0,
+     "estimate": 0.030837004405286344,
+     "n_groups": 10,
+     "numerator": 7.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 220.0,
+     "estimate": 0.0,
+     "n_groups": 10,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0944642857142856,
+     "ci_low": 0.0,
+     "denominator": 227.0,
+     "estimate": 0.030837004405286344,
+     "n_groups": 10,
+     "numerator": 7.0
+    }
+   },
+   "N": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 2621.0,
+     "estimate": 1.0,
+     "n_groups": 17,
+     "numerator": 2621.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 21.0,
+     "estimate": 0.0,
+     "n_groups": 5,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.015304872334730898,
+     "ci_low": 0.0018832391713747645,
+     "denominator": 2642.0,
+     "estimate": 0.007948523845571537,
+     "n_groups": 17,
+     "numerator": 21.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.18970588235294028,
+     "ci_low": 0.032679738562091505,
+     "denominator": 153.0,
+     "estimate": 0.10457516339869281,
+     "n_groups": 17,
+     "numerator": 16.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 2642.0,
+     "estimate": 0.0,
+     "n_groups": 17,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 21.0,
+     "estimate": 1.0,
+     "n_groups": 5,
+     "numerator": 21.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 21.0,
+     "estimate": 1.0,
+     "n_groups": 5,
+     "numerator": 21.0
+    }
+   },
+   "O": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.0,
+     "n_groups": 9,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 65.0,
+     "estimate": 1.0,
+     "n_groups": 9,
+     "numerator": 65.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 65.0,
+     "estimate": 1.0,
+     "n_groups": 9,
+     "numerator": 65.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 82.0,
+     "estimate": 1.0,
+     "n_groups": 10,
+     "numerator": 82.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 6.0,
+     "estimate": 0.0,
+     "n_groups": 1,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.16826397460765274,
+     "ci_low": 0.0,
+     "denominator": 88.0,
+     "estimate": 0.06818181818181818,
+     "n_groups": 10,
+     "numerator": 6.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 153.0,
+     "estimate": 0.0,
+     "n_groups": 10,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.0,
+     "n_groups": 9,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.2500880281690136,
+     "ci_low": 0.0,
+     "denominator": 71.0,
+     "estimate": 0.08450704225352113,
+     "n_groups": 9,
+     "numerator": 6.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 65.0,
+     "estimate": 0.0,
+     "n_groups": 9,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.2500880281690136,
+     "ci_low": 0.0,
+     "denominator": 71.0,
+     "estimate": 0.08450704225352113,
+     "n_groups": 9,
+     "numerator": 6.0
+    }
+   },
+   "X": {
+    "alternativas": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 203.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "cobertura": {
+     "ci_high": 0.8194525193798449,
+     "ci_low": 0.43649749373433583,
+     "denominator": 203.0,
+     "estimate": 0.6157635467980296,
+     "n_groups": 15,
+     "numerator": 125.0
+    },
+    "cobertura_bruta": {
+     "ci_high": 0.8194525193798449,
+     "ci_low": 0.43649749373433583,
+     "denominator": 203.0,
+     "estimate": 0.6157635467980296,
+     "n_groups": 15,
+     "numerator": 125.0
+    },
+    "cobertura_q_u": {
+     "ci_high": 1.0,
+     "ci_low": 1.0,
+     "denominator": 230.0,
+     "estimate": 1.0,
+     "n_groups": 15,
+     "numerator": 230.0
+    },
+    "cobertura_q_v": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 4.0,
+     "estimate": 0.0,
+     "n_groups": 2,
+     "numerator": 0.0
+    },
+    "fa_por_consulta": {
+     "ci_high": 0.0326098047914818,
+     "ci_low": 0.0,
+     "denominator": 234.0,
+     "estimate": 0.01282051282051282,
+     "n_groups": 15,
+     "numerator": 3.0
+    },
+    "fa_por_contraste_n": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 0.0,
+     "estimate": 0.0,
+     "n_groups": 0,
+     "numerator": 0.0
+    },
+    "falha": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 437.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_comprometido": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 125.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_comprometido_campanha": {
+     "ci_high": 0.0551819923371647,
+     "ci_low": 0.0,
+     "denominator": 128.0,
+     "estimate": 0.0234375,
+     "n_groups": 15,
+     "numerator": 3.0
+    },
+    "risco_seletivo": {
+     "ci_high": 0.0,
+     "ci_low": 0.0,
+     "denominator": 125.0,
+     "estimate": 0.0,
+     "n_groups": 15,
+     "numerator": 0.0
+    },
+    "risco_seletivo_campanha": {
+     "ci_high": 0.0551819923371647,
+     "ci_low": 0.0,
+     "denominator": 128.0,
+     "estimate": 0.0234375,
+     "n_groups": 15,
+     "numerator": 3.0
+    }
+   }
+  }
+ },
+ "groups": [
+  "g0322afb553ec",
+  "g0a0abd5382ad",
+  "g0c9de27d6a59",
+  "g1afc50560ae4",
+  "g44d39c6e5e7b",
+  "g5932cb6e58ef",
+  "g5d6e5dacd1f1",
+  "g647011fb41f7",
+  "g7a44fc7a25bb",
+  "g8415a191df55",
+  "g92450fa41808",
+  "g9eadf697db31",
+  "ga41b6fde8b21",
+  "ga7ef9d0560e2",
+  "gd034a904e224",
+  "gd4b73c81a8bf",
+  "gfef1d7bcfa6f"
+ ],
+ "label": "explorat\u00f3rio (dev/cal)",
+ "manifests_sha256": {
+  "manifest.shard-0-of-1.json": "491754fb23ab8b497796ea3c7abd118b8ab5e249d2046abc8dca56219dcbea2d"
+ },
+ "money": {
+  "batch_references": {
+   "acm_isolated": 51,
+   "commercial": 51,
+   "commercial_t0": 51,
+   "open_weights": 51
+  },
+  "batch_usd": {
+   "acm_isolated": 0.23120000000000002,
+   "commercial": 0.25616615987658864,
+   "commercial_t0": 0.2564602145472362,
+   "open_weights": 0.24313178246979872
+  },
+  "source": "/home/vinicius/hab-data/campaign/pilot-01/analysis.json",
+  "test_design_usd": {
+   "acm_isolated": 2.04,
+   "commercial": 2.2602896459698996,
+   "commercial_t0": 2.2628842460050254,
+   "open_weights": 2.1452804335570477
+  },
+  "usd_per_reference": {
+   "acm_isolated": 0.004533333333333334,
+   "commercial": 0.00502286587993311,
+   "commercial_t0": 0.005028631657788945,
+   "open_weights": 0.004767289852348994
+  }
+ },
+ "p94": {
+  "mv1": {
+   "Q_c": {
+    "mean": 0.05397727272727273,
+    "n": 704,
+    "quartiles": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Q_v_null": {
+    "mean": 0.5714285714285715,
+    "n": 21,
+    "quartiles": [
+     0.3333333333333333,
+     0.6666666666666666,
+     0.6666666666666666
+    ]
+   }
+  },
+  "mv2": {
+   "Q_c": {
+    "mean": 0.05397727272727273,
+    "n": 704,
+    "quartiles": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Q_v_null": {
+    "mean": 0.5714285714285715,
+    "n": 21,
+    "quartiles": [
+     0.3333333333333333,
+     0.6666666666666666,
+     0.6666666666666666
+    ]
+   }
+  },
+  "mv3": {
+   "Q_c": {
+    "mean": 0.05397727272727273,
+    "n": 704,
+    "quartiles": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "Q_v_null": {
+    "mean": 0.5714285714285715,
+    "n": 21,
+    "quartiles": [
+     0.3333333333333333,
+     0.6666666666666666,
+     0.6666666666666666
+    ]
+   }
+  }
+ },
+ "partition": "cal",
+ "policy_recomputation": {
+  "mv1": {
+   "equal_to_executed": true,
+   "units": 51
+  },
+  "mv2": {
+   "equal_to_executed": true,
+   "units": 51
+  },
+  "mv3": {
+   "equal_to_executed": true,
+   "units": 51
+  }
+ },
+ "preset": "cal",
+ "seed": 20260930,
+ "theta": null,
+ "view_bytes_mean": {
+  "L2-R|kNone": 25587.01606922126,
+  "L3-R|kNone": 61384.27317676143
+ }
+}
