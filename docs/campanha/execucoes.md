@@ -502,3 +502,72 @@ Esta seção é histórica. O piloto rodou em 2026-10-12, pelos passos abaixo, c
 5. **Análise exploratória:**
    - `uv run --frozen python -m habench.campaign compare --run-id pilot-01`;
    - as funções de referência e avaliação (6 + 4) estão fixadas na agenda.
+
+## Campanha de teste (150 × 5) — preparação (2026-10-13)
+
+**Pedido.** Briefing do usuário (2026-10-13): preparar a campanha prospectiva de teste do Estudo C (150 textos do teste × 5 execuções totais por perfil, §9.2) e executá-la só com autorização humana específica. O teto de planejamento informado (US$30 adicionais) não é autorização.
+
+**Decisões do usuário (2026-10-13).**
+- **H2 antes da coleta.** O M congelado não avalia H2.
+  - Ele nunca emite `compativel_com_variabilidade` (`src/habench/methods/m.py:21-22`).
+  - L3-R e L3-M são as mesmas vistas de L2-R e L2-M (`src/habench/views/profiles.py:6,19`).
+  - Rodar M em L3 daria L3 ≡ L2 por construção, que é identidade e não teste.
+
+  Avaliar H2 exige uma fase formal de desenvolvimento em dev/cal: θ, contrastes e verdade da campanha, pontuação da célula `variabilidade` (SPEC 9.3), θ calibrado em cal (S§13.5), bootstrap com blocos (S§13.2), auditoria e congelamento. A coleta de teste espera essa fase. Olhar desfechos do teste antes impediria um H2 confirmatório nesses grupos.
+- **Ordem.** A liberação do Estudo C só vale depois de o usuário pré-registrar e abrir o Estudo B (`truth/sealed/unseal.json`). O Estudo C terá registro de liberação próprio, e `habench.seal` não muda.
+- **Preços.**
+  - Os preços oficiais atuais vêm da AWS Price List pública, por HTTPS e sem credenciais.
+  - É exceção pontual, só de leitura, à regra "No paid or external calls" do `CLAUDE.md`, autorizada pelo usuário para esta verificação.
+  - Sem o CLI `aws` e sem WebFetch.
+  - Se o download for bloqueado, os preços ficam como não verificados e valem os de 2026-10-12, marcados como desatualizados.
+
+**Contexto recuperado** (V = verificado nesta sessão, sem chamadas pagas; I = informado pelo pesquisador e ainda não verificado; N = não verificável):
+
+| item | estado | |
+|---|---|---|
+| repositório | `main`, HEAD `80dc95da402c10237d52fecbe2395d6d669576be` (o prefixo `80dc95d` é único), árvore limpa | V |
+| remoto | `origin` (github.com/VINIClUS/healdb-attribution-bench). `main` está 126 commits à frente do último `origin/main` conhecido, sem fetch. Diverge de Dec(2026-09-30), "git local e sem remoto". Não foi tocado | V |
+| protocolos | v0.2 `7bfed6c0…797a34c` confere com `docs/protocolo/SHA256SUMS`. v1.0 `ec98d7ca…34f9`, manifesto `1c1b3228…8c5d` e tag `freeze-v1.0` conferem com `docs/freeze_record.md` | V |
+| código congelado | nenhuma diferença nos caminhos congelados entre o `code_commit` `720f606` e o HEAD. Os 18 commits seguintes são de documentação, `repro/` e `.claude/` | V |
+| selo do Estudo B | `truth/sealed/` só tem `test_levels.json`, que não foi lido. Não há `unseal.json`, e `truth/` não tem `test/` | V |
+| `pilot-01` | `run.json`: 4.200 chamadas, 4.182 ok, 9 falhas, 9 `not_executed`, 4.191 tentativas, US$11,5689624, `completed`. O watchdog terminou ("runner ended; 4191 service attempts seen") | V |
+| processos pagos | nenhum processo do runner nem do watchdog. O pid 44728 de `pilot-01.pid` não existe | V |
+| hashes | `compare.json` `3ff516c7…ce79`, `analysis.json` `6f7d484a…569d`, plano us-west-2 `83e06fd5…0142` e agenda `pilot_usw2geo.json` `cc0cf23a…7055` são iguais aos registrados acima | V |
+| conferência cruzada | Recomputada de `compare.json` e `analysis.json`. Nas 180 unidades de tradução (`n_ok`, distintas exatas e distintas normalizadas), 0 divergências. Nas 240 linhas do ACM por unidade e `ModelVersion` (`n_ok`, distintas nos níveis 1 e 2), 0 divergências. As 9 linhas com `model_version` nulo são exatamente os filhos de pipeline das 9 traduções que falharam | V |
+| distância de edição | Por texto, a média de Levenshtein/max(comprimentos) sobre **todos** os pares não ordenados de traduções ok, inclusive os idênticos (distância 0); depois, a média dos 60 textos: 0,0620, 0,0097 e 0,0396. A "mediana" é a mediana das medianas por texto, em caracteres brutos: 25, 0 e 9,5. Pares por texto: C(n_ok, 2), com totais de 2.682, 2.673 e 2.664 | V |
+| t = 0 | conjunto de associações variável em 21 de 60 unidades; tradução variável em 37 de 60 | V |
+| parâmetros efetivos (1.800 traduções) | `commercial`: `us.amazon.nova-lite-v1:0`, temperatura omitida. `commercial_t0`: o mesmo modelo, com `temperature` = 0.0 enviado. `open_weights`: `us.meta.llama3-3-70b-instruct-v1:0`, temperatura omitida. Em todas, `maxTokens` = 4096 enviado e `topP` nunca enviado. Clientes em us-west-2; boto3 e botocore 1.43.105; commit `58a45da`, `git_dirty` falso. O Bedrock não devolve versão do modelo (`model_returned` é o id pedido), e a região que atendeu é desconhecida | V |
+| ledger | 4.415 pares reserva/conciliação, nenhum pendente e nenhuma conciliação acima da reserva. Total de US$12,565904; saldo sob o teto cumulativo de US$30: US$17,434096 | V |
+| autorização da campanha de teste | inexistente: Dec(2026-09-30), "não está autorizada", e protocolo v1.0 §9.1. O deny do `aws` foi restaurado (`87c4819`), e o env aponta as credenciais para `/dev/null` | V |
+| testes de guarda verdes ao fim da sessão anterior | ainda não reexecutados nesta sessão | I |
+| saldo e créditos da conta AWS; fatura; região que atendeu cada tradução; mudança interna de modelo com a mesma versão | — | N |
+
+**Divergências entre o briefing e as evidências.**
+- **"Duas implementações independentes".** A independência é parcial: `analise_piloto.py` importa `level2_canonical` de `habench.campaign.compare`, então a concordância no nível 2 compartilha a canonicalização. O objeto comparado são contagens de saídas distintas por unidade. Elas não provam igualdade de conteúdo nem correção das associações.
+- **"Nova t = 0: 0,0097; mediana 0".** A média está na escala normalizada; a mediana, em caracteres brutos.
+- **As 9 linhas.** Aparecem com `n_failed` = 1 em `compare.json`, porque a ferramenta não separa `not_executed` de falha. Em `analysis.json` são `not_executed` (2, 3 e 4 por perfil). Não são respostas vazias nem ausência de associações.
+- **H2.** O briefing supõe que H2 seja avaliável na campanha. Com o código congelado, não é (ver "Decisões").
+
+**Evento de acesso.**
+- Para planejar o orçamento, a sessão leu a coluna `stratum` de todas as linhas de `repro/split_manifest.csv`, inclusive das 600 de teste.
+- Contou as faixas de comprimento EN do teste: L0 159, L1 227, L2 132, L3 59, `empty` 23.
+- É metadado comitado e usado pelo split. Nenhum texto, resposta ou saída de teste foi lido.
+- A estimativa de custo primária usa só dev/cal; essa contagem entra só como sensibilidade.
+
+**Isolamento.**
+- Todo código do Estudo C fica no branch `study-c` (worktree `~/code/hab-wt/study-c`). Ele não entra nos caminhos congelados de `main` enquanto o teste do Estudo B não terminar, porque `habench.seal.code_reasons` fecha o portão do B com qualquer diferença em relação ao `code_commit`.
+- `main` recebe só documentação. `decisoes.md`, `deviations.md`, `SPEC.md` e os protocolos não mudam: têm hash no manifesto do congelamento.
+- O código da coleta preparado agora é provisório. Nada no branch é congelado antes de a fase de H2 fechar, porque ela pode acrescentar condições ou chamadas à agenda.
+
+**Estado: BLOCKED.** Pré-requisitos, nesta ordem:
+1. a fase de desenvolvimento de H2 concluída, auditada e congelada;
+2. o Estudo B pré-registrado e aberto pelo usuário;
+3. o pré-registro do Estudo C finalizado e congelado;
+4. a autorização específica do usuário, cobrindo:
+   - escopo 150 × 5, perfis e região;
+   - adicional em US$ e teto derivado do ledger;
+   - liberação estreita dos grupos de teste;
+   - modo desanexado com watchdog;
+   - `env -u` só na linha do runner.
+
+Nesta preparação não há chamada paga nem abertura do teste.
