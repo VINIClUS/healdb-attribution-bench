@@ -948,3 +948,10 @@ setsid nohup bash -c "cd $S && echo \$\$ > $C/ctest-01.pid; exec env -u AWS_SHAR
 - **Total até aqui:** 1.128 tentativas, 1.126 chamadas ok e 2 tentativas com throttling, nenhuma terminal. US$1,8619, sem reserva pendente.
 - **Padrão observado:** as duas paradas vieram nos primeiros minutos de um bloco, quando o ritmo de chamadas de Llama sobe. A causa não foi investigada, pelo mesmo motivo da interrupção 1.
 - **Regra aplicada (§3.7):** este é o primeiro throttling do bloco 1, então a regra é retomar depois de pelo menos 3.600 s, a partir de 12:06:23 -03. Um segundo throttling no bloco 1 leva a BLOCKED.
+
+**Retomada 2 do `ctest-01` (§3.7)**, às 12:07:30 -03 (**15:07:30Z**), 3.667 s depois da parada. Antes dela, `verify-release` deu exit 0 (log `06`).
+- O watchdog novo começou com offsets 3.063.164 no `prov.jsonl` e 2.416.921 no ledger, e acompanha o grupo 285687.
+- **Primeiros 50 s:** 36 tentativas, todas ok. A chamada `c778021383a574dbb` passou na tentativa 2.
+- **Densidade de Llama na agenda** (só metadados das chamadas): nas 100 primeiras posições de cada bloco há 20 a 28 traduções `open_weights`, contra cerca de 13 por 100 no resto do bloco. A ordem embaralhada põe cada pipeline depois da sua tradução, e por isso as traduções se concentram no começo.
+  - As duas paradas caíram nessa faixa, nas posições 175 e 76 do bloco.
+  - Os inícios dos blocos 2 a 4 têm a mesma concentração.
