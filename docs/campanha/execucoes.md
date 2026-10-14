@@ -902,3 +902,22 @@ Antes do gist, as cinco conferências do `verify_release` (B aberto, manifesto, 
 
 - **Seleção por estrato** (`--summary`, só contagens; a tabela está no log `02a`): 150 dos 600 grupos, nenhum rejeitado. Nos estratos grandes, a probabilidade de inclusão fica entre 0,25 e 0,26. Pelos maiores restos, três estratos de 1 ou 2 grupos ficaram sem escolhido (L1-P0-M0, L1-P1-M0 e L2-P0-M1).
 - **Antes do primeiro `run`.** Este registro, com o SHA-256 da agenda, entra em `main` antes da execução a seco e da coleta (§3.2).
+
+**Lançamento do `ctest-01`** (pré-registro §7, passo 7), em 2026-10-14 às 09:39:57 -03 (12:39:57Z), do worktree `study-c`:
+
+```
+C=/home/vinicius/hab-data/campaign; S=/home/vinicius/code/hab-wt/study-c; rm -f $C/ctest-01.pid
+setsid nohup python3 $S/scripts/campaign_watchdog.py --run-dir $C/ctest-01 --ledger $C/ledger.jsonl \
+  --pid-file $C/ctest-01.pid --log $C/ctest-01.watchdog.log > /dev/null 2>&1 < /dev/null &
+setsid nohup bash -c "cd $S && echo \$\$ > $C/ctest-01.pid; exec env -u AWS_SHARED_CREDENTIALS_FILE -u AWS_CONFIG_FILE \
+  -u AWS_EC2_METADATA_DISABLED HAB_PAID_CALLS=1 uv run --frozen --extra campaign python -m habench.campaign run \
+  --plan repro/campaign_plan_test_usw2geo.yaml --schedule $C/schedules/study-c-test-v1.json --run-id ctest-01 \
+  --paid --budget-usd 25" > $C/ctest-01.log 2>&1 < /dev/null &
+```
+
+- **Execução a seco antes** (log `04`): exit 0, 1.202 chamadas planejadas sob o teto, artefato das reservas pelo pior caso. Nada foi gravado: não havia diretório `ctest-01/`, e o ledger continuou `7e0d4248…`.
+- **Watchdog:** `scripts/campaign_watchdog.py` (`597730e3…2469`), iniciado antes do runner. Ele começou com offset 0 no `prov.jsonl` e 1.923.654 no ledger, e acompanha o grupo de processos 280856.
+- **Primeira conferência** (09:41): 77 tentativas, todas ok, sem falha. As 77 conciliações ficaram dentro das reservas, com US$0,065 no total.
+- **Proveniência:** cada atividade traz `campaign_release_sha256` `cd3927ee…e387` e `git_commit` `9a1f87e`, com `git_dirty` falso. É o HEAD do `study-c`; nos caminhos congelados, ele é igual ao `code_commit` `4767701`.
+- **Duração prevista:** cerca de 4,45 h, porque são 5 blocos com início espaçado de pelo menos 3.600 s. O fim fica por volta das 14h10.
+- **Estudo B:** aberto e não executado. As ondas não foram relançadas, porque a última instrução do usuário sobre o B foi cancelá-las. A coleta do C não lê nada do B.
