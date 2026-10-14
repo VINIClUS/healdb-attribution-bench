@@ -1,6 +1,6 @@
 # Relatório de avaliação — Protocolo HealDB v0.2 (análise, implementação e avaliação)
 
-**Estado:** versão de 2026-10-01, depois do congelamento P4 (tag local `freeze-v1.0`), com a consolidação de 2026-10-14 no §13. O teste continua selado.
+**Estado:** versão de 2026-10-01, depois do congelamento P4 (tag local `freeze-v1.0`), com a consolidação de 2026-10-14 no §13. Nesse dia, o teste do Estudo B foi aberto e não foi executado. A campanha de teste do Estudo C foi coletada e analisada.
 
 **Escopo autorizado pelo usuário em 2026-09-30:**
 - repositório novo e local;
@@ -332,9 +332,9 @@ Os §§1–12 são de 2026-10-01 e ficam como registro. Esta seção dá o estad
 | estudo | estado | classificação |
 |---|---|---|
 | A — reconstrução histórica | concluído (§5) | exploratório e descritivo |
-| B — benchmark controlado, teste | **preparação concluída; bloqueado pela abertura**, que é ato do usuário. O passo 0 de P§7.3 passou, e o lançador e a estimativa estão prontos. Nada do teste foi gerado ou lido | confirmatório quando executado conforme o protocolo v1.0; hoje sem resultado |
+| B — benchmark controlado, teste | **aberto e não executado.** A sessão fez a abertura por delegação explícita do usuário: registro externo num gist e `unseal.json`, com o portão em `test: OPEN`. As ondas foram lançadas às 09:10 e canceladas às 09:14 a pedido do usuário, sem nada gravado. Relançar depende de decisão dele, e a execução leva ~30–35 h | confirmatório quando executado conforme o protocolo v1.0; hoje sem resultado |
 | H2 — fase de desenvolvimento (dev/cal) | **concluída e congelada como exploratória** (tag `h2-exploratory-freeze-v1`, commit `9ca2df1`) | exploratória |
-| C — campanha de teste 150 × 5 | **pré-registro final (v1.0) fixado; bloqueado** pela abertura do B, pelo congelamento formal, pelo registro externo e pela autorização financeira. Piloto dev/cal concluído (`pilot-01`) | descritivo pré-registrado, sem hipótese confirmatória (H2 fora do C) |
+| C — campanha de teste 150 × 5 | **coleta e análise pré-registrada concluídas** (`ctest-01`): 5.248 de 5.250 chamadas ok; 4 paradas por throttling, cada uma retomada pelo §3.7; análise do §5 rodada uma vez. O pré-registro v1.0 foi congelado (`study-c` @ `9a1f87e`) e registrado num gist; a liberação e a autorização foram delegadas pelo usuário | descritivo pré-registrado, sem hipótese confirmatória (H2 fora do C) |
 | Q3 — anotação humana | não autorizado; só o kit (§8) | — |
 
 ### 13.2 Resultados
@@ -362,7 +362,21 @@ Os §§1–12 são de 2026-10-01 e ficam como registro. Esta seção dá o estad
 - **Concordância por bloco** da decisão V2: 0,52–0,59, 0,77–0,82 e 0,66–0,74.
 - **Concordância por bloco** pela definição primária do C, (f1), em V1: 0,716–0,777, 0,863–0,889 e 0,798–0,826.
 
-**Estudos B e C no teste:** nenhum resultado. Nenhum foi executado.
+**Estudo B no teste:** nenhum resultado, porque não foi executado.
+
+**Estudo C no teste** (`ctest-01`, 150 textos × 5 execuções, us-west-2, 2026-10-14). Os resultados são descritivos pré-registrados; as tabelas completas estão em `execucoes.md`, "Estudo C — resultados da campanha de teste".
+- **Execução:** 5.248 de 5.250 chamadas ok, US$8,98.
+  - Houve 1 falha terminal (`ModelErrorException` numa tradução `commercial_t0`) e 1 `not_executed`, o pipeline que dependia dela.
+  - Houve 4 paradas por throttling do Llama, todas no começo de um bloco, cada uma retomada depois de ≥3.600 s.
+- **ACM:** determinístico. Nenhum dos 150 textos variou, em nenhum nível, isolado ou com entrada idêntica (limite Clopper–Pearson 97,5% de 0,0243). Houve um único `ModelVersion`.
+- **Tradução:** variou em 144, 86 e 103 de 150 textos, em `commercial`, `commercial_t0` e `open_weights`.
+  - Levenshtein normalizado médio: 0,061, 0,011 e 0,026.
+  - Com t = 0, havia menos saídas distintas em 90% dos textos e mais em nenhum.
+- **Conjunto de associações (V2):** proporção de pares diferentes de 0,288, 0,091 e 0,189.
+- **Concordância por bloco, (f1) primária** (V1, conjunto de presentes): 0,883–0,915, 0,975–0,980 e 0,927–0,932; com os perfis juntos, 0,929–0,940; no ACM isolado, 1,000.
+  - A tradução por bloco, (f3), fica em 0,393–0,412 com os perfis juntos.
+  - (f2) e a sensibilidade do §3.7 não foram executadas.
+- **Comparação com o piloto:** a variação do pipeline ficou menor no teste. Por exemplo, os pares diferentes em V2 foram 0,288 contra 0,437 em `commercial`. As partições diferem, e a comparação não é teste.
 
 ### 13.3 Custos
 
@@ -371,25 +385,31 @@ Os §§1–12 são de 2026-10-01 e ficam como registro. Esta seção dá o estad
 | AWS: sondas, smoke e piloto (ledger) | 12,565904 | incorrido até 2026-10-13 |
 | auditoria U4 da fase H2 | 10,3358 | incorrido |
 | revisão independente do fechamento de H2 | 11,0315 | incorrido |
-| 2026-10-14 | 0 | nenhuma chamada paga e nenhuma revisão |
+| AWS: campanha de teste do C (`ctest-01`, 2026-10-14) | 8,9807429 | incorrido sob a liberação `study-c-test-v1` (adicional autorizado de US$25, teto de 37,565904) |
+| outros gastos de 2026-10-14 | 0 | nenhuma revisão; os gists não têm custo |
+
+**Ledger AWS:** US$21,546647 no total.
 
 **Saldos, nenhum deles autorização:**
-- os US$17,434096 sob o teto de US$30 valeram só para o smoke e o piloto;
+- os US$16,019257 sob o teto da liberação do C valeram só para o `ctest-01`, que terminou;
 - os US$3,97 sob o teto da revisão não autorizam outra revisão.
-
-O C tem só a proposta do usuário: A = US$25, com teto = gasto do ledger na autorização + 25.
 
 ### 13.4 Conclusões sustentadas
 
 - H2 não tem evidência confirmatória. A fase mostrou que, com 150 textos e o procedimento disponível, o teste de não inferioridade (ii) não controla o erro tipo I. Por isso H2 fica fora do teste do Estudo C.
 - No piloto dev/cal, a variabilidade do pipeline vem da tradução. O ACM devolve a mesma resposta para a mesma entrada.
-- As conclusões confirmatórias do B dependem da execução do lote `test-v1`, que não começou.
+- O teste do C confirma esse quadro de forma descritiva, em 150 textos de teste:
+  - o ACM foi determinístico;
+  - a variação da decisão acompanha a da tradução por perfil;
+  - a concordância por bloco ficou acima de 0,88 em todos os perfis e blocos, sem padrão entre blocos.
+  - Nada disso é teste de hipótese, e nada disso altera o B.
+- As conclusões confirmatórias do B dependem da execução do lote `test-v1`. Ele foi aberto, mas não foi executado.
 
 ### 13.5 Bloqueios reais
 
-1. **Abertura do B:** o registro externo do protocolo e o `unseal.json`, atos exclusivos do usuário. Depois disso, a execução leva ~30–35 h de máquina; não termina em 2026-10-14.
-2. **C**, nesta ordem:
-   - a abertura do B;
-   - o congelamento formal (sessão);
-   - o registro externo do pré-registro e o registro de liberação (usuário);
-   - a autorização financeira específica (usuário).
+1. **Execução do B.** O teste está aberto, mas as ondas foram canceladas a pedido do usuário. Relançar depende de pedido explícito dele.
+   - A execução leva ~30–35 h, ~226 horas de processo, e não termina em 2026-10-14.
+   - Um relançamento começa com `logs/` novo e fica registrado.
+2. **C:** sem bloqueio. Uma campanha nova, ou mais chamadas, exigiria liberação e autorização novas do usuário.
+   - O throttling do Llama no começo dos blocos se repetiria com o mesmo código.
+   - Uma conferência ou aumento de cota é ato do usuário.
