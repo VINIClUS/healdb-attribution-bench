@@ -975,3 +975,7 @@ setsid nohup bash -c "cd $S && echo \$\$ > $C/ctest-01.pid; exec env -u AWS_SHAR
 - **Antes, no mesmo fluxo:** às 17:58:29Z, a chamada `c2557306be50818c3` teve `ConnectionClosedError` na tentativa 1 e passou na tentativa 2, cinco segundos depois. O sucesso zerou a sequência, e a regra de duas falhas seguidas não disparou.
 - **Total até aqui:** 4.276 tentativas, 4.270 chamadas ok, 1 chamada terminal com falha e 1 `not_executed`. Houve 4 tentativas com throttling e 1 `ConnectionClosedError`, nenhuma terminal. US$7,2641, com as linhas do ledger todas conciliadas.
 - **Regra aplicada (§3.7):** é o primeiro throttling do bloco 4, então a regra é retomar depois de pelo menos 3.600 s, a partir de 16:00:13 -03.
+
+**Retomada 4 do `ctest-01` (§3.7)**, às 16:01:14 -03 (**19:01:14Z**), 3.661 s depois da parada. Antes dela, `verify-release` deu exit 0 (log `08`).
+- O watchdog novo começou com offsets 11.626.542 no `prov.jsonl` e 3.792.475 no ledger, e acompanha o grupo 294074.
+- **Primeiros 50 s:** 39 tentativas, todas ok. A chamada `c3502e64414167b86` passou na tentativa 2.
