@@ -830,3 +830,17 @@ O usuário propôs A = US$25, com teto = gasto do ledger na autorização + 25 (
 - O lançador `launch_waves.sh` confere com o SHA-256 `2ce0fb15…2314`.
 - Não existe verdade, vista nem execução de teste anterior em `HAB_DATA_DIR`.
 - O lançamento vem logo depois deste commit, que só altera documentação. O estado das ondas fica em `/home/vinicius/hab-data/b-test-v1/logs/`.
+
+**Lançamento e cancelamento do B (2026-10-14).**
+- **Lançamento:** às 09:10:19, onda 0 (shards 0–7). A pré-checagem `require_open("test")` passou, e o HEAD gravado foi `d05330d`.
+- **Cancelamento:** às 09:14:24, a pedido do usuário ("Não precisa lançar as ondas, cancele-as"), por SIGTERM ao grupo de processos do lançador. Eram 18 processos: o lançador, o `vmstat`, 8 `uv` e 8 `python3`, e nenhum sobrou.
+  - O `waves.tsv` tem só as 8 linhas `start`, porque o lançador foi encerrado junto e não gravou as linhas `end`.
+- **O que ficou em disco:**
+  - os logs dos 8 shards estão vazios;
+  - não existe verdade, vista nem execução de teste em `HAB_DATA_DIR`, e nenhum arquivo foi gravado fora de `b-test-v1/logs` depois do lançamento;
+  - o repositório não mudou;
+  - nenhuma métrica foi lida.
+- **Estado:**
+  - o `unseal.json` continua no lugar, e o portão segue `test: OPEN`;
+  - as ondas 1 e 2 não rodaram;
+  - um novo lançamento depende de decisão do usuário.
