@@ -753,3 +753,49 @@ Nesta preparação não há chamada paga nem abertura do teste.
 - **Contenção.** Em 2026-10-14 às 08h, o Chrome ocupava ~3,7 CPUs lógicas e havia 8 GiB de RAM em uso. Com carga assim, cada onda passa das 10 h, e o total pode passar de 40 h.
 - O protocolo fixa 8 processos por onda nesta máquina. O número de shards não muda resultados (§7.3), mas não é alterado.
 - **O B não termina em 2026-10-14.** O caminho crítico é a abertura pelo usuário seguida de ~30–35 h de máquina.
+
+### Estudo C — pré-registro v1.0 (texto final, não congelado formalmente)
+
+**Commit.** `study-c` @ `476770187d7a49325c31bbc1e1ddabaf9c236659`. O texto foi fixado antes de qualquer abertura do B.
+
+| arquivo | SHA-256 do blob |
+|---|---|
+| `docs/campanha/preregistro_estudo_c_teste.md` (v1.0) | `a573578320cfa072d98fc02ffbacf99d0c03182a2d6d817f2b9cbd7b03e4744d` |
+| `docs/campanha/analise_estudo_c.py` (análise do §5) | `a2cdb2db0393695a5e440d1cf1f65f1e4d12f30b8ebbd3c32925815bc0136da0` |
+| `docs/campanha/analise_piloto.py` (reusado) | `3e74bed0c93c604a0524cffc2028233a7df4a99487c206ab2972eb3647603b57` |
+| `tests/test_analise_estudo_c.py` | `dc779afee1becaef979e37f085b31502c0bc62a6556dc0584c9a376255a4a89c` |
+| `repro/campaign_plan_test_usw2geo.yaml` (plano, `plan_sha256`) | `df0f1bd6a95e50a8edec7f8e4c74bd8d39c8f481ae687ef6c0230899cbce6656` |
+
+**Decisões fixadas,** segundo a instrução do usuário de 2026-10-14, cada uma conferida contra o protocolo (pré-registro, §§5 e 6).
+- **H2 fora do Estudo C.**
+  - É compatível com o protocolo v1.0: §4.4 e §4.6 (H2 não testada, `p_H2 = 1`), DP-15 e §9.1 (H2 "entraria" por pré-registro próprio).
+  - O desenho de coleta não muda, e nada do B é removido.
+  - **Consequências:**
+    - o Estudo C não tem hipótese confirmatória: os resultados são descritivos pré-registrados;
+    - a (f2) é relatada como não executada;
+    - o patch 01 não é necessário.
+- **(f1), concordância por bloco primária,** na letra do spec_h2 §12:
+  - base V1 (D-H2.13), sobre a resposta de nível 2 (spec_h2 §1);
+  - igualdade do conjunto de associações presentes, que equivale à do mapa do SPEC §2 nas decisões disponíveis;
+  - todas as realizações disponíveis da unidade;
+  - decisões indisponíveis contadas à parte.
+- **(f3)** é a tradução por bloco, como no piloto.
+- **Intervalos:** bootstrap por texto, B = 2000, PCG64(20260930). Proporções sem evento recebem só o limite de Clopper–Pearson.
+- **Pendências do rascunho resolvidas** (pré-registro, §9): o watchdog e `MANIFEST_FILES` ficam como estão, e os scripts de análise entram pelos SHA-256 do texto.
+
+**Verificações (V), sem dado de teste.**
+- **Testes da análise:** 11 sintéticos e 2 com o `pilot-01` (`-m dumps`).
+  - O script reproduz exatamente as tabelas por bloco gravadas no `analysis.json` do piloto: tradução e pipeline V2, por perfil e bloco.
+  - Nas 2.391 respostas ok do piloto, a decisão V1 sobre o nível 2 é igual à decisão sobre o corpo bruto.
+  - Nenhuma decisão é indisponível.
+- **Suítes:**
+  - `study-c`: `1185 passed, 51 deselected, 3 xfailed`, inclusive `test_guards` e `test_campaign_release`;
+  - `main`: `1054 passed`, mais `-m dumps` `49 passed` (passo 0 do B).
+- **Contexto dev/cal de (f1)** no piloto, exploratório: A(b) vai de 0,716 a 0,777 (`commercial`), de 0,863 a 0,889 (`commercial_t0`) e de 0,798 a 0,826 (`open_weights`). No ACM isolado é 1,000.
+
+**Estado do C: BLOCKED** nos pré-requisitos 2 a 4:
+- abertura do B pelo usuário;
+- congelamento formal: `code_commit` e `repro/campaign_test_manifest.json`, logo depois da abertura, mais o registro externo deste texto pelo usuário;
+- registro de liberação e autorização específica do usuário.
+
+O usuário propôs A = US$25, com teto = gasto do ledger na autorização + 25 (hoje 37,565904). É proposta, não autorização. Nenhuma chamada paga em 2026-10-14.
