@@ -1,6 +1,6 @@
 # Relatório de avaliação — Protocolo HealDB v0.2 (análise, implementação e avaliação)
 
-**Estado:** versão de 2026-10-01, depois do congelamento P4 (tag local `freeze-v1.0`). O teste continua selado.
+**Estado:** versão de 2026-10-01, depois do congelamento P4 (tag local `freeze-v1.0`), com a consolidação de 2026-10-14 no §13. O teste continua selado.
 
 **Escopo autorizado pelo usuário em 2026-09-30:**
 - repositório novo e local;
@@ -322,3 +322,74 @@ Feito em 2026-10-01, na ordem do protocolo confirmatório (§1):
 3. **Campanha de teste e Q3.** A campanha (150 × 5) e a anotação humana Q3 dependem de nova autorização. Sem elas, H2 entra no Holm com p = 1.
 4. **Opcional: `dev-s60`** com o código congelado (`repro/README.md`), só exploratório.
 5. **Remoto `origin` no repositório do benchmark.** O repositório tem um remoto `origin` no GitHub do usuário. O reflog registra um `git push -u origin main` de `6395cab` (merge do lead γ) em 2026-09-30 às 20:35. Nenhuma sessão desta orquestração criou o remoto nem fez push; os commits seguintes, inclusive o congelamento, estão só no repositório local. Confira se o push foi intencional e se a visibilidade do repositório é a desejada.
+
+## 13. Consolidação de 2026-10-14
+
+Os §§1–12 são de 2026-10-01 e ficam como registro. Esta seção dá o estado de cada estudo em 2026-10-14. Os detalhes e os hashes estão em `docs/campanha/execucoes.md`, "Fechamento de 2026-10-14".
+
+### 13.1 Estado por estudo
+
+| estudo | estado | classificação |
+|---|---|---|
+| A — reconstrução histórica | concluído (§5) | exploratório e descritivo |
+| B — benchmark controlado, teste | **preparação concluída; bloqueado pela abertura**, que é ato do usuário. O passo 0 de P§7.3 passou, e o lançador e a estimativa estão prontos. Nada do teste foi gerado ou lido | confirmatório quando executado conforme o protocolo v1.0; hoje sem resultado |
+| H2 — fase de desenvolvimento (dev/cal) | **concluída e congelada como exploratória** (tag `h2-exploratory-freeze-v1`, commit `9ca2df1`) | exploratória |
+| C — campanha de teste 150 × 5 | **pré-registro final (v1.0) fixado; bloqueado** pela abertura do B, pelo congelamento formal, pelo registro externo e pela autorização financeira. Piloto dev/cal concluído (`pilot-01`) | descritivo pré-registrado, sem hipótese confirmatória (H2 fora do C) |
+| Q3 — anotação humana | não autorizado; só o kit (§8) | — |
+
+### 13.2 Resultados
+
+**H2 em dev, região primária** (MV3, L2-R × L3-R, R-A, b16, pipeline, 124 unidades, 43 grupos; registro da fase, §6.4). Os resultados são exploratórios.
+
+| | procedimento (A) | procedimento (B), instável |
+|---|---|---|
+| (i) | p_i = 1, pelo ramo identidade (Δ_i = 0 em todas as unidades) | p_i = 0,186, IC [0; 0,0397] |
+| (ii) | Δ_ii = −0,00952, IC [−0,02405; 0], p_ii = 0,06697 | IC [−0,0346; −0,0029], p_ii = 0,335 |
+| p_H2 | 1 | 0,335 |
+
+- **Por que fica exploratória.** Nas simulações, o erro tipo I dos nulos de (ii) com (A) vai de 0,091 a 0,256, contra a tolerância de 0,0281.
+- **θ\* = 3.** É recuo operacional, não limiar certificado.
+- **p_H2 = 1.** Não demonstra ausência de efeito.
+- **Limitações preservadas:**
+  - **P§9.2:** o ramo n_val < θ* mantém a saída de M (975 consultas);
+  - **U2:** cobre só zero eventos.
+
+**Piloto do Estudo C (`pilot-01`, dev/cal, 2026-10-12 e 13).** É exploratório e descritivo.
+- **Execução:** 4.182 de 4.200 chamadas ok, US$11,57.
+- **ACM:** determinístico na mesma entrada (0 de 60 textos isolados variaram; 0 de 258 grupos de entrada idêntica).
+- **Tradução:** variou em 56, 37 e 50 de 60 textos, em `commercial`, `commercial_t0` e `open_weights`.
+- **Conjunto de associações:** variou em 38, 21 e 29 de 60. Nenhum par com a mesma entrada teve decisão diferente: a variação da decisão vem da tradução.
+- **Concordância por bloco** da decisão V2: 0,52–0,59, 0,77–0,82 e 0,66–0,74.
+- **Concordância por bloco** pela definição primária do C, (f1), em V1: 0,716–0,777, 0,863–0,889 e 0,798–0,826.
+
+**Estudos B e C no teste:** nenhum resultado. Nenhum foi executado.
+
+### 13.3 Custos
+
+| item | US$ | situação |
+|---|---|---|
+| AWS: sondas, smoke e piloto (ledger) | 12,565904 | incorrido até 2026-10-13 |
+| auditoria U4 da fase H2 | 10,3358 | incorrido |
+| revisão independente do fechamento de H2 | 11,0315 | incorrido |
+| 2026-10-14 | 0 | nenhuma chamada paga e nenhuma revisão |
+
+**Saldos, nenhum deles autorização:**
+- os US$17,434096 sob o teto de US$30 valeram só para o smoke e o piloto;
+- os US$3,97 sob o teto da revisão não autorizam outra revisão.
+
+O C tem só a proposta do usuário: A = US$25, com teto = gasto do ledger na autorização + 25.
+
+### 13.4 Conclusões sustentadas
+
+- H2 não tem evidência confirmatória. A fase mostrou que, com 150 textos e o procedimento disponível, o teste de não inferioridade (ii) não controla o erro tipo I. Por isso H2 fica fora do teste do Estudo C.
+- No piloto dev/cal, a variabilidade do pipeline vem da tradução. O ACM devolve a mesma resposta para a mesma entrada.
+- As conclusões confirmatórias do B dependem da execução do lote `test-v1`, que não começou.
+
+### 13.5 Bloqueios reais
+
+1. **Abertura do B:** o registro externo do protocolo e o `unseal.json`, atos exclusivos do usuário. Depois disso, a execução leva ~30–35 h de máquina; não termina em 2026-10-14.
+2. **C**, nesta ordem:
+   - a abertura do B;
+   - o congelamento formal (sessão);
+   - o registro externo do pré-registro e o registro de liberação (usuário);
+   - a autorização financeira específica (usuário).
