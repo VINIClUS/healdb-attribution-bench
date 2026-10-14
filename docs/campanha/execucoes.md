@@ -955,3 +955,11 @@ setsid nohup bash -c "cd $S && echo \$\$ > $C/ctest-01.pid; exec env -u AWS_SHAR
 - **Densidade de Llama na agenda** (só metadados das chamadas): nas 100 primeiras posições de cada bloco há 20 a 28 traduções `open_weights`, contra cerca de 13 por 100 no resto do bloco. A ordem embaralhada põe cada pipeline depois da sua tradução, e por isso as traduções se concentram no começo.
   - As duas paradas caíram nessa faixa, nas posições 175 e 76 do bloco.
   - Os inícios dos blocos 2 a 4 têm a mesma concentração.
+
+**Interrupção 3 do `ctest-01`, por throttling no bloco 2 (§3.6).** Às 12:34:25 -03 (15:34:25Z), o watchdog parou o runner. O motivo foi `ThrottlingException` (HTTP 429) na primeira tentativa da chamada `c3ab65d091b340782`, tradução `open_weights`, ordem 2207, posição 107 do bloco 2.
+- **Contexto:** o bloco 2 tinha começado às 15:31:45Z, e os blocos 0 e 1 estavam completos, com 1.050 chamadas ok cada.
+- **Falha terminal, sem parada:** às 15:32:38Z, a chamada `c64865d49157c1c49` (tradução `commercial_t0`, ordem 2137) teve `ModelErrorException`, HTTP 424, na primeira tentativa.
+  - O plano não lista esse código como retentável, então a chamada ficou terminal como falha. O pipeline que dependia dela fica `not_executed`.
+  - As duas ficam contadas à parte (§3.4) e não disparam nenhuma regra do watchdog.
+- **Total até aqui:** 2.210 tentativas, 2.206 chamadas ok, 1 chamada terminal com falha e 3 tentativas com throttling, nenhuma terminal. US$3,7199, com as linhas do ledger todas conciliadas.
+- **Regra aplicada (§3.7):** é o primeiro throttling do bloco 2, então a regra é retomar depois de pelo menos 3.600 s, a partir de 13:34:25 -03. As três paradas caíram no começo de um bloco.
