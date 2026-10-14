@@ -1,0 +1,15 @@
+{
+  "campaign_id": "study-c-test-v1",
+  "code_commit": "476770187d7a49325c31bbc1e1ddabaf9c236659",
+  "plan": "repro/campaign_plan_test_usw2geo.yaml",
+  "files": {
+    "docs/campanha/preregistro_estudo_c_teste.md": "a573578320cfa072d98fc02ffbacf99d0c03182a2d6d817f2b9cbd7b03e4744d",
+    "repro/campaign_plan_test_usw2geo.yaml": "df0f1bd6a95e50a8edec7f8e4c74bd8d39c8f481ae687ef6c0230899cbce6656",
+    "repro/split_manifest.csv": "19aaca6e8b527e1e97738e022d22f0e125e9fb669bbb6ea449a3a3ee8c41761b",
+    "scripts/campaign_watchdog.py": "597730e340fe02b3370ff19f312e09ecd51f8e3ac71aab064486b0f9f2002469"
+  },
+  "data_files": {
+    "snapshots/v2/hd_int_med_disease_api_response.parquet": "7947f47ed988937592de13da5f4cd249efcd60fc705cb12be343f2b486b7358f",
+    "snapshots/v2/hd_translate_eng_leaflet_section.parquet": "aee2c6760ef023a971664ea33552fbbdec29d6822bd42fa91138fe23504416cb"
+  }
+}
