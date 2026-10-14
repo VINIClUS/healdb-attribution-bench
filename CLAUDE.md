@@ -30,11 +30,6 @@ Read `docs/SPEC.md` (when present), `docs/design/*.md` and your task brief in `d
   MySQL password comes from `HAB_MYSQL_PASSWORD`.
 - No paid or external calls: never run the `aws` CLI, never call boto3 against real endpoints, never set
   `HAB_PAID_CALLS`, never use MCP tools. Campaign code defaults to dry-run; only the main session runs paid calls.
-  - Exception (user authorization of 2026-10-14, Study C test campaign only): the main session may set
-    `HAB_PAID_CALLS=1` and `env -u AWS_SHARED_CREDENTIALS_FILE -u AWS_CONFIG_FILE -u AWS_EC2_METADATA_DISABLED`
-    on the single runner line of release `study-c-test-v1`, run id `ctest-01` (`--paid --budget-usd 25`, cap from
-    the release record), launched from the `study-c` worktree under the watchdog, a resume of that run included.
-    Nothing else: no `aws` CLI, no other run id, no subagent. Removed when `ctest-01` ends (done or BLOCKED).
 - No git remotes, no push.
 - `tests/test_guards.py` scans the repo for secrets; mark a deliberate false positive with `secret-scan: ignore`.
 

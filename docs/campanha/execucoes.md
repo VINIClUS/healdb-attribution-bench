@@ -979,3 +979,25 @@ setsid nohup bash -c "cd $S && echo \$\$ > $C/ctest-01.pid; exec env -u AWS_SHAR
 **Retomada 4 do `ctest-01` (§3.7)**, às 16:01:14 -03 (**19:01:14Z**), 3.661 s depois da parada. Antes dela, `verify-release` deu exit 0 (log `08`).
 - O watchdog novo começou com offsets 11.626.542 no `prov.jsonl` e 3.792.475 no ledger, e acompanha o grupo 294074.
 - **Primeiros 50 s:** 39 tentativas, todas ok. A chamada `c3502e64414167b86` passou na tentativa 2.
+
+**Fim da coleta do `ctest-01`.** O status ficou `completed` às 16:26:27 -03 (19:26:27Z). O último watchdog registrou "runner ended; 978 service attempts seen", sem `STOP`.
+
+| condição | ok | falha terminal | `not_executed` |
+|---|---|---|---|
+| ACM isolado | 750 | 0 | 0 |
+| tradução isolada | 2.249 | 1 (`commercial_t0`, `ModelErrorException`) | 0 |
+| pipeline completo | 2.249 | 0 | 1 (o pipeline da tradução que falhou) |
+| **total** | **5.248 de 5.250** | 1 | 1 |
+
+- **5.254 tentativas.** As 4 a mais são os 4 throttlings (blocos 0, 1, 2 e 4), e cada chamada passou na tentativa 2, depois da retomada. Há ainda 1 `ConnectionClosedError`, que passou na tentativa 2, 5 s depois.
+  - Nenhuma tentativa ficou interrompida, e nenhuma reserva ficou pendente.
+  - Nenhum BLOCKED: nenhum bloco teve um segundo throttling.
+- **Versões:** o ACM ficou em `ModelVersion` `3.3.0.20251001`, a mesma do piloto, então há um único estrato de versão. O Bedrock devolve o id pedido.
+- **Custo:** US$8,9807429 (`run_spent_usd`).
+  - O ledger soma US$21,546647: 12,565904 de antes mais 8,980743.
+  - Sob o teto da liberação (37,565904), sobram US$16,019257. Esse saldo não autoriza nenhum outro gasto.
+  - O orçamento preliminar esperava US$14,52 (P95 de US$17,09), e US$11,38 pela sensibilidade das faixas de comprimento. O gasto real ficou abaixo dos dois.
+- **Duração:** de 09:39:57 a 16:26:27, ou 6 h 46 min, contra as ~4,45 h previstas. A diferença são as 4 pausas de cerca de 1 h do §3.7.
+- **Arquivos:** `prov.jsonl` com SHA-256 `eabd163100f815b983c3249a7fc2276e2525a77baf251121f75d0d062786949a`; ledger com `8cc277e7ae83682772552ac2ec7ead62332eb6dea1bc416b0cfd838f13f0ebd7`; status final no log `09`.
+- **`CLAUDE.md`:** a exceção estreita de `HAB_PAID_CALLS` foi retirada neste commit, e o arquivo voltou ao texto anterior a `9fb25eb`.
+- **Análise:** às 16:26:40 começaram a análise do §5 (`analise_estudo_c.py`, rodada uma vez) e o `compare`. As saídas vão para `ctest-01/analysis_estudo_c.json` e `ctest-01/compare.json`.
