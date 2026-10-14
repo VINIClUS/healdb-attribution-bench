@@ -931,3 +931,8 @@ setsid nohup bash -c "cd $S && echo \$\$ > $C/ctest-01.pid; exec env -u AWS_SHAR
 - **Regra aplicada (§3.7):** retomar com o mesmo `run_id` e a mesma agenda depois de pelo menos 3.600 s, ou seja, a partir de 10:43:39 -03, com a liberação reconferida pelo código.
   - Um segundo throttling no bloco 0 leva a BLOCKED, e daí em diante só o usuário decide.
   - O teto, a amostra, os perfis e o desenho não mudam.
+- **Sensibilidade do §3.7, sem as chamadas posteriores a uma retomada.** O script congelado (`analise_estudo_c.py`, `a2cdb2db…`) não a implementa: não tem argumento para o instante de retomada nem filtro por tempo.
+  - Por isso ela será relatada como **não executada**. O script não muda, e nenhuma análise nova é escrita depois de existirem dados de teste.
+  - Registro feito antes de qualquer análise: até aqui só foram lidos estado e contagens operacionais.
+  - **Contexto:** com a retomada no bloco 0, só sobrariam as 175 chamadas ok anteriores a ela, todas do bloco 0. A sensibilidade ficaria quase degenerada: sem os outros blocos, não há concordância por bloco.
+- **Antes da retomada:** `verify-release` deu exit 0 (log `05`). Nenhum processo da campanha estava vivo, e as 352 linhas do ledger desta execução estavam todas conciliadas.
