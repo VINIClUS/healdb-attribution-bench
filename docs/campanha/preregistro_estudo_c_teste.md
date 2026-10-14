@@ -1,13 +1,17 @@
-# Pré-registro do Estudo C — campanha de teste (150 × 5) — RASCUNHO (2026-10-13)
+# Pré-registro do Estudo C — campanha de teste (150 × 5) — versão 1.0 (2026-10-14)
 
-**Estado do documento: rascunho, não congelado.**
-- A parte de coleta (§3) está proposta e fixada neste rascunho.
-- A parte de H2 (§6) fica pendente da fase de H2 (`docs/tasks/lead-iota.md`).
-- O código da coleta, no branch `study-c`, é provisório. Nada recebe hash de congelamento antes de a fase de H2 fechar, porque ela pode acrescentar condições ou chamadas.
+**Estado do documento: texto final, versão 1.0, fixado em 2026-10-14, antes de qualquer abertura do teste do Estudo B.**
+- Substitui o rascunho de 2026-10-13 (`a6d9d2a`). As decisões abertas do rascunho estão resolvidas aqui (§§5, 6 e 9).
+- A fase de H2 terminou congelada como **exploratória** (tag `h2-exploratory-freeze-v1`: objeto `914ac763335e14d7eb5f74c1f33bf658f206a478`, commit `9ca2df1860f8ce2967956b739d1c891ba559f665`). Ela não acrescentou condições nem chamadas.
+- **Congelamento formal, depois da abertura do B (§2, §7):**
+  - `code_commit`;
+  - manifesto da campanha, que lista este documento pelo SHA-256;
+  - registro externo pelo usuário.
+- **Mudanças posteriores:** só em versão nova datada, nunca com base em resultados do teste do Estudo B. As saídas do B não são lidas antes do fim do lote (protocolo v1.0 §8.2), e este texto já está fixado antes delas.
 
-**Estado da campanha: BLOCKED** (§2). Nenhuma chamada paga foi feita para esta campanha, e o teste segue selado.
+**Estado da campanha: BLOCKED** nos pré-requisitos 2 a 4 (§2). Nenhuma chamada paga foi feita para esta campanha, e o teste segue selado.
 
-Registro de contexto e decisões: `docs/campanha/execucoes.md`, seção "Campanha de teste (150 × 5) — preparação (2026-10-13)", em `main`.
+Registro de contexto e decisões: `docs/campanha/execucoes.md` em `main`, seções "Campanha de teste (150 × 5) — preparação (2026-10-13)" e "Fechamento de 2026-10-14".
 
 ## 1. Objeto e relação com os protocolos
 
@@ -15,8 +19,11 @@ Registro de contexto e decisões: `docs/campanha/execucoes.md`, seção "Campanh
 - **H2 (S§13.1, R18)** é um contraste composto, avaliado por interseção-união: `p_H2 = max(p_i, p_ii)`.
   - (i) A fração de grupos nulos com falsa atribuição é menor em L3 que em L2 (superioridade).
   - (ii) `cob(L3) − cob(L2) > −0,02` (não inferioridade).
-- **DP-15.** H2 entra por este pré-registro próprio, com α próprio. As conclusões de H1a e H1b ficam fixadas com `p_H2 = 1` na abertura do teste do Estudo B, e o Holm delas não é revisitado.
-- **O M congelado não avalia H2.** `methods/m.py` nunca emite `compativel_com_variabilidade`, e `views/profiles.py` define L3 = L2. Por isso a fase de H2 vem antes da coleta (decisão D-A do usuário, 2026-10-13).
+- **DP-15.** H2 entraria por um pré-registro próprio, com α próprio. As conclusões de H1a e H1b ficam fixadas com `p_H2 = 1` na abertura do teste do Estudo B, e o Holm delas não é revisitado.
+- **H2 fica fora do Estudo C** (§6). A fase de H2 terminou exploratória, porque o erro tipo I de (ii) é incompatível com a tolerância.
+- **Classificação dos resultados.** Sem H2, o Estudo C não tem hipótese confirmatória.
+  - Os resultados do §5 são estimativas **descritivas pré-registradas**, com intervalos e sem teste de hipótese.
+  - Nenhum deles altera o Estudo B, e `p_H2 = 1` continua no Holm do B.
 - **Q3** é análise separada. Por ora só existe o kit.
 
 ## 2. Ordem e pré-requisitos
@@ -24,17 +31,24 @@ Registro de contexto e decisões: `docs/campanha/execucoes.md`, seção "Campanh
 A campanha só passa a READY_FOR_AUTHORIZATION quando os três primeiros itens estiverem cumpridos:
 
 1. **Fase de H2** concluída, auditada e congelada (D-A).
+   - **Cumprido em 2026-10-14** (tag acima), com três ressalvas:
+     - a fase é exploratória;
+     - o commit final não teve auditoria independente;
+     - o canal D-H2.23 continua aberto e não afeta esta coleta (§6).
 2. **Estudo B** pré-registrado e aberto pelo usuário, com um `truth/sealed/unseal.json` válido, antes de qualquer liberação do C (D-B). O código confere isso (`habench.campaign.release`).
 3. **Este pré-registro** finalizado e congelado, com hash, manifesto da campanha e registro externo à escolha do usuário.
+   - O texto está final (v1.0).
+   - O manifesto e o `code_commit` são escritos logo depois da abertura do B (§7, passo 2).
+   - O registro externo é do usuário.
 4. **Autorização específica do usuário**, cobrindo:
    - o escopo 150 × 5 e os três perfis;
    - a região us-west-2 com perfis geo;
    - o valor adicional em US$ e o teto derivado (§3.8);
    - a liberação estreita: só `study-c-test-v1` e os `run_ids` nomeados;
    - o modo desanexado com watchdog;
-   - `env -u` só na linha do runner.
+   - `env -u` só na linha do runner, e a exceção estreita de `HAB_PAID_CALLS` no `CLAUDE.md`.
 
-## 3. Coleta (proposta fixada neste rascunho)
+## 3. Coleta
 
 ### 3.1 Identificadores e arquivos
 
@@ -42,11 +56,12 @@ A campanha só passa a READY_FOR_AUTHORIZATION quando os três primeiros itens e
 |---|---|
 | `campaign_id` | `study-c-test-v1` |
 | `run_ids` | `ctest-01`; um canário depois da autorização, se houver, também entra em `run_ids` (§3.8) |
-| plano | `repro/campaign_plan_test_usw2geo.yaml`. Difere do plano do `pilot-01` (`repro/campaign_plan_us_west_2_geo.yaml`) só em: `campaign_id`, seção `test`, `ConnectionClosedError` retentável e `price_source`. `cap_usd` continua 30,0 (o teto da campanha vem do registro de liberação) |
+| plano | `repro/campaign_plan_test_usw2geo.yaml`, SHA-256 `df0f1bd6a95e50a8edec7f8e4c74bd8d39c8f481ae687ef6c0230899cbce6656`. Difere do plano do `pilot-01` (`repro/campaign_plan_us_west_2_geo.yaml`) só em `campaign_id`, na seção `test`, em `ConnectionClosedError` retentável e em `price_source`. `cap_usd` continua 30,0; o teto da campanha vem do registro de liberação |
 | partição | `repro/split_manifest.csv`, SHA-256 `19aaca6e8b527e1e97738e022d22f0e125e9fb669bbb6ea449a3a3ee8c41761b`, o mesmo do manifesto do congelamento P4 |
 | textos | `<HAB_DATA_DIR>/snapshots/v2/hd_int_med_disease_api_response.parquet` (`7947f47ed988937592de13da5f4cd249efcd60fc705cb12be343f2b486b7358f`) e `hd_translate_eng_leaflet_section.parquet` (`aee2c6760ef023a971664ea33552fbbdec29d6822bd42fa91138fe23504416cb`). Ficam ligados no manifesto da campanha (`data_files`) |
 | watchdog | `scripts/campaign_watchdog.py`, SHA-256 `597730e340fe02b3370ff19f312e09ecd51f8e3ac71aab064486b0f9f2002469`, cópia literal do que acompanhou o `pilot-01` |
-| manifesto da campanha | `repro/campaign_test_manifest.json`, escrito no congelamento com `release.campaign_manifest`. Lista este documento, o plano, a partição, o watchdog e os textos |
+| análise | `docs/campanha/analise_estudo_c.py` e `docs/campanha/analise_piloto.py`, com os SHA-256 do §5 |
+| manifesto da campanha | `repro/campaign_test_manifest.json`, escrito no congelamento com `release.campaign_manifest`. Lista este documento, o plano, a partição, o watchdog e os textos. Os scripts de análise entram pelos SHA-256 deste documento |
 | registro de liberação | `<HAB_DATA_DIR>/campaign/release/study-c-test-v1.json`, **criado pelo usuário**. A sessão nunca o cria nem o preenche |
 
 ### 3.2 Amostragem
@@ -82,7 +97,7 @@ A campanha só passa a READY_FOR_AUTHORIZATION quando os três primeiros itens e
 - **Cinco execuções totais** por texto e perfil, e por texto no ACM isolado: 3 referências e 2 realizações de avaliação.
   - Os papéis são fixados antes da coleta por permutação com semente e ficam gravados na agenda.
   - Cada pipeline herda papel, bloco e repetição da sua tradução.
-  - Os pares-alvo são idênticos em L2 e L3; só as referências adicionais ficam acessíveis em L3 (P§9.2). O uso disso na análise fica para a fase de H2.
+  - Os pares-alvo são idênticos em L2 e L3; só as referências adicionais ficam acessíveis em L3 (P§9.2). O desenho fica assim mesmo sem H2 no C: preserva a possibilidade de uma análise exploratória futura (§6).
 - **Blocos:**
   - a repetição r roda no bloco r, em 5 blocos;
   - o início de blocos consecutivos fica espaçado de pelo menos 3.600 s;
@@ -96,8 +111,10 @@ A campanha só passa a READY_FOR_AUTHORIZATION quando os três primeiros itens e
   1. bytes do corpo;
   2. JSON canônico (`compare.level2_canonical`);
   3. decisão do HealDB V2 sobre a resposta: o conjunto de associações presentes e `equal_level3` sobre os atributos.
+
+  A concordância por bloco primária, (f1), usa a base V1 sobre a resposta de nível 2 (§5).
 - **Versões.** Uma mudança de `ModelVersion` do ACM abre um estrato novo. O Bedrock não devolve versão (`model_returned` é o id pedido), e versão igual não prova ausência de mudança interna.
-- **Falha não é vazio.** Toda tentativa tem registro próprio. Falhas e chamadas `not_executed` são contadas à parte e nunca lidas como ausência de associação.
+- **Falha não é vazio.** Toda tentativa tem registro próprio. Falhas e chamadas `not_executed` são contadas à parte e nunca lidas como ausência de associação. Uma decisão com estado `failed` ou `missing` sobre uma resposta ok também é contada à parte e nunca vira conjunto vazio.
 
 ### 3.5 Retentativas
 
@@ -175,53 +192,128 @@ Script: `docs/campanha/orcamento_estudo_c.py`, que lê o ledger, a agenda e o `p
 - **Pior caso de toda a agenda:** US$119,90 com uma tentativa por chamada e US$359,71 com três. "within cap: False" no `estimate` e as 815 chamadas planejadas no ensaio a seco sob o teto atual de US$30 vêm das reservas pelo pior caso. Não são o custo esperado.
 - **Duração:** cerca de 4,45 h sem paradas, ou 4 × 3.600 s mais o último bloco, que leva uns 1.617 s com 1.050 chamadas a 1,54 s por chamada (mediana do piloto). Cada parada com retomada (§§3.5–3.7) acrescenta pelo menos 1 h.
 - **Regras:**
-  - se a fase de H2 acrescentar chamadas, o orçamento é refeito;
+  - a fase de H2 não acrescentou chamadas, e o orçamento vale como está;
   - se o conservador (P99) não couber no adicional autorizado, a campanha fica BLOCKED, sem reduzir amostra nem perfis.
-  - O usuário escolhe A, até o teto de planejamento de US$30. **Sugestão, não decisão:** A ≥ US$20.
+- **Proposta do usuário (2026-10-14), ainda não autorização:**
+  - A = US$25;
+  - teto = gasto do ledger no instante da autorização + 25. Com o ledger de hoje, 37,565904;
+  - nas duas estimativas, P(parada pelo teto) ≈ 0.
 
-## 5. Análises secundárias e descritivas (fixadas aqui; nenhuma é confirmatória antes da fase de H2)
+  O valor vale só quando estiver no registro de liberação criado pelo usuário.
 
-- **Unidade de inferência: o grupo (texto).** Bootstrap de grupos com reposição, B = 2000, PCG64(20260930), preservando todas as repetições do grupo.
-- **(a) Conjunto de associações por perfil.** Para cada texto, a proporção de pares de realizações com conjuntos de associações diferentes (nível 3), depois a média sobre os textos. A métrica por pares não depende do número de repetições.
-- **(b) ACM isolado e ACM com entrada idêntica,** agrupando as duas condições pelo SHA-256 do texto enviado. Conta textos com variação. Com 0 variações em n grupos, o limite superior Clopper–Pearson unilateral a 97,5% é `1 − 0,025^{1/n}`.
-- **(c) Tradução,** por perfil:
+## 5. Análises pré-registradas (descritivas; nenhuma é teste de hipótese)
+
+**Script.** `docs/campanha/analise_estudo_c.py`, SHA-256 `a2cdb2db0393695a5e440d1cf1f65f1e4d12f30b8ebbd3c32925815bc0136da0`.
+- Reusa `docs/campanha/analise_piloto.py`, SHA-256 `3e74bed0c93c604a0524cffc2028233a7df4a99487c206ab2972eb3647603b57`, e `habench.campaign.compare`, no `code_commit`.
+- Foi testado em `tests/test_analise_estudo_c.py`, com unidades sintéticas e com o `pilot-01` (dev/cal). No piloto, reproduz exatamente as tabelas por bloco gravadas em `analysis.json`.
+- Roda uma vez, depois do fim da coleta:
+
+  ```
+  uv run --frozen --offline python -I docs/campanha/analise_estudo_c.py --run-dir <HAB_DATA_DIR>/campaign/ctest-01 --pilot-run-dir <HAB_DATA_DIR>/campaign/pilot-01 --out <saída>
+  ```
+
+- Nenhuma versão é escolhida ou ajustada depois de ver dados de teste.
+
+**Regras comuns.**
+- **Unidades (spec_h2 §1):**
+  - (texto, perfil) em `translation_isolated` e `full_pipeline`;
+  - (texto) em `acm_isolated`;
+  - um texto por grupo.
+- **Realizações.** Só tentativas com estado e término `ok`.
+  - Falhas e `not_executed` são contadas por condição e perfil, sempre à parte.
+  - Uma decisão `failed` ou `missing` fica fora das estatísticas de decisão, contada à parte, e nunca vira conjunto vazio.
+- **Unidade de inferência: o grupo (texto).**
+  - Bootstrap de grupos com reposição: os três perfis juntos, todas as repetições do grupo preservadas.
+  - B = 2000, PCG64(20260930), percentis 2,5 e 97,5, uma única matriz de índices para todas as estatísticas.
+  - Os blocos cruzam os textos, então o bootstrap não absorve a dependência por bloco (spec_h2 §12).
+  - Proporções sem evento recebem só o limite superior Clopper–Pearson unilateral a 97,5%, `1 − 0,025^{1/n}`, nunca um bootstrap degenerado (P§11.3).
+
+**Análises.**
+- **(a) Conjunto de associações por perfil.** Para cada texto, a proporção de pares de realizações de pipeline com conjuntos diferentes de associações presentes (nível 3, V2, §3.4), depois a média sobre os textos. A métrica por pares não depende do número de repetições.
+- **(b) ACM isolado e ACM com entrada idêntica,** agrupando as duas condições pelo SHA-256 do texto enviado.
+  - Conta os textos com variação nos níveis 1, 2, 3 (conjunto V2) e 3 com atributos, no total e dentro de um mesmo `ModelVersion`.
+  - Dá o limite superior Clopper–Pearson unilateral a 97,5%, que, com 0 variações em n grupos, é `1 − 0,025^{1/n}`.
+- **(c) Tradução,** por perfil (`compare_translations`, as definições do piloto):
   - textos com saídas distintas, exatas e com espaços colapsados;
   - distância de edição: a média, por texto, de Levenshtein/max(len) sobre todos os pares de saídas ok, inclusive os idênticos;
   - a mediana das medianas por texto, em caracteres brutos.
-
-  São as definições do piloto.
 - **(d) t = 0 contra o padrão.** Por texto, o número de saídas distintas em `commercial_t0` comparado com `commercial`: menos, igual ou mais.
-- **(e) Comparação harmonizada com o piloto,** que teve 10 execuções contra as 5 do teste:
-  - métricas por pares;
-  - "variou em 5" no piloto: a média sobre as subamostras C(n_ok, 5) de cada texto;
-  - "avaliação entre referências": 3 das 6 referências do piloto, com média sobre as C(6, 3) escolhas.
+- **(e) Comparação harmonizada com o piloto,** que teve 10 execuções contra as 5 do teste.
+  - As mesmas medidas são calculadas nas duas execuções, por perfil:
+    - tradução (texto exato);
+    - pipeline (conjunto V2 e conjunto V1);
+    - ACM isolado (nível 2 e conjunto V2).
+  - **Medidas:**
+    - a proporção de pares diferentes;
+    - "variou em 5": a média exata sobre as subamostras C(n_ok, 5) das realizações do texto, que no teste é a própria execução;
+    - "avaliação entre referências": a fração das realizações de avaliação cujo valor aparece entre 3 referências, com média sobre as escolhas de 3 das referências disponíveis (1 no teste, C(6, 3) no piloto).
+  - Os intervalos são só do lado do teste.
+  - Partição e composição de estratos diferem (dev/cal × teste), e isso é declarado. Não é teste de hipótese.
+- **(f) Concordância por bloco.**
+  - **(f1) Primária: a letra do spec_h2 §12.** O texto é "Por bloco, a concordância da decisão de nível 3 com as demais realizações da unidade".
+    - Por unidade e por realização r disponível, D_r é o conjunto de associações presentes de `pipeline.core.run(V1, Evidence.from_responses([(med, nível2_r)]), load_hierarchy("v1"))`.
+    - A fração de r é `#{r' ≠ r : D_r' = D_r} / (|R_u| − 1)`, sobre as realizações disponíveis R_u da unidade.
+    - A(b) é a média, sobre as unidades, da fração da sua realização do bloco b. É relatada por perfil (pipeline), juntando os três perfis e no ACM isolado, com a faixa sobre os blocos e os intervalos.
+    - Unidades com |R_u| < 2 são contadas à parte.
+    - Uma unidade com duas realizações no mesmo bloco interrompe a análise, porque o desenho tem uma por bloco.
+  - **(f2) Secundária: a implementação atual,** `h2_batch.block_agreement` em `4d75e6a`.
+    - Mede a concordância do estado c0 por consulta elegível dos contrastes N(c) e N(a) sem ρ, entre a realização do bloco (E_a ou referência) e as demais.
+    - Precisa de um lote de H2 no teste. Com H2 fora do C (§6), **não é executada** e é relatada como "não executada", nunca como número.
+    - Contexto dev/cal, sem papel de decisão: 0,973–0,991 em dev e 0,985–0,999 em cal (errata E-7 da fase de H2).
+  - **(f3) Tradução por bloco:** como (f1), com o texto exato da saída, por perfil e juntando os perfis, como no piloto.
 
-  Partição e composição de estratos diferem (dev/cal × teste), e isso é declarado. Não é teste de hipótese.
-- **(f) Concordância por bloco**, como no piloto.
-- **Falhas e `not_executed`** por condição e perfil, sempre à parte.
+**Conferência de (f1) contra o protocolo**, feita antes de fixá-la e antes de qualquer dado de teste. A definição segue a preferência do usuário de 2026-10-14: letra do spec §12, base V1 e igualdade do conjunto de associações presentes.
+- **Letra.** "Por bloco", "com as demais realizações da unidade": todas as realizações disponíveis, sem papel nem sorteio. A unidade é a do spec_h2 §1.
+- **Nível 3.** O SPEC §2 define a igualdade de nível 3 como igualdade do mapa `AssocKey → Presence`.
+  - Numa decisão disponível, uma chave está `PRESENT` se e só se pertence ao conjunto. Logo, a igualdade de conjuntos é a igualdade de mapas.
+  - As decisões indisponíveis (`UNAVAILABLE`) ficam de fora e são contadas.
+- **Base V1.** D-H2.13: "Base x0 = V1 (configuração do Estudo B)". O spec §12 pertence à especificação de H2, cuja decisão base é V1.
+  - O nível 3 do §3.4 (V2) continua valendo para (a), (b) e (e).
+  - A tabela do piloto, em V2, é a referência de (f3).
+- **Conteúdo.** A resposta de nível 2 (spec_h2 §1).
+  - No `pilot-01`, a decisão V1 sobre o nível 2 é igual à decisão sobre o corpo bruto em todas as respostas.
+  - No teste, o script conta as diferenças e as relata.
+- **Escolha.** Não foi feita pelo valor. Os valores dev/cal de outras leituras, já conhecidos, não entram na escolha:
+  - a tabela V2 do piloto: 0,52–0,82 por perfil;
+  - a implementação: 0,973–0,991;
+  - a leitura da fase com o par sorteado: 0,772–0,879.
 
-## 6. Pendente da fase de H2 (não decidido aqui)
+**Contexto dev/cal de (f1)**, no `pilot-01`, com as 10 execuções do piloto. É exploratório e não decide nada: A(b) fica entre 0,716 e 0,777 em `commercial`, entre 0,863 e 0,889 em `commercial_t0` e entre 0,798 e 0,826 em `open_weights`; juntando os perfis, entre 0,808 e 0,819, com os intervalos dentro de 0,732–0,888. No ACM isolado dá 1,000 em todos os blocos (60 unidades). As 2.391 respostas ok do piloto dão a mesma decisão V1 sobre o nível 2 e sobre o corpo bruto.
 
-Ver `docs/tasks/lead-iota.md`.
-- O estimando operacional de H2 na campanha (S§13.1): grupo nulo, falsa atribuição e cobertura sob ruído. Inclui quais intervenções deliberadas valem e como são pontuadas.
-- θ de variabilidade com 3 referências e a sua calibração em cal (S§13.5). O `pilot-01` tem 17 grupos de cal.
-- O bootstrap com blocos dentro dos grupos (S§13.2).
-- A simulação de precisão.
-- O modo, confirmatório ou só de estimativa, o α próprio (DP-15) e a regra de decisão.
-- Os scripts de análise congelados.
-- Se a fase acrescentar condições ou chamadas, o plano, a agenda, o orçamento e o §3 mudam numa versão nova deste rascunho.
+## 6. H2 no Estudo C: fora (2026-10-14)
 
-## 7. Roteiro de execução (proposto; só vale depois dos quatro pré-requisitos)
+- **Decisão.** H2 fica fora da execução pré-registrada do Estudo C.
+  - Ela continua uma análise exploratória separada, congelada na tag `h2-exploratory-freeze-v1`.
+  - Segue a preferência do usuário de 2026-10-14, porque é compatível com as regras vigentes.
+- **Compatibilidade:**
+  - **protocolo v1.0 §4.4 e §4.6:** H2 "não é testada nesta versão", com `p_H2 = 1` no Holm. Isso não muda.
+  - **DP-15 e §9.1:** H2 "entraria" por um pré-registro próprio, com α próprio. É uma possibilidade, não uma obrigação, e este pré-registro não a usa.
+  - **§9.1 ("deve seguir P§9 e S§13.1"):** o desenho de coleta segue P§9 sem mudança: 3 + 2, blocos e controles nulos (§3.3). Uma análise exploratória futura de H2 sobre estes dados continua possível. O estimando de S§13.1 não muda.
+  - **Estudo B:** nada do B congelado é removido ou alterado.
+  - **Fase de H2:** os números, limiares, regiões e regras ficam como foram congelados. Nenhuma H2 confirmatória é recuperada.
+- **Consequências:**
+  - H2 não é estimada no teste dentro do C, não tem α e não tem regra de decisão;
+  - (f2) não é executada;
+  - as limitações de H2 (P§9.2, U2) ficam no registro da fase (§16.3) e não se aplicam aos resultados do C.
+- **D-H2.23 neste estudo.**
+  - A coleta não roda código de método: `campaign/runner.py` não importa `env`, `methods` nem `views`.
+  - A análise do §5 é código confiável da sessão principal, não método sob avaliação.
+  - Nenhuma barreira é exigida aqui.
+- **Uma estimação futura de H2 nestes dados** seria exploratória e exigiria duas coisas:
+  - um caminho de teste para H2, que não existe (`runner/campaign.py:104-106` recusa a partição). Criá-lo muda um script congelado da fase, e por isso seria versão nova;
+  - uma barreira operacional que impeça os acessos indevidos, demonstrada com controle positivo e negativo, sem mudar o núcleo congelado sem autorização.
 
-1. Reverificar os preços na Price List pública, se o usuário renovar a exceção D-C, e registrar.
-2. **Congelar:**
+## 7. Roteiro de execução (só vale depois dos quatro pré-requisitos)
+
+1. **Preços.** Reverificar na Price List pública só se o usuário renovar a exceção D-C. Sem renovação, valem os preços de 2026-10-13, registrados no §4.
+2. **Congelar**, logo depois da abertura do B:
    - fazer o commit do código no branch (`code_commit`);
    - escrever `repro/campaign_test_manifest.json` com `release.campaign_manifest(repo, data_dir, "study-c-test-v1", code_commit)`;
    - fazer o commit do manifesto;
-   - registrar os hashes.
+   - registrar os hashes em `execucoes.md`.
 3. **Usuário:**
    - pré-registro e `unseal.json` do Estudo B;
-   - pré-registro deste documento;
+   - pré-registro deste documento, pelo SHA-256 do blob;
    - o registro de liberação, com os campos:
      - `campaign_id`, `preregistration` e `date`;
      - `campaign_manifest_sha256`, `code_commit` e `plan_sha256`;
@@ -234,9 +326,12 @@ Ver `docs/tasks/lead-iota.md`.
    - conferir que os SHA-256 são iguais e registrá-los;
    - a agenda fica com modo 0600.
 6. **Conferência:** `estimate` (com o teto da liberação) e `run` a seco.
-7. **Lançamento**, igual ao do piloto: primeiro o watchdog, depois o runner, os dois com `setsid nohup` a partir de um shell que termina. `env -u AWS_SHARED_CREDENTIALS_FILE -u AWS_CONFIG_FILE -u AWS_EC2_METADATA_DISABLED` vai só na linha do runner, que usa `--paid --budget-usd <A>`. Antes disso, a sessão principal acrescenta a exceção estreita no CLAUDE.md.
+7. **Lançamento**, igual ao do piloto: primeiro o watchdog, depois o runner, os dois com `setsid nohup` a partir de um shell que termina.
+   - `env -u AWS_SHARED_CREDENTIALS_FILE -u AWS_CONFIG_FILE -u AWS_EC2_METADATA_DISABLED` vai só na linha do runner, que usa `--paid --budget-usd <A>`.
+   - Antes disso, a sessão principal acrescenta a exceção estreita no `CLAUDE.md`.
+   - A coleta pode correr junto com a execução offline do Estudo B: não divide dados com ela, e as saídas do B não são lidas.
 8. **Supervisão:** o log do watchdog e o `status`. Se o watchdog falhar (§3.6): SIGTERM ao grupo do runner e INTERRUPTED_SAFE.
-9. **Fim:** `status`, `compare` e a análise congelada, rodada uma vez.
+9. **Fim:** `status`, `compare` e a análise do §5, rodada uma vez.
 
 ## 8. Evento de acesso (declarado)
 
@@ -245,10 +340,16 @@ Em 2026-10-13, a sessão principal leu a coluna `stratum` das 600 linhas de test
 - As contagens entram só na sensibilidade do orçamento (§4), que o usuário aceita ou recusa.
 - O script do orçamento não relê as linhas de teste.
 
-## 9. Em aberto para o congelamento
+Em 2026-10-14, nenhum dado de teste foi lido. O script de análise foi testado só com dados sintéticos e com o `pilot-01` (dev/cal).
 
-- **Watchdog:** um código de saída próprio para falha interna, distinto do 1 de STOP. Seria versão nova, com hash novo.
-- **Manifesto da campanha:** um comando de CLI para escrevê-lo, no lugar da chamada direta a `campaign_manifest`.
-- **Arquivos do manifesto:** a lista pode crescer com a fase de H2 (scripts de análise).
-- **Preços:** reverificação.
-- **Registro externo** do pré-registro, à escolha do usuário.
+## 9. Resolvido para o congelamento (2026-10-14)
+
+- **Watchdog.** Fica o atual, com o hash do §3.1. A falha interna é tratada pelo procedimento do operador (§3.6), sem versão nova.
+- **Manifesto da campanha.** É escrito com a chamada direta a `campaign_manifest` (§7, passo 2), sem comando novo de CLI.
+- **Arquivos do manifesto.** `MANIFEST_FILES` não muda: o patch 01 da fase de H2 não é aplicado, porque H2 está fora. Os scripts de análise entram pelos SHA-256 deste documento, que está no manifesto.
+- **Análise.** O script do §5 existe, está testado e tem hash.
+- **Depende do usuário** (atos e autorização, nenhum deles científico):
+  - o registro externo deste documento;
+  - o registro de liberação;
+  - a autorização do §2, item 4;
+  - renovar ou não a exceção D-C para os preços.
