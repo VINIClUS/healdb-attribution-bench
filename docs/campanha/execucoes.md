@@ -1001,3 +1001,94 @@ setsid nohup bash -c "cd $S && echo \$\$ > $C/ctest-01.pid; exec env -u AWS_SHAR
 - **Arquivos:** `prov.jsonl` com SHA-256 `eabd163100f815b983c3249a7fc2276e2525a77baf251121f75d0d062786949a`; ledger com `8cc277e7ae83682772552ac2ec7ead62332eb6dea1bc416b0cfd838f13f0ebd7`; status final no log `09`.
 - **`CLAUDE.md`:** a exceção estreita de `HAB_PAID_CALLS` foi retirada neste commit, e o arquivo voltou ao texto anterior a `9fb25eb`.
 - **Análise:** às 16:26:40 começaram a análise do §5 (`analise_estudo_c.py`, rodada uma vez) e o `compare`. As saídas vão para `ctest-01/analysis_estudo_c.json` e `ctest-01/compare.json`.
+
+### Estudo C — resultados da campanha de teste (`ctest-01`, 2026-10-14)
+
+**Classificação:** estimativas **descritivas pré-registradas** (pré-registro v1.0, §5). Nenhuma é teste de hipótese, nenhuma altera o Estudo B, e `p_H2 = 1` continua no Holm do B.
+
+**Execução da análise**, rodada uma vez, com o comando do §5:
+- `uv run --frozen --offline python -I docs/campanha/analise_estudo_c.py --run-dir <HAB_DATA_DIR>/campaign/ctest-01 --pilot-run-dir <HAB_DATA_DIR>/campaign/pilot-01 --out <HAB_DATA_DIR>/campaign/ctest-01/analysis_estudo_c.json`;
+- exit 0, em 476,6 s;
+- a saída tem SHA-256 `61a6a85fad7490c9d39fc0cbd157d967ab8e4dbc1b5001f7b820ba9942d01db8` e registra `script_sha256` `a2cdb2db…6da0`, `analise_piloto_sha256` `3e74bed0…3b57`, o `prov_sha256` do `ctest-01` (`eabd1631…949a`) e o do piloto (`0eb1859f…a167`);
+- bootstrap de grupos com B = 2000 e PCG64(20260930); 150 textos.
+- **Conferência de V1:** nas 2.999 respostas ok (750 do ACM isolado mais 2.249 pipelines), a decisão V1 sobre o nível 2 é igual à decisão sobre o corpo bruto. Nenhuma decisão ficou indisponível.
+- **`compare`:** `ctest-01/compare.json`, SHA-256 `c285002ac0d609c716dcafb3046a99fa1aa7ab7e3464ee70eb070797ea200a84`, 463,8 s. As métricas de tradução dele são iguais às de (c).
+
+**Ressalva de relato.**
+- Em algumas proporções sem evento, o script congelado imprime um intervalo de bootstrap degenerado, [0, 0] ou [1, 1]:
+  - (d) "t0 com mais saídas";
+  - o ACM em (e);
+  - o ACM em (f1).
+- A regra comum do §5 manda dar a essas proporções só o limite superior Clopper–Pearson unilateral a 97,5%, `1 − 0,025^{1/n}`, nunca um bootstrap degenerado. Por isso elas aparecem abaixo com esse limite: 0,0243 para n = 150.
+- O script não muda, e não há análise nova: é a fórmula pré-registrada aplicada ao número de unidades.
+
+**(a) Conjunto de associações (V2) por perfil:** proporção de pares de realizações de pipeline com conjuntos diferentes, média sobre os textos.
+
+| perfil | estimativa | IC 95% |
+|---|---|---|
+| `commercial` | 0,288 | [0,229; 0,347] |
+| `commercial_t0` | 0,091 | [0,059; 0,126] |
+| `open_weights` | 0,189 | [0,139; 0,239] |
+
+**(b) ACM.** Nenhum dos 150 textos variou, em nenhum nível (1, 2, 3, conjunto V2 e conjunto V1).
+- Vale para o ACM isolado e para os 471 grupos de entrada idêntica, que cobrem os 150 textos.
+- Houve um único `ModelVersion`, `3.3.0.20251001`.
+- O limite Clopper–Pearson unilateral a 97,5% fica em 0,0243 em todos os casos.
+
+**(c) Tradução por perfil.**
+
+| perfil | textos com saídas distintas (exato) | idem, espaços colapsados | Levenshtein normalizado, média | mediana das medianas (caracteres) |
+|---|---|---|---|---|
+| `commercial` | 144/150 (0,960; IC [0,927; 0,987]) | 144 | 0,0606 [0,0549; 0,0664] | 21,75 [17; 27] |
+| `commercial_t0` | 86/150 (0,573; [0,493; 0,653]) | 85 | 0,0107 [0,0082; 0,0134] | 0 [0; 1] |
+| `open_weights` | 103/150 (0,687; [0,607; 0,760]) | 103 | 0,0257 [0,0212; 0,0305] | 5,0 [0; 10,5] |
+
+**(d) t = 0 contra o padrão** (número de saídas distintas de `commercial_t0` contra `commercial`):
+- menos em 0,900 dos textos [0,847; 0,947];
+- igual em 0,100 [0,053; 0,153];
+- mais em nenhum texto, 0/150 (limite CP 0,0243).
+
+**(e) Comparação harmonizada com o piloto.** Os intervalos são só do lado do teste. Partição e composição de estratos diferem (dev/cal contra teste), e isso não é teste de hipótese.
+
+| medida | perfil | teste | piloto |
+|---|---|---|---|
+| tradução, pares diferentes | `commercial` / `commercial_t0` / `open_weights` | 0,865 [0,824; 0,903] / 0,386 [0,328; 0,443] / 0,537 [0,473; 0,599] | 0,847 / 0,432 / 0,629 |
+| tradução, "variou em 5" | idem | 0,960 / 0,570 / 0,687 | 0,912 / 0,574 / 0,797 |
+| pipeline, conjunto V2, pares diferentes | idem | 0,288 / 0,091 / 0,189 | 0,437 / 0,199 / 0,297 |
+| pipeline, conjunto V1, pares diferentes | idem | 0,098 [0,062; 0,137] / 0,023 [0,005; 0,047] / 0,071 [0,040; 0,104] | 0,251 / 0,121 / 0,191 |
+| pipeline, conjunto V2, avaliação entre 3 referências | idem | 0,827 / 0,966 / 0,933 | 0,692 / 0,896 / 0,837 |
+| ACM isolado, nível 2 e conjunto V2 | — | 0 pares diferentes (limite CP 0,0243) | 0 |
+
+**(f1) Concordância por bloco, primária** (letra do spec_h2 §12: base V1, conjunto de associações presentes, todas as realizações disponíveis).
+
+| | faixa de A(b) sobre os 5 blocos | envoltória dos IC 95% |
+|---|---|---|
+| `commercial` | 0,883–0,915 | 0,837–0,948 |
+| `commercial_t0` | 0,975–0,980 | 0,950–0,997 |
+| `open_weights` | 0,927–0,932 | 0,888–0,963 |
+| perfis juntos | 0,929–0,940 | 0,902–0,962 |
+| ACM isolado | 1,000 em todos os blocos (150 unidades; nenhuma discordância, limite CP 0,0243) | — |
+
+- Por bloco, com os perfis juntos: 0,940, 0,929, 0,937, 0,935 e 0,939.
+- O bloco 2 tem 449 unidades, porque o pipeline `not_executed` de `commercial_t0` fica de fora e não vira conjunto vazio.
+- Nenhuma unidade teve menos de 2 realizações, e nenhuma decisão ficou indisponível.
+
+**(f2) Secundária: não executada.** Ela exige um lote de H2 no teste, e H2 está fora do C (§6). O contexto dev/cal (0,973–0,991 em dev e 0,985–0,999 em cal) não tem papel de decisão.
+
+**(f3) Tradução por bloco** (texto exato):
+- perfis juntos: 0,393–0,412, com a envoltória dos IC em 0,349–0,456;
+- `commercial`: 0,118–0,145;
+- `commercial_t0`: 0,592–0,635;
+- `open_weights`: 0,453–0,475.
+
+**Não executado:**
+- (f2);
+- a sensibilidade do §3.7, que excluiria as chamadas posteriores às retomadas. O script congelado não a implementa, e ela ficaria quase degenerada, porque a primeira retomada aconteceu no bloco 0.
+
+**Leitura descritiva**, sem inferência confirmatória:
+- No teste, o ACM foi determinístico na mesma entrada.
+- A variação da decisão do pipeline acompanha a da tradução: é maior em `commercial`, menor em `commercial_t0` e intermediária em `open_weights`.
+- Pela definição primária, a concordância por bloco ficou acima de 0,88 em todos os perfis e blocos, sem padrão visível entre blocos.
+- A variação do pipeline ficou menor que no piloto dev/cal. As partições e o número de execuções diferem, e isso não é comparado por teste.
+
+**Estado do Estudo C:** coleta e análise pré-registrada concluídas em 2026-10-14. Os resultados são descritivos pré-registrados, com as ressalvas acima: as 4 retomadas por throttling, (f2) e a sensibilidade do §3.7 não executadas, 1 falha terminal e 1 `not_executed`.
