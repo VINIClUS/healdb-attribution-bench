@@ -844,3 +844,61 @@ O usuário propôs A = US$25, com teto = gasto do ledger na autorização + 25 (
   - o `unseal.json` continua no lugar, e o portão segue `test: OPEN`;
   - as ondas 1 e 2 não rodaram;
   - um novo lançamento depende de decisão do usuário.
+
+### Estudo C — registro externo, liberação e autorização paga (2026-10-14, delegados)
+
+**Delegação.** Mensagem do usuário de 2026-10-14: "Feito, continue e te autorizo à registrar externamente o texto v1.0 (blob a5735783…744d), escrever o registro de liberação study-c-test-v1.json e dar a autorização paga."
+- O pré-registro v1.0 dá esses atos ao usuário: o registro externo (§2, item 3; §7, passo 3) e o registro de liberação (§3.1: "A sessão nunca o cria nem o preenche"). Por essa delegação explícita, a sessão principal os fez em nome dele.
+- **Desvio de procedimento, só de quem executa.** O conteúdo dos registros, as conferências do código (`verify_release`) e o desenho são os do texto v1.0. Nada científico mudou.
+- **Termos da autorização paga:** os da solicitação consolidada a que o usuário respondeu, com o adicional que ele mesmo propôs:
+  - campanha `study-c-test-v1`, só `run_ids` = `["ctest-01"]`, sem canário;
+  - 150 × 5, perfis `commercial`, `commercial_t0` e `open_weights`;
+  - us-west-2, com perfis geo dos EUA;
+  - adicional A = US$25 e teto cumulativo de 12,565904 + 25 = US$37,565904;
+  - modo desanexado com o watchdog do manifesto;
+  - `env -u AWS_SHARED_CREDENTIALS_FILE -u AWS_CONFIG_FILE -u AWS_EC2_METADATA_DISABLED` só na linha do runner;
+  - exceção estreita de `HAB_PAID_CALLS` no `CLAUDE.md`, só para esse runner, acrescentada neste commit e retirada quando o `ctest-01` terminar;
+  - preços de 2026-10-13, porque a exceção D-C não foi renovada.
+- **Fora da autorização:** outro `run_id`, teto maior, outra região ou outros perfis, o `aws` CLI e qualquer chamada fora do runner.
+
+**Conferência do script de análise, antes do registro.** Execução completa de `analise_estudo_c.py` sobre o `pilot-01` (dev/cal), com `--bootstrap 200`:
+- exit 0 em 4.652,7 s (77,5 min), com pico de 376 MB;
+- `script_sha256` `a2cdb2db…6da0` e `analise_piloto_sha256` `3e74bed0…3b57`, os do texto v1.0;
+- saída `<HAB_DATA_DIR>/campaign/analysis-devcal/pilot01_c_analysis_b200.json`, SHA-256 `5c1a148ceb5d9504b90ad381a48dbe13cd9a11469efedd9f28e626b40e847afc`;
+- com o Levenshtein real, as métricas de tradução batem exatamente com o `compare.json` congelado do piloto: mediana das medianas de 25,0, 0,0 e 9,5 caracteres, e 56, 37 e 50 textos com variação. As demais estimativas são iguais às da versão rápida; só os intervalos mudam, porque B mudou.
+- Na coleta de teste, a análise deve levar mais que os 40–70 min previstos antes, porque no piloto levou 77,5 min.
+
+**Registro externo.** Gist secreto no GitHub, na revisão fixada `https://gist.github.com/VINIClUS/718665ae9d2194f5d5f0318610aeb859/b77a838ccc39ecd4157726f7ead5133e1e10a986`, criado em 2026-10-14T12:36:49Z (relógio do GitHub).
+- `preregistro_estudo_c_teste.md`: cópia byte a byte do blob em `4767701`. O arquivo baixado do gist tem SHA-256 `a573578320cfa072d98fc02ffbacf99d0c03182a2d6d817f2b9cbd7b03e4744d`.
+- `REGISTRO.md` (SHA-256 `fa1f04b7b0bd23e76d1ee7a0df91519b86b6b432af33ec5df6cac644bd8adc59`): cita os commits `4767701` e `9a1f87e` e os SHA-256 do texto, do manifesto da campanha, do plano e dos dois scripts de análise. Diz que o assistente submeteu o registro por autorização explícita do autor.
+- Os scripts de análise não estão no gist. Ficam no repositório, em `4767701`, fixados pelos SHA-256 do texto.
+- As cópias enviadas e as baixadas estão em `<HAB_DATA_DIR>/campaign/registration/study-c-test-v1/`.
+- **Limitação:** a mesma do B. O dono da conta pode editar ou apagar um gist, e as edições ficam no histórico de revisões.
+
+**Registro de liberação.** `<HAB_DATA_DIR>/campaign/release/study-c-test-v1.json`, SHA-256 `cd3927eef563350850a5bb5e9f957673ea2b5c93e4e274ecfb081bc59c76e387`.
+
+| campo | valor |
+|---|---|
+| `preregistration` | a URL fixada acima |
+| `date` | 2026-10-14, a mesma do `unseal.json` do B |
+| `campaign_manifest_sha256` | `68d58ca84ac590e52389b765bdfa2a2e2afdcd918c0efceb008bf2a7c980fd1b` |
+| `code_commit` | `476770187d7a49325c31bbc1e1ddabaf9c236659` |
+| `plan_sha256` | `df0f1bd6a95e50a8edec7f8e4c74bd8d39c8f481ae687ef6c0230899cbce6656` |
+| `run_ids` | `["ctest-01"]` |
+| `additional_usd` | 25,0 |
+| `ledger_spent_usd_at_authorization` | 12,565904, o `spent` que o `estimate` imprimiu nesse dia, com o ledger `7e0d4248…2659`, o mesmo de 2026-10-13 |
+| `cap_usd` | 37,565904 |
+
+Antes do gist, as cinco conferências do `verify_release` (B aberto, manifesto, código, plano e dinheiro) rodaram sobre um registro em memória e voltaram vazias. O gist só foi criado depois disso.
+
+**Pré-voo** (pré-registro §7, passos 4 a 6). Os logs estão em `<HAB_DATA_DIR>/campaign/study-c-test-v1.preflight/`.
+
+| passo | resultado |
+|---|---|
+| `verify-release` | exit 0, `record_sha256` `cd3927ee…e387` |
+| `plan-test --summary`, duas vezes, com umask 077 | as duas agendas com SHA-256 `c59fe93ef25e7e6eb2525b9015948e3119364f33ea0b8670aa9070ce728b603b` e modo 0600; a cópia de checagem foi apagada depois da conferência |
+| agenda `<HAB_DATA_DIR>/campaign/schedules/study-c-test-v1.json` | 5.250 chamadas (750 do ACM isolado, 2.250 traduções e 2.250 pipelines), 0 excluídos |
+| `estimate` | pior caso de US$118,73 com uma tentativa; `spent` 12,565904, `remaining` 25,000000, teto 37,565904 |
+
+- **Seleção por estrato** (`--summary`, só contagens; a tabela está no log `02a`): 150 dos 600 grupos, nenhum rejeitado. Nos estratos grandes, a probabilidade de inclusão fica entre 0,25 e 0,26. Pelos maiores restos, três estratos de 1 ou 2 grupos ficaram sem escolhido (L1-P0-M0, L1-P1-M0 e L2-P0-M1).
+- **Antes do primeiro `run`.** Este registro, com o SHA-256 da agenda, entra em `main` antes da execução a seco e da coleta (§3.2).
