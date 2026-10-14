@@ -963,3 +963,7 @@ setsid nohup bash -c "cd $S && echo \$\$ > $C/ctest-01.pid; exec env -u AWS_SHAR
   - As duas ficam contadas à parte (§3.4) e não disparam nenhuma regra do watchdog.
 - **Total até aqui:** 2.210 tentativas, 2.206 chamadas ok, 1 chamada terminal com falha e 3 tentativas com throttling, nenhuma terminal. US$3,7199, com as linhas do ledger todas conciliadas.
 - **Regra aplicada (§3.7):** é o primeiro throttling do bloco 2, então a regra é retomar depois de pelo menos 3.600 s, a partir de 13:34:25 -03. As três paradas caíram no começo de um bloco.
+
+**Retomada 3 do `ctest-01` (§3.7)**, às 13:35:33 -03 (**16:35:33Z**), 3.668 s depois da parada. Antes dela, `verify-release` deu exit 0 (log `07`).
+- O watchdog novo começou com offsets 6.006.180 no `prov.jsonl` e 2.889.841 no ledger, e acompanha o grupo 288630.
+- **Primeiros 50 s:** 39 tentativas, todas ok. A chamada `c3ab65d091b340782` passou na tentativa 2.
