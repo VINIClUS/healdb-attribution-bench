@@ -800,3 +800,33 @@ Nesta preparação não há chamada paga nem abertura do teste.
 - registro de liberação e autorização específica do usuário.
 
 O usuário propôs A = US$25, com teto = gasto do ledger na autorização + 25 (hoje 37,565904). É proposta, não autorização. Nenhuma chamada paga em 2026-10-14.
+
+### Abertura do Estudo B e congelamento formal do C (2026-10-14)
+
+**Abertura do B, delegada.** O usuário pediu à sessão, de forma explícita, que fizesse por ele os dois passos de `docs/freeze_record.md`, "Como abrir o teste". A delegação vale só para a abertura do B. O registro de liberação do C e a autorização paga continuam sendo do usuário.
+- **Pré-registro.** Gist secreto no GitHub, na revisão fixada `https://gist.github.com/VINIClUS/12422aadd8fac4bf07815a5a9a97c33d/d51f57aff9d8b6a66826ee7720f41433962228b8`, criado em 2026-10-14T12:06:10Z (relógio do GitHub).
+  - Contém `protocolo_confirmatorio_v1_0.md`, cópia byte a byte do arquivo na tag `freeze-v1.0`. O arquivo baixado do gist tem SHA-256 `ec98d7ca693dd82d92a1104b5d4eab91e79ebf9e9775930183277f0edb0a34f9`.
+  - Contém também `REGISTRO.md`, que cita a tag (`b49c6e7`), o `code_commit` `720f606` e os SHA-256 do manifesto e da lista selada, e diz que o assistente fez a submissão a pedido do autor.
+  - **Limitação:** o dono da conta pode editar ou apagar um gist. As edições ficam no histórico de revisões. A prova é mais fraca que um registro no OSF ou no Zenodo.
+- **Registro de abertura.** `<HAB_DATA_DIR>/truth/sealed/unseal.json` traz a URL acima, `date` 2026-10-14 e os SHA-256 `1c1b3228…bd8c5d` (manifesto) e `6556c330…fb66ba` (lista selada).
+  - `habench.seal status` responde `test: OPEN`.
+  - Nenhum dado de teste foi gerado antes disso.
+
+**Congelamento formal do C** (pré-registro v1.0, §7, passo 2), feito depois da abertura do B e antes do lançamento do B.
+
+| item | valor |
+|---|---|
+| `code_commit` | `476770187d7a49325c31bbc1e1ddabaf9c236659` (o mesmo do texto v1.0) |
+| commit do manifesto | `study-c` @ `9a1f87e` |
+| SHA-256 de `repro/campaign_test_manifest.json` | `68d58ca84ac590e52389b765bdfa2a2e2afdcd918c0efceb008bf2a7c980fd1b` |
+
+- O manifesto foi escrito com `release.campaign_manifest(repo, data_dir, "study-c-test-v1", code_commit)`.
+- Os seis SHA-256 do manifesto (o pré-registro, o plano, a partição, o watchdog e os dois parquets de textos) são iguais aos da tabela do §3.1 do pré-registro.
+- **Estado do C:** continua BLOCKED em duas coisas, as duas do usuário:
+  - o registro externo do texto v1.0 (blob `a5735783…744d`);
+  - o registro de liberação `study-c-test-v1.json`, com a autorização específica.
+
+**Lançamento do B.**
+- O lançador `launch_waves.sh` confere com o SHA-256 `2ce0fb15…2314`.
+- Não existe verdade, vista nem execução de teste anterior em `HAB_DATA_DIR`.
+- O lançamento vem logo depois deste commit, que só altera documentação. O estado das ondas fica em `/home/vinicius/hab-data/b-test-v1/logs/`.
