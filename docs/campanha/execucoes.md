@@ -936,3 +936,8 @@ setsid nohup bash -c "cd $S && echo \$\$ > $C/ctest-01.pid; exec env -u AWS_SHAR
   - Registro feito antes de qualquer análise: até aqui só foram lidos estado e contagens operacionais.
   - **Contexto:** com a retomada no bloco 0, só sobrariam as 175 chamadas ok anteriores a ela, todas do bloco 0. A sensibilidade ficaria quase degenerada: sem os outros blocos, não há concordância por bloco.
 - **Antes da retomada:** `verify-release` deu exit 0 (log `05`). Nenhum processo da campanha estava vivo, e as 352 linhas do ledger desta execução estavam todas conciliadas.
+
+**Retomada 1 do `ctest-01` (§3.7)**, em 2026-10-14 às 10:45:01 -03 (**13:45:01Z**), 3.682 s depois da parada. Foram usadas as mesmas linhas de comando do lançamento: watchdog primeiro, depois o runner, que acrescenta ao `ctest-01.log`.
+- O instante da retomada marca as chamadas posteriores a ela. A sensibilidade que as excluiria não é executada (acima).
+- O watchdog novo começou com offsets 473.708 no `prov.jsonl` e 2.001.067 no ledger, e acompanha o grupo 282992.
+- **Primeiro minuto:** 40 tentativas, todas ok. A chamada `c82a84deac3f11868` passou na tentativa 2.
