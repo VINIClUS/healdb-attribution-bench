@@ -1021,6 +1021,7 @@ setsid nohup bash -c "cd $S && echo \$\$ > $C/ctest-01.pid; exec env -u AWS_SHAR
   - o ACM em (f1).
 - A regra comum do §5 manda dar a essas proporções só o limite superior Clopper–Pearson unilateral a 97,5%, `1 − 0,025^{1/n}`, nunca um bootstrap degenerado. Por isso elas aparecem abaixo com esse limite: 0,0243 para n = 150.
 - O script não muda, e não há análise nova: é a fórmula pré-registrada aplicada ao número de unidades.
+- **Os limites CP de (d), (e) e (f1) não estão na saída do script.** Foram calculados pela sessão principal no relato, com essa regra. É uma escolha de relato e fica declarada como tal. Os limites CP de (b) vêm do próprio script.
 
 **(a) Conjunto de associações (V2) por perfil:** proporção de pares de realizações de pipeline com conjuntos diferentes, média sobre os textos.
 
@@ -1067,7 +1068,7 @@ setsid nohup bash -c "cd $S && echo \$\$ > $C/ctest-01.pid; exec env -u AWS_SHAR
 | `commercial_t0` | 0,975–0,980 | 0,950–0,997 |
 | `open_weights` | 0,927–0,932 | 0,888–0,963 |
 | perfis juntos | 0,929–0,940 | 0,902–0,962 |
-| ACM isolado | 1,000 em todos os blocos (150 unidades; nenhuma discordância, limite CP 0,0243) | — |
+| ACM isolado | 1,000 em todos os blocos (150 unidades) | — (nenhuma unidade com discordância, 0 de 150: limite CP de 0,0243 para a fração de unidades com alguma discordância, não para A(b)) |
 
 - Por bloco, com os perfis juntos: 0,940, 0,929, 0,937, 0,935 e 0,939.
 - O bloco 2 tem 449 unidades, porque o pipeline `not_executed` de `commercial_t0` fica de fora e não vira conjunto vazio.

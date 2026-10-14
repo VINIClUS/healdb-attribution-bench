@@ -398,7 +398,7 @@ Os §§1–12 são de 2026-10-01 e ficam como registro. Esta seção dá o estad
 
 - H2 não tem evidência confirmatória. A fase mostrou que, com 150 textos e o procedimento disponível, o teste de não inferioridade (ii) não controla o erro tipo I. Por isso H2 fica fora do teste do Estudo C.
 - No piloto dev/cal, a variabilidade do pipeline vem da tradução. O ACM devolve a mesma resposta para a mesma entrada.
-- O teste do C confirma esse quadro de forma descritiva, em 150 textos de teste:
+- O teste do C, em 150 textos de teste, é consistente com esse quadro, de forma só descritiva:
   - o ACM foi determinístico;
   - a variação da decisão acompanha a da tradução por perfil;
   - a concordância por bloco ficou acima de 0,88 em todos os perfis e blocos, sem padrão entre blocos.
