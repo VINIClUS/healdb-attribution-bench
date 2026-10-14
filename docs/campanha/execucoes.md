@@ -773,7 +773,8 @@ Nesta preparação não há chamada paga nem abertura do teste.
   - **Consequências:**
     - o Estudo C não tem hipótese confirmatória: os resultados são descritivos pré-registrados;
     - a (f2) é relatada como não executada;
-    - o patch 01 não é necessário.
+    - o patch 01 não é necessário;
+    - o patch 02 fica superado pelo §6 da v1.0. Nenhum dos três patches da fase de H2 foi aplicado.
 - **(f1), concordância por bloco primária,** na letra do spec_h2 §12:
   - base V1 (D-H2.13), sobre a resposta de nível 2 (spec_h2 §1);
   - igualdade do conjunto de associações presentes, que equivale à do mapa do SPEC §2 nas decisões disponíveis;
