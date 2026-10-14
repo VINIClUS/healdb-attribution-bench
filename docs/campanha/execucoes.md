@@ -656,3 +656,47 @@ Nesta preparação não há chamada paga nem abertura do teste.
 - **Agenda de teste:** gerada duas vezes, com o SHA-256 registrado antes do primeiro `run`.
 
 **Estado: BLOCKED**, com os quatro pré-requisitos acima, nesta ordem. Próximo passo: a sessão principal lança a fase de H2 (lead ι, `docs/tasks/lead-iota.md` no branch). As perguntas semânticas bloqueantes desse brief precisam de decisão do usuário antes da implementação.
+
+## Fechamento de 2026-10-14
+
+**Pedido.** Duas instruções do usuário, em 2026-10-14:
+1. encerrar e congelar a fase H2 como exploratória, com o mecanismo definido por ele;
+2. priorizar o caminho crítico até os resultados finais dos Estudos B e C, sem abrir o B, sem acessar dados selados e sem gastar sem autorização específica.
+
+### H2 congelada como exploratória
+
+| item | valor |
+|---|---|
+| tag | `h2-exploratory-freeze-v1`, anotada e local. Objeto `914ac763335e14d7eb5f74c1f33bf658f206a478`, commit `9ca2df1860f8ce2967956b739d1c891ba559f665`, no branch `h2-close` |
+| commits | `40377ed` (scripts), `d5e9840` (registro: aceitação no §15, congelamento no §16, errata no §17) e `9ca2df1` (manifesto) |
+| manifesto | `repro/h2_closing_manifest.json`, SHA-256 do blob `ce7d85d6f81b42bd53fa9f257a6cd63ec9858bec3abe7cc65fe65fe406f49d72`, bloco `freeze` |
+| manifesto do lead | `repro/h2_manifest.json`, `3724574eddabf894b1d733375be11ed695a9c20d72dd00923eca824128f87ca0`, sem mudança |
+| cópia da evidência de `/tmp` | `/home/vinicius/hab-data/h2/exploratory-freeze-v1/tmp/`, só leitura: 13.633 arquivos e 65.072.300 bytes. `SHA256SUMS` `ae4e12f6719e7d195697bddd1c052bcec8d5d6a7523c78d97e3672b2e83f5e5a` |
+| conferências | runs 27 a 36, todos com saída 0 (`/home/vinicius/hab-data/h2/closing/logs/`). O 35, antes da tag, e o 36, depois dela, dão `ok: true` sem problemas |
+
+- **Aceitação.**
+  - Feita pela sessão principal, sobre o parecer independente de `dba98e4` (`docs/auditorias/h2_fechamento.md`) e a verificação própria de cada mudança posterior (registro, §15).
+  - **O commit final não foi auditado independentemente.**
+  - Nenhuma revisão nova foi feita nem pedida, porque nenhuma regra vigente a exige.
+- **Declarações.**
+  - H2 permanece exploratória.
+  - θ* = 3 é recuo operacional, não limiar certificado.
+  - p_H2 = 1 não demonstra ausência de efeito.
+  - O problema de erro tipo I permanece.
+  - O congelamento não converte resultados exploratórios em confirmatórios.
+- **Pré-requisito 1 do Estudo C: atendido**, com três ressalvas:
+  - a fase é exploratória;
+  - o commit final não teve auditoria independente;
+  - o canal D-H2.23 continua aberto e é classificado por execução (registro, §16.4; Estudo B abaixo).
+- **Patches 01 a 03.** Entram como arquivos e não estão aplicados (run 27). O 03, destinado a este arquivo, fica superado por esta entrada.
+- **Evidência reutilizada**, com a correspondência conferida:
+  - os pareceres U4 e de fechamento, preservados sem edição;
+  - as saídas e os logs 01 a 26: cada entrada do manifesto anterior confere com o disco (run 35);
+  - `check_manifest`, com saída idêntica às dos logs 01 e 25 (run 32);
+  - `check_engines`, refeito com saída idêntica byte a byte (run 29).
+- **Não refeito:**
+  - a suíte padrão em `h2-close`, porque `src/` e `tests/` são iguais aos de `4d75e6a`;
+  - a simulação literal;
+  - o mutante de A-2;
+  - `verify_release`.
+- **Custo:** nenhuma chamada paga e nenhuma revisão paga em 2026-10-14.
