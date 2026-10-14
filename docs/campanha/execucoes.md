@@ -921,3 +921,13 @@ setsid nohup bash -c "cd $S && echo \$\$ > $C/ctest-01.pid; exec env -u AWS_SHAR
 - **Proveniência:** cada atividade traz `campaign_release_sha256` `cd3927ee…e387` e `git_commit` `9a1f87e`, com `git_dirty` falso. É o HEAD do `study-c`; nos caminhos congelados, ele é igual ao `code_commit` `4767701`.
 - **Duração prevista:** cerca de 4,45 h, porque são 5 blocos com início espaçado de pelo menos 3.600 s. O fim fica por volta das 14h10.
 - **Estudo B:** aberto e não executado. As ondas não foram relançadas, porque a última instrução do usuário sobre o B foi cancelá-las. A coleta do C não lê nada do B.
+
+**Interrupção 1 do `ctest-01`, por throttling (§3.6).** Às 09:43:39 -03 (12:43:39Z), o watchdog registrou `STOP throttling` e encerrou o grupo do runner. O motivo foi `ThrottlingException` (HTTP 429, "Too many requests, please wait before trying again") na primeira tentativa da chamada `c82a84deac3f11868`, tradução `open_weights` (`us.meta.llama3-3-70b-instruct-v1:0`), ordem 175, bloco 0.
+- **Antes da parada:** 176 tentativas, 175 ok, 0 chamadas terminais com falha e nenhuma tentativa interrompida. O gasto foi de US$0,1746, e nenhuma reserva ficou pendente (`status`).
+  - Por condição: ACM isolado 31 ok; pipelines 33 ok; traduções 111 ok.
+- **Ritmo antes da parada:** 8 a 11 chamadas de Llama por minuto, 37 ao todo, com 6.761 tokens de entrada e 3.623 de saída.
+  - No `pilot-01`, na mesma rota, foram 600 chamadas de Llama, de 5 por minuto ativo na mediana até 13 no máximo, sem nenhum throttling.
+  - A causa não foi investigada, porque isso exigiria chamadas à AWS fora do runner, e a autorização não as cobre.
+- **Regra aplicada (§3.7):** retomar com o mesmo `run_id` e a mesma agenda depois de pelo menos 3.600 s, ou seja, a partir de 10:43:39 -03, com a liberação reconferida pelo código.
+  - Um segundo throttling no bloco 0 leva a BLOCKED, e daí em diante só o usuário decide.
+  - O teto, a amostra, os perfis e o desenho não mudam.
