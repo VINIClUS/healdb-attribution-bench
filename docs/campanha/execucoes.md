@@ -700,3 +700,56 @@ Nesta preparação não há chamada paga nem abertura do teste.
   - o mutante de A-2;
   - `verify_release`.
 - **Custo:** nenhuma chamada paga e nenhuma revisão paga em 2026-10-14.
+
+### Estudo B — pronto para a abertura (não aberto)
+
+**Estado.** Não aberto. A abertura cabe só ao usuário (protocolo v1.0 §7.1 e §7.2): registrar o protocolo num serviço escolhido por ele e criar `<HAB_DATA_DIR>/truth/sealed/unseal.json`. Nenhum dado de teste foi gerado ou lido.
+
+**Passo 0 de P§7.3**, rodado antes da abertura, como o protocolo o coloca. Os logs estão em `/home/vinicius/hab-data/b-test-v1/logs/`, no `main` @ `636e449`, com os caminhos congelados iguais aos de `720f606`.
+
+| log | comando | resultado |
+|---|---|---|
+| `00a` | `sha256sum -c SHA256SUMS` em `docs/protocolo` | OK nas 4 linhas |
+| `00b` | `habench.seal status` | `test: closed`, com o único motivo "no unseal record" |
+| `00c` | `seal.require_open("test")` | `SealedError`, como o checklist (§10) pede sem registro de abertura |
+| `00d` | `uv run --frozen --offline pytest` | `1054 passed, 49 deselected, 3 xfailed`, o mesmo do congelamento |
+| `00e` | `uv run --frozen --offline pytest -m dumps` | `49 passed, 1057 deselected`, em 15 min |
+
+`--frozen --offline` só impede o `uv` de reescrever `uv.lock`, que é caminho congelado.
+
+**D-H2.23 no Estudo B: não exige barreira nova.** A classificação segue a regra do usuário de 2026-10-14 e se apoia no código de `720f606` e nos caminhos reais desta máquina.
+- **O que o processo do método pode ler.**
+  - A política (`views/isolation.py`, `default_policy`) e o Landlock (`landlock`) permitem a vista do contraste, os prefixos do interpretador, as entradas de `sys.path`, `/usr`, `/lib`, `/lib64`, `/etc` e `/dev/null`, `/dev/urandom` e `/dev/random`.
+  - O filho nasce por `spawn` (`env/rpc.py`) e herda o `sys.path` do runner. Com o lançamento na raiz e `python -m`, esse `sys.path` é a raiz do repositório (inclusive `.git`), a biblioteca do CPython do `uv`, a venv e `src/` (`python -m site`).
+  - Não há diretório de escrita (`scratch` vazio), e a raiz da verdade não pode ficar sob um caminho permitido (`landlock` recusa).
+- **Onde o passo 1 grava dados derivados do teste.**
+  - A verdade, as vistas e as execuções vão para `HAB_DATA_DIR` = `/home/vinicius/hab-data` (`oracle/truth.py`, `views/build.py`, `runner/batch.py`), fora de todo caminho legível pelo filho.
+  - O passo 2 (`eval score`) grava `repro/analysis/test_test-v1/` só depois de todos os shards terminarem, quando não há processo de método.
+- **O que sobra.**
+  - O `os.stat` sob a raiz da verdade: tamanho e existência, não o conteúdo.
+  - É o D8.2 (`docs/deviations.md`, m3), declarado no congelamento P4 para todo processo de método. O protocolo diz que ele "já é limitação conhecida e não invalida sozinho" (§8.4).
+- **Consequência.** O que se tornou legível pela parte nova (`docs/`, `repro/`, `src/`) não contém verdade, vista nem execução do teste. O B roda como P§7.3, sem barreira nova, sem `strace` e sem mudar o núcleo.
+- **Condição.** Durante o passo 1, nada derivado do teste do B entra no repositório, nem em `.git`, que os worktrees compartilham. Os registros desse período trazem só estado e contagens operacionais, sem métricas.
+
+**Lançador.**
+- `/home/vinicius/hab-data/b-test-v1/launch_waves.sh`, SHA-256 `2ce0fb15097f501a72c7cc52be7d337a15d817121736b380772f9d78cb832314`. Fica fora do repositório, porque `scripts/` é caminho congelado.
+- Roda o laço de P§7.3 com os argumentos exatos: 3 ondas de 8 shards, a partir da raiz.
+  - Tem log por shard, os códigos de saída e `vmstat` a cada 60 s.
+  - Não retoma sozinho: um shard que falhe impede a pontuação, e toda retomada é decidida e registrada pela sessão (§8.3, DP-14).
+  - A pontuação (passo 2) só roda se os 24 shards saírem com 0.
+- Sobe desanexado (`setsid nohup`) só depois de `seal status` responder `test: open`.
+
+**Tempo estimado.** Base: o `cal-v1`, com 8 shards simultâneos de 531 ou 532 contrastes, o mesmo tamanho dos shards do teste (3 × 4.254 contrastes ÷ 24).
+
+| item | `cal-v1` | teste (estimativa) |
+|---|---|---|
+| tempo decorrido por shard | 8,2–10,0 h (média 9,4 h) | igual por onda |
+| CPU por shard | 4,9–6,2 h (média 5,8 h): ~0,6 da parede, com 8 processos em 4 núcleos físicos (8 threads) e swap | igual |
+| pico de memória por shard | 2,6–3,75 GiB; somando os picos, ~26 GiB, contra 15 GiB de RAM e 29 GiB de swap | igual |
+| **tempo decorrido total** | ~10 h (uma onda) | **~30–35 h** (3 ondas), mais a pontuação, cuja duração não foi medida no `cal-v1` |
+| horas de processo | 75 | ~226 |
+| horas de CPU | 46 | ~139 |
+
+- **Contenção.** Em 2026-10-14 às 08h, o Chrome ocupava ~3,7 CPUs lógicas e havia 8 GiB de RAM em uso. Com carga assim, cada onda passa das 10 h, e o total pode passar de 40 h.
+- O protocolo fixa 8 processos por onda nesta máquina. O número de shards não muda resultados (§7.3), mas não é alterado.
+- **O B não termina em 2026-10-14.** O caminho crítico é a abertura pelo usuário seguida de ~30–35 h de máquina.
