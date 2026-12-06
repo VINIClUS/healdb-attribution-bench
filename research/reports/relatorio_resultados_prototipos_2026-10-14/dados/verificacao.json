@@ -1,0 +1,87 @@
+{
+ "executado_em": "2026-10-14T20:57:09-03:00",
+ "total": 16,
+ "falhas": 0,
+ "verificacoes": [
+  {
+   "verificacao": "fontes rastreadas iguais ao blob do commit; SHA-256 de todas recalculado",
+   "ok": true,
+   "detalhe": "62 arquivos em 54 fontes"
+  },
+  {
+   "verificacao": "fontes não rastreadas sem mudança desde o retrato antes (mtime e ctime)",
+   "ok": true,
+   "detalhe": "25 arquivos, todos anteriores a 2026-10-14T21:45:56+00:00"
+  },
+  {
+   "verificacao": "extração refeita em memória igual a dados/valores.json",
+   "ok": true,
+   "detalhe": "338 valores, incluindo os trechos literais conferidos linha a linha"
+  },
+  {
+   "verificacao": "relatório .md igual à montagem refeita",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "verificacao": "matriz_evidencias.csv igual à geração refeita",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "verificacao": "latex/corpo.tex igual à conversão refeita",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "verificacao": "nenhum marcador {{...}} pendente no .md",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "verificacao": "todo valor do resumo executivo reaparece numa seção de resultados",
+   "ok": true,
+   "detalhe": "19 valores no resumo"
+  },
+  {
+   "verificacao": "nenhum valor vem da linha de execucoes.md com ids de caso da AWS",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "verificacao": "alcance da revisão coerente com fonte/revisao.md",
+   "ok": true,
+   "detalhe": "revisão registrada"
+  },
+  {
+   "verificacao": "git depois = antes, salvo a pasta nova no research-tr",
+   "ok": true,
+   "detalhe": "antes 2026-10-14T18:45:56-03:00, depois 2026-10-14T20:57:06-03:00"
+  },
+  {
+   "verificacao": "varredura de privacidade nas saídas",
+   "ok": true,
+   "detalhe": "46 textos"
+  },
+  {
+   "verificacao": "PDF com páginas, título e as 10 seções",
+   "ok": true,
+   "detalhe": "46 páginas"
+  },
+  {
+   "verificacao": "log do LaTeX sem erro, caixa larga ou referência indefinida",
+   "ok": true,
+   "detalhe": "0 erros, 0 caixas largas, 0 indefinidas"
+  },
+  {
+   "verificacao": "PDF gerado depois do .md",
+   "ok": true,
+   "detalhe": ""
+  },
+  {
+   "verificacao": "manifest.json confere com os arquivos",
+   "ok": true,
+   "detalhe": "44 saídas"
+  }
+ ]
+}

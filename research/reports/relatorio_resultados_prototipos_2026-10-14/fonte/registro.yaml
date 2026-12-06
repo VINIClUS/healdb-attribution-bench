@@ -1,0 +1,678 @@
+# Registro de fontes e valores citados no relatório.
+# tipo = prioridade de evidência do pedido (§5): 1 resultado/manifesto/log; 2 protocolo/pré-registro;
+# 3 código/configuração; 4 auditoria/relatório técnico; 5 narrativa/planejamento.
+# Fontes rastreadas declaram repo e commit; extrair.py confere o blob do disco com o do commit.
+
+fontes:
+  # --- Estudo A (main @ 44b30ed) ---
+  a_res:
+    caminho: ~/code/healdb-attribution-bench/docs/estudo_a/resultados_estudo_a.json
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 1
+    descricao: agregados descritivos do Estudo A (repetibilidade, tradução, contraste V1→V2)
+  a_texto:
+    caminho: ~/code/healdb-attribution-bench/docs/estudo_a/texto_v1.json
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 1
+    descricao: hipóteses de reconstrução do texto submetido na V1
+  a_replay:
+    caminho: ~/code/healdb-attribution-bench/repro/replay_manifest.json
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 1
+    descricao: manifesto do replay SQL do commit 405a10c do HealDB
+  a_rel:
+    caminho: ~/code/healdb-attribution-bench/docs/estudo_a/relatorio_estudo_a.md
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 4
+    descricao: relatório técnico do Estudo A (contagens apoiadas por testes)
+  # --- Estudo B, calibração cal-v1 (main @ 44b30ed) ---
+  b_metrics:
+    caminho: ~/code/healdb-attribution-bench/repro/analysis/cal_cal-v1/metrics.csv
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 1
+    descricao: métricas por método, vista, capacidade, orçamento, origem e família (cal-v1)
+  b_abst:
+    caminho: ~/code/healdb-attribution-bench/repro/analysis/cal_cal-v1/abstentions.csv
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 1
+    descricao: abstenções por motivo e adequação (cal-v1)
+  b_estimands:
+    caminho: ~/code/healdb-attribution-bench/repro/analysis/cal_cal-v1/estimands.csv
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 1
+    descricao: estimandos H1a/H1b/H2 em cal (exploratório)
+  b_primary:
+    caminho: ~/code/healdb-attribution-bench/repro/analysis/cal_cal-v1/primary.csv
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 1
+    descricao: ensaio exploratório do Holm em cal (não é achado)
+  b_summary:
+    caminho: ~/code/healdb-attribution-bench/repro/analysis/cal_cal-v1/summary.json
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 1
+    descricao: resumo do lote cal-v1
+  b_calib:
+    caminho: ~/code/healdb-attribution-bench/repro/calibration.json
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 1
+    descricao: calibração do rigor de M (CAL), congelada em freeze-v1.0
+  b_prec:
+    caminho: ~/code/healdb-attribution-bench/repro/analysis/precision_sim.json
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 1
+    descricao: simulação de precisão de H1a (PREC)
+  b_eqf:
+    caminho: ~/hab-data/orchestration/cal-eqf.check.txt
+    tipo: 1
+    descricao: equivalência de 108 contrastes cal entre o código do cal-v1 e o código congelado
+  b_relaval:
+    caminho: ~/code/healdb-attribution-bench/docs/relatorio_avaliacao.md
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 4
+    descricao: relatório de avaliação (§§1–12 de 2026-10-01; §13 de 2026-10-14)
+  # --- Estudo B, teste (hab-data/b-test-v1, não rastreado) ---
+  bt_00d:
+    caminho: ~/hab-data/b-test-v1/logs/00d-pytest-default.log
+    tipo: 1
+    descricao: suíte padrão no passo 0 do teste do B
+  bt_00e:
+    caminho: ~/hab-data/b-test-v1/logs/00e-pytest-dumps.log
+    tipo: 1
+    descricao: suíte -m dumps no passo 0 do teste do B
+  bt_waves:
+    caminho: ~/hab-data/b-test-v1/logs/waves.tsv
+    tipo: 1
+    descricao: registro de início das ondas do teste do B
+  bt_logs:
+    caminhos:
+      - ~/hab-data/b-test-v1/logs/shard-0.log
+      - ~/hab-data/b-test-v1/logs/shard-1.log
+      - ~/hab-data/b-test-v1/logs/shard-2.log
+      - ~/hab-data/b-test-v1/logs/shard-3.log
+      - ~/hab-data/b-test-v1/logs/shard-4.log
+      - ~/hab-data/b-test-v1/logs/shard-5.log
+      - ~/hab-data/b-test-v1/logs/shard-6.log
+      - ~/hab-data/b-test-v1/logs/shard-7.log
+      - ~/hab-data/b-test-v1/logs/launcher.log
+    tipo: 1
+    descricao: logs dos 8 shards e do lançador do teste do B (tamanho apenas)
+  # --- Fase H2 (h2-close @ 9ca2df1 = tag h2-exploratory-freeze-v1) ---
+  h2_cal:
+    caminho: ~/code/hab-wt/h2-close/repro/calibration_h2.json
+    repo: ~/code/hab-wt/h2-close
+    commit: 9ca2df1
+    tipo: 1
+    descricao: varredura de θ em cal (h2-cal-v1)
+  h2_redraw:
+    caminho: ~/code/hab-wt/h2-close/repro/analysis/h2_devcal/h2_redraw_sweep.json
+    repo: ~/code/hab-wt/h2-close
+    commit: 9ca2df1
+    tipo: 1
+    descricao: estabilidade de θ* sob ressorteio
+  h2_dev:
+    caminho: ~/code/hab-wt/h2-close/repro/analysis/h2_devcal/h2-dev-v1.json
+    repo: ~/code/hab-wt/h2-close
+    commit: 9ca2df1
+    tipo: 1
+    descricao: análise primária e secundária de H2 em dev (h2-dev-v1)
+  h2_calv1:
+    caminho: ~/code/hab-wt/h2-close/repro/analysis/h2_devcal/h2-cal-v1.json
+    repo: ~/code/hab-wt/h2-close
+    commit: 9ca2df1
+    tipo: 1
+    descricao: análise de H2 em cal (h2-cal-v1)
+  h2_sim:
+    caminho: ~/code/hab-wt/h2-close/repro/analysis/h2_precision_sim.json
+    repo: ~/code/hab-wt/h2-close
+    commit: 9ca2df1
+    tipo: 1
+    descricao: simulação de H2 (nulos marginais, decisória)
+  h2_simlit:
+    caminho: ~/code/hab-wt/h2-close/repro/analysis/h2_precision_sim_literal.json
+    repo: ~/code/hab-wt/h2-close
+    commit: 9ca2df1
+    tipo: 1
+    descricao: simulação de H2 (nulos pela letra do spec)
+  h2_fech:
+    caminho: ~/code/hab-wt/h2-close/docs/campanha/fechamento_h2.md
+    repo: ~/code/hab-wt/h2-close
+    commit: 9ca2df1
+    tipo: 4
+    descricao: registro de fechamento da fase de H2 (aceitação, congelamento, errata)
+  h2_res:
+    caminho: ~/code/hab-wt/h2-close/docs/campanha/resultados_h2_devcal.md
+    repo: ~/code/hab-wt/h2-close
+    commit: 9ca2df1
+    tipo: 4
+    descricao: relatório dos resultados exploratórios de H2 em dev/cal
+  aud_h2f:
+    caminho: ~/code/hab-wt/h2-close/docs/auditorias/h2_fechamento.md
+    repo: ~/code/hab-wt/h2-close
+    commit: 9ca2df1
+    tipo: 4
+    descricao: parecer independente sobre dba98e4
+  aud_iota:
+    caminho: ~/code/hab-wt/h2-close/docs/auditorias/h2_iota.md
+    repo: ~/code/hab-wt/h2-close
+    commit: 9ca2df1
+    tipo: 4
+    descricao: auditoria U4 sobre ebb94e0
+  # --- Estudo C ---
+  c_analise:
+    caminho: ~/hab-data/campaign/ctest-01/analysis_estudo_c.json
+    tipo: 1
+    descricao: análise única pré-registrada do ctest-01 (§5 do pré-registro)
+  c_status:
+    caminho: ~/hab-data/campaign/study-c-test-v1.preflight/09-status-final.log
+    tipo: 1
+    descricao: estado final do ctest-01 (contagens por condição)
+  c_wd:
+    caminho: ~/hab-data/campaign/ctest-01.watchdog.log
+    tipo: 1
+    descricao: watchdog do ctest-01 (paradas e retomadas)
+  c_run:
+    caminho: ~/hab-data/campaign/ctest-01/run.json
+    tipo: 1
+    descricao: metadados do run ctest-01
+  ledger:
+    caminho: ~/hab-data/campaign/ledger.jsonl
+    tipo: 1
+    descricao: ledger de custos (preço de tabela, pior caso nas falhas); usado só agregado por run
+  p_analise:
+    caminho: ~/hab-data/campaign/pilot-01/analysis.json
+    tipo: 1
+    descricao: análise exploratória do pilot-01 (dev/cal)
+  s2_cmp:
+    caminho: ~/hab-data/campaign/smoke-02/compare.json
+    tipo: 1
+    descricao: comparação das 5 repetições do smoke-02 (ACM)
+  s2_v2:
+    caminho: ~/hab-data/campaign/smoke-02/compare_v2.json
+    tipo: 1
+    descricao: comparação do smoke-02 com as respostas da V2
+  c_prereg:
+    caminho: ~/code/hab-wt/study-c/docs/campanha/preregistro_estudo_c_teste.md
+    repo: ~/code/hab-wt/study-c
+    commit: 9a1f87e
+    tipo: 2
+    descricao: pré-registro do Estudo C, v1.0
+  c_exec:
+    caminho: ~/code/healdb-attribution-bench/docs/campanha/execucoes.md
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 5
+    descricao: registro narrativo das execuções da campanha (sessão principal)
+  p_script:
+    caminho: ~/code/healdb-attribution-bench/docs/campanha/analise_piloto.py
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 3
+    descricao: script de análise do pilot-01 (limite superior pela regra dos três)
+  # --- Protocolos e auditorias (main) ---
+  proto_v02:
+    caminho: ~/code/healdb-attribution-bench/docs/protocolo/Protocolo_Experimental_HealDB_Revisado_v0_2.md
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 2
+    descricao: protocolo experimental v0.2 (formulação inicial)
+  proto_v10:
+    caminho: ~/code/healdb-attribution-bench/docs/protocolo_confirmatorio_v1_0.md
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 2
+    descricao: protocolo confirmatório v1.0 do Estudo B
+  aud_gate2:
+    caminho: ~/code/healdb-attribution-bench/docs/auditorias/gate2_spec.md
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 4
+    descricao: auditoria GATE 2 da SPEC
+  aud_final:
+    caminho: ~/code/hab-wt/auditf/docs/auditorias/final.md
+    repo: ~/code/hab-wt/auditf
+    commit: c6c0043
+    tipo: 4
+    descricao: auditoria final pré-congelamento sobre bdcc3d9
+  # --- Validação de engenharia ---
+  t_suite_main:
+    caminho: ~/hab-data/orchestration/suite-final.log
+    tipo: 1
+    descricao: suíte padrão no código congelado (2026-10-01)
+  t_suite_h2:
+    caminho: ~/hab-data/h2/closing/logs/11-pytest-default.log
+    tipo: 1
+    descricao: suíte padrão no h2-close @ 4d75e6a (2026-10-13)
+  f_res:
+    caminho: ~/code/hab-wt/research-tr/research/generated/formal-results.json
+    repo: ~/code/hab-wt/research-tr
+    commit: 1a93175
+    tipo: 1
+    descricao: saídas brutas das 38 execuções Alloy/TLC
+  f_tr01_yaml:
+    caminho: ~/code/hab-wt/research-tr/research/claims/tr01.yaml
+    repo: ~/code/hab-wt/research-tr
+    commit: 1a93175
+    tipo: 4
+    descricao: afirmações do TR-01 com estado de evidência
+  f_tr02_yaml:
+    caminho: ~/code/hab-wt/research-tr/research/claims/tr02.yaml
+    repo: ~/code/hab-wt/research-tr
+    commit: 1a93175
+    tipo: 4
+    descricao: afirmações do TR-02 com estado de evidência
+
+  dev_md:
+    caminho: ~/code/healdb-attribution-bench/docs/deviations.md
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 2
+    descricao: desvios D1–D8 em relação ao protocolo v0.2 (congelado em freeze-v1.0)
+
+  tb_readme:
+    caminho: ~/code/ThesisBench/README.md
+    repo: ~/code/ThesisBench
+    commit: 19b8858
+    tipo: 5
+    descricao: README do ThesisBench (delimitação apenas)
+  tb_pyproject:
+    caminho: ~/code/ThesisBench/pyproject.toml
+    repo: ~/code/ThesisBench
+    commit: 19b8858
+    tipo: 3
+    descricao: versão e licença do ThesisBench
+
+  freeze_rec:
+    caminho: ~/code/healdb-attribution-bench/docs/freeze_record.md
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 4
+    descricao: registro do congelamento freeze-v1.0 (equivalência, errata, como abrir o teste)
+
+  f_props_yaml:
+    caminho: ~/code/hab-wt/research-tr/research/formal/properties.yaml
+    repo: ~/code/hab-wt/research-tr
+    commit: 1a93175
+    tipo: 3
+    descricao: enunciados das propriedades dos modelos Alloy/TLA+
+  tr02_impl:
+    caminho: ~/code/hab-wt/research-tr/research/reports/tr02_proveniencia_nlp_v1/sections/17-implicacoes.tex
+    repo: ~/code/hab-wt/research-tr
+    commit: 1a93175
+    tipo: 4
+    descricao: TR-02, implicações (leitura dos contraexemplos)
+
+  split_csv:
+    caminho: ~/code/healdb-attribution-bench/repro/split_manifest.csv
+    repo: ~/code/healdb-attribution-bench
+    commit: 44b30ed
+    tipo: 1
+    descricao: manifesto de partições (usado só pelo SHA-256; conteúdo não lido)
+
+valores:
+  # ===================== Estudo A =====================
+  a_ent_v1: {fonte: a_rel, linha: 42, regex: '`entity` \| ([0-9.]+)', grupo: 1, pt: true, fmt: i}
+  a_trait_v1: {fonte: a_rel, linha: 43, regex: '`trait` \| ([0-9.]+)', grupo: 1, pt: true, fmt: i}
+  a_md_v1: {fonte: a_rel, linha: 44, regex: '`hd_medication_disease` \| ([0-9.]+)', grupo: 1, pt: true, fmt: i}
+  a_ext_v1: {fonte: a_rel, linha: 45, regex: '`hd_medication_disease_extend` \| ([0-9.]+) .*regra inferida', grupo: 1, pt: true, fmt: i}
+  a_icd_v2: {fonte: a_rel, linha: 46, regex: '`entity_icd` \| ([0-9.]+)', grupo: 1, pt: true, fmt: i}
+  a_trait_v2: {fonte: a_rel, linha: 47, regex: '`entity_trait` \| ([0-9.]+)', grupo: 1, pt: true, fmt: i}
+  a_cut_v2: {fonte: a_rel, linha: 48, regex: '`cutoff_audit` \| ([0-9.]+)', grupo: 1, pt: true, fmt: i}
+  a_md_v2: {fonte: a_rel, linha: 49, regex: '\| V2 \| `hd_medication_disease` \| ([0-9.]+)', grupo: 1, pt: true, fmt: i}
+  a_fk: {fonte: a_rel, linha: 158, regex: '([0-9.]+) linhas `Error`', grupo: 1, pt: true, fmt: i}
+  a_txt: {fonte: a_texto, ptr: /v1/hypotheses/v1_reconstructed}
+  a_rep: {fonte: a_res, ptr: /a_repeatability}
+  a_tr: {fonte: a_res, ptr: /b_translation/by_normalized_pt/full_corpus}
+  a_c: {fonte: a_res, ptr: /c_contrast_v1_to_v2/dev_cal}
+  a_cf: {fonte: a_res, ptr: /c_contrast_v1_to_v2/full_corpus}
+  a_replay: {fonte: a_replay, ptr: /compare}
+  a_replay_mysql: {fonte: a_replay, ptr: /export/mysql_version, fmt: s}
+
+  # ===================== Estudo B — cal-v1 =====================
+  b_m_cob: {fonte: b_metrics, csv: {method: m, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: cobertura}}
+  b_m_cobb: {fonte: b_metrics, csv: {method: m, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: cobertura_bruta}}
+  b_m_risc: {fonte: b_metrics, csv: {method: m, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: risco_comprometido}}
+  b_ml_cob: {fonte: b_metrics, csv: {method: m_lenient, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: cobertura}}
+  b_b3_cob: {fonte: b_metrics, csv: {method: b3, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: cobertura}}
+  b_b3_cobb: {fonte: b_metrics, csv: {method: b3, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: cobertura_bruta}}
+  b_b3_risc: {fonte: b_metrics, csv: {method: b3, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: risco_comprometido}}
+  b_bd_cob: {fonte: b_metrics, csv: {method: bugdoc, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: cobertura}}
+  b_bd_cobb: {fonte: b_metrics, csv: {method: bugdoc, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: cobertura_bruta}}
+  b_bd_risc: {fonte: b_metrics, csv: {method: bugdoc, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: risco_comprometido}}
+  b_b2_cob: {fonte: b_metrics, csv: {method: b2, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: cobertura}}
+  b_b2_cobb: {fonte: b_metrics, csv: {method: b2, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: cobertura_bruta}}
+  b_b2_risc: {fonte: b_metrics, csv: {method: b2, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: risco_comprometido}}
+  b_b2_rsel: {fonte: b_metrics, csv: {method: b2, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: risco_seletivo}}
+  b_b1_cob: {fonte: b_metrics, csv: {method: b1, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: cobertura}}
+  b_b1_cobb: {fonte: b_metrics, csv: {method: b1, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: cobertura_bruta}}
+  b_b1_risc: {fonte: b_metrics, csv: {method: b1, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: risco_comprometido}}
+  b_b1_rsel: {fonte: b_metrics, csv: {method: b1, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: risco_seletivo}}
+  b_b0_cob: {fonte: b_metrics, csv: {method: b0, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: cobertura}}
+  b_b0_cobb: {fonte: b_metrics, csv: {method: b0, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: cobertura_bruta}}
+  b_nulo_max: {fonte: b_metrics, csv: {view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: null_group_rate}, agg: max, campo: numerator, fmt: i}
+  b_nulo_m: {fonte: b_metrics, csv: {method: m, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: null_group_rate}}
+  b_nulo_ctr_max: {fonte: b_metrics, csv: {view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: null_false_per_contrast}, agg: max, campo: numerator, fmt: i}
+  b_nulo_ctr_m: {fonte: b_metrics, csv: {method: m, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: null_false_per_contrast}}
+  b_m_real: {fonte: b_metrics, csv: {method: m, view: L2-M, capability: R-A, budget: 16, origin: real, scenario_family: '*', metric: cobertura}}
+  b_m_semi: {fonte: b_metrics, csv: {method: m, view: L2-M, capability: R-A, budget: 16, origin: semisynthetic, scenario_family: '*', metric: cobertura}}
+  b_b3_real: {fonte: b_metrics, csv: {method: b3, view: L2-M, capability: R-A, budget: 16, origin: real, scenario_family: '*', metric: cobertura}}
+  b_b3_real_r: {fonte: b_metrics, csv: {method: b3, view: L2-M, capability: R-A, budget: 16, origin: real, scenario_family: '*', metric: risco_comprometido}}
+  b_b3_semi: {fonte: b_metrics, csv: {method: b3, view: L2-M, capability: R-A, budget: 16, origin: semisynthetic, scenario_family: '*', metric: cobertura}}
+  b_b3_semi_r: {fonte: b_metrics, csv: {method: b3, view: L2-M, capability: R-A, budget: 16, origin: semisynthetic, scenario_family: '*', metric: risco_comprometido}}
+  b_bd_real: {fonte: b_metrics, csv: {method: bugdoc, view: L2-M, capability: R-A, budget: 16, origin: real, scenario_family: '*', metric: cobertura}}
+  b_bd_real_r: {fonte: b_metrics, csv: {method: bugdoc, view: L2-M, capability: R-A, budget: 16, origin: real, scenario_family: '*', metric: risco_comprometido}}
+  b_bd_semi: {fonte: b_metrics, csv: {method: bugdoc, view: L2-M, capability: R-A, budget: 16, origin: semisynthetic, scenario_family: '*', metric: cobertura}}
+  b_bd_semi_r: {fonte: b_metrics, csv: {method: bugdoc, view: L2-M, capability: R-A, budget: 16, origin: semisynthetic, scenario_family: '*', metric: risco_comprometido}}
+  b_rc_m_l2m: {fonte: b_metrics, csv: {method: m, view: L2-M, capability: R-C, budget: 16, origin: '*', scenario_family: '*', metric: cobertura}}
+  b_rc_m_l2r: {fonte: b_metrics, csv: {method: m, view: L2-R, capability: R-C, budget: 16, origin: '*', scenario_family: '*', metric: cobertura}}
+  b_rc_m_l1: {fonte: b_metrics, csv: {method: m, view: L1, capability: R-C, budget: 16, origin: '*', scenario_family: '*', metric: cobertura_bruta}}
+  b_rc_ml_l2m: {fonte: b_metrics, csv: {method: m_lenient, view: L2-M, capability: R-C, budget: 16, origin: '*', scenario_family: '*', metric: cobertura}}
+  b_rc_ml_l2m_r: {fonte: b_metrics, csv: {method: m_lenient, view: L2-M, capability: R-C, budget: 16, origin: '*', scenario_family: '*', metric: risco_comprometido}}
+  b_rc_ml_l2r: {fonte: b_metrics, csv: {method: m_lenient, view: L2-R, capability: R-C, budget: 16, origin: '*', scenario_family: '*', metric: cobertura}}
+  b_rc_ml_l2r_r: {fonte: b_metrics, csv: {method: m_lenient, view: L2-R, capability: R-C, budget: 16, origin: '*', scenario_family: '*', metric: risco_comprometido}}
+  b_rc_ml_l1: {fonte: b_metrics, csv: {method: m_lenient, view: L1, capability: R-C, budget: 16, origin: '*', scenario_family: '*', metric: cobertura_bruta}}
+  b_rc_ml_l1_r: {fonte: b_metrics, csv: {method: m_lenient, view: L1, capability: R-C, budget: 16, origin: '*', scenario_family: '*', metric: risco_comprometido}}
+  b_abs_aprop: {fonte: b_abst, csv: {method: m, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', state: orcamento_esgotado, adequacy: abstencao_apropriada}}
+  b_abs_desn: {fonte: b_abst, csv: {method: m, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', state: orcamento_esgotado, adequacy: abstencao_desnecessaria}}
+  b_abs_total: {op: soma, de: [b_abs_aprop.n, b_abs_desn.n], fmt: i}
+  b_sum: {fonte: b_summary, ptr: ''}
+  b_h1a: {fonte: b_estimands, csv: {estimand: 'H1a b=16 (primário)'}}
+  b_h1b: {fonte: b_estimands, csv: {estimand: 'H1b conjunto'}}
+  b_h1b_sens: {fonte: b_estimands, csv: {estimand: 'H1b sensibilidade: indeterminado não coberto'}}
+  b_h1b_div: {fonte: b_estimands, csv: {estimand: 'H1b estrato divergencia (secundário)'}}
+  b_h1b_perda: {fonte: b_estimands, csv: {estimand: 'H1b estrato perda_de_replay (secundário)'}}
+  b_k0: {fonte: b_estimands, csv: {estimand: 'H1b sensibilidade K = ∅ (pré-declarada, fora do Holm)'}}
+  b_prim_h1b: {fonte: b_primary, csv: {hypothesis: H1b}}
+  b_cal: {fonte: b_calib, ptr: /sweep/0}
+  b_cal_commit: {fonte: b_calib, ptr: /commit, fmt: s}
+  b_prec: {fonte: b_prec, ptr: ''}
+  b_prec_icc05: {fonte: b_prec, ptr: /sensitivity/0/power/10, fmt: f3}
+  b_prec_icc20: {fonte: b_prec, ptr: /sensitivity/1/power/10, fmt: f3}
+  b_prec_ngrid600: {fonte: b_prec, ptr: /n_grid/10, fmt: i}
+  b_eqf_truth: {fonte: b_eqf, linha: 5, regex: 'truth equal: ([0-9]+)', grupo: 1, fmt: i}
+  b_eqf_req: {fonte: b_eqf, linha: 4, regex: 'record equal: ([0-9]+)', grupo: 1, fmt: i}
+  b_eqf_rexp: {fonte: b_eqf, linha: 3, regex: 'record differs, explained \(patch handle order changed, m6\): ([0-9]+)', grupo: 1, fmt: i}
+  b_eqf_qid: {fonte: b_eqf, linha: 1, regex: 'query ident differs: ([0-9]+)', grupo: 1, fmt: i}
+  b_eqf_qid0: {fonte: b_eqf, linha: 2, regex: 'query ident_k0 differs: ([0-9]+)', grupo: 1, fmt: i}
+  b_eqf_k0: {fonte: b_eqf, linha: 7, regex: 'K = ∅ on the new batch: ([0-9]+) records, ([0-9]+) without twin', grupo: 2, fmt: i}
+  b_cells: {fonte: b_relaval, linha: 117, regex: 'Foram ([0-9.]+) células executadas', grupo: 1, pt: true, fmt: i}
+  b_cells_eq: {fonte: b_relaval, linha: 117, regex: 'e ([0-9.]+) equivalentes', grupo: 1, pt: true, fmt: i}
+  b_aceite_m: {fonte: b_relaval, linha: 122, regex: '([0-9.]+) consultas, 0 divergências', grupo: 1, pt: true, fmt: i}
+  b_u_cortes: {fonte: b_relaval, linha: 233, regex: '([0-9.]+) das ([0-9.]+) expansões calculadas', grupo: 1, pt: true, fmt: i}
+  b_u_total: {fonte: b_relaval, linha: 233, regex: '([0-9.]+) das ([0-9.]+) expansões calculadas', grupo: 2, pt: true, fmt: i}
+  b_horas_cal: {fonte: b_relaval, linha: 321, regex: 'cerca de 10 h para 4\.254 contrastes em 8 processos'}
+
+  # ===================== Estudo B — teste =====================
+  bt_suite: {fonte: bt_00d, linha: 24, regex: '([0-9]+) passed, ([0-9]+) deselected, ([0-9]+) xfailed', grupo: 1, fmt: i}
+  bt_suite_t: {fonte: bt_00d, linha: 24, regex: 'in ([0-9.]+)s', grupo: 1, fmt: f2}
+  bt_dumps: {fonte: bt_00e, linha: 2, regex: '([0-9]+) passed, [0-9]+ deselected in ([0-9.]+)s', grupo: 1, fmt: i}
+  bt_dumps_t: {fonte: bt_00e, linha: 2, regex: '([0-9]+) passed, [0-9]+ deselected in ([0-9.]+)s', grupo: 2, fmt: f2}
+  bt_ondas: {fonte: bt_waves, conta: '^start\t', fmt: i}
+  bt_ondas_fim: {fonte: bt_waves, conta: '^end\t', fmt: i}
+  bt_inicio: {fonte: bt_waves, linha: 1, regex: '2026-10-14T09:10:19-03:00'}
+  bt_bytes: {fonte: bt_logs, tamanhos: true, fmt: i}
+  bt_lanc: {fonte: c_exec, linha: 835, regex: 'às 09:10:19, onda 0 \(shards 0–7\)'}
+  bt_canc: {fonte: c_exec, linha: 836, regex: 'às 09:14:24, a pedido do usuário'}
+  bt_estado: {fonte: c_exec, linha: 844, regex: 'o portão segue `test: OPEN`'}
+  bt_duracao: {fonte: c_exec, linha: 749, regex: '~30–35 h'}
+
+  # ===================== Fase H2 =====================
+  h2_t1: {fonte: h2_cal, ptr: /sweep/1}
+  h2_t2: {fonte: h2_cal, ptr: /sweep/2}
+  h2_t3: {fonte: h2_cal, ptr: /sweep/3}
+  h2_off: {fonte: h2_cal, ptr: /sweep/off}
+  h2_tstar: {fonte: h2_cal, ptr: /value, fmt: i}
+  h2_fallback: {fonte: h2_cal, ptr: /fallback, fmt: s}
+  h2_cal_counts: {fonte: h2_cal, ptr: /counts}
+  h2_cal_cons: {fonte: h2_cal, ptr: /consistency}
+  h2_redraw: {fonte: h2_redraw, ptr: ''}
+  h2_dev_counts: {fonte: h2_dev, ptr: /counts}
+  h2_dev_cons: {fonte: h2_dev, ptr: /consistency}
+  h2_A: {fonte: h2_dev, ptr: /primary/A}
+  h2_B: {fonte: h2_dev, ptr: /primary/B}
+  h2_dev: {fonte: h2_dev, ptr: '/comparisons/mv3|L2-R×L3-R|b16'}
+  h2_dev_acm: {fonte: h2_dev, ptr: '/comparisons/mv3|L2-R×L3-R|b16|acm_isolated/h2/group_indicator'}
+  h2_cal_acm: {fonte: h2_calv1, ptr: '/comparisons/mv3|L2-R×L3-R|b16|acm_isolated/h2/group_indicator'}
+  h2_sim: {fonte: h2_sim, ptr: /nulls}
+  h2_simlit: {fonte: h2_simlit, ptr: /nulls}
+  h2_sim_rec: {fonte: h2_sim, ptr: /recommendation}
+  h2_sim_plan: {fonte: h2_sim, ptr: /power/planning}
+  h2_sim_loss0: {fonte: h2_sim, ptr: /power/loss_0}
+  h2_sim_an: {fonte: h2_sim, ptr: /analytic}
+  h2_sim_par: {fonte: h2_sim, ptr: /params}
+  h2_sim_set: {fonte: h2_sim, ptr: /settings}
+  h2_sim_A_max: {op: max, de: [h2_sim.null_ii_diffuse.type1.A.rate, h2_sim.null_ii_concentrated_K4.type1.A.rate, h2_sim.null_ii_concentrated_K6.type1.A.rate, h2_sim.null_ii_concentrated_K12.type1.A.rate, h2_sim.null_ii_concentrated_K25.type1.A.rate, h2_sim.null_ii_concentrated_K50.type1.A.rate], fmt: f3}
+  h2_sim_A_min: {op: min, de: [h2_sim.null_ii_diffuse.type1.A.rate, h2_sim.null_ii_concentrated_K4.type1.A.rate, h2_sim.null_ii_concentrated_K6.type1.A.rate, h2_sim.null_ii_concentrated_K12.type1.A.rate, h2_sim.null_ii_concentrated_K25.type1.A.rate, h2_sim.null_ii_concentrated_K50.type1.A.rate], fmt: f3}
+  h2_simlit_A_max: {op: max, de: [h2_simlit.null_ii_diffuse.type1.A.rate, h2_simlit.null_ii_concentrated_K4.type1.A.rate, h2_simlit.null_ii_concentrated_K6.type1.A.rate, h2_simlit.null_ii_concentrated_K12.type1.A.rate, h2_simlit.null_ii_concentrated_K25.type1.A.rate, h2_simlit.null_ii_concentrated_K50.type1.A.rate], fmt: f3}
+  h2_simlit_A_min: {op: min, de: [h2_simlit.null_ii_diffuse.type1.A.rate, h2_simlit.null_ii_concentrated_K4.type1.A.rate, h2_simlit.null_ii_concentrated_K6.type1.A.rate, h2_simlit.null_ii_concentrated_K12.type1.A.rate, h2_simlit.null_ii_concentrated_K25.type1.A.rate, h2_simlit.null_ii_concentrated_K50.type1.A.rate], fmt: f3}
+  h2_qv_rho: {fonte: h2_res, linha: 126, regex: 'M em L2 atribui ([0-9.]+) das ([0-9.]+) consultas de Q_v ao handle ρ', grupo: 1, pt: true, fmt: i}
+  h2_qv_conc: {fonte: h2_res, linha: 143, regex: '14 dos 43 grupos têm alguma consulta de Q_v; os 5 maiores .* \(93% do total\)'}
+  h2_e7: {fonte: h2_fech, linha: 870, regex: 'dão 0,772–0,879 em dev e 0,773–0,950 em'}
+  h2_decl_1: {fonte: h2_fech, linha: 744, regex: 'H2 permanece exploratória\.'}
+  h2_decl_2: {fonte: h2_fech, linha: 745, regex: 'θ\* = 3 é recuo operacional, não limiar certificado\.'}
+  h2_decl_3: {fonte: h2_fech, linha: 746, regex: 'p_H2 = 1 não demonstra ausência de efeito\.'}
+  h2_decl_4: {fonte: h2_fech, linha: 747, regex: 'O problema de erro tipo I permanece\.'}
+  h2_decl_5: {fonte: h2_fech, linha: 749, regex: 'O congelamento não converte resultados exploratórios em confirmatórios\.'}
+  h2_decl_6: {fonte: h2_fech, linha: 750, regex: 'O commit final não foi auditado independentemente\.'}
+  h2_aud_f: {fonte: aud_h2f, linha: 423, regex: 'Candidato com correções\.\*\* 0 bloqueantes, 1 importante e 5 menores'}
+  h2_aud_f_nf: {fonte: aud_h2f, linha: 442, regex: 'Este veredito não cria congelamento\.'}
+  h2_aud_iota: {fonte: aud_iota, linha: 459, regex: 'Candidato com correções\.\*\* Nenhum achado bloqueante ou importante\.'}
+
+  # ===================== Estudo C — ctest-01 =====================
+  c_a: {fonte: c_analise, ptr: /a_pipeline_pairs_differing_v2}
+  c_b: {fonte: c_analise, ptr: /b_acm}
+  c_c: {fonte: c_analise, ptr: /c_translation}
+  c_d: {fonte: c_analise, ptr: /d_t0_vs_default}
+  c_e: {fonte: c_analise, ptr: /e_harmonized}
+  c_f1: {fonte: c_analise, ptr: /f1_block_agreement_v1_primary}
+  c_f1raw: {fonte: c_analise, ptr: /f1_raw_body_check}
+  c_f1raw_p: {fonte: c_analise, ptr: /pilot_f1_raw_body_check}
+  c_f2: {fonte: c_analise, ptr: /f2_block_agreement_implementation_secondary}
+  c_f3: {fonte: c_analise, ptr: /f3_block_agreement_translation}
+  c_x: {fonte: c_analise, ptr: /execution}
+  c_textos: {fonte: c_analise, ptr: /texts, fmt: i}
+  c_boot: {fonte: c_analise, ptr: /bootstrap}
+  c_script: {fonte: c_analise, ptr: /script_sha256, fmt: s}
+  c_x_tent: {op: soma, de: ['c_x.acm_isolated|-.attempts', 'c_x.full_pipeline|commercial.attempts', 'c_x.full_pipeline|commercial_t0.attempts', 'c_x.full_pipeline|open_weights.attempts', 'c_x.translation_isolated|commercial.attempts', 'c_x.translation_isolated|commercial_t0.attempts', 'c_x.translation_isolated|open_weights.attempts'], fmt: i}
+  c_x_term: {op: soma, de: ['c_x.acm_isolated|-.calls_terminal', 'c_x.full_pipeline|commercial.calls_terminal', 'c_x.full_pipeline|commercial_t0.calls_terminal', 'c_x.full_pipeline|open_weights.calls_terminal', 'c_x.translation_isolated|commercial.calls_terminal', 'c_x.translation_isolated|commercial_t0.calls_terminal', 'c_x.translation_isolated|open_weights.calls_terminal'], fmt: i}
+  c_x_ok: {op: soma, de: ['c_x.acm_isolated|-.ok', 'c_x.full_pipeline|commercial.ok', 'c_x.full_pipeline|commercial_t0.ok', 'c_x.full_pipeline|open_weights.ok', 'c_x.translation_isolated|commercial.ok', 'c_x.translation_isolated|commercial_t0.ok', 'c_x.translation_isolated|open_weights.ok'], fmt: i}
+  c_x_usd: {op: soma, de: ['c_x.acm_isolated|-.usd_actual', 'c_x.full_pipeline|commercial.usd_actual', 'c_x.full_pipeline|commercial_t0.usd_actual', 'c_x.full_pipeline|open_weights.usd_actual', 'c_x.translation_isolated|commercial.usd_actual', 'c_x.translation_isolated|commercial_t0.usd_actual', 'c_x.translation_isolated|open_weights.usd_actual'], fmt: f7}
+  c_x_usd_trad: {op: soma, de: ['c_x.translation_isolated|commercial.usd_actual', 'c_x.translation_isolated|commercial_t0.usd_actual', 'c_x.translation_isolated|open_weights.usd_actual'], fmt: f6}
+  c_x_usd_pipe: {op: soma, de: ['c_x.full_pipeline|commercial.usd_actual', 'c_x.full_pipeline|commercial_t0.usd_actual', 'c_x.full_pipeline|open_weights.usd_actual'], fmt: f4}
+  c_st: {fonte: c_status, ptr: ''}
+  c_st_prev: {op: soma, de: [c_st.calls.acm_isolated.ok, c_st.calls.acm_isolated.failed, c_st.calls.acm_isolated.not_executed, c_st.calls.full_pipeline.ok, c_st.calls.full_pipeline.failed, c_st.calls.full_pipeline.not_executed, c_st.calls.translation_isolated.ok, c_st.calls.translation_isolated.failed, c_st.calls.translation_isolated.not_executed], fmt: i, esperado: 5250}
+  c_st_ok: {op: soma, de: [c_st.calls.acm_isolated.ok, c_st.calls.full_pipeline.ok, c_st.calls.translation_isolated.ok], fmt: i}
+  c_wd_1: {fonte: c_wd, linha: 4, regex: 'runner stopped after ([0-9]+) service attempts', grupo: 1, fmt: i}
+  c_wd_2: {fonte: c_wd, linha: 8, regex: 'runner stopped after ([0-9]+) service attempts', grupo: 1, fmt: i}
+  c_wd_3: {fonte: c_wd, linha: 12, regex: 'runner stopped after ([0-9]+) service attempts', grupo: 1, fmt: i}
+  c_wd_4: {fonte: c_wd, linha: 16, regex: 'runner stopped after ([0-9]+) service attempts', grupo: 1, fmt: i}
+  c_wd_5: {fonte: c_wd, linha: 19, regex: 'runner ended; ([0-9]+) service attempts seen', grupo: 1, fmt: i}
+  c_wd_soma: {op: soma, de: [c_wd_1, c_wd_2, c_wd_3, c_wd_4, c_wd_5], fmt: i}
+  c_wd_stops: {fonte: c_wd, conta: 'STOP throttling: translate\|open_weights', fmt: i}
+  c_wd_starts: {fonte: c_wd, conta: 'watchdog start: run ctest-01', fmt: i}
+  c_wd_ini: {fonte: c_wd, linha: 1, regex: '2026-10-14T12:39:57\+00:00 watchdog start'}
+  c_wd_fim: {fonte: c_wd, linha: 19, regex: '2026-10-14T19:26:27\+00:00 runner ended'}
+  c_run_kind: {fonte: c_run, ptr: /kind, fmt: s}
+  c_run_reg: {fonte: c_run, ptr: /region, fmt: s}
+  c_led_run: {fonte: ledger, ledger: {runs: [ctest-01]}, fmt: f7}
+  c_led_wc: {fonte: ledger, ledger: {runs: [ctest-01], base: worst_case_failed}, fmt: f7}
+  p_led_run: {fonte: ledger, ledger: {runs: [pilot-01]}, fmt: f7}
+  p_led_wc: {fonte: ledger, ledger: {runs: [pilot-01], base: worst_case_failed}, fmt: f7}
+  led_ate_0110: {fonte: ledger, ledger: {runs: [smoke-01, canary-bedrock-01, probe-01, probe-02, probe-03, probe-04, smoke-02]}, fmt: f6}
+  led_0112: {fonte: ledger, ledger: {runs: [probe-05, canary-bedrock-02]}, fmt: f8}
+  led_total: {fonte: ledger, ledger: {}, fmt: f6}
+  s01_led: {fonte: ledger, ledger: {runs: [smoke-01]}, fmt: f4}
+  s02_led: {fonte: ledger, ledger: {runs: [smoke-02]}, fmt: f4}
+  c_exec_dur: {fonte: c_exec, linha: 1000, regex: 'de 09:39:57 a 16:26:27, ou 6 h 46 min, contra as ~4,45 h previstas'}
+  c_exec_cp: {fonte: c_exec, linha: 784, regex: 'Proporções sem evento recebem só o limite de Clopper–Pearson'}
+  c_exec_suite: {fonte: c_exec, linha: 793, regex: '([0-9]+) passed, 51 deselected, 3 xfailed', grupo: 1, fmt: i}
+  c_pre_conf: {fonte: c_prereg, linha: 24, regex: 'Sem H2, o Estudo C não tem hipótese confirmatória\.'}
+  c_pre_marca: {fonte: c_prereg, linha: 144, regex: 'As chamadas executadas depois de uma retomada ficam marcadas pelo instante registrado em `execucoes\.md` e pelas atividades `campaign\.attempt_interrupted`\.'}
+  c_pre_sens: {fonte: c_prereg, linha: 144, regex: 'Há uma sensibilidade que as exclui\.'}
+  c_pre_lib: {fonte: c_prereg, linha: 65, regex: '\*\*criado pelo usuário\*\*\. A sessão nunca o cria nem o preenche'}
+  c_pre_acesso: {fonte: c_prereg, linha: 338, regex: 'a sessão principal leu a coluna `stratum` das 600 linhas de teste'}
+
+  # ===================== Estudo C — piloto e smoke =====================
+  p: {fonte: p_analise, ptr: /summary}
+  p_tent: {op: soma, de: ['p.execution.acm_isolated|-.attempts', 'p.execution.full_pipeline|commercial.attempts', 'p.execution.full_pipeline|commercial_t0.attempts', 'p.execution.full_pipeline|open_weights.attempts', 'p.execution.translation_isolated|commercial.attempts', 'p.execution.translation_isolated|commercial_t0.attempts', 'p.execution.translation_isolated|open_weights.attempts'], fmt: i}
+  p_ok: {op: soma, de: ['p.execution.acm_isolated|-.ok', 'p.execution.full_pipeline|commercial.ok', 'p.execution.full_pipeline|commercial_t0.ok', 'p.execution.full_pipeline|open_weights.ok', 'p.execution.translation_isolated|commercial.ok', 'p.execution.translation_isolated|commercial_t0.ok', 'p.execution.translation_isolated|open_weights.ok'], fmt: i}
+  p_falhas: {op: soma, de: ['p.execution.translation_isolated|commercial.failed', 'p.execution.translation_isolated|commercial_t0.failed', 'p.execution.translation_isolated|open_weights.failed'], fmt: i}
+  p_naoexec: {op: soma, de: ['p.execution.not_executed.full_pipeline|commercial', 'p.execution.not_executed.full_pipeline|commercial_t0', 'p.execution.not_executed.full_pipeline|open_weights'], fmt: i}
+  s2_pares: {fonte: s2_cmp, soma_campo: n_pairs, fmt: i}
+  s2_dif: {fonte: s2_cmp, soma_campo: n_pairs_differing_level2, fmt: i}
+  s2_v2: {fonte: s2_v2, ptr: /summary}
+
+  # ===================== Protocolos e auditorias =====================
+  pr02_estado: {fonte: proto_v02, linha: 7, regex: 'não representa experimento executado, hipóteses confirmadas ou protocolo já registrado'}
+  pr10_titulo: {fonte: proto_v10, linha: 1, regex: 'Protocolo confirmatório v1\.0 — HealDB \(Estudo B, teste bloqueado\)'}
+  pr10_prec: {fonte: proto_v10, linha: 52, regex: '`PREC` = \*\*([0-9]+)\*\*', grupo: 1, fmt: i}
+  pr10_nh1a: {fonte: proto_v10, linha: 53, regex: '`N_H1A` = \*\*([0-9]+)\*\*', grupo: 1, fmt: i}
+  pr10_pop: {fonte: proto_v10, linha: 84, regex: '\*\*600 grupos documentais\*\*, 822 medicamentos'}
+  pr10_holm: {fonte: proto_v10, linha: 252, regex: 'Holm sobre os três contrastes primários\*\* H1a, H1b e H2, com α = 0,025 unilateral'}
+  pr10_modo: {fonte: proto_v10, linha: 283, regex: 'Modo fixado no congelamento: H1a é confirmatória\*\*, porque `PREC` = 100 ≤ `N_H1A` = 561'}
+  aud_g2: {fonte: aud_gate2, linha: 364, regex: 'Aprovar com correções\.'}
+  aud_fin: {fonte: aud_final, linha: 624, regex: 'Veredito: \*\*congelar com correções\*\*'}
+
+  # ===================== Validação de engenharia =====================
+  t_main: {fonte: t_suite_main, linha: 99, regex: '([0-9]+) passed, ([0-9]+) deselected, ([0-9]+) xfailed', grupo: 1, fmt: i}
+  t_main_t: {fonte: t_suite_main, linha: 99, regex: 'in ([0-9.]+)s', grupo: 1, fmt: f2}
+  t_h2: {fonte: t_suite_h2, linha: 29, regex: '([0-9]+) passed, ([0-9]+) deselected, ([0-9]+) xfailed', grupo: 1, fmt: i}
+  t_h2_t: {fonte: t_suite_h2, linha: 29, regex: 'in ([0-9.]+)s', grupo: 1, fmt: f2}
+  f_runs: {fonte: f_res, conta_campo: [agrees, true], lista: /runs, fmt: i}
+  f_alloy: {fonte: f_res, conta_campo: [tool, alloy], lista: /runs, fmt: i}
+  f_tlc: {fonte: f_res, conta_campo: [tool, tlc], lista: /runs, fmt: i}
+  f_check: {fonte: f_res, conta_campo: [role, check], lista: /runs, fmt: i}
+  f_witness: {fonte: f_res, conta_campo: [role, witness], lista: /runs, fmt: i}
+  f_mutant: {fonte: f_res, conta_campo: [role, mutant], lista: /runs, fmt: i}
+  f_inv: {fonte: f_res, conta_campo: [raw, invariant_violated], lista: /runs, fmt: i}
+  f_sat: {fonte: f_res, conta_campo: [raw, SAT], lista: /runs, fmt: i}
+  f_unsat: {fonte: f_res, conta_campo: [raw, UNSAT], lista: /runs, fmt: i}
+  f_noerr: {fonte: f_res, conta_campo: [raw, no_error], lista: /runs, fmt: i}
+  f_prop: {fonte: f_res, conta_campo: [raw, property_violated], lista: /runs, fmt: i}
+  f_nota: {fonte: f_res, ptr: /note, fmt: s}
+  f_alloy_v: {fonte: f_res, ptr: /tools/alloy/version, fmt: s}
+  f_tla_v: {fonte: f_res, ptr: /tools/tla2tools/version, fmt: s}
+  tr01_n: {fonte: f_tr01_yaml, comprimento: /claims, fmt: i}
+  tr02_n: {fonte: f_tr02_yaml, comprimento: /claims, fmt: i}
+  tr01_arm: {fonte: f_tr01_yaml, conta_campo: [estado, armazenado], lista: /claims, fmt: i}
+  tr01_rdv: {fonte: f_tr01_yaml, conta_campo: [estado, rederivado_verificado], lista: /claims, fmt: i}
+  tr01_inf: {fonte: f_tr01_yaml, conta_campo: [estado, inferido_compativel], lista: /claims, fmt: i}
+  tr01_ref: {fonte: f_tr01_yaml, conta_campo: [estado, refutado], lista: /claims, fmt: i}
+  tr01_nd: {fonte: f_tr01_yaml, conta_campo: [estado, nao_determinado], lista: /claims, fmt: i}
+  tr02_arm: {fonte: f_tr02_yaml, conta_campo: [estado, armazenado], lista: /claims, fmt: i}
+  tr02_rdv: {fonte: f_tr02_yaml, conta_campo: [estado, rederivado_verificado], lista: /claims, fmt: i}
+  tr02_inf: {fonte: f_tr02_yaml, conta_campo: [estado, inferido_compativel], lista: /claims, fmt: i}
+  tr02_ref: {fonte: f_tr02_yaml, conta_campo: [estado, refutado], lista: /claims, fmt: i}
+  tr02_nd: {fonte: f_tr02_yaml, conta_campo: [estado, nao_determinado], lista: /claims, fmt: i}
+
+  # ===================== Acréscimos (partições, custos, execuções) =====================
+  d4_dev_g: {fonte: dev_md, linha: 40, regex: '\| dev \| ([0-9.]+) \| ([0-9.]+)', grupo: 1, pt: true, fmt: i}
+  d4_dev_m: {fonte: dev_md, linha: 40, regex: '\| dev \| ([0-9.]+) \| ([0-9.]+)', grupo: 2, pt: true, fmt: i}
+  d4_cal_g: {fonte: dev_md, linha: 41, regex: '\| cal \| ([0-9.]+) \| ([0-9.]+)', grupo: 1, pt: true, fmt: i}
+  d4_cal_m: {fonte: dev_md, linha: 41, regex: '\| cal \| ([0-9.]+) \| ([0-9.]+)', grupo: 2, pt: true, fmt: i}
+  d4_test_g: {fonte: dev_md, linha: 42, regex: '\| test \(selado\) \| ([0-9.]+) \| ([0-9.]+)', grupo: 1, pt: true, fmt: i}
+  d4_test_m: {fonte: dev_md, linha: 42, regex: '\| test \(selado\) \| ([0-9.]+) \| ([0-9.]+)', grupo: 2, pt: true, fmt: i}
+  d4_res_g: {fonte: dev_md, linha: 43, regex: '\| reserva \| ([0-9.]+) \| ([0-9.]+)', grupo: 1, pt: true, fmt: i}
+  d4_res_m: {fonte: dev_md, linha: 43, regex: '\| reserva \| ([0-9.]+) \| ([0-9.]+)', grupo: 2, pt: true, fmt: i}
+  d4_tot_g: {op: soma, de: [d4_dev_g, d4_cal_g, d4_test_g, d4_res_g], fmt: i}
+  d4_tot_m: {op: soma, de: [d4_dev_m, d4_cal_m, d4_test_m, d4_res_m], fmt: i, esperado: 7447}
+  pr02_prelim: {fonte: proto_v02, linha: 25, regex: 'Os relatórios são evidência preliminar fornecida pelo pesquisador\.'}
+  pr10_h1b: {fonte: proto_v10, linha: 297, regex: 'H1b — valor da evidência efetiva de execução'}
+  custo_u4: {fonte: b_relaval, linha: 386, regex: 'auditoria U4 da fase H2 \| ([0-9,]+)', grupo: 1, pt: true, fmt: f4}
+  custo_rev: {fonte: b_relaval, linha: 387, regex: 'revisão independente do fechamento de H2 \| ([0-9,]+)', grupo: 1, pt: true, fmt: f4}
+  custo_aud_soma: {op: soma, de: [custo_u4, custo_rev], fmt: f4}
+  ex_smoke01: {fonte: c_exec, linha: 33, regex: '100/100 falhas `SubscriptionRequiredException`'}
+  ex_canary01: {fonte: c_exec, linha: 34, regex: '3/3 falhas `AccessDeniedException`'}
+  ex_probe03: {fonte: c_exec, linha: 37, regex: 'ACM: \*\*ok\*\* \(HTTP 200, `ModelVersion` 3\.3\.0\.20251001, 986 ms\)'}
+  ex_smoke02: {fonte: c_exec, linha: 39, regex: '\*\*100/100 ok\*\*, 1 tentativa cada; `ModelVersion` 3\.3\.0\.20251001; latência mediana de 1,07 s'}
+  ex_probe05: {fonte: c_exec, linha: 40, regex: '\*\*2/2 ok\.\*\*'}
+  ex_canary02: {fonte: c_exec, linha: 41, regex: '\*\*3/3 ok\*\*, 1 tentativa cada'}
+  ex_pilot: {fonte: c_exec, linha: 42, regex: '\*\*4\.182/4\.200 ok\.\*\* 9 falhas `ConnectionClosedError`'}
+  c_sel: {fonte: c_exec, linha: 903, regex: '150 dos 600 grupos, nenhum rejeitado'}
+  tb_o_que: {fonte: tb_readme, linha: 3, regex: 'Ferramenta local, em linha de comando, para analisar publicações e componentes de uma'}
+  tb_versao: {fonte: tb_pyproject, linha: 7, regex: 'version = "([0-9.]+)"', grupo: 1, fmt: s}
+  tb_lic: {fonte: tb_pyproject, linha: 11, regex: 'license = "([A-Za-z0-9.-]+)"', grupo: 1, fmt: s}
+  tb_38: {fonte: tb_readme, linha: 288, regex: '38 verificações'}
+  aud_bf_tab: {fonte: aud_final, linha: 57, regex: '\*\*Tabelas aleatórias:\*\* ([0-9.]+)', grupo: 1, pt: true, fmt: i}
+  aud_bf_div: {fonte: aud_final, linha: 57, regex: 'Houve 0$'}
+  aud_vd_ctr: {fonte: aud_final, linha: 59, regex: 'Verdade armazenada:\*\* ([0-9.]+) contrastes e ([0-9.]+) consultas', grupo: 1, pt: true, fmt: i}
+  aud_vd_q: {fonte: aud_final, linha: 59, regex: 'Verdade armazenada:\*\* ([0-9.]+) contrastes e ([0-9.]+) consultas', grupo: 2, pt: true, fmt: i}
+  aud_resc: {fonte: aud_final, linha: 29, regex: 'repontuação de \*\*([0-9.]+)/([0-9.]+)\*\* linhas', grupo: 1, pt: true, fmt: i}
+  aud_resc_src: {fonte: aud_final, linha: 268, regex: 'linhas `scored` de `analysis/dev/smoke5/queries\.parquet` concordam'}
+  rv_b1: {fonte: b_relaval, linha: 221, regex: 'Canal em JSON\. Regressão com o exploit da auditoria \(γ4, `02b6d31`\)'}
+  rv_b2: {fonte: b_relaval, linha: 222, regex: '\*\*Landlock\*\* no processo do método, como defesa em profundidade \(γ4, `28560aa`, `a448343`\)'}
+  rv_scan: {fonte: b_relaval, linha: 223, regex: 'Em ([0-9.]+) vistas reais: 0 acertos', grupo: 1, pt: true, fmt: i}
+  rv_d86: {fonte: b_relaval, linha: 225, regex: 'subconjunto correto, com 0 certificados indevidos \(D8\.6\)'}
+  a_md5: {fonte: a_rel, linha: 22, regex: 'o md5 declarado foi recalculado e confere em 9 de 9'}
+  a_attr: {fonte: a_rel, linha: 95, regex: 'As 15 diferenças de 2024\*\* estão todas só na ordem do array `Attributes`'}
+  a_xval_estrita: {fonte: a_rel, linha: 203, regex: '0 de 100 configurações iguais, inclusive a V1'}
+  a_xval_natural: {fonte: a_rel, linha: 208, regex: '100 de 100 configurações'}
+  a_fix: {fonte: a_rel, linha: 165, regex: 'Correção \(`1c505b0`, sessão principal\)'}
+  b_m_rsel: {fonte: b_metrics, csv: {method: m, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: risco_seletivo}}
+  b_b3_rsel: {fonte: b_metrics, csv: {method: b3, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: risco_seletivo}}
+  b_bd_rsel: {fonte: b_metrics, csv: {method: bugdoc, view: L2-M, capability: R-A, budget: 16, origin: '*', scenario_family: '*', metric: risco_seletivo}}
+  b_m_real_r: {fonte: b_metrics, csv: {method: m, view: L2-M, capability: R-A, budget: 16, origin: real, scenario_family: '*', metric: risco_comprometido}}
+  b_m_semi_r: {fonte: b_metrics, csv: {method: m, view: L2-M, capability: R-A, budget: 16, origin: semisynthetic, scenario_family: '*', metric: risco_comprometido}}
+  fr_ident: {fonte: freeze_rec, linha: 47, regex: 'Entradas de identificação diferentes: 169 em `ident`, entre o orçamento por relógio e o por trabalho'}
+  h2_dh223: {fonte: h2_fech, linha: 366, regex: 'Canal aberto em dev/cal e não realizado'}
+  h2_patches: {fonte: h2_fech, linha: 406, regex: 'Os patches de integração são preparados e não aplicados'}
+  h2_p92: {fonte: h2_fech, linha: 263, regex: 'No ramo de P§9\.2, a regra implementada mantém a saída de M onde a letra pede ampliar a região de inconclusão'}
+  h2_u2: {fonte: h2_fech, linha: 352, regex: 'U2 cobre só zero eventos'}
+  h2_smoke: {fonte: h2_res, linha: 14, regex: '`h2-smoke-cal` \| cal \| 2 \| 8 \(8\) \| 131 \| 655 \|'}
+  h2_smoke_rep: {fonte: h2_res, linha: 28, regex: 'verdade 1\.318/1\.318 e saídas 655/655'}
+  h2_fa_rel: {op: razao, num: h2_dev.l3_minus_l2.fa_por_consulta.estimate, den: h2_dev.l2.fa_por_consulta.estimate, fmt: p0}
+  c_exec_cpnota: {fonte: c_exec, linha: 1024, regex: 'Os limites CP de \(d\), \(e\) e \(f1\) não estão na saída do script\.'}
+  c_exec_sens: {fonte: c_exec, linha: 1087, regex: 'O script congelado não a implementa'}
+  c_exec_determ: {fonte: c_exec, linha: 1090, regex: 'No teste, o ACM foi determinístico na mesma entrada\.'}
+  c_lib_teto: {fonte: c_exec, linha: 857, regex: 'adicional A = US\$25 e teto cumulativo de 12,565904 \+ 25 = US\$37,565904'}
+  c_exec_f1p: {fonte: c_exec, linha: 795, regex: 'A\(b\) vai de 0,716 a 0,777 \(`commercial`\), de 0,863 a 0,889 \(`commercial_t0`\) e de 0,798 a 0,826 \(`open_weights`\)'}
+  p_prev: {op: soma, de: [p_tent, p_naoexec], fmt: i, esperado: 4200}
+  p_ab_pipe_commercial_min: {op: min, de: [p.agreement_by_block.pipeline_l3.commercial.0, p.agreement_by_block.pipeline_l3.commercial.1, p.agreement_by_block.pipeline_l3.commercial.2, p.agreement_by_block.pipeline_l3.commercial.3, p.agreement_by_block.pipeline_l3.commercial.4, p.agreement_by_block.pipeline_l3.commercial.5, p.agreement_by_block.pipeline_l3.commercial.6, p.agreement_by_block.pipeline_l3.commercial.7, p.agreement_by_block.pipeline_l3.commercial.8, p.agreement_by_block.pipeline_l3.commercial.9], fmt: f2}
+  p_ab_pipe_commercial_max: {op: max, de: [p.agreement_by_block.pipeline_l3.commercial.0, p.agreement_by_block.pipeline_l3.commercial.1, p.agreement_by_block.pipeline_l3.commercial.2, p.agreement_by_block.pipeline_l3.commercial.3, p.agreement_by_block.pipeline_l3.commercial.4, p.agreement_by_block.pipeline_l3.commercial.5, p.agreement_by_block.pipeline_l3.commercial.6, p.agreement_by_block.pipeline_l3.commercial.7, p.agreement_by_block.pipeline_l3.commercial.8, p.agreement_by_block.pipeline_l3.commercial.9], fmt: f2}
+  p_ab_trad_commercial_min: {op: min, de: [p.agreement_by_block.translation.commercial.0, p.agreement_by_block.translation.commercial.1, p.agreement_by_block.translation.commercial.2, p.agreement_by_block.translation.commercial.3, p.agreement_by_block.translation.commercial.4, p.agreement_by_block.translation.commercial.5, p.agreement_by_block.translation.commercial.6, p.agreement_by_block.translation.commercial.7, p.agreement_by_block.translation.commercial.8, p.agreement_by_block.translation.commercial.9], fmt: f2}
+  p_ab_trad_commercial_max: {op: max, de: [p.agreement_by_block.translation.commercial.0, p.agreement_by_block.translation.commercial.1, p.agreement_by_block.translation.commercial.2, p.agreement_by_block.translation.commercial.3, p.agreement_by_block.translation.commercial.4, p.agreement_by_block.translation.commercial.5, p.agreement_by_block.translation.commercial.6, p.agreement_by_block.translation.commercial.7, p.agreement_by_block.translation.commercial.8, p.agreement_by_block.translation.commercial.9], fmt: f2}
+  p_ab_pipe_commercial_t0_min: {op: min, de: [p.agreement_by_block.pipeline_l3.commercial_t0.0, p.agreement_by_block.pipeline_l3.commercial_t0.1, p.agreement_by_block.pipeline_l3.commercial_t0.2, p.agreement_by_block.pipeline_l3.commercial_t0.3, p.agreement_by_block.pipeline_l3.commercial_t0.4, p.agreement_by_block.pipeline_l3.commercial_t0.5, p.agreement_by_block.pipeline_l3.commercial_t0.6, p.agreement_by_block.pipeline_l3.commercial_t0.7, p.agreement_by_block.pipeline_l3.commercial_t0.8, p.agreement_by_block.pipeline_l3.commercial_t0.9], fmt: f2}
+  p_ab_pipe_commercial_t0_max: {op: max, de: [p.agreement_by_block.pipeline_l3.commercial_t0.0, p.agreement_by_block.pipeline_l3.commercial_t0.1, p.agreement_by_block.pipeline_l3.commercial_t0.2, p.agreement_by_block.pipeline_l3.commercial_t0.3, p.agreement_by_block.pipeline_l3.commercial_t0.4, p.agreement_by_block.pipeline_l3.commercial_t0.5, p.agreement_by_block.pipeline_l3.commercial_t0.6, p.agreement_by_block.pipeline_l3.commercial_t0.7, p.agreement_by_block.pipeline_l3.commercial_t0.8, p.agreement_by_block.pipeline_l3.commercial_t0.9], fmt: f2}
+  p_ab_trad_commercial_t0_min: {op: min, de: [p.agreement_by_block.translation.commercial_t0.0, p.agreement_by_block.translation.commercial_t0.1, p.agreement_by_block.translation.commercial_t0.2, p.agreement_by_block.translation.commercial_t0.3, p.agreement_by_block.translation.commercial_t0.4, p.agreement_by_block.translation.commercial_t0.5, p.agreement_by_block.translation.commercial_t0.6, p.agreement_by_block.translation.commercial_t0.7, p.agreement_by_block.translation.commercial_t0.8, p.agreement_by_block.translation.commercial_t0.9], fmt: f2}
+  p_ab_trad_commercial_t0_max: {op: max, de: [p.agreement_by_block.translation.commercial_t0.0, p.agreement_by_block.translation.commercial_t0.1, p.agreement_by_block.translation.commercial_t0.2, p.agreement_by_block.translation.commercial_t0.3, p.agreement_by_block.translation.commercial_t0.4, p.agreement_by_block.translation.commercial_t0.5, p.agreement_by_block.translation.commercial_t0.6, p.agreement_by_block.translation.commercial_t0.7, p.agreement_by_block.translation.commercial_t0.8, p.agreement_by_block.translation.commercial_t0.9], fmt: f2}
+  p_ab_pipe_open_weights_min: {op: min, de: [p.agreement_by_block.pipeline_l3.open_weights.0, p.agreement_by_block.pipeline_l3.open_weights.1, p.agreement_by_block.pipeline_l3.open_weights.2, p.agreement_by_block.pipeline_l3.open_weights.3, p.agreement_by_block.pipeline_l3.open_weights.4, p.agreement_by_block.pipeline_l3.open_weights.5, p.agreement_by_block.pipeline_l3.open_weights.6, p.agreement_by_block.pipeline_l3.open_weights.7, p.agreement_by_block.pipeline_l3.open_weights.8, p.agreement_by_block.pipeline_l3.open_weights.9], fmt: f2}
+  p_ab_pipe_open_weights_max: {op: max, de: [p.agreement_by_block.pipeline_l3.open_weights.0, p.agreement_by_block.pipeline_l3.open_weights.1, p.agreement_by_block.pipeline_l3.open_weights.2, p.agreement_by_block.pipeline_l3.open_weights.3, p.agreement_by_block.pipeline_l3.open_weights.4, p.agreement_by_block.pipeline_l3.open_weights.5, p.agreement_by_block.pipeline_l3.open_weights.6, p.agreement_by_block.pipeline_l3.open_weights.7, p.agreement_by_block.pipeline_l3.open_weights.8, p.agreement_by_block.pipeline_l3.open_weights.9], fmt: f2}
+  p_ab_trad_open_weights_min: {op: min, de: [p.agreement_by_block.translation.open_weights.0, p.agreement_by_block.translation.open_weights.1, p.agreement_by_block.translation.open_weights.2, p.agreement_by_block.translation.open_weights.3, p.agreement_by_block.translation.open_weights.4, p.agreement_by_block.translation.open_weights.5, p.agreement_by_block.translation.open_weights.6, p.agreement_by_block.translation.open_weights.7, p.agreement_by_block.translation.open_weights.8, p.agreement_by_block.translation.open_weights.9], fmt: f2}
+  p_ab_trad_open_weights_max: {op: max, de: [p.agreement_by_block.translation.open_weights.0, p.agreement_by_block.translation.open_weights.1, p.agreement_by_block.translation.open_weights.2, p.agreement_by_block.translation.open_weights.3, p.agreement_by_block.translation.open_weights.4, p.agreement_by_block.translation.open_weights.5, p.agreement_by_block.translation.open_weights.6, p.agreement_by_block.translation.open_weights.7, p.agreement_by_block.translation.open_weights.8, p.agreement_by_block.translation.open_weights.9], fmt: f2}
+  led_runs_1014: {fonte: ledger, ledger_dia: '2026-10-14', fmt: s}
+  f_props: {fonte: f_props_yaml, ptr: /properties}
+  f_lista: {fonte: f_res, ptr: /runs}
+  tr02_leitura: {fonte: tr02_impl, linha: 5, regex: 'A política de gravação da V1 apaga falhas e respostas substituídas'}
+  soma_relatorio: {op: soma, de: [led_total, custo_aud_soma], fmt: f4}
+  aud_g2_obj: {fonte: aud_gate2, linha: 3, regex: 'no commit `9890669`'}
+  aud_g2_cont: {fonte: aud_gate2, linha: 371, regex: 'Contagem: 3 bloqueantes, 13 importantes e 5 menores\.'}
+  aud_fin_obj: {fonte: aud_final, linha: 4, regex: 'a partir de `main` em `bdcc3d9`'}
+  aud_fin_menores: {fonte: aud_final, linha: 643, regex: 'Os achados menores \(m1 a m7\)'}
+  aud_fin_escopo: {fonte: aud_final, linha: 645, regex: 'Nenhum achado afeta a correção do oráculo, das tabelas de pontuação, da selagem do teste ou do controle de gasto'}
+  split_sha: {fonte: split_csv, sha_fonte: true, fmt: s}
+  c_run_man: {fonte: c_run, ptr: /manifest_sha256, fmt: s}
+  rv_tipo1: {fonte: b_relaval, linha: 350, regex: 'o erro tipo I dos nulos de \(ii\) com \(A\) vai de 0,091 a 0,256'}
+  rv_sec13: {fonte: b_relaval, linha: 328, regex: 'Os §§1–12 são de 2026-10-01 e ficam como registro'}
+  ex_manif: {fonte: c_exec, linha: 884, regex: '`campaign_manifest_sha256` \| `68d58ca84ac590e52389b765bdfa2a2e2afdcd918c0efceb008bf2a7c980fd1b`'}
+  rv_q3: {fonte: b_relaval, linha: 338, regex: '\| (Q3 — anotação humana \| não autorizado; só o kit \(§8\)) \|', grupo: 1, fmt: s}
+  c_exec_marca: {fonte: c_exec, linha: 941, regex: 'O instante da retomada marca as chamadas posteriores a ela\.'}
+  c_exec_prov: {fonte: c_exec, linha: 921, regex: 'cada atividade traz `campaign_release_sha256` `cd3927ee…e387` e `git_commit` `9a1f87e`, com `git_dirty` falso'}
+  h2_unid_def: {fonte: h2_res, linha: 18, regex: 'As unidades são \(grupo, perfil\), na condição pipeline \(3 perfis\), mais o controle ACM isolado\.'}
+  h2_u125: {fonte: h2_fech, linha: 153, regex: 'Em dev, \(c\) tem ([0-9]+) unidades formadas, e a análise tem 124\.', grupo: 1, fmt: i}
+  h2_u_sem: {fonte: h2_fech, linha: 154, regex: 'se formou sem contrastes, porque todas as famílias foram'}
+  pv10_cp: {fonte: proto_v10, linha: 341, regex: 'Limite superior exato unilateral de Clopper–Pearson no nível de \*\*grupo\*\*, com α = 0,025'}
+  pv10_degen: {fonte: proto_v10, linha: 343, regex: 'Nunca usar bootstrap degenerado como prova de risco zero \(P§11\.3\)'}
+  p_regra3: {fonte: p_script, linha: 45, regex: 'RULE_OF_THREE = 3\.0'}
+  a_cp_nota: {fonte: a_rel, linha: 86, regex: 'O limite superior é unilateral de 95%'}
+  c_exec_vr: {fonte: c_exec, linha: 892, regex: 'as cinco conferências do `verify_release` \(B aberto, manifesto, código, plano e dinheiro\)'}

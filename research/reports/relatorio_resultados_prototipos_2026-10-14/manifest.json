@@ -1,0 +1,1273 @@
+{
+ "relatorio": "Relatório consolidado de resultados dos protótipos de pesquisa — HealDB / healdb-attribution-bench",
+ "data_de_corte": "2026-10-14",
+ "gerado_em": "2026-10-14T20:57:06-03:00",
+ "pasta": "~/code/hab-wt/research-tr/research/reports/relatorio_resultados_prototipos_2026-10-14/",
+ "preparado_por": "sessão do Claude Code com o modelo Claude Opus 5.5 (claude-opus-5-5), segundo a própria sessão",
+ "hospedagem": "arquivos novos e não rastreados no worktree research-tr (branch research-tr-v1); nenhum arquivo rastreado foi editado; sem commit, push, merge, reset, checkout ou alteração de tags",
+ "ultimas_evidencias_primarias": [
+  {
+   "o_que": "commit 44b30ed em main",
+   "instante": "2026-10-14T16:39:05-03:00"
+  },
+  {
+   "o_que": "<HAB_DATA_DIR>/campaign/ctest-01/analysis_estudo_c.json (mtime)",
+   "instante": "2026-10-14T16:34:36-03:00"
+  }
+ ],
+ "estado_git": {
+  "antes": {
+   "capturado": "2026-10-14T18:45:56-03:00",
+   "repos": {
+    "healdb-attribution-bench (main)": {
+     "caminho": "~/code/healdb-attribution-bench",
+     "branch": "main",
+     "head": "44b30edf24d48309b1020462017cc742fe7b9d62",
+     "entradas_git_status": [],
+     "tags": [
+      "freeze-v1.0 06552ddcdde77493d46c7d2b28059f386884ab1c b49c6e7da6d9c4ca360b06fabd8f1be731e7b034",
+      "h2-exploratory-freeze-v1 914ac763335e14d7eb5f74c1f33bf658f206a478 9ca2df1860f8ce2967956b739d1c891ba559f665"
+     ]
+    },
+    "worktree research-tr": {
+     "caminho": "~/code/hab-wt/research-tr",
+     "branch": "research-tr-v1",
+     "head": "1a931758a8fef08277310dcfaded929cdb819aa6",
+     "entradas_git_status": []
+    },
+    "worktree h2-close": {
+     "caminho": "~/code/hab-wt/h2-close",
+     "branch": "h2-close",
+     "head": "9ca2df1860f8ce2967956b739d1c891ba559f665",
+     "entradas_git_status": []
+    },
+    "worktree study-c": {
+     "caminho": "~/code/hab-wt/study-c",
+     "branch": "study-c",
+     "head": "9a1f87e486c8620a452513e488ce99f71575134b",
+     "entradas_git_status": []
+    },
+    "worktree auditf": {
+     "caminho": "~/code/hab-wt/auditf",
+     "branch": "audit-final",
+     "head": "c6c0043a155d2a985a4e7ea792414ce51a2e8045",
+     "entradas_git_status": []
+    },
+    "worktree audit-iota": {
+     "caminho": "~/code/hab-wt/audit-iota",
+     "branch": "audit-iota",
+     "head": "00ba5d72720bcd561175c2b78b9d306bcf5c76c1",
+     "entradas_git_status": []
+    },
+    "worktree audit-h2-close": {
+     "caminho": "~/code/hab-wt/audit-h2-close",
+     "branch": "audit-h2-close",
+     "head": "0d3e74277f2ccc7a19179120de4e534458b62595",
+     "entradas_git_status": []
+    },
+    "worktree iota": {
+     "caminho": "~/code/hab-wt/iota",
+     "branch": "lead-iota",
+     "head": "4d75e6aa2834c725d86494fe8d0f1fa9ccc28e85",
+     "entradas_git_status": []
+    },
+    "ThesisBench": {
+     "caminho": "~/code/ThesisBench",
+     "branch": "release/v0.1.0-readiness",
+     "head": "19b88587490b892b941152fa578db0df27c5b352",
+     "entradas_git_status": [
+      "?? sha256:eb04cbe1b0fec3da87f64fa4e7dca3bc64bb08e0b50ae2d259c38267357692ec",
+      "?? sha256:670271f70ca29642e61103e5ddca17bbc5e586e78832dde11e67d81ba37b3487"
+     ],
+     "tags": []
+    },
+    "HealDB": {
+     "caminho": "~/code/HealDB",
+     "branch": "main",
+     "head": "8ea04790481c26b6e799df1bb85d383468d8746a",
+     "entradas_git_status": [
+      "?? sha256:1f9961f9486437d104580809ebcf442e1fc3bb7aa802c288b76e10b1de3b94db",
+      "?? sha256:6b7c2291924a76b421f1b4dd92c1868a860c15917e3b4e5f4dff70c94268f26a",
+      "?? sha256:8a30d6d743e44e66a2a25c65f3043a67026a84bc89865a3fc1bb8a96277044ce",
+      "?? sha256:6ffd7cf0d14606a5ea0f4de24d7346060bcbb210ce407956b33d53dd92ab2c9d",
+      "?? sha256:e68d5e777a235e013b9806679ddc47f048901380ae30b36b07e6125dad58945b"
+     ],
+     "tags": []
+    }
+   }
+  },
+  "depois": {
+   "capturado": "2026-10-14T20:57:06-03:00",
+   "repos": {
+    "healdb-attribution-bench (main)": {
+     "caminho": "~/code/healdb-attribution-bench",
+     "branch": "main",
+     "head": "44b30edf24d48309b1020462017cc742fe7b9d62",
+     "entradas_git_status": [],
+     "tags": [
+      "freeze-v1.0 06552ddcdde77493d46c7d2b28059f386884ab1c b49c6e7da6d9c4ca360b06fabd8f1be731e7b034",
+      "h2-exploratory-freeze-v1 914ac763335e14d7eb5f74c1f33bf658f206a478 9ca2df1860f8ce2967956b739d1c891ba559f665"
+     ]
+    },
+    "worktree research-tr": {
+     "caminho": "~/code/hab-wt/research-tr",
+     "branch": "research-tr-v1",
+     "head": "1a931758a8fef08277310dcfaded929cdb819aa6",
+     "entradas_git_status": [
+      "?? research/reports/relatorio_resultados_prototipos_2026-10-14/"
+     ]
+    },
+    "worktree h2-close": {
+     "caminho": "~/code/hab-wt/h2-close",
+     "branch": "h2-close",
+     "head": "9ca2df1860f8ce2967956b739d1c891ba559f665",
+     "entradas_git_status": []
+    },
+    "worktree study-c": {
+     "caminho": "~/code/hab-wt/study-c",
+     "branch": "study-c",
+     "head": "9a1f87e486c8620a452513e488ce99f71575134b",
+     "entradas_git_status": []
+    },
+    "worktree auditf": {
+     "caminho": "~/code/hab-wt/auditf",
+     "branch": "audit-final",
+     "head": "c6c0043a155d2a985a4e7ea792414ce51a2e8045",
+     "entradas_git_status": []
+    },
+    "worktree audit-iota": {
+     "caminho": "~/code/hab-wt/audit-iota",
+     "branch": "audit-iota",
+     "head": "00ba5d72720bcd561175c2b78b9d306bcf5c76c1",
+     "entradas_git_status": []
+    },
+    "worktree audit-h2-close": {
+     "caminho": "~/code/hab-wt/audit-h2-close",
+     "branch": "audit-h2-close",
+     "head": "0d3e74277f2ccc7a19179120de4e534458b62595",
+     "entradas_git_status": []
+    },
+    "worktree iota": {
+     "caminho": "~/code/hab-wt/iota",
+     "branch": "lead-iota",
+     "head": "4d75e6aa2834c725d86494fe8d0f1fa9ccc28e85",
+     "entradas_git_status": []
+    },
+    "ThesisBench": {
+     "caminho": "~/code/ThesisBench",
+     "branch": "release/v0.1.0-readiness",
+     "head": "19b88587490b892b941152fa578db0df27c5b352",
+     "entradas_git_status": [
+      "?? sha256:eb04cbe1b0fec3da87f64fa4e7dca3bc64bb08e0b50ae2d259c38267357692ec",
+      "?? sha256:670271f70ca29642e61103e5ddca17bbc5e586e78832dde11e67d81ba37b3487"
+     ],
+     "tags": []
+    },
+    "HealDB": {
+     "caminho": "~/code/HealDB",
+     "branch": "main",
+     "head": "8ea04790481c26b6e799df1bb85d383468d8746a",
+     "entradas_git_status": [
+      "?? sha256:1f9961f9486437d104580809ebcf442e1fc3bb7aa802c288b76e10b1de3b94db",
+      "?? sha256:6b7c2291924a76b421f1b4dd92c1868a860c15917e3b4e5f4dff70c94268f26a",
+      "?? sha256:8a30d6d743e44e66a2a25c65f3043a67026a84bc89865a3fc1bb8a96277044ce",
+      "?? sha256:6ffd7cf0d14606a5ea0f4de24d7346060bcbb210ce407956b33d53dd92ab2c9d",
+      "?? sha256:e68d5e777a235e013b9806679ddc47f048901380ae30b36b07e6125dad58945b"
+     ],
+     "tags": []
+    }
+   }
+  },
+  "diferencas": [
+   "worktree research-tr: nova entrada ?? research/reports/relatorio_resultados_prototipos_2026-10-14/"
+  ],
+  "redacao_do_retrato_antes": {
+   "feita_em": "2026-10-14T19:52:57-03:00",
+   "o_que": "caminhos relativos a ~; cada linha de git status de ThesisBench e HealDB trocada pelo código de estado de duas letras mais o SHA-256 da linha inteira (mesma regra de scripts/estado.py); nenhum outro campo mudou",
+   "sha256_do_arquivo_original": "f4c0c7b8530e8fec8cfa0eed82191de8d5cfada79e7a5e0acb478a400d41e594"
+  }
+ },
+ "versoes_das_fontes": {
+  "~/code/healdb-attribution-bench @ 44b30edf24d48309b1020462017cc742fe7b9d62": [
+   "a_res",
+   "a_texto",
+   "a_replay",
+   "a_rel",
+   "b_metrics",
+   "b_abst",
+   "b_estimands",
+   "b_primary",
+   "b_summary",
+   "b_calib",
+   "b_prec",
+   "b_relaval",
+   "c_exec",
+   "p_script",
+   "proto_v02",
+   "proto_v10",
+   "aud_gate2",
+   "dev_md",
+   "freeze_rec",
+   "split_csv"
+  ],
+  "não rastreado (HAB_DATA_DIR ou clone do HealDB)": [
+   "b_eqf",
+   "bt_00d",
+   "bt_00e",
+   "bt_waves",
+   "bt_logs",
+   "c_analise",
+   "c_status",
+   "c_wd",
+   "c_run",
+   "ledger",
+   "p_analise",
+   "s2_cmp",
+   "s2_v2",
+   "t_suite_main",
+   "t_suite_h2"
+  ],
+  "~/code/hab-wt/h2-close @ 9ca2df1860f8ce2967956b739d1c891ba559f665": [
+   "h2_cal",
+   "h2_redraw",
+   "h2_dev",
+   "h2_calv1",
+   "h2_sim",
+   "h2_simlit",
+   "h2_fech",
+   "h2_res",
+   "aud_h2f",
+   "aud_iota"
+  ],
+  "~/code/hab-wt/study-c @ 9a1f87e486c8620a452513e488ce99f71575134b": [
+   "c_prereg"
+  ],
+  "~/code/hab-wt/auditf @ c6c0043a155d2a985a4e7ea792414ce51a2e8045": [
+   "aud_final"
+  ],
+  "~/code/hab-wt/research-tr @ 1a931758a8fef08277310dcfaded929cdb819aa6": [
+   "f_res",
+   "f_tr01_yaml",
+   "f_tr02_yaml",
+   "f_props_yaml",
+   "tr02_impl"
+  ],
+  "~/code/ThesisBench @ 19b88587490b892b941152fa578db0df27c5b352": [
+   "tb_readme",
+   "tb_pyproject"
+  ]
+ },
+ "entradas": [
+  {
+   "id": "a_res",
+   "tipo": 1,
+   "descricao": "agregados descritivos do Estudo A (repetibilidade, tradução, contraste V1→V2)",
+   "caminho": "~/code/healdb-attribution-bench/docs/estudo_a/resultados_estudo_a.json",
+   "sha256": "8b02ff2e22cc63b9b937e221db7cdc3ed04b00359859ea9a5e86d98e997c15a4",
+   "bytes": 14904,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "docs/estudo_a/resultados_estudo_a.json",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "48ebfbff4445054b85839002b85bd0a6ce8842c0",
+   "valores_extraidos": 4
+  },
+  {
+   "id": "a_texto",
+   "tipo": 1,
+   "descricao": "hipóteses de reconstrução do texto submetido na V1",
+   "caminho": "~/code/healdb-attribution-bench/docs/estudo_a/texto_v1.json",
+   "sha256": "6a2f662ba1e21e67f16f3011c82c2c660e3676bc37a8649e677406a1913e7455",
+   "bytes": 5343,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "docs/estudo_a/texto_v1.json",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "a23eba702099c8e616b205d7e98a21bf51cc787c",
+   "valores_extraidos": 1
+  },
+  {
+   "id": "a_replay",
+   "tipo": 1,
+   "descricao": "manifesto do replay SQL do commit 405a10c do HealDB",
+   "caminho": "~/code/healdb-attribution-bench/repro/replay_manifest.json",
+   "sha256": "d4ad419ff35a6a5a8b32d77d15fd47b7b133977bea75c04e0fc1dee701773d72",
+   "bytes": 148889,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "repro/replay_manifest.json",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "f68b5867923f506ba69f335f39bd539cc4f87410",
+   "valores_extraidos": 2
+  },
+  {
+   "id": "a_rel",
+   "tipo": 4,
+   "descricao": "relatório técnico do Estudo A (contagens apoiadas por testes)",
+   "caminho": "~/code/healdb-attribution-bench/docs/estudo_a/relatorio_estudo_a.md",
+   "sha256": "5e9516e7572ad4fc9c1678e32fa57d59f7c9b6dbdd6c124b6cf8f1fdd84fe793",
+   "bytes": 15607,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "docs/estudo_a/relatorio_estudo_a.md",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "47593dc2668404e05a1e859cb156ddf42d896ad7",
+   "valores_extraidos": 15
+  },
+  {
+   "id": "b_metrics",
+   "tipo": 1,
+   "descricao": "métricas por método, vista, capacidade, orçamento, origem e família (cal-v1)",
+   "caminho": "~/code/healdb-attribution-bench/repro/analysis/cal_cal-v1/metrics.csv",
+   "sha256": "4c13527b60de8d105d7666a2ba34e0cc02ce5a704adf6c5a56444051d41112ff",
+   "bytes": 505629,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "repro/analysis/cal_cal-v1/metrics.csv",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "7781aa64bf07d7131e9e46078cdcbe80c32c0f58",
+   "valores_extraidos": 48
+  },
+  {
+   "id": "b_abst",
+   "tipo": 1,
+   "descricao": "abstenções por motivo e adequação (cal-v1)",
+   "caminho": "~/code/healdb-attribution-bench/repro/analysis/cal_cal-v1/abstentions.csv",
+   "sha256": "707e7d73eee9d4ca1da9e1bbca314dd211279517b20cbaee5b8b59c7d26f2aaf",
+   "bytes": 125239,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "repro/analysis/cal_cal-v1/abstentions.csv",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "90deaf395b71540f7e118e18a9110400795572b4",
+   "valores_extraidos": 2
+  },
+  {
+   "id": "b_estimands",
+   "tipo": 1,
+   "descricao": "estimandos H1a/H1b/H2 em cal (exploratório)",
+   "caminho": "~/code/healdb-attribution-bench/repro/analysis/cal_cal-v1/estimands.csv",
+   "sha256": "098b5f3aa7f6e9cdffee414226419145bac90c9a2c4f62e8c456668b00bb365b",
+   "bytes": 1454,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "repro/analysis/cal_cal-v1/estimands.csv",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "7f6b96b6f33da728fec60a38f7f8296095b3614f",
+   "valores_extraidos": 6
+  },
+  {
+   "id": "b_primary",
+   "tipo": 1,
+   "descricao": "ensaio exploratório do Holm em cal (não é achado)",
+   "caminho": "~/code/healdb-attribution-bench/repro/analysis/cal_cal-v1/primary.csv",
+   "sha256": "0b86e8e97ebe89172cac008ad24120557a27dd9e7eae7c7afbe1f363f0992641",
+   "bytes": 414,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "repro/analysis/cal_cal-v1/primary.csv",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "cb578fc35ea6eb286e3512c6a0efccf88d93db06",
+   "valores_extraidos": 1
+  },
+  {
+   "id": "b_summary",
+   "tipo": 1,
+   "descricao": "resumo do lote cal-v1",
+   "caminho": "~/code/healdb-attribution-bench/repro/analysis/cal_cal-v1/summary.json",
+   "sha256": "8454396e68b0cfe29a1776a99813e43816a2445d1c689ee7307f092715d75b61",
+   "bytes": 1299,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "repro/analysis/cal_cal-v1/summary.json",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "12463ebe4c55908ca021355624935b322cd60dc8",
+   "valores_extraidos": 1
+  },
+  {
+   "id": "b_calib",
+   "tipo": 1,
+   "descricao": "calibração do rigor de M (CAL), congelada em freeze-v1.0",
+   "caminho": "~/code/healdb-attribution-bench/repro/calibration.json",
+   "sha256": "e0e09f9b1bcbb825ff948b257af9af5342dfecc38ec2ce58ea1f4897ad5d8255",
+   "bytes": 1709,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "repro/calibration.json",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "141486374c3617f3fe9b65eb7ef5b9c9c11a1cdc",
+   "valores_extraidos": 2
+  },
+  {
+   "id": "b_prec",
+   "tipo": 1,
+   "descricao": "simulação de precisão de H1a (PREC)",
+   "caminho": "~/code/healdb-attribution-bench/repro/analysis/precision_sim.json",
+   "sha256": "2b2b5b72e1e97a1becbf883a3cfc3d835009de9b67c9a50482e66bcd0658165b",
+   "bytes": 17902,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "repro/analysis/precision_sim.json",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "e4b8e893787f6faa6c918a53fb3a7e9cb8072ccc",
+   "valores_extraidos": 4
+  },
+  {
+   "id": "b_eqf",
+   "tipo": 1,
+   "descricao": "equivalência de 108 contrastes cal entre o código do cal-v1 e o código congelado",
+   "caminho": "~/hab-data/orchestration/cal-eqf.check.txt",
+   "sha256": "df1ba0a2ddffde95a00f9991a28408146c6df1e993de4d1e012955724028fd1c",
+   "bytes": 316,
+   "valores_extraidos": 6
+  },
+  {
+   "id": "b_relaval",
+   "tipo": 4,
+   "descricao": "relatório de avaliação (§§1–12 de 2026-10-01; §13 de 2026-10-14)",
+   "caminho": "~/code/healdb-attribution-bench/docs/relatorio_avaliacao.md",
+   "sha256": "176f4eea89f4373dcf68c453bdca4b81da59f4753c903c7f936bbd3aa21e5d0b",
+   "bytes": 34456,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "docs/relatorio_avaliacao.md",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "7c0344eec32bfc8fc04b582d24e4410ee2a4c8f9",
+   "valores_extraidos": 15
+  },
+  {
+   "id": "bt_00d",
+   "tipo": 1,
+   "descricao": "suíte padrão no passo 0 do teste do B",
+   "caminho": "~/hab-data/b-test-v1/logs/00d-pytest-default.log",
+   "sha256": "1ac12e0d1d9eb30b96152a612684fb9f0fa6f1069336b8abfe2200284df99aab",
+   "bytes": 1912,
+   "valores_extraidos": 2
+  },
+  {
+   "id": "bt_00e",
+   "tipo": 1,
+   "descricao": "suíte -m dumps no passo 0 do teste do B",
+   "caminho": "~/hab-data/b-test-v1/logs/00e-pytest-dumps.log",
+   "sha256": "e5a1e13cdda435622b90657d38a228ed763f18ae0143a87ee77100d9e4c73b8f",
+   "bytes": 128,
+   "valores_extraidos": 2
+  },
+  {
+   "id": "bt_waves",
+   "tipo": 1,
+   "descricao": "registro de início das ondas do teste do B",
+   "caminho": "~/hab-data/b-test-v1/logs/waves.tsv",
+   "sha256": "293e414db7f8306e8a0939e267d552338e79e1c3d08fbe4f0333a69b093d7cf9",
+   "bytes": 328,
+   "valores_extraidos": 3
+  },
+  {
+   "id": "bt_logs",
+   "tipo": 1,
+   "descricao": "logs dos 8 shards e do lançador do teste do B (tamanho apenas)",
+   "arquivos": [
+    {
+     "caminho": "~/hab-data/b-test-v1/logs/shard-0.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "bytes": 0
+    },
+    {
+     "caminho": "~/hab-data/b-test-v1/logs/shard-1.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "bytes": 0
+    },
+    {
+     "caminho": "~/hab-data/b-test-v1/logs/shard-2.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "bytes": 0
+    },
+    {
+     "caminho": "~/hab-data/b-test-v1/logs/shard-3.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "bytes": 0
+    },
+    {
+     "caminho": "~/hab-data/b-test-v1/logs/shard-4.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "bytes": 0
+    },
+    {
+     "caminho": "~/hab-data/b-test-v1/logs/shard-5.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "bytes": 0
+    },
+    {
+     "caminho": "~/hab-data/b-test-v1/logs/shard-6.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "bytes": 0
+    },
+    {
+     "caminho": "~/hab-data/b-test-v1/logs/shard-7.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "bytes": 0
+    },
+    {
+     "caminho": "~/hab-data/b-test-v1/logs/launcher.log",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "bytes": 0
+    }
+   ],
+   "valores_extraidos": 1
+  },
+  {
+   "id": "h2_cal",
+   "tipo": 1,
+   "descricao": "varredura de θ em cal (h2-cal-v1)",
+   "caminho": "~/code/hab-wt/h2-close/repro/calibration_h2.json",
+   "sha256": "ebc9da168eae08d2bc9407dee37c6801fe9a8f1295c2dbb286f0f02929397c88",
+   "bytes": 7245,
+   "repo": "~/code/hab-wt/h2-close",
+   "relativo": "repro/calibration_h2.json",
+   "commit": "9ca2df1860f8ce2967956b739d1c891ba559f665",
+   "blob": "834c498611a9e93c1db505496d78d653d97d5a70",
+   "valores_extraidos": 8
+  },
+  {
+   "id": "h2_redraw",
+   "tipo": 1,
+   "descricao": "estabilidade de θ* sob ressorteio",
+   "caminho": "~/code/hab-wt/h2-close/repro/analysis/h2_devcal/h2_redraw_sweep.json",
+   "sha256": "ff528e93009368176142825c9be80d90461c0543798f9820aaba31f78a5d6da8",
+   "bytes": 1048,
+   "repo": "~/code/hab-wt/h2-close",
+   "relativo": "repro/analysis/h2_devcal/h2_redraw_sweep.json",
+   "commit": "9ca2df1860f8ce2967956b739d1c891ba559f665",
+   "blob": "70e3e727dee4218bb23e2af6e3893c61ce7bbcfd",
+   "valores_extraidos": 1
+  },
+  {
+   "id": "h2_dev",
+   "tipo": 1,
+   "descricao": "análise primária e secundária de H2 em dev (h2-dev-v1)",
+   "caminho": "~/code/hab-wt/h2-close/repro/analysis/h2_devcal/h2-dev-v1.json",
+   "sha256": "40463eb40785081b9255082ad8e956294b58c085810f9bd8ae8a0719189fbb98",
+   "bytes": 166325,
+   "repo": "~/code/hab-wt/h2-close",
+   "relativo": "repro/analysis/h2_devcal/h2-dev-v1.json",
+   "commit": "9ca2df1860f8ce2967956b739d1c891ba559f665",
+   "blob": "dcb1d08ba7dc96e90cfb84534f511a2ac4fe28e9",
+   "valores_extraidos": 6
+  },
+  {
+   "id": "h2_calv1",
+   "tipo": 1,
+   "descricao": "análise de H2 em cal (h2-cal-v1)",
+   "caminho": "~/code/hab-wt/h2-close/repro/analysis/h2_devcal/h2-cal-v1.json",
+   "sha256": "c1cf43ee34524d58293f20662d452744ad62e1d145210e0ecead86bfb47a1b99",
+   "bytes": 189482,
+   "repo": "~/code/hab-wt/h2-close",
+   "relativo": "repro/analysis/h2_devcal/h2-cal-v1.json",
+   "commit": "9ca2df1860f8ce2967956b739d1c891ba559f665",
+   "blob": "43d84be8b6152b62939d7137558e9b976881ca9f",
+   "valores_extraidos": 1
+  },
+  {
+   "id": "h2_sim",
+   "tipo": 1,
+   "descricao": "simulação de H2 (nulos marginais, decisória)",
+   "caminho": "~/code/hab-wt/h2-close/repro/analysis/h2_precision_sim.json",
+   "sha256": "10090396d69b130a428c407e182b36d6b27fe47fbb0f4d2428ed637777f07150",
+   "bytes": 49838,
+   "repo": "~/code/hab-wt/h2-close",
+   "relativo": "repro/analysis/h2_precision_sim.json",
+   "commit": "9ca2df1860f8ce2967956b739d1c891ba559f665",
+   "blob": "e40363767a193e1ee65e4d6c7492643661dbfd71",
+   "valores_extraidos": 7
+  },
+  {
+   "id": "h2_simlit",
+   "tipo": 1,
+   "descricao": "simulação de H2 (nulos pela letra do spec)",
+   "caminho": "~/code/hab-wt/h2-close/repro/analysis/h2_precision_sim_literal.json",
+   "sha256": "23bc921e2b5cdc7d90d37a49ed20cb90d3e0b58b3e509e39bc28e149d71df9ca",
+   "bytes": 49771,
+   "repo": "~/code/hab-wt/h2-close",
+   "relativo": "repro/analysis/h2_precision_sim_literal.json",
+   "commit": "9ca2df1860f8ce2967956b739d1c891ba559f665",
+   "blob": "9475b8d6f0432ed73e67aa54e01c57ee7838739f",
+   "valores_extraidos": 1
+  },
+  {
+   "id": "h2_fech",
+   "tipo": 4,
+   "descricao": "registro de fechamento da fase de H2 (aceitação, congelamento, errata)",
+   "caminho": "~/code/hab-wt/h2-close/docs/campanha/fechamento_h2.md",
+   "sha256": "400640584e908a27d5e5487a6256634c1fed333c762dc66e93be07bca6f28518",
+   "bytes": 59930,
+   "repo": "~/code/hab-wt/h2-close",
+   "relativo": "docs/campanha/fechamento_h2.md",
+   "commit": "9ca2df1860f8ce2967956b739d1c891ba559f665",
+   "blob": "e3316d5fd2d863f1817752b062b2d22eca2b73b3",
+   "valores_extraidos": 13
+  },
+  {
+   "id": "h2_res",
+   "tipo": 4,
+   "descricao": "relatório dos resultados exploratórios de H2 em dev/cal",
+   "caminho": "~/code/hab-wt/h2-close/docs/campanha/resultados_h2_devcal.md",
+   "sha256": "2b3f386fc1c5d3b69fd6f4674a63c0a020cca5f962a33eb1e04ae4576bbc7c92",
+   "bytes": 15941,
+   "repo": "~/code/hab-wt/h2-close",
+   "relativo": "docs/campanha/resultados_h2_devcal.md",
+   "commit": "9ca2df1860f8ce2967956b739d1c891ba559f665",
+   "blob": "baf2efc94102e578fb159d3e1e15cc399579c649",
+   "valores_extraidos": 5
+  },
+  {
+   "id": "aud_h2f",
+   "tipo": 4,
+   "descricao": "parecer independente sobre dba98e4",
+   "caminho": "~/code/hab-wt/h2-close/docs/auditorias/h2_fechamento.md",
+   "sha256": "29c53eecea2ce40429d616f56d3352ce2676564faaf4641595433d9cc1ddd671",
+   "bytes": 37610,
+   "repo": "~/code/hab-wt/h2-close",
+   "relativo": "docs/auditorias/h2_fechamento.md",
+   "commit": "9ca2df1860f8ce2967956b739d1c891ba559f665",
+   "blob": "1eb52ac94252656f583155ed0ffc23be03855da6",
+   "valores_extraidos": 2
+  },
+  {
+   "id": "aud_iota",
+   "tipo": 4,
+   "descricao": "auditoria U4 sobre ebb94e0",
+   "caminho": "~/code/hab-wt/h2-close/docs/auditorias/h2_iota.md",
+   "sha256": "b829857bc8fe44a420bd09e2e65dd585f806afb11c5a1f3a263050f3d0b871e5",
+   "bytes": 32082,
+   "repo": "~/code/hab-wt/h2-close",
+   "relativo": "docs/auditorias/h2_iota.md",
+   "commit": "9ca2df1860f8ce2967956b739d1c891ba559f665",
+   "blob": "3ea06ea2578933e93bd5ff450885b95a1bbec239",
+   "valores_extraidos": 1
+  },
+  {
+   "id": "c_analise",
+   "tipo": 1,
+   "descricao": "análise única pré-registrada do ctest-01 (§5 do pré-registro)",
+   "caminho": "~/hab-data/campaign/ctest-01/analysis_estudo_c.json",
+   "sha256": "61a6a85fad7490c9d39fc0cbd157d967ab8e4dbc1b5001f7b820ba9942d01db8",
+   "bytes": 29247,
+   "valores_extraidos": 14
+  },
+  {
+   "id": "c_status",
+   "tipo": 1,
+   "descricao": "estado final do ctest-01 (contagens por condição)",
+   "caminho": "~/hab-data/campaign/study-c-test-v1.preflight/09-status-final.log",
+   "sha256": "e4eb89874bdf20d969cda27db0db5abf771258ec4c5767b0ab993c7520edd3dc",
+   "bytes": 556,
+   "valores_extraidos": 1
+  },
+  {
+   "id": "c_wd",
+   "tipo": 1,
+   "descricao": "watchdog do ctest-01 (paradas e retomadas)",
+   "caminho": "~/hab-data/campaign/ctest-01.watchdog.log",
+   "sha256": "4af7513107abf766a16c33760a481725fbf65e34591eadeb3e4eaff334276f0e",
+   "bytes": 2249,
+   "valores_extraidos": 9
+  },
+  {
+   "id": "c_run",
+   "tipo": 1,
+   "descricao": "metadados do run ctest-01",
+   "caminho": "~/hab-data/campaign/ctest-01/run.json",
+   "sha256": "ef210a21deac7b4547403f890073a8181e88ea110ab949a7f5480f963bcf019b",
+   "bytes": 431,
+   "valores_extraidos": 3
+  },
+  {
+   "id": "ledger",
+   "tipo": 1,
+   "descricao": "ledger de custos (preço de tabela, pior caso nas falhas); usado só agregado por run",
+   "caminho": "~/hab-data/campaign/ledger.jsonl",
+   "sha256": "8cc277e7ae83682772552ac2ec7ead62332eb6dea1bc416b0cfd838f13f0ebd7",
+   "bytes": 4219427,
+   "valores_extraidos": 10
+  },
+  {
+   "id": "p_analise",
+   "tipo": 1,
+   "descricao": "análise exploratória do pilot-01 (dev/cal)",
+   "caminho": "~/hab-data/campaign/pilot-01/analysis.json",
+   "sha256": "6f7d484a0a962a419e3fa376f963c20d6256f6a7d210f471754927712b7a569d",
+   "bytes": 341234,
+   "valores_extraidos": 1
+  },
+  {
+   "id": "s2_cmp",
+   "tipo": 1,
+   "descricao": "comparação das 5 repetições do smoke-02 (ACM)",
+   "caminho": "~/hab-data/campaign/smoke-02/compare.json",
+   "sha256": "531c1f2df880805a7aa49e8c3dc5f28ce45b82df3399b2c9ca9ff2ed4906bf01",
+   "bytes": 4298,
+   "valores_extraidos": 2
+  },
+  {
+   "id": "s2_v2",
+   "tipo": 1,
+   "descricao": "comparação do smoke-02 com as respostas da V2",
+   "caminho": "~/hab-data/campaign/smoke-02/compare_v2.json",
+   "sha256": "9c3786724c055c71a709041a431dfdb8163b4531e3d8223a9da060e354c87f68",
+   "bytes": 11908,
+   "valores_extraidos": 1
+  },
+  {
+   "id": "c_prereg",
+   "tipo": 2,
+   "descricao": "pré-registro do Estudo C, v1.0",
+   "caminho": "~/code/hab-wt/study-c/docs/campanha/preregistro_estudo_c_teste.md",
+   "sha256": "a573578320cfa072d98fc02ffbacf99d0c03182a2d6d817f2b9cbd7b03e4744d",
+   "bytes": 30651,
+   "repo": "~/code/hab-wt/study-c",
+   "relativo": "docs/campanha/preregistro_estudo_c_teste.md",
+   "commit": "9a1f87e486c8620a452513e488ce99f71575134b",
+   "blob": "ba19715901facd966976f0d1a5e3474fc8d82db3",
+   "valores_extraidos": 5
+  },
+  {
+   "id": "c_exec",
+   "tipo": 5,
+   "descricao": "registro narrativo das execuções da campanha (sessão principal)",
+   "caminho": "~/code/healdb-attribution-bench/docs/campanha/execucoes.md",
+   "sha256": "733f58b69d8942700f9921b93d23c28db5e46c08633ada19eded8b646154b095",
+   "bytes": 96463,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "docs/campanha/execucoes.md",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "3db4d70715b7ac71638ac00fe2edf271e9383f16",
+   "valores_extraidos": 24
+  },
+  {
+   "id": "p_script",
+   "tipo": 3,
+   "descricao": "script de análise do pilot-01 (limite superior pela regra dos três)",
+   "caminho": "~/code/healdb-attribution-bench/docs/campanha/analise_piloto.py",
+   "sha256": "3e74bed0c93c604a0524cffc2028233a7df4a99487c206ab2972eb3647603b57",
+   "bytes": 15499,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "docs/campanha/analise_piloto.py",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "12b7bab18ca8802a9912427a60ae010b828332d1",
+   "valores_extraidos": 1
+  },
+  {
+   "id": "proto_v02",
+   "tipo": 2,
+   "descricao": "protocolo experimental v0.2 (formulação inicial)",
+   "caminho": "~/code/healdb-attribution-bench/docs/protocolo/Protocolo_Experimental_HealDB_Revisado_v0_2.md",
+   "sha256": "7bfed6c0d54d814312b460b8e2cf05ae9a1df4d3cfbd64267f813205b797a34c",
+   "bytes": 42346,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "docs/protocolo/Protocolo_Experimental_HealDB_Revisado_v0_2.md",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "d9a90ed69557798127b2998b5c2b7a82e664de53",
+   "valores_extraidos": 2
+  },
+  {
+   "id": "proto_v10",
+   "tipo": 2,
+   "descricao": "protocolo confirmatório v1.0 do Estudo B",
+   "caminho": "~/code/healdb-attribution-bench/docs/protocolo_confirmatorio_v1_0.md",
+   "sha256": "ec98d7ca693dd82d92a1104b5d4eab91e79ebf9e9775930183277f0edb0a34f9",
+   "bytes": 42187,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "docs/protocolo_confirmatorio_v1_0.md",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "075af0defdcd7aca8d364a5a4b8d6c59b3cda4bf",
+   "valores_extraidos": 9
+  },
+  {
+   "id": "aud_gate2",
+   "tipo": 4,
+   "descricao": "auditoria GATE 2 da SPEC",
+   "caminho": "~/code/healdb-attribution-bench/docs/auditorias/gate2_spec.md",
+   "sha256": "c0f04a979a996e36105f9e5d1ebe32122242e96a28b36b2f73ea4a2773a68f6f",
+   "bytes": 24071,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "docs/auditorias/gate2_spec.md",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "95274097853b002f12fb9e36279318be94fdd711",
+   "valores_extraidos": 3
+  },
+  {
+   "id": "aud_final",
+   "tipo": 4,
+   "descricao": "auditoria final pré-congelamento sobre bdcc3d9",
+   "caminho": "~/code/hab-wt/auditf/docs/auditorias/final.md",
+   "sha256": "c83c9a8c4ec0b054a58b6a8704727d07c5be1b035ea5c413263526b45b25249d",
+   "bytes": 38551,
+   "repo": "~/code/hab-wt/auditf",
+   "relativo": "docs/auditorias/final.md",
+   "commit": "c6c0043a155d2a985a4e7ea792414ce51a2e8045",
+   "blob": "028df1efd43ffc4af917168e1f0f8b4e46a49d73",
+   "valores_extraidos": 10
+  },
+  {
+   "id": "t_suite_main",
+   "tipo": 1,
+   "descricao": "suíte padrão no código congelado (2026-10-01)",
+   "caminho": "~/hab-data/orchestration/suite-final.log",
+   "sha256": "c3cd2b0d3d3a1adbab84f170e8ec1e1399f3053d5c0ad7799a0eebfdb5aa743e",
+   "bytes": 7533,
+   "valores_extraidos": 2
+  },
+  {
+   "id": "t_suite_h2",
+   "tipo": 1,
+   "descricao": "suíte padrão no h2-close @ 4d75e6a (2026-10-13)",
+   "caminho": "~/hab-data/h2/closing/logs/11-pytest-default.log",
+   "sha256": "3af76b0509191255d6f2226b5f0531654bd505d74874d07820ce93fa05024dfb",
+   "bytes": 2312,
+   "valores_extraidos": 2
+  },
+  {
+   "id": "f_res",
+   "tipo": 1,
+   "descricao": "saídas brutas das 38 execuções Alloy/TLC",
+   "caminho": "~/code/hab-wt/research-tr/research/generated/formal-results.json",
+   "sha256": "4a75bceb134175df563d4674310e696112a63043244ed89b85ea9ab344bcfe9d",
+   "bytes": 17494,
+   "repo": "~/code/hab-wt/research-tr",
+   "relativo": "research/generated/formal-results.json",
+   "commit": "1a931758a8fef08277310dcfaded929cdb819aa6",
+   "blob": "c5e3811ca2b00b515745ae6bfe7562450f491189",
+   "valores_extraidos": 15
+  },
+  {
+   "id": "f_tr01_yaml",
+   "tipo": 4,
+   "descricao": "afirmações do TR-01 com estado de evidência",
+   "caminho": "~/code/hab-wt/research-tr/research/claims/tr01.yaml",
+   "sha256": "07a2cc11faad492eaf44045aea0d404146a6e0c6160afacf31992b49365506ab",
+   "bytes": 13651,
+   "repo": "~/code/hab-wt/research-tr",
+   "relativo": "research/claims/tr01.yaml",
+   "commit": "1a931758a8fef08277310dcfaded929cdb819aa6",
+   "blob": "3073d7c72a7a757b3d6b213f9775e6a5ea33dd7d",
+   "valores_extraidos": 6
+  },
+  {
+   "id": "f_tr02_yaml",
+   "tipo": 4,
+   "descricao": "afirmações do TR-02 com estado de evidência",
+   "caminho": "~/code/hab-wt/research-tr/research/claims/tr02.yaml",
+   "sha256": "9e6ceb0ba24132e7ae48390eee91946757e5aa5e2d942d40bb94c45dd1c43e68",
+   "bytes": 23664,
+   "repo": "~/code/hab-wt/research-tr",
+   "relativo": "research/claims/tr02.yaml",
+   "commit": "1a931758a8fef08277310dcfaded929cdb819aa6",
+   "blob": "0ffb81ec0a4e5eb865b3c390a66d1ff80f6c769b",
+   "valores_extraidos": 6
+  },
+  {
+   "id": "dev_md",
+   "tipo": 2,
+   "descricao": "desvios D1–D8 em relação ao protocolo v0.2 (congelado em freeze-v1.0)",
+   "caminho": "~/code/healdb-attribution-bench/docs/deviations.md",
+   "sha256": "1595c8d7609ab5eab41858ed2bdfc24c3b5b162cc8d85cbae36062f2c68a3788",
+   "bytes": 11089,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "docs/deviations.md",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "84570f91f740e29cbedbc010dcf201bb5b5bfe4b",
+   "valores_extraidos": 8
+  },
+  {
+   "id": "tb_readme",
+   "tipo": 5,
+   "descricao": "README do ThesisBench (delimitação apenas)",
+   "caminho": "~/code/ThesisBench/README.md",
+   "sha256": "264a5d9f8e20458e0286a7555170e4a2b9a3495d4156a0305938d3ed77aa7edf",
+   "bytes": 17790,
+   "repo": "~/code/ThesisBench",
+   "relativo": "README.md",
+   "commit": "19b88587490b892b941152fa578db0df27c5b352",
+   "blob": "1d78e10df732afc23b337c9f0889e081eb034a52",
+   "valores_extraidos": 2
+  },
+  {
+   "id": "tb_pyproject",
+   "tipo": 3,
+   "descricao": "versão e licença do ThesisBench",
+   "caminho": "~/code/ThesisBench/pyproject.toml",
+   "sha256": "ca49c713da921d7982d19d45d90bebcaac1f5eb809e0506fecb674dd60d52a73",
+   "bytes": 2716,
+   "repo": "~/code/ThesisBench",
+   "relativo": "pyproject.toml",
+   "commit": "19b88587490b892b941152fa578db0df27c5b352",
+   "blob": "3bcc5686f7d6581666a76d3c4531db6617e995c5",
+   "valores_extraidos": 2
+  },
+  {
+   "id": "freeze_rec",
+   "tipo": 4,
+   "descricao": "registro do congelamento freeze-v1.0 (equivalência, errata, como abrir o teste)",
+   "caminho": "~/code/healdb-attribution-bench/docs/freeze_record.md",
+   "sha256": "6a8189ce92b2a251bf6ab0ed005291cb4df2d8631c0d76c25e7ba8a6f44b05b7",
+   "bytes": 6476,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "docs/freeze_record.md",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "10da3ac9495a2356a7597107757d9ca7c8b25f2e",
+   "valores_extraidos": 1
+  },
+  {
+   "id": "f_props_yaml",
+   "tipo": 3,
+   "descricao": "enunciados das propriedades dos modelos Alloy/TLA+",
+   "caminho": "~/code/hab-wt/research-tr/research/formal/properties.yaml",
+   "sha256": "70a4698a891752b7f11bf001307dd31d9aaa98c6fd02768af039a556fa8704b6",
+   "bytes": 10682,
+   "repo": "~/code/hab-wt/research-tr",
+   "relativo": "research/formal/properties.yaml",
+   "commit": "1a931758a8fef08277310dcfaded929cdb819aa6",
+   "blob": "23e04026785b86c19782e9e31f4294ede597d7ac",
+   "valores_extraidos": 1
+  },
+  {
+   "id": "tr02_impl",
+   "tipo": 4,
+   "descricao": "TR-02, implicações (leitura dos contraexemplos)",
+   "caminho": "~/code/hab-wt/research-tr/research/reports/tr02_proveniencia_nlp_v1/sections/17-implicacoes.tex",
+   "sha256": "bc89206e09c5f24ec0224e3de6674099323c8d9d1d409a0542b92cc11c60d9a4",
+   "bytes": 2719,
+   "repo": "~/code/hab-wt/research-tr",
+   "relativo": "research/reports/tr02_proveniencia_nlp_v1/sections/17-implicacoes.tex",
+   "commit": "1a931758a8fef08277310dcfaded929cdb819aa6",
+   "blob": "9a109ceb7aadefbca8bf0511b442d2aa6e04b0f1",
+   "valores_extraidos": 1
+  },
+  {
+   "id": "split_csv",
+   "tipo": 1,
+   "descricao": "manifesto de partições (usado só pelo SHA-256; conteúdo não lido)",
+   "caminho": "~/code/healdb-attribution-bench/repro/split_manifest.csv",
+   "sha256": "19aaca6e8b527e1e97738e022d22f0e125e9fb669bbb6ea449a3a3ee8c41761b",
+   "bytes": 290370,
+   "repo": "~/code/healdb-attribution-bench",
+   "relativo": "repro/split_manifest.csv",
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "10d9f33cb8916376ecaa3d3f33967fb87956435d",
+   "valores_extraidos": 1
+  }
+ ],
+ "entradas_de_contexto": [
+  {
+   "caminho": "~/code/healdb-attribution-bench/docs/SPEC.md",
+   "papel": "definições do Estudo B (SPEC v0.2.1)",
+   "sha256": "08f9e2c657559626e38b5a1b18623fa6579c73e8ee6b25dbcb160fe25caeb0c2",
+   "bytes": 87492,
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "53666151d835bd595bea06dae164cfd1f0455e42"
+  },
+  {
+   "caminho": "~/code/hab-wt/h2-close/docs/campanha/spec_h2.md",
+   "papel": "adendo exploratório v0.3-H2",
+   "sha256": "f0651ed729bebc034dad33818b47b5d18296a39ce28b1f503619ca92d1fdf688",
+   "bytes": 54147,
+   "commit": "9ca2df1860f8ce2967956b739d1c891ba559f665",
+   "blob": "24bef2ed364c7460724754eec68746b4e54c35f4"
+  },
+  {
+   "caminho": "~/code/HealDB/readme.md",
+   "papel": "descrição do pipeline do HealDB (§2.1)",
+   "sha256": "e08c7e9c82043f01e2c3c3a1c0a7e49a545b5f524d9968d718cf57c783c8c0cb",
+   "bytes": 52555,
+   "commit": "8ea04790481c26b6e799df1bb85d383468d8746a",
+   "blob": "00eb9daf4686166a19210cc56ed4c706946887d5"
+  },
+  {
+   "caminho": "~/code/healdb-attribution-bench/docs/relatorios/relatorio_prototipo_acm.html",
+   "papel": "referências [1]–[3] do §10.7",
+   "sha256": "4ffbc8410fbf9ae6de541bd68f1673f2466b0e2772fe49545ceb797f2786de5c",
+   "bytes": 189793,
+   "commit": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "blob": "7d8c27a1c93db4192bb3d16ccccaffaae66642d0"
+  },
+  {
+   "caminho": "~/code/HealDB/doc/PROVENIENCIA_NLP_V1.md",
+   "papel": "F1: datas das versões V1 e V2 (§2.1); não rastreado no clone",
+   "sha256": "bd466b36d8b70f76119299a0be4138eccf04920f6cb7eb211ea86d31bdedd1f4",
+   "bytes": 33897
+  },
+  {
+   "caminho": "~/code/HealDB/doc/RECONSTRUCAO_V1_MATRIZ.md",
+   "papel": "F2: V1, V2 e dumps (§2.1); não rastreado no clone",
+   "sha256": "856d5c31b7668d5807ac25fcde5942e8ed0c225a6279565b7a2f110b50ebd515",
+   "bytes": 21480
+  }
+ ],
+ "nao_lidos_por_regra": [
+  "truth/sealed/* e o conteúdo de unseal.json (selagem do teste)",
+  "prov.jsonl e agendas com textos do teste (campanhas do Estudo C)",
+  "hmac.key",
+  "conteúdo dos logs de shard do test-v1 (só os tamanhos em bytes)",
+  "repro/split_manifest.csv: só o SHA-256",
+  "~/.aws, config.py do HealDB, caminhos prehist_* do workspace e arquivos compactados",
+  "linha de execucoes.md com identificadores de caso da AWS",
+  "arquivos pessoais ou de terceiros no diretório do ThesisBench (só README.md e pyproject.toml foram lidos)"
+ ],
+ "valores": {
+  "extraidos": 338,
+  "usados_no_md": 317,
+  "arquivo": "dados/valores.json"
+ },
+ "saidas": [
+  {
+   "arquivo": "Makefile",
+   "sha256": "ab49853c1cdd1973648bcb3fb860e59eb5de74359d25b7ef37c364689ebcf1ba",
+   "bytes": 1563
+  },
+  {
+   "arquivo": "README.md",
+   "sha256": "759bfba26fd1df17d202892106ccc5d6d1caa766e19d1814106e90c350227bfc",
+   "bytes": 3044
+  },
+  {
+   "arquivo": "dados/estado_git_antes.json",
+   "sha256": "1c16f9c6630a6e72fadf3677c8b81e06dcbd692d94df5e9eaad151cc129874e7",
+   "bytes": 5742
+  },
+  {
+   "arquivo": "dados/estado_git_depois.json",
+   "sha256": "2b9c3e210988821c7f62d2a17f2ab7260c5afb6460a2851ddbbc5c5565ff7b03",
+   "bytes": 5430
+  },
+  {
+   "arquivo": "dados/usados.json",
+   "sha256": "b60f1620c465a389ff7e8de3c54ee4ad94a7acbd0252c84481f3ff608c062969",
+   "bytes": 4494
+  },
+  {
+   "arquivo": "dados/valores.json",
+   "sha256": "3f8e3303eb283ca2600f2c293c5c5b65898479c2165534387554ee5ae73d9e8a",
+   "bytes": 284276
+  },
+  {
+   "arquivo": "figuras/fig_b_metodos.pdf",
+   "sha256": "805a2fdf36943df1bdcefa47975c1b3975c1f3c5abf981e83402d4452b2c35a7",
+   "bytes": 60449
+  },
+  {
+   "arquivo": "figuras/fig_b_metodos.png",
+   "sha256": "0d4bb22ffa30b62a8e79d8edef5260767a9d3852f74f5fc17c31fe9dae4831eb",
+   "bytes": 18663
+  },
+  {
+   "arquivo": "figuras/fig_b_metodos.tex",
+   "sha256": "d3ce5bca5744896abdb9f87bce7ee27d689462fea018d5868f2d0501a018ac25",
+   "bytes": 990
+  },
+  {
+   "arquivo": "figuras/fig_c_perfis.pdf",
+   "sha256": "51e3312f65a35eb75abcbd3a14b1db9528bae833e526a2f70e7cf18bdb7f504d",
+   "bytes": 60391
+  },
+  {
+   "arquivo": "figuras/fig_c_perfis.png",
+   "sha256": "52c80a009111822edd04424356df8970094587b09fb25541b568dc62a57960d2",
+   "bytes": 20015
+  },
+  {
+   "arquivo": "figuras/fig_c_perfis.tex",
+   "sha256": "00d23cc3357bbadb82d6db302872c7f6248a73b630ec43c422effda9d3569960",
+   "bytes": 1083
+  },
+  {
+   "arquivo": "fonte/afirmacoes.yaml",
+   "sha256": "740732d6a7c9c3297477d40983945a16b030f0cc0d55f4e387502cac5a79d82a",
+   "bytes": 28713
+  },
+  {
+   "arquivo": "fonte/registro.yaml",
+   "sha256": "e890f52b3cd44e8f4cc230066561392f35165b82df780e7de64225ba11e7c0e4",
+   "bytes": 55292
+  },
+  {
+   "arquivo": "fonte/revisao.md",
+   "sha256": "3a71a6516f227d1140ed2df05732f8f5273b1b517f4f6eb6ccab6d1dc322c762",
+   "bytes": 2458
+  },
+  {
+   "arquivo": "fonte/secoes/00_capa.md",
+   "sha256": "986ab404dae5c02af216163878e3301636e3135859c0728cb332e7542b728d23",
+   "bytes": 1826
+  },
+  {
+   "arquivo": "fonte/secoes/01_resumo.md",
+   "sha256": "bb2cd1c90df5f1055271cf71e483658848c31bb8464f20ebf21811562c7142d0",
+   "bytes": 4024
+  },
+  {
+   "arquivo": "fonte/secoes/02_problema.md",
+   "sha256": "d4f2227d9ca308e54ad48709bf39a4a9c5babc6eeb96322130846bdf7a93aac0",
+   "bytes": 7371
+  },
+  {
+   "arquivo": "fonte/secoes/03_prototipos.md",
+   "sha256": "acaa716c488111bea958bac269f6d12ff07bf2c5d35c948ea97d747da7edfbb2",
+   "bytes": 9870
+  },
+  {
+   "arquivo": "fonte/secoes/04_metodologia.md",
+   "sha256": "56d937581e67196b73b927b171fb05bd0af9e8a76bd135ed3e51e7996056caf6",
+   "bytes": 7961
+  },
+  {
+   "arquivo": "fonte/secoes/05a_estudo_a.md",
+   "sha256": "943557472bf202ff61c84e5156d57f6379eb015eb09deda2b2d28e103befe881",
+   "bytes": 7539
+  },
+  {
+   "arquivo": "fonte/secoes/05b_estudo_b.md",
+   "sha256": "fb15966a99d2e4c28ade14f186b8a0e9b38c2f453d2f1a8aff901491a03a24c8",
+   "bytes": 14100
+  },
+  {
+   "arquivo": "fonte/secoes/05c_h2.md",
+   "sha256": "3fb47997d8ae97db65a11cfc1253e1fea241782eb8241d5ed29634841a94b041",
+   "bytes": 15291
+  },
+  {
+   "arquivo": "fonte/secoes/05d_estudo_c.md",
+   "sha256": "65b44dcde53375963fb113bc466facb4c08180632e4639e64060d5686e8b6def",
+   "bytes": 18577
+  },
+  {
+   "arquivo": "fonte/secoes/05e_custos.md",
+   "sha256": "2152dc593913bef36cce8a64ee4e1689c6a66c1ba9c17ee120b14a716a93bdfb",
+   "bytes": 4059
+  },
+  {
+   "arquivo": "fonte/secoes/06_engenharia.md",
+   "sha256": "6fcaddcd9f06dee14e3b9bf7cac85ed4dd02bef4b26faab75675b227ee63d003",
+   "bytes": 7066
+  },
+  {
+   "arquivo": "fonte/secoes/07_sintese.md",
+   "sha256": "96204d2a1db3b7fe48aa985207f16394f52408bd811778199e5f57646a49e356",
+   "bytes": 2626
+  },
+  {
+   "arquivo": "fonte/secoes/08_limitacoes.md",
+   "sha256": "4e916b21c6dd048df5c99e70eccb1a77c7234f940da507488227599ebf9823f0",
+   "bytes": 3925
+  },
+  {
+   "arquivo": "fonte/secoes/09_conclusoes.md",
+   "sha256": "1b692bed6169cde2c166ef1bab0c2cff3f7dc56b22c51e8421a60d0ead8112d6",
+   "bytes": 3401
+  },
+  {
+   "arquivo": "fonte/secoes/10_apendice.md",
+   "sha256": "4269413a47123df99e8149c7adda034ef305495c0978acd394e9945e39478410",
+   "bytes": 7436
+  },
+  {
+   "arquivo": "latex/corpo.tex",
+   "sha256": "3e123736da25716bf50d8871e06d343cb2789bddab5e357698adc6673e2576fe",
+   "bytes": 161930
+  },
+  {
+   "arquivo": "latex/main.tex",
+   "sha256": "9db4135af48581d80cd05294e1676e061902d6f0f63ad1f0786cdb44d3cb0f33",
+   "bytes": 397
+  },
+  {
+   "arquivo": "latex/preambulo_local.tex",
+   "sha256": "e40630024e794257de09af93257f2d9ae2d0456b78f0d7aaa0c41969928f7075",
+   "bytes": 1110
+  },
+  {
+   "arquivo": "matriz_evidencias.csv",
+   "sha256": "4be3f2db037a5b07ce5d83733fbc352d848553d68153e87c9520b71f8c873050",
+   "bytes": 30173
+  },
+  {
+   "arquivo": "relatorio_resultados_prototipos.md",
+   "sha256": "43cf7c5c31526c7f0ff91310bfdfa76252bba5186ef63b13d7e52b942a359323",
+   "bytes": 109435
+  },
+  {
+   "arquivo": "relatorio_resultados_prototipos.pdf",
+   "sha256": "36f8eb9b94cc859d753481ba32a93241d4d3f9efab7bae4a19ae97948f061780",
+   "bytes": 621145
+  },
+  {
+   "arquivo": "scripts/estado.py",
+   "sha256": "a189e820338785f2a02a603f32e5e8e35ea2a8e8bcb8990b101719607c180a5b",
+   "bytes": 2940
+  },
+  {
+   "arquivo": "scripts/extrair.py",
+   "sha256": "670fad79852334e25e6addb0138075c32c7bb8d1a6cb28d5a76b7ff71df0c769",
+   "bytes": 10052
+  },
+  {
+   "arquivo": "scripts/figuras.py",
+   "sha256": "959db7d25358b23eeae311ebf8b72f902ccc98b3b04f58f0609b561cf7ec4fa4",
+   "bytes": 4292
+  },
+  {
+   "arquivo": "scripts/manifesto.py",
+   "sha256": "8f919f6879834eb053d03c319dfdbafadfac52647cfed25fad7d3da2eb9ddd34",
+   "bytes": 10433
+  },
+  {
+   "arquivo": "scripts/matriz.py",
+   "sha256": "91e155ac4b071e4be5d05f808c471ba626dacca35adccf97e8c291fd50a6e16b",
+   "bytes": 3561
+  },
+  {
+   "arquivo": "scripts/md_para_tex.py",
+   "sha256": "2815a31c9b364f5c04f3fc39e4603429cd2b02955aea7d85785996828b2dc2f0",
+   "bytes": 12691
+  },
+  {
+   "arquivo": "scripts/montar.py",
+   "sha256": "0c34c2ceb9c00c005df19c5d790710f938a2188bdfbe23518044af884eefa9f1",
+   "bytes": 6440
+  },
+  {
+   "arquivo": "scripts/verificar.py",
+   "sha256": "d6bed4d81d6e288bc505c24f67ccd5cc4a5b3e7ee62cb37148912079f2c744c4",
+   "bytes": 12591
+  }
+ ],
+ "fora_da_pasta": {
+  "intermediarios_latex": "~/code/hab-wt/research-tr/research/build/relatorio_resultados_prototipos_2026-10-14/",
+  "nota": "caminho já ignorado por research-tr/.gitignore (/research/build/)"
+ },
+ "nao_cobertos_por_este_manifesto": [
+  "manifest.json",
+  "dados/verificacao.json (escrito depois, por scripts/verificar.py)"
+ ],
+ "comandos": {
+  "tudo": "make -C ~/code/hab-wt/research-tr/research/reports/relatorio_resultados_prototipos_2026-10-14/ tudo",
+  "passos": [
+   "python3 -I -B scripts/extrair.py",
+   "python3 -I -B scripts/montar.py",
+   "python3 -I -B scripts/figuras.py",
+   "python3 -I -B scripts/matriz.py",
+   "python3 -I -B scripts/md_para_tex.py",
+   "pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error -output-directory=<build> latex/main.tex (até 4 passagens; TEXINPUTS=latex:../common:figuras; SOURCE_DATE_EPOCH=1792018800; FORCE_SOURCE_DATE=1)",
+   "python3 -I -B scripts/estado.py dados/estado_git_depois.json",
+   "python3 -I -B scripts/manifesto.py",
+   "python3 -I -B scripts/verificar.py"
+  ],
+  "figuras": "pdflatex -no-shell-escape em <build>/figuras e pdftoppm -png -r 150",
+  "nao_usados": "alvos formal e research de research/Makefile (Java, Alloy, TLC); nenhum script do projeto foi executado"
+ },
+ "ferramentas": {
+  "python": "3.14.4",
+  "pyyaml": "6.0.3",
+  "pdflatex": "pdfTeX 3.141592653-2.6-1.40.28 (TeX Live 2025/Debian)",
+  "pdftoppm": "pdftoppm version 26.01.0",
+  "make": "GNU Make 4.4.1",
+  "git": "git version 2.55.0",
+  "preambulo_comum": "research/reports/common/preamble.tex (rastreado em research-tr)"
+ },
+ "revisao": "Em 2026-10-14, um agente de modelo separado, sem ferramentas de edição, revisou só para leitura o `.md` e a matriz desta pasta, na versão anterior às correções abaixo. **Não é auditoria dos experimentos nem dos commits congelados.** Nenhuma pessoa revisou o texto.\n\n- **Leu na íntegra:** o relatório, a matriz, o `README.md` e `dados/verificacao.json`.\n- **Conferiu:**\n  - cerca de 250 valores contra os arquivos primários, sem nenhuma divergência numérica;\n  - a aritmética declarada;\n  - as classificações e os estados;\n  - as regras de interpretação do pedido;\n  - a redação e a privacidade dos dois arquivos.\n- **Não conferiu:**\n  - os tempos de 121,47 s e 899,21 s (logs não abertos);\n  - as atividades `attempt_interrupted` do `prov.jsonl`;\n  - o PDF e o LaTeX;\n  - `SPEC.md` e `spec_h2.md`.\n- **Limites seguidos:**\n  - não rodou `make`, scripts do projeto, testes nem CLIs;\n  - não usou a rede nem MCP;\n  - não leu dados selados, `unseal.json`, `prov.jsonl`, `hmac.key`, logs de shard nem a linha 307 de `execucoes.md`.\n- **Achados.** Foram 0 bloqueantes, 7 importantes e 19 menores, todos tratados nesta versão. Os importantes:\n  - o estado desta revisão, antes dado como pendente;\n  - o limite do piloto, que agora traz o rótulo de regra dos três;\n  - os rótulos do histograma de forma e da participação no Estudo A;\n  - a marcação pelo instante, separada da sensibilidade do §3.7;\n  - no §6.4, a repetibilidade separada da equivalência entre versões e da suficiência do nível 2;\n  - a guarda de H1b com bootstrap degenerado, e a falta de CP por grupo no B, agora declaradas;\n  - a linguagem neutra para a pessoa responsável, inclusive com paráfrase de citações que usavam o masculino genérico.\n- **Os menores:**\n  - o procedimento (A) passou a ter rótulo no resumo e nas conclusões de H2;\n  - as unidades de H2 foram explicadas;\n  - o bloco passou a ser indicado sem índice de zero;\n  - o p do bootstrap aparece como piso;\n  - as citações perderam as marcações `**` das fontes;\n  - a proveniência foi atribuída a `execucoes.md`;\n  - entrou uma nota sobre auditorias feitas por modelo;\n  - a origem das referências foi indicada;\n  - as figuras passaram a usar vírgula decimal;\n  - a matriz recebeu ajustes de classificação e de estado.\n- **Depois das correções** não houve segunda revisão. Elas foram conferidas por `make verificar` e pela leitura da sessão que escreveu o relatório.",
+ "limites": [
+  "nenhuma chamada a Bedrock, Comprehend Medical ou outro serviço externo; nenhum gasto",
+  "nenhuma coleta, campanha, onda ou reexecução; Estudo B, Q3, (f2) e a sensibilidade do §3.7 não executados",
+  "a análise única do Estudo C não foi repetida; nenhum teste, intervalo, bootstrap ou subgrupo novo",
+  "conjuntos selados não abertos; nenhuma autorização ou arquivo de abertura criado ou modificado",
+  "nenhuma suíte de testes foi executada para este relatório; as contagens citadas são históricas",
+  "a revisão por outro agente de modelo não equivale a auditoria dos experimentos nem dos commits congelados"
+ ]
+}

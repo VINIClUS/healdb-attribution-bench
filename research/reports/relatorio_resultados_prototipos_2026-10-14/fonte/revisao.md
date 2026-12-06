@@ -1,0 +1,38 @@
+Em 2026-10-14, um agente de modelo separado, sem ferramentas de edição, revisou só para leitura o `.md` e a matriz desta pasta, na versão anterior às correções abaixo. **Não é auditoria dos experimentos nem dos commits congelados.** Nenhuma pessoa revisou o texto.
+
+- **Leu na íntegra:** o relatório, a matriz, o `README.md` e `dados/verificacao.json`.
+- **Conferiu:**
+  - cerca de 250 valores contra os arquivos primários, sem nenhuma divergência numérica;
+  - a aritmética declarada;
+  - as classificações e os estados;
+  - as regras de interpretação do pedido;
+  - a redação e a privacidade dos dois arquivos.
+- **Não conferiu:**
+  - os tempos de 121,47 s e 899,21 s (logs não abertos);
+  - as atividades `attempt_interrupted` do `prov.jsonl`;
+  - o PDF e o LaTeX;
+  - `SPEC.md` e `spec_h2.md`.
+- **Limites seguidos:**
+  - não rodou `make`, scripts do projeto, testes nem CLIs;
+  - não usou a rede nem MCP;
+  - não leu dados selados, `unseal.json`, `prov.jsonl`, `hmac.key`, logs de shard nem a linha 307 de `execucoes.md`.
+- **Achados.** Foram 0 bloqueantes, 7 importantes e 19 menores, todos tratados nesta versão. Os importantes:
+  - o estado desta revisão, antes dado como pendente;
+  - o limite do piloto, que agora traz o rótulo de regra dos três;
+  - os rótulos do histograma de forma e da participação no Estudo A;
+  - a marcação pelo instante, separada da sensibilidade do §3.7;
+  - no §6.4, a repetibilidade separada da equivalência entre versões e da suficiência do nível 2;
+  - a guarda de H1b com bootstrap degenerado, e a falta de CP por grupo no B, agora declaradas;
+  - a linguagem neutra para a pessoa responsável, inclusive com paráfrase de citações que usavam o masculino genérico.
+- **Os menores:**
+  - o procedimento (A) passou a ter rótulo no resumo e nas conclusões de H2;
+  - as unidades de H2 foram explicadas;
+  - o bloco passou a ser indicado sem índice de zero;
+  - o p do bootstrap aparece como piso;
+  - as citações perderam as marcações `**` das fontes;
+  - a proveniência foi atribuída a `execucoes.md`;
+  - entrou uma nota sobre auditorias feitas por modelo;
+  - a origem das referências foi indicada;
+  - as figuras passaram a usar vírgula decimal;
+  - a matriz recebeu ajustes de classificação e de estado.
+- **Depois das correções** não houve segunda revisão. Elas foram conferidas por `make verificar` e pela leitura da sessão que escreveu o relatório.

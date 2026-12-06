@@ -1,0 +1,1850 @@
+\begin{center}{\LARGE\bfseries Relatório consolidado de resultados dos protótipos de pesquisa — HealDB / healdb-attribution-bench\par}\end{center}
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.162\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.794\linewidth}}
+\toprule
+\textbf{campo} & \textbf{valor} \\
+\midrule
+\endhead
+natureza & relatório técnico de prototipação e investigação em preparação para pesquisa; não é publicação, não passou por revisão por pares e não é validação científica \\
+data de corte & 2026-10-14. Últimas evidências primárias consultadas: commit \texttt{44b30ed} em \texttt{main} (16:39 -03) e \texttt{ctest-\allowbreak{}01/\allowbreak{}analysis\_estudo\_c.\allowbreak{}json} (16:34 -03). Retrato ``antes'' do Git: 2026-10-14T18:45:56-03:00 \\
+preparação & sessão do Claude Opus 5.5 (Claude Code), só por leitura de arquivos locais, sem nova execução experimental, sem chamada externa e sem commit. Nenhuma revisão humana do texto até a data de corte. A revisão descrita no §10.6 foi feita por outro agente de modelo e \textbf{não equivale a auditoria} dos experimentos nem dos commits congelados \\
+local & \texttt{research/\allowbreak{}reports/\allowbreak{}relatorio\_resultados\_prototipos\_2026-\allowbreak{}10-\allowbreak{}14/\allowbreak{}} no worktree \texttt{research-\allowbreak{}tr} (branch \texttt{research-\allowbreak{}tr-\allowbreak{}v1}), em arquivos não rastreados \\
+convenções & vírgula decimal; ``IC'' é intervalo de 95\% por bootstrap percentil com reamostragem por grupo ou texto, salvo indicação; ``CP'' é o limite superior exato de Clopper–Pearson para zero eventos, unilateral de 95\% no Estudo A e de 97,5\% (α = 0,025) em H2 e no C; horários em -03 salvo ``Z''/UTC \\
+rastreabilidade & os números de resultado são inseridos por script a partir das fontes (§10.5). \texttt{matriz\_evidencias.\allowbreak{}csv} liga cada afirmação central a fonte, versão, localizador e SHA-256 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Caminhos usam raízes simbólicas: \texttt{\textless{}main\textgreater{}} é o repositório \texttt{healdb-\allowbreak{}attribution-\allowbreak{}bench} (branch \texttt{main}), \texttt{\textless{}wt\textgreater{}/\allowbreak{}\textless{}nome\textgreater{}} é um worktree dele (\texttt{h2-\allowbreak{}close}, \texttt{study-\allowbreak{}c}, \texttt{research-\allowbreak{}tr}, \texttt{auditf}) e \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}} é o diretório de dados fora do repositório.
+
+\tableofcontents
+\clearpage
+\Needspace{8\baselineskip}\section*{1. Resumo executivo}\addcontentsline{toc}{section}{1. Resumo executivo}
+\textbf{Problema.} Uma associação medicamento–doença do HealDB pode mudar entre duas execuções do pipeline que a produz, por exemplo entre as versões publicadas V1 e V2. O trabalho pergunta qual explicação para essa mudança é sustentada pela evidência disponível, qual depende de reexecução e quando a evidência não basta. O HealDB é de terceiros e não foi modificado; os protótipos o tratam como sistema-objeto.
+
+\Needspace{6\baselineskip}\textbf{O que foi implementado} (§3):
+
+\begin{itemize}
+\item \textbf{P1, o banco de testes \texttt{habench}:} reimplementação verificável do pipeline V1/V2, oráculo de atribuição, cenários reais e semissintéticos, vistas de evidência isoladas, o método proposto M, as linhas de base B0–B3 e BugDoc, pontuação e portão de selagem do teste.
+\item \textbf{P2}, a extensão exploratória MV\textsubscript{θ}, com reexecuções de referência. \textbf{P3}, o harness da campanha paga (Comprehend Medical e Bedrock), com ledger, watchdog e proveniência PROV. \textbf{P4}, o ferramental de reconstrução histórica.
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Resultados, cada um com a sua classificação:}
+
+\begin{itemize}
+\item \textbf{Estudo A (descritivo, concluído).} As tabelas publicadas foram rederivadas com igualdade exata a partir das respostas armazenadas (43.194 associações V1 e 27.861 V2). Nas amostras de repetição, nenhum par de respostas do ACM diferiu na extração (0 de 1.554 pares na V1 e 0 de 1.937 na V2), o que não prova determinismo.
+\item \textbf{Estudo B, calibração \texttt{cal-\allowbreak{}v1} (exploratória, na própria amostra).} M cobriu 0,864 das consultas elegíveis com risco comprometido 0 (0/15.297), medido contra o oráculo do próprio projeto. B3 cobriu 0,810, com risco de 0,177. Em cenários semissintéticos, a cobertura de M caiu para 0,691.
+\item \textbf{Estudo B, teste confirmatório: não executado.} O teste foi aberto, e uma onda foi lançada e cancelada a pedido em cerca de 4 min, sem saída. H1a, H1b e H2 continuam sem teste confirmatório.
+\item \textbf{Fase H2 (exploratória, dev/cal, congelada).} Com o procedimento (A), o recomendado: as referências não reduziram a fração de unidades com atribuição falsa (diferença 0 em (i); p de H2 = 1, que não demonstra ausência de efeito; com (B), 0,335). A cobertura mudou −0,0095 (IC [−0,024; 0,000]), e a não inferioridade à margem de −0,02 não foi demonstrada. Em simulação, o erro tipo I do teste de (ii) com (A) ficou entre 0,091 e 0,254, acima da tolerância de 0,028. O commit final não teve auditoria independente.
+\item \textbf{Estudo C, \texttt{ctest-\allowbreak{}01} (descritivo pré-registrado, 150 textos do teste, 2026-10-14).} O ACM isolado não variou em nenhum texto (limite superior CP de 0,024). A tradução por LLM variou em 144, 86 e 103 dos 150 textos, nos perfis \texttt{commercial}, \texttt{commercial\_t0} e \texttt{open\_weights}. No pipeline completo, a fração de pares de realizações com conjuntos de associações V2 diferentes foi de 0,288, 0,091 e 0,189. Das 5.250 chamadas previstas, 5.248 terminaram ok, a um custo registrado de US\$ 8,98.
+\end{itemize}
+
+\textbf{O que não é sustentado.} Nenhuma hipótese confirmatória foi testada. Nada aqui mostra correção clínica das associações, generalização para outros pipelines ou desempenho de M fora dos cenários construídos pelo próprio projeto. Concordar com a V2 não equivale a estar correto.
+
+\textbf{Pendências principais:} a execução do teste do B (o portão segue aberto); a análise (f2) e a sensibilidade do §3.7 do C; a anotação humana Q3, não autorizada; a auditoria independente dos commits congelados.
+
+\Needspace{11\baselineskip}\section*{2. Problema, perguntas e escopo}\addcontentsline{toc}{section}{2. Problema, perguntas e escopo}
+\Needspace{7\baselineskip}\subsection*{2.1 O HealDB e o papel dele neste trabalho}\addcontentsline{toc}{subsection}{2.1 O HealDB e o papel dele neste trabalho}
+\begin{itemize}
+\item \textbf{O que é.} O HealDB é uma base aberta, em português, de associações medicamento–doença extraídas das indicações de bulas brasileiras. É de terceiros e está descrito em artigos do SBBD 2023 e de um workshop do ADBIS 2024 [1, 2]. As versões estão publicadas no REDU [3]; as datas vêm dos levantamentos F1 e F2 (§2.6):
+\begin{itemize}
+\item \textbf{V1} = v1.0, de 2025-07-18;
+\item \textbf{V2} = v2.0, de 2026-09-08.
+\end{itemize}
+\item \textbf{Como funciona, segundo o \texttt{readme.\allowbreak{}md} do HealDB (\texttt{8ea0479}) e os levantamentos F1 e F2.}
+\begin{itemize}
+\item Os textos de indicação em português são traduzidos para o inglês (historicamente por modelos GPT da OpenAI e pelo SeamlessM4T).
+\item O texto traduzido vai ao \texttt{InferICD10CM} do Amazon Comprehend Medical (ACM) [4].
+\item As respostas JSON ficam armazenadas.
+\item Delas saem tabelas MySQL: \texttt{entity}, \texttt{trait}, \texttt{hd\_medication\_disease} e \texttt{hd\_medication\_disease\_extend} na V1, e \texttt{entity\_icd}, \texttt{entity\_trait}, \texttt{cutoff\_audit} e \texttt{hd\_medication\_disease} na V2.
+\end{itemize}
+\item \textbf{O que este trabalho fez com ele.}
+\begin{itemize}
+\item Não modificou o HealDB. O clone local está em \texttt{8ea0479} e tem só arquivos novos não rastreados, entre eles o protocolo v0.2 e os levantamentos F1 e F2 (§2.6).
+\item Tratou o HealDB como sistema-objeto: as reimplementações e as medições estão no \texttt{habench} (§3).
+\item Nada nas fontes atribui a este trabalho a autoria do HealDB original, nem vínculo acadêmico ou publicação.
+\end{itemize}
+\end{itemize}
+
+\Needspace{7\baselineskip}\subsection*{2.2 Formulação inicial: protocolo experimental v0.2}\addcontentsline{toc}{subsection}{2.2 Formulação inicial: protocolo experimental v0.2}
+O protocolo v0.2 (\texttt{\textless{}main\textgreater{}/\allowbreak{}docs/\allowbreak{}protocolo/\allowbreak{}Protocolo\_Experimental\_HealDB\_Revisado\_v0\_2.\allowbreak{}md}) se declara ``proposta para discussão e posterior pré-registro''. Ele ``não representa experimento executado, hipóteses confirmadas ou protocolo já registrado''. Os levantamentos F1 e F2 entram nele como premissas, descritos como evidência preliminar fornecida pela pessoa responsável pela pesquisa (linha 25).
+
+\begin{itemize}
+\item \textbf{Objetivo.} Desenvolver e avaliar um método que determine, para cada mudança de uma associação, três coisas: quais explicações a evidência disponível sustenta, quais dependem de reexecução e quando a evidência é insuficiente. A avaliação mede correção, cobertura, abstenção e custo.
+\item \textbf{Perguntas:}
+\begin{itemize}
+\item \textbf{Q1}: quais mudanças existem e o que delas se recupera (descritiva);
+\item \textbf{Q2}: atribuição, informação e custo;
+\item \textbf{Q3}: qualidade das associações tendo a bula como referência, não a eficácia terapêutica.
+\end{itemize}
+\item \textbf{Hipóteses:}
+\begin{itemize}
+\item \textbf{H1a}: um perfil reduzido e rederivável de evidência dá a mesma cobertura que a materialização completa, com replay verificável;
+\item \textbf{H1b}: a evidência de execução efetiva tem valor;
+\item \textbf{H2}: reexecuções de referência reduzem as atribuições falsas sem perder cobertura além de uma margem de 2 pontos percentuais.
+\end{itemize}
+\item \textbf{Estudos:}
+\begin{itemize}
+\item \textbf{A}: reconstrução histórica;
+\item \textbf{B}: benchmark controlado;
+\item \textbf{C}: execução prospectiva.
+\end{itemize}
+\par Cada estudo traz no protocolo o que \emph{não} demonstra.
+\item \textbf{Unidade e níveis de igualdade.} A unidade é a tripla (grupo documental, contraste, associação), e a inferência é feita por grupo. A igualdade entre execuções tem três níveis:
+\begin{itemize}
+\item \textbf{1}: bytes brutos;
+\item \textbf{2}: conteúdo da extração;
+\item \textbf{3}: decisão.
+\end{itemize}
+\end{itemize}
+
+\Needspace{15\baselineskip}\subsection*{2.3 Operacionalização e revisões exploratórias}\addcontentsline{toc}{subsection}{2.3 Operacionalização e revisões exploratórias}
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.246\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.388\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.310\linewidth}}
+\toprule
+\textbf{documento} & \textbf{papel} & \textbf{estado na data de corte} \\
+\midrule
+\endhead
+\texttt{docs/\allowbreak{}SPEC.\allowbreak{}md} v0.2.1 & operacionaliza o v0.2: saídas, pontuação e métricas (§4.3), em \texttt{\textless{}main\textgreater{}} & congelado com o código em \texttt{freeze-\allowbreak{}v1.\allowbreak{}0} \\
+\texttt{docs/\allowbreak{}deviations.\allowbreak{}md}, D1–D8 & desvios e decisões, entre eles as partições (D4), a exposição do corpus inteiro no planejamento (D2) e limitações de auditoria (D8) & congelado; D6 desatualizado quanto ao Estudo C (§10.4) \\
+\texttt{docs/\allowbreak{}campanha/\allowbreak{}spec\_h2.\allowbreak{}md}, v0.3-H2 & adendo exploratório da fase H2: política MV\textsubscript{θ} e vista L3 & só em \texttt{h2-\allowbreak{}close} @ \texttt{9ca2df1} \\
+\texttt{docs/\allowbreak{}campanha/\allowbreak{}preregistro\_estudo\_c\_teste.\allowbreak{}md}, v1.0 & pré-registro descritivo do teste do C & \texttt{study-\allowbreak{}c} @ \texttt{4767701} (texto); congelamento formal em \texttt{9a1f87e} \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{7\baselineskip}\subsection*{2.4 Protocolo congelado: confirmatório v1.0}\addcontentsline{toc}{subsection}{2.4 Protocolo congelado: confirmatório v1.0}
+O arquivo é \texttt{\textless{}main\textgreater{}/\allowbreak{}docs/\allowbreak{}protocolo\_confirmatorio\_v1\_0.\allowbreak{}md}, congelado em 2026-10-01 na tag \texttt{freeze-\allowbreak{}v1.\allowbreak{}0}, que aponta para \texttt{b49c6e7}. O código congelado é o \texttt{720f606}. O título já declara o limite: ``Protocolo confirmatório v1.0 — HealDB (Estudo B, teste bloqueado)''.
+
+\begin{itemize}
+\item \textbf{Entradas fixadas em cal:}
+\begin{itemize}
+\item \texttt{CAL} = M estrito;
+\item \texttt{PREC} = 100;
+\item \texttt{N\_H1A} = 561;
+\item \texttt{N\_WORK} = 42552.
+\end{itemize}
+\item \textbf{População do teste:} ``600 grupos documentais, 822 medicamentos'', com semente 20260930.
+\item \textbf{Família de hipóteses:} ``Holm sobre os três contrastes primários H1a, H1b e H2, com α = 0,025 unilateral''. Uma hipótese não executada entra com p = 1.
+\item \textbf{H1a:} declarada confirmatória (``Modo fixado no congelamento: H1a é confirmatória, porque \texttt{PREC} = 100 ≤ \texttt{N\_H1A} = 561''), mas com identidade por construção. Por isso entra no Holm com p = 1 (§5.2).
+\item \textbf{Seções desatualizadas.} O §9 do v1.0 diz que o piloto do C não rodou e que a campanha de teste não foi executada. As duas coisas aconteceram depois (§5.5–5.6). O registro delas está em \texttt{execucoes.\allowbreak{}md} e no §13 de \texttt{relatorio\_avaliacao.\allowbreak{}md}, não no protocolo, que é congelado.
+\end{itemize}
+
+\Needspace{7\baselineskip}\subsection*{2.5 Fora do escopo}\addcontentsline{toc}{subsection}{2.5 Fora do escopo}
+\begin{itemize}
+\item \textbf{Q3, a qualidade das associações frente à bula.} O kit de anotação existe, mas a anotação humana não foi autorizada.
+\item \textbf{Correção clínica.} Nenhum resultado aqui compara associações a uma verdade clínica.
+\item \textbf{Why-Diff.} Não foi reimplementado (D8.5).
+\item \textbf{ThesisBench.} É uma ferramenta separada (§3.1). O README a define como ``Ferramenta local, em linha de comando, para analisar publicações e componentes de uma…'' (versão 0.1.0, licença Apache-2.0). Não compartilha código com o \texttt{habench} e não entra nos resultados.
+\item \textbf{Outros produtos} que não tratam da atribuição de mudanças no HealDB.
+\end{itemize}
+
+\Needspace{15\baselineskip}\subsection*{2.6 Glossário e desambiguação}\addcontentsline{toc}{subsection}{2.6 Glossário e desambiguação}
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.190\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.377\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.377\linewidth}}
+\toprule
+\textbf{termo} & \textbf{sentido neste relatório} & \textbf{não confundir com} \\
+\midrule
+\endhead
+Estudo A, B, C & os três estudos do protocolo v0.2 §3 & os procedimentos de reamostragem (A) e (B) da fase H2 (§5.4); ``A = US\$25'', o adicional autorizado ao C (§5.6). \textbf{''Proposta A/B'' não foi localizada em nenhuma fonte} \\
+V1, V2 & versões publicadas do HealDB (REDU v1.0 e v2.0) & — \\
+L0, L1, L2-R, L2-M, L3-R, L3-M, N1, N2 & vistas de evidência: o que o método enxerga da proveniência & versões de protótipo; níveis de igualdade \\
+níveis 1, 2, 3 & níveis de igualdade entre execuções: bytes, extração, decisão & vistas L; os níveis de cenário da lista selada do teste, que este relatório não leu \\
+R-A, R-B, R-C & capacidade de replay disponível ao método & — \\
+M & método proposto & a família M de cenários \\
+famílias N, F, M, O, P, X, I & famílias de cenários: N é o controle nulo; X(i) é o contraste real V1→V2 & — \\
+MV\textsubscript{θ}, θ, θ* & M mais a política de variabilidade; θ é o mínimo de referências que reproduzem o estado & — \\
+FA & atribuição falsa: explicação verificada (V) ou alternativas (A) numa consulta sem mudança causal (Q\textsubscript{u}) & risco seletivo, que é calculado sobre Q\textsubscript{c} \\
+(a)–(f3) & rótulos das análises do pré-registro C §5. f1, f2 e f3 \textbf{não} são métricas padronizadas (§4.3) & F1 e F2, os levantamentos prévios do HealDB (\texttt{PROVENIENCIA\_NLP\_V1.\allowbreak{}md} e \texttt{RECONSTRUCAO\_V1\_MATRIZ.\allowbreak{}md}) \\
+``38'' & dois conjuntos diferentes com o mesmo tamanho: as 38 execuções Alloy/TLC do \texttt{research-\allowbreak{}tr} (§6.3) e as ``38 verificações'' do ThesisBench, que ficam fora do escopo & — \\
+perfis \texttt{commercial}, \texttt{commercial\_t0}, \texttt{open\_weights} & configurações de tradução do C (§4.4) & — \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{11\baselineskip}\section*{3. Protótipos e mecanismos}\addcontentsline{toc}{section}{3. Protótipos e mecanismos}
+\Needspace{7\baselineskip}\subsection*{3.1 Inventário}\addcontentsline{toc}{subsection}{3.1 Inventário}
+Um estudo não corresponde a um protótipo. O Estudo A usa P1 e P4. O B usa P1. A fase H2 usa P1 e P2. O C usa P3 e, na análise, partes de P1.
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.102\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.277\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.277\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.277\linewidth}}
+\toprule
+\textbf{item} & \textbf{natureza} & \textbf{onde vive (branch @ commit)} & \textbf{estado na data de corte} \\
+\midrule
+\endhead
+HealDB V1/V2 & sistema-objeto de terceiros [1–3] & clone local, \texttt{main} @ \texttt{8ea0479} & não modificado \\
+\textbf{P1} \texttt{habench} & protótipo principal: pipeline V1/V2, oráculo, cenários, vistas, ambiente isolado com broker, métodos, pontuação, estatística e portão de selagem & \texttt{\textless{}main\textgreater{}}. O código congelado é o \texttt{720f606} (tag \texttt{freeze-\allowbreak{}v1.\allowbreak{}0} → \texttt{b49c6e7}); \texttt{main} está em \texttt{44b30ed} & implementado; avaliado só em dev/cal \\
+\textbf{P2} MV\textsubscript{θ} & extensão exploratória de M com reexecuções de referência & \texttt{h2-\allowbreak{}close} @ \texttt{9ca2df1} (tag \texttt{h2-\allowbreak{}exploratory-\allowbreak{}freeze-\allowbreak{}v1}) & avaliado em dev/cal; congelado como exploratório \\
+\textbf{P3} harness de campanha & infraestrutura do Estudo C: planos, agendas, runner, ledger, watchdog, registro de liberação, comparação em 3 níveis e scripts de análise & base em \texttt{\textless{}main\textgreater{}}. A versão de teste está em \texttt{study-\allowbreak{}c}: texto do pré-registro e scripts em \texttt{4767701}, congelamento formal em \texttt{9a1f87e} & executado no \texttt{smoke-\allowbreak{}02}, no \texttt{pilot-\allowbreak{}01} e no \texttt{ctest-\allowbreak{}01} \\
+\textbf{P4} ferramental histórico & rederivação, replay SQL em Docker e validação cruzada (Estudo A) & \texttt{\textless{}main\textgreater{}}, \texttt{src/\allowbreak{}habench/\allowbreak{}historical/\allowbreak{}} & executado \\
+kit Q3 & ferramental de anotação & \texttt{\textless{}main\textgreater{}}, \texttt{src/\allowbreak{}habench/\allowbreak{}annotation/\allowbreak{}} & não usado: a anotação não foi autorizada \\
+TR-01, TR-02 e modelos formais & relatórios técnicos com afirmações classificadas por estado de evidência e verificação formal limitada (Alloy e TLA+) & \texttt{research-\allowbreak{}tr-\allowbreak{}v1} @ \texttt{1a93175} & 38 execuções conforme o esperado; a revisão humana dos relatórios estava ``prevista'' e não há registro dela \\
+ThesisBench & ferramenta auxiliar separada & repositório próprio, \texttt{release/\allowbreak{}v0.\allowbreak{}1.\allowbreak{}0-\allowbreak{}readiness} @ \texttt{19b8858}, sem tags & fora dos resultados (§2.5) \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{7\baselineskip}\subsection*{3.2 Como o P1 funciona}\addcontentsline{toc}{subsection}{3.2 Como o P1 funciona}
+\begin{enumerate}
+\item \textbf{Pipeline e contrastes.} O núcleo (\texttt{src/\allowbreak{}habench/\allowbreak{}pipeline/\allowbreak{}}) reimplementa a derivação V1 e V2 a partir das respostas do ACM.
+\begin{itemize}
+\item Um \emph{contraste} troca um conjunto de fatores de configuração entre duas execuções (x0 e x1), por exemplo limiares, regras de seleção ou traços.
+\item Cada consulta pergunta se uma associação mudou e por quê.
+\end{itemize}
+\item \textbf{Oráculo.} \texttt{src/\allowbreak{}habench/\allowbreak{}oracle/\allowbreak{}} calcula, para cada contraste, a tabela-verdade dos fatores e as explicações corretas, inclusive em contrastes híbridos.
+\item \textbf{Cenários.} \texttt{src/\allowbreak{}habench/\allowbreak{}scenarios/\allowbreak{}} gera as famílias de contraste:
+\begin{itemize}
+\item N, o controle nulo;
+\item F, M, O e X, mudanças de fatores, com X(i) sendo o contraste real V1→V2;
+\item P, preparação, que fica só catalogada;
+\item I, ablações de evidência.
+\end{itemize}
+\par Os cenários semissintéticos editam respostas JSON do ACM. Cada edição é uma intervenção registrada só no pacote de verdade.
+\item \textbf{Vistas.} \texttt{src/\allowbreak{}habench/\allowbreak{}views/\allowbreak{}} monta o que cada método enxerga:
+\begin{itemize}
+\item L0, a vista nativa;
+\item L1, L2-R e L2-M, níveis crescentes de proveniência;
+\item N1 e N2, emulações;
+\item ablações A1–A6 e C1–C4.
+\end{itemize}
+\par O método roda num processo filho com hook de auditoria e Landlock. Fala só com o broker de avaliação (\texttt{src/\allowbreak{}habench/\allowbreak{}env/\allowbreak{}}), por RPC em JSON. As vistas passam por \texttt{scan\_leaks}, que procura nomes de família, rótulos ou sementes.
+\item \textbf{Métodos} (\texttt{src/\allowbreak{}habench/\allowbreak{}methods/\allowbreak{}}):
+\begin{itemize}
+\item \textbf{B0} compara saídas e nunca atribui causa;
+\item \textbf{B1} lista configurações divergentes;
+\item \textbf{B2} aponta a primeira divergência;
+\item \textbf{B3} usa a referência nativa com replay;
+\item \textbf{BugDoc} é adaptado [5];
+\item \textbf{M}, o proposto, busca uma explicação verificada por reexecução sob orçamento \texttt{b}. Se não a encontra, abstém-se com motivo explícito: \texttt{orcamento\_esgotado}, \texttt{informacao\_insuficiente} ou \texttt{contrafactual\_indisponivel}.
+\end{itemize}
+\par M tem dois rigores de verificação, \texttt{m} (estrito) e \texttt{m\_lenient}. Falha de execução é um estado à parte, nunca ausência de associação.
+\item \textbf{Pontuação} (\texttt{src/\allowbreak{}habench/\allowbreak{}eval/\allowbreak{}}). Cada resposta é classificada com a precedência \texttt{errado} \textgreater{} \texttt{indevidamente\_exclusivo} \textgreater{} \texttt{nao\_comprometido} \textgreater{} \texttt{correto\_sustentado}, mais as abstenções apropriadas ou desnecessárias. As métricas estão no §4.3.
+\item \textbf{Portão de selagem} (\texttt{src/\allowbreak{}habench/\allowbreak{}seal.\allowbreak{}py}). Sem \texttt{truth/\allowbreak{}sealed/\allowbreak{}unseal.\allowbreak{}json}, nenhuma verdade, vista ou execução da partição de teste pode ser materializada: o código levanta \texttt{SealedError}.
+\end{enumerate}
+
+\Needspace{15\baselineskip}\subsection*{3.3 Mecanismos: o que fazem, o que se avaliou e o que não garantem}\addcontentsline{toc}{subsection}{3.3 Mecanismos: o que fazem, o que se avaliou e o que não garantem}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.122\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.199\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.199\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.199\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.199\linewidth}}
+\toprule
+\textbf{mecanismo} & \textbf{implementação} & \textbf{propriedade pretendida} & \textbf{evidência de avaliação} & \textbf{limitação e o que \textbf{não} garante} \\
+\midrule
+\endhead
+rederivação V1/V2 & \texttt{pipeline/\allowbreak{}} (\texttt{core}, \texttt{tables\_v1}, \texttt{tables\_v2}, \texttt{semantics}) & reproduzir as tabelas publicadas a partir das respostas armazenadas & Estudo A: igualdade exata em todas as tabelas comparadas (§5.1) & regra de \texttt{extend} inferida; o texto submetido na V1 é só inferido; igualdade com o dump não prova que o pipeline histórico estivesse certo \\
+replay SQL histórico & \texttt{historical/\allowbreak{}replay.\allowbreak{}py}: Docker, MySQL 8.0.33 e commit \texttt{405a10c} do HealDB & reexecutar o código original e comparar com o dump & \texttt{entity}, \texttt{trait} e \texttt{md} iguais, com 1 valor diferente em 1 ULP, explicado (§5.1) & a 1.ª execução falhou em silêncio: 744.590 erros de FK e código de saída 0. Mostra reprodutibilidade num ambiente reconstruído, não no ambiente original \\
+igualdade em 3 níveis & \texttt{pipeline/\allowbreak{}equality.\allowbreak{}py}, \texttt{campaign/\allowbreak{}compare.\allowbreak{}py} & separar diferença de bytes, de extração e de decisão & A (repetibilidade), \texttt{smoke-\allowbreak{}02} e C (b) & o nível escolhido muda a conclusão: na execução de 2024 só a ordem de \texttt{Attributes} variou (§5.1) \\
+oráculo e cenários & \texttt{oracle/\allowbreak{}}, \texttt{scenarios/\allowbreak{}} & verdade conhecida por construção, com edições semissintéticas sinalizadas & auditoria final: 20.000 tabelas aleatórias com 0 divergências contra força bruta, e 180 contrastes e 2.611 consultas de verdade armazenada conferidos & a verdade vale para os fatores desenhados. A origem real ou semissintética é inferível pelos métodos (D8.1). Mudança semissintética não é mudança natural \\
+vistas e isolamento & \texttt{views/\allowbreak{}}, \texttt{env/\allowbreak{}} (broker, RPC, processo filho) & o método vê só a vista e o broker, sem rótulos, famílias nem sementes & auditoria final: 2 achados bloqueantes. B1, \texttt{pickle} no canal do broker, foi corrigido com ``Canal em JSON. Regressão com o exploit da auditoria (γ4, \texttt{02b6d31})''. B2, \texttt{os.\allowbreak{}open(dir\_fd)}, com ``Landlock no processo do método, como defesa em profundidade (γ4, \texttt{28560aa}, \texttt{a448343})''. \texttt{scan\_leaks} em produção: 1.265 vistas reais, 0 acertos & as correções vieram depois da auditoria e não foram auditadas. \texttt{os.\allowbreak{}stat} dos metadados da verdade continua visível (D8.2). O canal D-H2.23 seguiu aberto na fase H2 (§5.4) \\
+métodos M, B0–B3 e BugDoc & \texttt{methods/\allowbreak{}} (\texttt{m}, \texttt{search}, \texttt{evidence\_rules}, \texttt{b0}–\texttt{b3}, \texttt{bugdoc\_adapter}) & M atribui só com verificação e se abstém com motivo explícito & \texttt{cal-\allowbreak{}v1} (§5.2); aceitação de M: 346.971 consultas, 0 divergências do oráculo & o risco de M é medido contra o oráculo do próprio projeto. As regras do dummy de M formam um subconjunto (``subconjunto correto, com 0 certificados indevidos (D8.6)''). A ordem de handles do BugDoc afeta registros (D8.7) \\
+pontuação e estatística & \texttt{eval/\allowbreak{}} (\texttt{score}, \texttt{metrics}, \texttt{stats}, \texttt{calibrate}, \texttt{precision\_sim}) & classificação por precedência, bootstrap por grupo, Holm e CP & auditoria final: repontuação de 138.023 linhas sem divergência, na amostra dev \texttt{smoke5} & a potência depende da correlação intragrupo (§5.2). Em H2, o IC teve cobertura abaixo da nominal (§5.4) \\
+portão de selagem & \texttt{seal.\allowbreak{}py}, \texttt{truth/\allowbreak{}sealed/\allowbreak{}unseal.\allowbreak{}json} & impedir a materialização do teste sem registro de abertura & passo 0 do B: \texttt{require\_open(\textquotedbl{}test\textquotedbl{})} levantou \texttt{SealedError} com o teste fechado (§5.3) & o portão foi aberto pela sessão por delegação explícita. Não impede a leitura por quem administra os dados. Os registros externos são gists secretos, que a conta que os criou pode editar ou apagar \\
+campanha: agenda, runner, ledger, watchdog e liberação & \texttt{campaign/\allowbreak{}}, \texttt{scripts/\allowbreak{}campaign\_watchdog.\allowbreak{}py}; \texttt{release.\allowbreak{}py} e \texttt{schedule.\allowbreak{}py} de teste em \texttt{study-\allowbreak{}c} & gasto sob teto, falha contabilizada a pior caso, parada em throttling, liberação ligada ao pré-registro & \texttt{ctest-\allowbreak{}01}: 5.254 tentativas conciliadas no ledger (US\$ 8,9807429); 4 paradas, todas retomadas; 0 tentativas interrompidas (§5.6) & o ledger usa preço de tabela, não é fatura. A região que atendeu não é conhecida. Das chamadas posteriores às retomadas, há só a marcação pelo instante registrado em \texttt{execucoes.\allowbreak{}md}; as atividades \texttt{attempt\_interrupted} não foram verificadas aqui, e a sensibilidade do §3.7 não foi executada \\
+proveniência PROV-DM & \texttt{prov/\allowbreak{}} & registrar entidades, atividades e agentes de cada chamada e análise & \texttt{ctest-\allowbreak{}01}, segundo \texttt{execucoes.\allowbreak{}md}: ``cada atividade traz \texttt{campaign\_release\_sha256} \texttt{cd3927ee…e387} e \texttt{git\_commit} \texttt{9a1f87e}, com \texttt{git\_dirty} falso'' (o \texttt{prov.\allowbreak{}jsonl} não foi lido aqui) [6] & \textbf{registrar proveniência não equivale a garantir correção.} O registro não passou por auditoria independente \\
+MV\textsubscript{θ} (P2) & \texttt{methods/\allowbreak{}mv.\allowbreak{}py} e \texttt{eval/\allowbreak{}h2*.\allowbreak{}py}, em \texttt{h2-\allowbreak{}close} & responder \texttt{compativel\_com\_variabilidade} quando ao menos θ referências reproduzem o estado & fase H2 (§5.4) & θ* veio de recuo, não de calibração bem-sucedida. O erro tipo I ficou acima da tolerância. Só dev/cal \\
+kit Q3 & \texttt{annotation/\allowbreak{}} (amostragem, planilhas, concordância, adjudicação) & anotação humana das associações frente à bula & nenhuma: a anotação não foi autorizada & — \\
+modelos formais & \texttt{research/\allowbreak{}formal/\allowbreak{}} em \texttt{research-\allowbreak{}tr} & explorar propriedades da gravação histórica e da derivação & 38 execuções Alloy/TLC com o resultado esperado (§6.3) & escopos pequenos; não é prova; não muda o estado de nenhuma afirmação \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{19\baselineskip}\section*{4. Metodologia de avaliação}\addcontentsline{toc}{section}{4. Metodologia de avaliação}
+\Needspace{15\baselineskip}\subsection*{4.1 Tipos de evidência}\addcontentsline{toc}{subsection}{4.1 Tipos de evidência}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.225\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.402\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.111\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.194\linewidth}}
+\toprule
+\textbf{tipo} & \textbf{o que mostra} & \textbf{onde aparece} & \textbf{o que não mostra} \\
+\midrule
+\endhead
+validação funcional (testes automatizados) & o código faz o especificado nos casos testados & §6.1 & não valida hipótese científica \\
+verificação formal limitada & ausência de contraexemplo em escopos pequenos, e contraexemplos para comportamentos históricos & §6.3 & não é prova universal \\
+avaliação empírica & medidas sobre dados reais e semissintéticos, nas partições e versões declaradas & §5 & nada fora dessas populações e versões \\
+comparação científica confirmatória & teste pré-registrado com controle de erro sobre dados selados & \textbf{nenhuma executada} (§5.3) & — \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{7\baselineskip}\subsection*{4.2 Corpus, grupos e partições}\addcontentsline{toc}{subsection}{4.2 Corpus, grupos e partições}
+\begin{itemize}
+\item \textbf{Corpus.} São os 7.447 medicamentos com resposta do ACM nos dumps do REDU.
+\item \textbf{Grupos documentais.} Um grupo reúne os medicamentos de mesmo texto de indicação. As partições são por grupo (D4):
+\end{itemize}
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.124\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.074\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.112\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.621\linewidth}}
+\toprule
+\textbf{partição} & \textbf{grupos} & \textbf{medicamentos} & \textbf{uso} \\
+\midrule
+\endhead
+dev & 461 & 1.082 & desenvolvimento; H2 em dev \\
+cal & 200 & 286 & calibração (\texttt{cal-\allowbreak{}v1}, θ de H2) \\
+test (selado) & 600 & 822 & teste confirmatório do B, não executado; amostra de 150 grupos do \texttt{ctest-\allowbreak{}01} \\
+reserva & 3.826 & 5.257 & não usada \\
+\textbf{total} & 5.087 & 7.447 &  \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{itemize}
+\item \textbf{Uso das partições.} Calibração, adequação do universo e cotas usam só dev e cal.
+\item \textbf{Exposição prévia.} O planejamento olhou agregados do corpus inteiro (D2). Os números do Estudo A sobre o ``corpus inteiro'' são descritivos por isso.
+\end{itemize}
+
+\Needspace{9\baselineskip}\subsection*{4.3 Unidades, consultas e métricas}\addcontentsline{toc}{subsection}{4.3 Unidades, consultas e métricas}
+\Needspace{6\baselineskip}\textbf{Unidade de inferência.}
+
+\begin{itemize}
+\item Nos estudos B e H2, a unidade é o grupo documental; no C, o texto.
+\item Repetições do mesmo texto, contrastes do mesmo grupo e chamadas do mesmo bloco \textbf{não são observações independentes}.
+\item Por isso, os ICs reamostram grupos (B, H2) ou textos (C), com B = 2.000 e \texttt{PCG64(20260930)}.
+\item Proporção sem evento recebe só um limite superior, e cada estudo usa o seu:
+\begin{itemize}
+\item no C e nos controles de H2, CP com α = 0,025, ou 1 − 0,025\textasciicircum{}(1/n), que dá 0,0243 para n = 150;
+\item no Estudo A, CP unilateral de 95\% (``O limite superior é unilateral de 95\%'');
+\item no piloto do C, a regra dos três, 3/n (\texttt{RULE\_OF\_THREE = 3.\allowbreak{}0} em \texttt{analise\_piloto.\allowbreak{}py});
+\item no B, o protocolo v1.0 manda relatar o CP por grupo (``Limite superior exato unilateral de Clopper–Pearson no nível de grupo, com α = 0,025''), mas as saídas do \texttt{cal-\allowbreak{}v1} não o trazem, e este relatório não o calcula.
+\end{itemize}
+\end{itemize}
+
+\Needspace{14\baselineskip}\textbf{Métricas do Estudo B} (SPEC §10.2, sobre as consultas da vista e do contraste):
+
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.225\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.731\linewidth}}
+\toprule
+\textbf{métrica} & \textbf{definição} \\
+\midrule
+\endhead
+cobertura (sustentada) & \#\texttt{correto\_sustentado} em Q\textsubscript{c} / \textbar{}Q\textsubscript{c}\textbar{}. Q\textsubscript{c} é o conjunto das consultas com mudança causal identificável \\
+cobertura bruta & \#respostas categóricas em Q\textsubscript{c} / \textbar{}Q\textsubscript{c}\textbar{} \\
+risco seletivo & (\#\texttt{errado} + \#\texttt{indevidamente\_exclusivo}) / \#categóricas, sobre Q\textsubscript{c} ∪ Q\textsubscript{inc} \\
+risco comprometido & mesmo numerador; o denominador exclui as respostas \texttt{nao\_comprometido} \\
+controle nulo & fração de grupos com ≥ 1 atribuição falsa nos contrastes N, e número de atribuições falsas por contraste N \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{6\baselineskip}\textbf{Métricas de H2} (spec\_h2):
+
+\begin{itemize}
+\item \textbf{FA por unidade (FA\textsubscript{u}).} A unidade é (grupo, perfil). FA\textsubscript{u} é a fração de unidades com ao menos uma atribuição falsa.
+\item \textbf{H2(i).} Δ\textsubscript{i} = FA\textsubscript{u}(L2) − FA\textsubscript{u}(L3), teste de superioridade.
+\item \textbf{H2(ii).} Δ\textsubscript{ii} = cob(L3) − cob(L2) \textgreater{} −0,02, teste de não inferioridade.
+\item \textbf{Secundárias:} FA por consulta e por contraste N, cobertura de Q\textsubscript{v} (consultas cuja mudança vem de variabilidade de execução) e duas formas de risco comprometido.
+\begin{itemize}
+\item A do SPEC §10.2.
+\item A ``de campanha'', com outro denominador. A calibração de θ usou esta, com alvo ≤ 0,05.
+\end{itemize}
+\end{itemize}
+
+\textbf{Métricas do Estudo C} (pré-registro §5). Os rótulos (a)–(f3) são do pré-registro. \textbf{Não} são métricas padronizadas da literatura.
+
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.083\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.580\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.282\linewidth}}
+\toprule
+\textbf{rótulo} & \textbf{definição resumida} & \textbf{papel} \\
+\midrule
+\endhead
+(a) & fração de pares de realizações do pipeline completo cujos conjuntos de associações V2 diferem; média sobre textos & descritiva \\
+(b) & textos com variação do ACM isolado nos níveis 1, 2 e 3 (e conjuntos derivados), com limite CP & descritiva \\
+(c) & tradução: textos com saídas distintas, distância de edição normalizada e mediana das medianas & descritiva \\
+(d) & \texttt{commercial\_t0} contra \texttt{commercial}: o perfil com temperatura 0 tem menos, o mesmo número ou mais saídas distintas? & descritiva \\
+(e) & comparação harmonizada com o piloto, com as mesmas estatísticas nos dois conjuntos & descritiva \\
+(f1) & \textbf{primária do C}: concordância entre blocos pela letra do spec\_h2 §12, base V1, conjunto de associações presentes. A(b) é a média, sobre as unidades, de \#\{r' ≠ r : D\textsubscript{r}' = D\textsubscript{r}\}/(\textbar{}R\textsubscript{u}\textbar{}−1) & descritiva \\
+(f2) & concordância por bloco pela implementação de \texttt{h2\_batch} & \textbf{não executada}: exige um lote H2 sobre o teste \\
+(f3) & concordância entre blocos da tradução & descritiva \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{15\baselineskip}\subsection*{4.4 Modelos, versões, regiões e datas}\addcontentsline{toc}{subsection}{4.4 Modelos, versões, regiões e datas}
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.164\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.592\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.188\linewidth}}
+\toprule
+\textbf{item} & \textbf{valor} & \textbf{onde se aplica} \\
+\midrule
+\endhead
+ACM \texttt{ModelVersion} & 2.7.0.20231001 (execução de 2024); 3.0.0.20231001 (V1); 3.2.0.20251001 (V2); 3.3.0.20251001 (2026-10) & A; \texttt{smoke-\allowbreak{}02}, \texttt{pilot-\allowbreak{}01} e \texttt{ctest-\allowbreak{}01} \\
+perfil \texttt{commercial} & \texttt{us.\allowbreak{}amazon.\allowbreak{}nova-\allowbreak{}lite-\allowbreak{}v1:0}, temperatura não enviada & C \\
+perfil \texttt{commercial\_t0} & o mesmo modelo, temperatura 0,0 & C \\
+perfil \texttt{open\_weights} & \texttt{us.\allowbreak{}meta.\allowbreak{}llama3-\allowbreak{}3-\allowbreak{}70b-\allowbreak{}instruct-\allowbreak{}v1:0}, temperatura não enviada & C \\
+parâmetros comuns & \texttt{maxTokens} 4096; \texttt{topP} nunca enviado & C \\
+região & \texttt{us-\allowbreak{}west-\allowbreak{}2} com perfis geográficos dos EUA no piloto e no \texttt{ctest-\allowbreak{}01} (\texttt{run.\allowbreak{}json}: \texttt{region} = us-west-2); a região que atendeu cada tradução não é informada pelo serviço. O \texttt{smoke-\allowbreak{}02} rodou em \texttt{us-\allowbreak{}east-\allowbreak{}2}, só com ACM & C \\
+condições do C & ACM isolado sobre o texto submetido da V2; tradução isolada; pipeline completo, com o ACM sobre ``What this medication is indicated for:\textbackslash{}n'' + tradução + ``\textbackslash{}n\textbackslash{}n'', cortado em 10.000 caracteres & C \\
+repetições do C & 5 realizações por texto e perfil (3 referências e 2 avaliações), em 5 blocos separados por ≥ 3.600 s & \texttt{ctest-\allowbreak{}01} \\
+datas & Estudo A e \texttt{cal-\allowbreak{}v1}: 2026-09-30 a 10-01; \texttt{pilot-\allowbreak{}01}: 2026-10-12 a 10-13; H2: 2026-10-13 a 10-14; \texttt{ctest-\allowbreak{}01}: 2026-10-14 & — \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{7\baselineskip}\subsection*{4.5 Falhas, exclusões e dados ausentes}\addcontentsline{toc}{subsection}{4.5 Falhas, exclusões e dados ausentes}
+\begin{itemize}
+\item \textbf{Regra geral.} Falha ou ausência de execução nunca é lida como ausência de associação (protocolo v1.0 §8.3). Saída ausente também não é saída estável.
+\item \textbf{\texttt{cal-\allowbreak{}v1}.} Das 4.169.648 linhas, 3.843.641 foram pontuadas e 326.007 ficaram \texttt{sem\_verdade}, fora dos denominadores.
+\item \textbf{H2.}
+\begin{itemize}
+\item Em dev, 168 das 172 unidades se formaram; em cal, 68 de 68. ``As unidades são (grupo, perfil), na condição pipeline (3 perfis), mais o controle ACM isolado.'' São 4 por grupo.
+\item Na condição pipeline de dev, 125 unidades se formaram, e a análise primária usa 124: uma unidade de \texttt{open\_weights} se formou sem contrastes, porque todas as famílias foram descartadas (\texttt{fechamento\_h2.\allowbreak{}md}, linhas 153–155).
+\item Houve 0 execuções com erro e 0 unidades excluídas por falha.
+\item 829 consultas ``mistas'' ficaram fora da comparação primária em dev.
+\end{itemize}
+\item \textbf{C.}
+\begin{itemize}
+\item No \texttt{ctest-\allowbreak{}01}, uma tradução terminou em falha e o pipeline que dependia dela não foi executado.
+\item Por isso um texto do perfil \texttt{commercial\_t0} ficou com 4 realizações, e algumas estatísticas desse perfil têm denominador 149 (§5.6).
+\item No piloto houve 9 falhas e 9 pipelines não executados.
+\end{itemize}
+\item \textbf{Estados distintos} usados neste relatório:
+\begin{itemize}
+\item \textbf{não executado:} previsto e não rodado;
+\item \textbf{não medido:} a métrica não existe na saída;
+\item \textbf{não localizado:} a fonte não foi achada;
+\item \textbf{não aplicável;}
+\item \textbf{zero:} medido, e o resultado foi 0.
+\end{itemize}
+\end{itemize}
+
+\Needspace{8\baselineskip}\section*{5. Resultados por estudo}\addcontentsline{toc}{section}{5. Resultados por estudo}
+Cada subseção segue a mesma estrutura: pergunta; configuração e evidência; resultados quantitativos; interpretação; limitações; conclusão restrita.
+
+\Needspace{9\baselineskip}\subsection*{5.1 Estudo A — reconstrução histórica (concluído; exploratório e descritivo)}\addcontentsline{toc}{subsection}{5.1 Estudo A — reconstrução histórica (concluído; exploratório e descritivo)}
+\Needspace{6\baselineskip}\textbf{Pergunta.}
+
+\begin{itemize}
+\item As tabelas publicadas do HealDB podem ser rederivadas exatamente a partir das respostas armazenadas do ACM?
+\item O que varia entre respostas do ACM para o mesmo texto, entre traduções do mesmo texto em português e entre as versões V1 e V2?
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Configuração e evidência.}
+
+\begin{itemize}
+\item \textbf{Insumos:} dumps do REDU, com md5 conferido (``o md5 declarado foi recalculado e confere em 9 de 9''), e 7.447 respostas por versão.
+\item \textbf{Código:} \texttt{src/\allowbreak{}habench/\allowbreak{}pipeline/\allowbreak{}} e \texttt{src/\allowbreak{}habench/\allowbreak{}historical/\allowbreak{}} em \texttt{\textless{}main\textgreater{}}.
+\item \textbf{Resultados:} \texttt{docs/\allowbreak{}estudo\_a/\allowbreak{}resultados\_estudo\_a.\allowbreak{}json}, \texttt{texto\_v1.\allowbreak{}json}, \texttt{repro/\allowbreak{}replay\_manifest.\allowbreak{}json} e o relatório técnico \texttt{docs/\allowbreak{}estudo\_a/\allowbreak{}relatorio\_estudo\_a.\allowbreak{}md}, todos em \texttt{\textless{}main\textgreater{}} @ \texttt{44b30ed}.
+\item \textbf{Classificação:} exploratório e descritivo.
+\end{itemize}
+
+\Needspace{16\baselineskip}\textbf{Resultados quantitativos.}
+
+\Needspace{14\baselineskip}\emph{Rederivação pelo núcleo.} Comparação com os dumps, em todas as colunas:
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.074\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.313\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.102\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.443\linewidth}}
+\toprule
+\textbf{versão} & \textbf{tabela} & \textbf{linhas} & \textbf{resultado} \\
+\midrule
+\endhead
+V1 & \texttt{entity} & 274.010 & igual, inclusive na ordem da chave primária \\
+V1 & \texttt{trait} & 469.957 & igual \\
+V1 & \texttt{hd\_medication\_disease} & 43.194 & igual, com os ids \\
+V1 & \texttt{hd\_medication\_disease\_extend} & 44.233 & igual, mas a \textbf{regra foi inferida} \\
+V2 & \texttt{entity\_icd} & 375.595 & igual \\
+V2 & \texttt{entity\_trait} & 107.543 & igual \\
+V2 & \texttt{cutoff\_audit} & 75.119 & igual, sem \texttt{dt\_created} \\
+V2 & \texttt{hd\_medication\_disease} & 27.861 & igual \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{6\baselineskip}\emph{Replay SQL do commit \texttt{405a10c} do HealDB} (MySQL 8.0.33, em Docker, 2026-09-30):
+
+\begin{itemize}
+\item A primeira execução falhou em silêncio: 744.590 linhas com erro de chave estrangeira, código de saída 0 e nenhuma linha gravada. A correção está registrada como ``Correção (\texttt{1c505b0}, sessão principal)''.
+\item A segunda execução reproduziu \texttt{entity} (274.010 linhas), \texttt{trait} (469.957) e \texttt{md} (43.194) com ordem igual.
+\item A única exceção é um valor de \texttt{vl\_score}, que difere em 1 ULP e está explicado na lista de exceções do manifesto.
+\end{itemize}
+
+\Needspace{6\baselineskip}\emph{Validação cruzada do núcleo contra o SQL histórico, em 100 configurações sobre dev:}
+
+\begin{itemize}
+\item Pela comparação estrita (ids, ordem e todas as colunas), ``0 de 100 configurações iguais, inclusive a V1''.
+\item Pela chave natural, ``100 de 100 configurações'' concordam.
+\item A diferença vem da ordem de leitura sem \texttt{ORDER BY}, que afeta ids e desempates do nome do traço principal.
+\end{itemize}
+
+\emph{Texto submetido na V1.} A reconstrução \texttt{(P + s + \textquotedbl{}\textbackslash{}n\textbackslash{}n\textquotedbl{} + H + s)[:10000]} confere com os trechos posicionados:
+
+\begin{itemize}
+\item 235.557 de 235.557 trechos, em 7.189 respostas;
+\item mas cobre só 36,95\% dos caracteres.
+\end{itemize}
+
+\Needspace{6\baselineskip}O estado da afirmação é \texttt{inferido\_compativel}, não \texttt{rederivado\_verificado}.
+
+\emph{Repetibilidade do ACM.} A comparação é feita no nível 2 (conteúdo da extração), entre medicamentos com o mesmo texto submetido:
+
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.088\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.133\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.088\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.088\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.056\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.088\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.088\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.256\linewidth}}
+\toprule
+\textbf{execução} & \textbf{versão do ACM} & \textbf{grupos com repetição} & \textbf{medicamentos} & \textbf{pares} & \textbf{pares diferentes} & \textbf{grupos diferentes} & \textbf{limite superior (CP unilateral de 95\%) da fração de grupos diferentes} \\
+\midrule
+\endhead
+V1 & 3.0.0.20231001 & 197 & 600 & 1.554 & 0 & 0 & 0,0151 \\
+V2 & 3.2.0.20251001 & 319 & 909 & 1.937 & 0 & 0 & 0,0093 \\
+2024 (\texttt{g0327}) & 2.7.0.20231001 & 193 & 591 & 1.547 & 24 & 15 & 0,1172 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Em 2024, ``As 15 diferenças de 2024 estão todas só na ordem do array \texttt{Attributes}''. Entidades, conceitos, escores e traços são iguais.
+
+\Needspace{6\baselineskip}\emph{Variação da tradução histórica} (corpus inteiro, por texto em português normalizado; descritivo, D2):
+
+\begin{itemize}
+\item 516 grupos com repetição (1.890 medicamentos);
+\item 471 grupos com mais de uma tradução em inglês;
+\item 2.658 pares de variantes;
+\item distância de edição: mediana de 30, p90 de 99 e máximo de 3.838 caracteres;
+\item distância normalizada: mediana de 0,0752 e p90 de 0,2007.
+\end{itemize}
+
+\Needspace{6\baselineskip}\emph{Contraste V1→V2 de pós-processamento} (dev + cal, 1.368 medicamentos):
+
+\begin{itemize}
+\item 11.669 chaves de associação na V1 e 12.028 na V2;
+\item 6.862 aparecem e 6.503 desaparecem;
+\item histograma de forma (famílias de tabela-verdade com 1, 2, 3 ou 4 conjuntos mínimos suficientes): 1 → 8.699, 2 → 3.676, 3 → 946, 4 → 44;
+\item 1.302 mudanças não monotônicas;
+\item 285 tabelas-verdade distintas entre as que mudam.
+\item Participação de cada fator em algum conjunto mínimo:
+\begin{itemize}
+\item \texttt{sel} 7.821;
+\item \texttt{occ} 4.644;
+\item \texttt{trait} 4.483;
+\item \texttt{icd\_thr} 3.096;
+\item \texttt{ent\_thr} 802;
+\item \texttt{map} 0.
+\end{itemize}
+\item No corpus inteiro, só como descrição (D2): 34.101 chaves V1, 27.405 que aparecem e 18.284 que desaparecem.
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Interpretação.}
+
+\begin{itemize}
+\item \textbf{Rederivação.} O núcleo reproduz as tabelas publicadas a partir das respostas armazenadas. Nos dados observados, isso sustenta a premissa das vistas rederiváveis (L2-R): a derivação é função das respostas armazenadas.
+\item \textbf{Repetibilidade do ACM.}
+\begin{itemize}
+\item Nas amostras V1 e V2, não houve variação no nível 2.
+\item Na execução de 2024 houve variação, mas só numa parte da resposta que o pós-processamento ignora. Logo, a variação foi real no nível 2 e sem efeito no nível 3.
+\end{itemize}
+\item \textbf{Tradução.} Já variava historicamente; a mediana da distância normalizada é de 7,5\%.
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Limitações.}
+
+\begin{itemize}
+\item A regra de \texttt{extend} e o texto submetido na V1 são inferidos.
+\item A repetibilidade vem de medicamentos distintos com texto igual, não de reexecuções controladas.
+\item Não ter havido variação em 1.554 pares não implica variação nula na população: o limite superior é 0,0151 para a fração de grupos.
+\item Igualdade com o dump não mostra que o pipeline histórico estivesse certo.
+\item O replay mostra reprodutibilidade num ambiente reconstruído, não no ambiente original.
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Conclusão restrita.}
+
+\begin{itemize}
+\item Com as respostas armazenadas, as tabelas V1 e V2 são reproduzíveis exatamente pelo núcleo e, para \texttt{entity}, \texttt{trait} e \texttt{md} da V1, pelo código histórico.
+\item Nas amostras observadas, o ACM não variou no conteúdo da extração em V1 nem em V2.
+\item Não há afirmação aqui sobre determinismo do serviço nem sobre correção das associações.
+\end{itemize}
+
+\Needspace{9\baselineskip}\subsection*{5.2 Estudo B — calibração \texttt{cal-\allowbreak{}v1} (exploratória, na própria amostra de calibração)}\addcontentsline{toc}{subsection}{5.2 Estudo B — calibração \texttt{cal-\allowbreak{}v1} (exploratória, na própria amostra de calibração)}
+\Needspace{6\baselineskip}\textbf{Pergunta.}
+
+\begin{itemize}
+\item Na partição cal, como M e as linhas de base se comportam em cobertura, risco e abstenção?
+\item Que valores tomam os estimandos de H1a e H1b?
+\item Que entradas (\texttt{CAL}, \texttt{PREC}) o teste confirmatório herda?
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Configuração e evidência.}
+
+\begin{itemize}
+\item \textbf{Lote.} \texttt{cal-\allowbreak{}v1}, com o código \texttt{90de134}. Esse código é \textbf{anterior} ao congelado (\texttt{720f606}) e às correções pós-auditoria (γ4).
+\item \textbf{Cobertura do lote:}
+\begin{itemize}
+\item os 200 grupos de cal;
+\item 4.254 contrastes;
+\item 312.783 células executadas, das quais 93.060 equivalentes;
+\item 0 erros;
+\item ``cerca de 10 h para 4.254 contrastes em 8 processos''.
+\end{itemize}
+\item \textbf{Pontuação.} 4.169.648 linhas: 3.843.641 pontuadas e 326.007 sem verdade, sobre 192 grupos.
+\item \textbf{Artefatos.} \texttt{repro/\allowbreak{}analysis/\allowbreak{}cal\_cal-\allowbreak{}v1/\allowbreak{}*}, \texttt{repro/\allowbreak{}calibration.\allowbreak{}json} e \texttt{repro/\allowbreak{}analysis/\allowbreak{}precision\_sim.\allowbreak{}json}, em \texttt{\textless{}main\textgreater{}}.
+\item \textbf{Classificação.} O rótulo dos artefatos é ``exploratório (dev/cal)''. O campo \texttt{h1a\_mode} = ``confirmatório'' registra o \textbf{modo fixado para o teste}, não uma classificação deste lote.
+\item \textbf{Equivalência com o código congelado.}
+\begin{itemize}
+\item Foi conferida em 108 contrastes de cal, rodados com o código congelado:
+\begin{itemize}
+\item verdades: 108 iguais;
+\item registros: 10.669 iguais e 20 diferentes com explicação (ordem de handles do BugDoc).
+\end{itemize}
+\item As entradas de identificação diferem em 169 (\texttt{ident}) e 193 (\texttt{ident\_k0}), como esperado (``Entradas de identificação diferentes: 169 em \texttt{ident}, entre o orçamento por relógio e o por trabalho'').
+\end{itemize}
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Resultados quantitativos.}
+
+\emph{Métodos, região primária} (vista L2-M, capacidade R-A, orçamento b = 16, todas as origens e famílias; 17.695 consultas elegíveis em 189 grupos):
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.086\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.256\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.134\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.285\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.159\linewidth}}
+\toprule
+\textbf{método} & \textbf{cobertura sustentada [IC] (n/N)} & \textbf{cobertura bruta (n)} & \textbf{risco comprometido [IC] (n/N)} & \textbf{risco seletivo (n/N)} \\
+\midrule
+\endhead
+M (\texttt{m}) & 0,864 [0,850; 0,878] (15.297/17.695) & 0,864 (15.297) & 0,000 (0/15.297) & 0,000 (0/15.297) \\
+M leniente & 0,864 (15.297/17.695) & igual a M & igual a M & igual a M \\
+B3 & 0,810 [0,798; 0,822] (14.337/17.695) & 0,984 (17.411) & 0,177 [0,165; 0,188] (3.074/17.411) & 0,177 (3.074/17.411) \\
+BugDoc & 0,668 [0,656; 0,680] (11.815/17.695) & 0,999 (17.677) & 0,332 [0,319; 0,343] (5.862/17.677) & 0,332 (5.862/17.677) \\
+B2 & 0,000 (0/17.695) & 0,970 (17.166) & 1,000 (15.917/15.917) & 0,927 (15.917/17.166) \\
+B1 & 0,000 (0/17.695) & 0,959 (16.973) & 1,000 (13.181/13.181) & 0,777 (13.181/16.973) \\
+B0 & 0,000 (0/17.695) & 0,000 (0) & não aplicável (nenhuma resposta categórica) & não aplicável \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{center}\includegraphics[width=0.92\linewidth]{figuras/fig_b_metodos.pdf}\\[2pt]{\small Figura 1 — \texttt{cal-\allowbreak{}v1}, região primária (L2-M × R-A, b = 16): cobertura sustentada e risco comprometido por método, com os valores da tabela acima (\texttt{metrics.\allowbreak{}csv}). B0 fica de fora por não dar resposta categórica. Calibração exploratória, na própria amostra.}\end{center}
+\Needspace{14\baselineskip}\emph{Por origem do cenário} (mesma região):
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.074\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.183\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.192\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.229\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.243\linewidth}}
+\toprule
+\textbf{método} & \textbf{real: cobertura (n/N)} & \textbf{real: risco comprometido} & \textbf{semissintético: cobertura (n/N)} & \textbf{semissintético: risco comprometido} \\
+\midrule
+\endhead
+M & 0,922 (12.262/13.300) & 0,000 (0/12.262) & 0,691 (3.035/4.395) & 0,000 (0/3.035) \\
+B3 & 0,914 (12.154/13.300) & 0,078 (1.033/13.187) & 0,497 (2.183/4.395) & 0,483 (2.041/4.224) \\
+BugDoc & 0,873 (11.617/13.300) & 0,125 (1.665/13.282) & 0,045 (198/4.395) & 0,955 (4.197/4.395) \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{6\baselineskip}\emph{Abstenções de M.} São 2.398 ao todo, todas por orçamento esgotado: 1.348 desnecessárias e 1.050 apropriadas.
+
+\emph{Controle nulo} (contrastes N). O máximo, entre os 7 métodos, de grupos com atribuição falsa foi 0 de 192. O máximo de atribuições falsas foi 0 em 576 contrastes. Zero na amostra não é risco zero: as saídas do \texttt{cal-\allowbreak{}v1} não trazem o limite CP por grupo (§4.3).
+
+\Needspace{6\baselineskip}\emph{Capacidade de replay limitada} (R-C, b = 16):
+
+\begin{itemize}
+\item M estrito cobre 0,169 em L2-M e 0,188 em L2-R, com risco 0.
+\item M leniente cobre 0,769 e 0,714, com risco comprometido de 0,008 e 0,062.
+\item Em L1 × R-C:
+\begin{itemize}
+\item M estrito não dá nenhuma resposta categórica (cobertura bruta de 0,000);
+\item M leniente responde em 0,685 das consultas (1.947/2.841), com risco comprometido de 1,000: todas as respostas comprometidas estão erradas ou são indevidamente exclusivas.
+\end{itemize}
+\end{itemize}
+
+\Needspace{14\baselineskip}\emph{Estimandos} (\texttt{estimands.\allowbreak{}csv}; exploratórios):
+
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.221\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.088\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.125\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.088\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.066\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.320\linewidth}}
+\toprule
+\textbf{estimando} & \textbf{estimativa [IC]} & \textbf{p} & \textbf{consultas} & \textbf{grupos} & \textbf{observação} \\
+\midrule
+\endhead
+H1a, b = 16 (primário) & 0 & — & 12.306 & 187 & identidade por construção: Δ ≡ 0 em b = 16, 32 e 64. Entra no Holm com p = 1 (DP-8) \\
+H1b conjunto & 0,468 [0,458; 0,476] & 0,00049975, o piso 1/(B + 1) do bootstrap & 7.005 & 188 & guarda aprovada pelo critério do código (Δ risco = 0; p97,5 do bootstrap = 0, degenerado com zero eventos, e o protocolo diz: ``Nunca usar bootstrap degenerado como prova de risco zero (P§11.3)''); \textbar{}Q\textsubscript{ind}\textbar{} = 458 com e 1.959 sem evidência \\
+H1b, sensibilidade com \texttt{indeterminado} contado como não coberto & 0,481 & — & 9.022 & 188 & — \\
+H1b, estrato ``divergência'' & 0,950 [0,933; 0,966] & — & 3.448 & 188 & secundário \\
+H1b, estrato ``perda de replay'' & 0 & — & 3.557 & 187 & identidade por construção \\
+H1b com K = ∅ & não executado & — & — & — & ``K = ∅ unavailable: 286719 rows identified over U without their ident\_k0 twin (wall-clock identification budget)'' \\
+H2 & não executado & — & — & — & entra no Holm com p = 1 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\textbf{Atenção.} O \texttt{primary.\allowbreak{}csv} traz para H1b a decisão ``rejeitada''. É um \textbf{ensaio exploratório do Holm} sobre cal, a mesma partição que fixou \texttt{CAL} e \texttt{PREC}. \textbf{Não é achado} e não deve ser citado como rejeição de hipótese.
+
+\Needspace{6\baselineskip}\emph{Entradas herdadas pelo teste:}
+
+\begin{itemize}
+\item \textbf{\texttt{CAL}} (\texttt{repro/\allowbreak{}calibration.\allowbreak{}json}, commit \texttt{3e745551\allowbreak{}23086ba3\allowbreak{}79c8dc20\allowbreak{}755e1043\allowbreak{}4316b526}). M estrito e leniente cobrem 0,889 (21.892/24.612), com risco 0, em 187 grupos. A região não é a da tabela de métodos: o campo \texttt{region} junta as vistas L2-R e L2-M, nas famílias F, M, O e X, sem as subfamílias X(i) e X(iii).
+\begin{itemize}
+\item O arquivo também registra 48.890 consultas no total. O denominador da cobertura é só o das consultas Q\textsubscript{c}.
+\item Os dois rigores empatam; fica \texttt{m}.
+\end{itemize}
+\item \textbf{\texttt{PREC}} (\texttt{precision\_sim.\allowbreak{}json}). O menor n com potência ≥ 0,8 é 100 grupos, e o n esperado de teste é 561.
+\begin{itemize}
+\item Com correlação intragrupo (ICC) de 0,05, a potência em 600 grupos cai para 0,715.
+\item Com ICC de 0,2, cai para 0,260.
+\end{itemize}
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Interpretação.}
+
+\begin{itemize}
+\item \textbf{M contra B3, na região primária.} M teve cobertura sustentada maior que a de B3 e risco comprometido 0. B3 respondeu quase tudo, mas com risco de 0,177.
+\item \textbf{Onde estão as diferenças.} Concentram-se nos cenários semissintéticos:
+\begin{itemize}
+\item a cobertura de M cai de 0,922 (real) para 0,691;
+\item o risco de B3 sobe de 0,078 para 0,483;
+\item o de BugDoc, de 0,125 para 0,955.
+\end{itemize}
+\item \textbf{Linhas de base sem atribuição.} B1 e B2 respondem quase sempre, mas nunca de forma sustentada. B0 não atribui.
+\item \textbf{Replay limitado (R-C).} O risco de M deixa de ser 0 quando o rigor é relaxado. O risco 0 depende do rigor de verificação e da capacidade de replay.
+\item \textbf{Cobertura alta com risco alto não é bom resultado:} é o caso de B1, B2 e, nos semissintéticos, de B3 e BugDoc.
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Limitações.}
+
+\begin{itemize}
+\item \textbf{Dentro da amostra.} A mesma partição cal fixou \texttt{CAL} e \texttt{PREC} e produziu estes números. Eles não estimam o desempenho no teste.
+\item \textbf{Código anterior ao congelado.} O código é \texttt{90de134}, não o congelado. A equivalência foi verificada só em 108 contrastes.
+\item \textbf{Orçamento por relógio.} O orçamento de identificação de U foi por relógio: ``1.356 das 1.740 expansões calculadas'' foram cortadas por tempo. Isso torna parte da identificação dependente da máquina.
+\item \textbf{Oráculo do próprio projeto.} O risco de M é medido contra esse oráculo, e as regras do dummy de M formam um subconjunto (D8.6). Risco 0 aqui não é evidência independente de correção, nem limite para a população: não há CP por grupo nas saídas.
+\item \textbf{Origem inferível.} A origem do cenário é inferível (D8.1).
+\item \textbf{Universo não identificado.} A sensibilidade K = ∅ ficou indisponível. Nota do \texttt{estimands.\allowbreak{}csv}: ``K = ∅ unavailable: 286719 rows identified over U without their ident\_k0 twin (wall-clock identification budget)''.
+\item \textbf{Grupos de cada análise:}
+\begin{itemize}
+\item 200 na partição;
+\item 192 pontuados;
+\item 189 na tabela de métodos;
+\item 188 em H1b;
+\item 187 em H1a e na calibração.
+\end{itemize}
+\par São subconjuntos com consultas elegíveis em cada análise (§10.4).
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Conclusão restrita.} Em cal, dentro da amostra e com código anterior ao congelado:
+
+\begin{itemize}
+\item M estrito obteve a maior cobertura sustentada entre os métodos (empatado com M leniente), sem resposta comprometida errada contra o oráculo do projeto;
+\item as linhas de base com alta cobertura bruta tiveram risco alto.
+\end{itemize}
+
+\Needspace{11\baselineskip}Nada disso é teste de hipótese.
+
+\Needspace{9\baselineskip}\subsection*{5.3 Estudo B — teste confirmatório \texttt{test-\allowbreak{}v1} (aberto; não executado; sem resultados)}\addcontentsline{toc}{subsection}{5.3 Estudo B — teste confirmatório \texttt{test-\allowbreak{}v1} (aberto; não executado; sem resultados)}
+\Needspace{6\baselineskip}\textbf{Pergunta.} Testar H1a, H1b e H2 nos 600 grupos selados de teste, com Holm a α = 0,025 (§2.4).
+
+\textbf{Configuração e evidência.} Protocolo v1.0 e código \texttt{720f606}. Os logs estão em \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}b-\allowbreak{}test-\allowbreak{}v1/\allowbreak{}logs/\allowbreak{}}; o registro narrativo, em \texttt{docs/\allowbreak{}campanha/\allowbreak{}execucoes.\allowbreak{}md}.
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.161\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.213\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.147\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.411\linewidth}}
+\toprule
+\textbf{etapa} & \textbf{estado} & \textbf{instante (2026-10-14, -03)} & \textbf{evidência} \\
+\midrule
+\endhead
+configuração e passo 0 & feito & 08:08–08:25 & SHA-256 do protocolo conferido; teste fechado; \texttt{require\_open} levantou \texttt{SealedError}; suíte \texttt{1.\allowbreak{}054 passed} em 121,47 s; \texttt{-\allowbreak{}m dumps} \texttt{49 passed} em 899,21 s \\
+registro externo do protocolo & feito pela sessão, por delegação explícita & \textasciitilde{}09:06 (12:06:10Z) & gist secreto no GitHub, que a conta que o criou pode editar ou apagar; URL omitida \\
+abertura (\texttt{unseal.\allowbreak{}json}) & feita pela sessão, por delegação explícita & antes de 09:10 & \texttt{habench.\allowbreak{}seal status} = \texttt{test: OPEN} \\
+agendamento & feito & — & lançador por ondas, 3 ondas previstas e ``\textasciitilde{}30–35 h'' de máquina \\
+lançamento da onda 0 & feito & 09:10:19 & \texttt{waves.\allowbreak{}tsv}: 8 linhas \texttt{start} e 0 linhas \texttt{end} \\
+início efetivo & \textbf{sem evidência de trabalho} & — & os 8 logs de shard e o do lançador somam \textbf{0 bytes} \\
+cancelamento & feito a pedido da pessoa responsável & 09:14:24 & \texttt{execucoes.\allowbreak{}md}, linha 836 \\
+coleta, pontuação e análise & \textbf{não executadas} & — & não existe verdade, vista nem execução de teste em \texttt{HAB\_DATA\_DIR} \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{6\baselineskip}\textbf{Resultados quantitativos.} Nenhum. Não há métrica do teste, e nenhuma foi lida.
+
+\textbf{Interpretação.} O portão aberto e o processo lançado \textbf{não demonstram execução}. Nenhuma hipótese confirmatória foi testada.
+
+\Needspace{6\baselineskip}\textbf{Limitações.}
+
+\begin{itemize}
+\item O portão segue aberto (``o portão segue \texttt{test: OPEN}'') sem execução correspondente.
+\item A abertura e o registro externo foram feitos pela sessão, por delegação explícita da pessoa responsável. O protocolo os previa como atos dela.
+\item O registro externo é um gist secreto, prova mais fraca que um registro no OSF ou no Zenodo.
+\item Os 150 grupos do \texttt{ctest-\allowbreak{}01} foram sorteados entre os 600 de teste do B depois da abertura (§5.6).
+\end{itemize}
+
+\textbf{Conclusão restrita.} O Estudo B não tem resultado confirmatório. Uma nova execução depende de decisão da pessoa responsável.
+
+\Needspace{7\baselineskip}\subsection*{5.4 Fase H2 — reexecuções de referência (exploratória; dev/cal; congelada)}\addcontentsline{toc}{subsection}{5.4 Fase H2 — reexecuções de referência (exploratória; dev/cal; congelada)}
+\textbf{Pergunta.} Dar ao método reexecuções de referência, na vista L3, reduz as atribuições falsas sem perda de cobertura além de 2 pontos percentuais?
+
+\Needspace{6\baselineskip}\textbf{Configuração e evidência.}
+
+\begin{itemize}
+\item \textbf{Método.} MV\textsubscript{θ} é M mais uma política de variabilidade: responde \texttt{compativel\_com\_variabilidade} quando ao menos θ das referências sob a configuração x0 reproduzem o estado de x1.
+\item \textbf{Dados.} Realizações do \texttt{pilot-\allowbreak{}01} reaproveitadas offline: 43 grupos dev e 17 cal, sem chamadas pagas. A unidade é (grupo, perfil).
+\item \textbf{Região primária.}
+\begin{itemize}
+\item MV\textsubscript{θ}* com L2-R contra L3-R;
+\item capacidade R-A e b = 16;
+\item condição pipeline completo;
+\item os 3 perfis agregados;
+\item inferência por grupo.
+\end{itemize}
+\item \textbf{Fontes.} \texttt{repro/\allowbreak{}calibration\_h2.\allowbreak{}json}, \texttt{repro/\allowbreak{}analysis/\allowbreak{}h2\_devcal/\allowbreak{}*}, \texttt{repro/\allowbreak{}analysis/\allowbreak{}h2\_precision\_sim\{,\_literal\}.\allowbreak{}json}, \texttt{docs/\allowbreak{}campanha/\allowbreak{}resultados\_h2\_devcal.\allowbreak{}md} e \texttt{docs/\allowbreak{}campanha/\allowbreak{}fechamento\_h2.\allowbreak{}md}, todas em \texttt{h2-\allowbreak{}close} @ \texttt{9ca2df1} (tag \texttt{h2-\allowbreak{}exploratory-\allowbreak{}freeze-\allowbreak{}v1}).
+\end{itemize}
+
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.187\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.112\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.264\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.139\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.134\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.073\linewidth}}
+\toprule
+\textbf{lote} & \textbf{partição} & \textbf{unidades (formadas)} & \textbf{contrastes} & \textbf{execuções} & \textbf{erros} \\
+\midrule
+\endhead
+\texttt{h2-\allowbreak{}smoke-\allowbreak{}cal} & cal & 8 (8) & 131 & 655 & 0 \\
+\texttt{h2-\allowbreak{}cal-\allowbreak{}v1} & cal & 68 (68) & 809 & 4.045 & 0 \\
+\texttt{h2-\allowbreak{}dev-\allowbreak{}v1} & dev & 172 (168) & 2.094 & 15.291 & 0 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{6\baselineskip}\textbf{Consistência e reprodução.}
+
+\begin{itemize}
+\item MV em L2 coincide com M em L2: 809/0 (cal) e 2.094/0 (dev), em comparações/divergências.
+\item M aparece como parte de MV em L3: 18.453/0 e 76.002/0.
+\item O lote de fumaça reconstruído do zero saiu idêntico: verdade 1.318/1.318 e saídas 655/655.
+\end{itemize}
+
+\Needspace{16\baselineskip}\textbf{Resultados quantitativos.}
+
+\Needspace{14\baselineskip}\emph{Calibração de θ em cal} (\texttt{h2-\allowbreak{}cal-\allowbreak{}v1}, \textbar{}Q\textsubscript{c}\textbar{} = 704, alvo: risco comprometido ``de campanha'' ≤ 0,05):
+
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.119\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.117\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.219\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.194\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.126\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.133\linewidth}}
+\toprule
+\textbf{θ} & \textbf{cobertura (n/704)} & \textbf{risco comprometido de campanha (n/N)} & \textbf{risco comprometido S§10.2 (n/N)} & \textbf{FA por consulta (n/N)} & \textbf{FA por contraste N (n/N)} \\
+\midrule
+\endhead
+1 & 0,812 (572) & 0,089 (60/677) & 0,095 (60/632) & 0/3.454 & 0/153 \\
+2 & 0,844 (594) & 0,084 (57/675) & 0,059 (37/631) & 20/3.454 & 7/153 \\
+3 & 0,866 (610) & 0,085 (57/671) & 0,027 (17/627) & 40/3.454 & 13/153 \\
+sem política (M em L2-R) & 0,889 (626) & 0,066 (44/670) & 0,000 (0/626) & 44/3.454 & 16/153 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{6\baselineskip}\textbf{Escolha de θ.}
+
+\begin{itemize}
+\item Nenhum θ atingiu o alvo: a lista de admissíveis é vazia.
+\item θ* = 3 saiu pelo \textbf{recuo} pré-declarado (DP-7), o θ mais estrito.
+\item Em 1.000 ressorteios, θ* = 3 em 87,6\% e θ* = 2 em 12,4\%.
+\item Nenhum θ foi admissível em 775 dos 1.000.
+\end{itemize}
+
+\Needspace{6\baselineskip}\emph{Primária em dev} (\texttt{h2-\allowbreak{}dev-\allowbreak{}v1}):
+
+\begin{itemize}
+\item 124 unidades em 43 grupos;
+\item \textbar{}Q\textsubscript{c}\textbar{} = 2.522, em 39 grupos com Q\textsubscript{c}.
+\end{itemize}
+
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.207\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.390\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.347\linewidth}}
+\toprule
+\textbf{quantidade} & \textbf{procedimento (A): reamostragem estável (desvio máx. 0,00029)} & \textbf{procedimento (B): instável (desvio 0,0066), B = 10.000} \\
+\midrule
+\endhead
+FA\textsubscript{u} em L2 → L3 & 0,1774 → 0,1774 & igual \\
+(i): Δ\textsubscript{i} & 0, identidade, p\textsubscript{i} = 1 & 0, IC [0,0000; 0,0397], p\textsubscript{i} = 0,186 \\
+cobertura em L2 → L3 & 0,8236 → 0,8140 & igual \\
+(ii): Δ\textsubscript{ii} & −0,0095, IC [−0,0241; 0,0000], p\textsubscript{ii} = 0,067 & −0,0095, IC [−0,0346; −0,0029], p\textsubscript{ii} = 0,335 \\
+p\textsubscript{H2} = max(p\textsubscript{i}, p\textsubscript{ii}) & 1 & 0,335; com B = 2.000, 0,340 \\
+grupos com perda de cobertura & 3 & igual \\
+grupos com alguma FA & 12/43 nos dois braços; CP superior para L3 de 0,437 & igual \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{14\baselineskip}\emph{Secundárias em dev} (mesma região; \texttt{comparisons}):
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.302\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.213\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.202\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.215\linewidth}}
+\toprule
+\textbf{métrica} & \textbf{L2} & \textbf{L3} & \textbf{L3 − L2 [IC]} \\
+\midrule
+\endhead
+FA por consulta & 0,0891 (1.232/13.822) & 0,0706 (976/13.822) & −0,0185 [−0,0336; −0,0001] \\
+FA por contraste N & 65/371 & 65/371 & 0 \\
+cobertura de Q\textsubscript{v} & 0,000 (0/1.278) & 0,206 (263/1.278) & 0,206 \\
+risco comprometido de campanha & 0,372 (1.232/3.309) & 0,302 (1.002/3.318) & — \\
+risco comprometido S§10.2 & 0,0000 (0/2.077) & 0,0125 (26/2.079) & 0,0125 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{itemize}
+\item \textbf{Origem das FA.} Em L2, M atribui 1.232 das 1.278 consultas de Q\textsubscript{v} ao handle ρ, como \texttt{explicacao\_verificada}. Isso é \texttt{errado}.
+\item \textbf{Concentração.} A mudança de ruído se concentra em poucos grupos: ``14 dos 43 grupos têm alguma consulta de Q\textsubscript{v}; os 5 maiores têm 396, 312, 199, 167 e 111 (93\% do total)''.
+\item \textbf{Controle do ACM isolado.}
+\begin{itemize}
+\item Nenhum grupo teve FA em L3: 0 de 43 em dev e 0 de 17 em cal.
+\item Os limites CP superiores são 0,082 e 0,195.
+\end{itemize}
+\item \textbf{Concordância entre blocos (diagnóstico).}
+\begin{itemize}
+\item Pela definição implementada no código: 0,973–0,991 em dev e 0,985–0,999 em cal.
+\item Pela letra do spec §12, segundo a errata E-7: ``dão 0,772–0,879 em dev e 0,773–0,950 em'' cal.
+\item As duas definições dão números diferentes e nenhuma é decisória.
+\end{itemize}
+\end{itemize}
+
+\emph{Simulação da regra de decisão} (n = 150 grupos, R = 10.000 réplicas por nulo; tolerância do erro tipo I de 0,0281):
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.245\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.319\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.116\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.123\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.116\linewidth}}
+\toprule
+\textbf{nulo} & \textbf{erro tipo I com (A), marginal (decisório)} & \textbf{(A), literal} & \textbf{(B), marginal} & \textbf{(B), literal} \\
+\midrule
+\endhead
+(i) & 0,0000 & 0,0000 & 0,0000 & 0,0000 \\
+(ii) difuso & 0,2541 & 0,2342 & 0,0000 & 0,0000 \\
+(ii) concentrado K = 4 & 0,2521 & 0,2558 & 0,2389 & 0,2413 \\
+(ii) concentrado K = 6 & 0,2384 & 0,2421 & 0,1813 & 0,1856 \\
+(ii) concentrado K = 12 & 0,1565 & 0,1607 & 0,0546 & 0,0558 \\
+(ii) concentrado K = 25 & 0,0947 & 0,0972 & 0,0027 & 0,0028 \\
+(ii) concentrado K = 50 & 0,0913 & 0,0913 & 0,0000 & 0,0000 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{6\baselineskip}\textbf{Potência e cobertura dos ICs no cenário de planejamento.}
+
+\begin{itemize}
+\item Potência:
+\begin{itemize}
+\item com (A), 1,000 para (i) e 1,000 para (ii);
+\item com (B), 0,643 para (ii);
+\item no cenário sem perda de cobertura, a potência de (ii) é 0,000.
+\end{itemize}
+\item Cobertura dos ICs, para nominal de 0,95:
+\begin{itemize}
+\item com (A), 0,930 para Δ\textsubscript{i} e 0,882 para Δ\textsubscript{ii};
+\item com (B), 0,835 e 0,022.
+\end{itemize}
+\item Pelo cálculo analítico, com zero eventos o p de (ii) é 0,0483 em n = 150; são precisos 183 grupos para rejeitar.
+\item A recomendação gravada é: classificação ``exploratória'', reamostragem ``A'', \texttt{type1\_ok} = não e \texttt{power\_ok} = sim.
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Auditorias e congelamento.}
+
+\begin{itemize}
+\item \textbf{U4}, sobre \texttt{ebb94e0}: ``Candidato com correções. Nenhum achado bloqueante ou importante.''. Custo de US\$ 10,3358.
+\item \textbf{Revisão independente do fechamento}, sobre \texttt{dba98e4}: ``Candidato com correções. 0 bloqueantes, 1 importante e 5 menores''. Custo de US\$ 11,0315. A própria revisão diz: ``Este veredito não cria congelamento.''
+\item \textbf{Aceitação final.} Foi feita pela sessão principal em \texttt{d5e9840}; o manifesto do congelamento está em \texttt{9ca2df1}, com a tag de 2026-10-14.
+\item \textbf{O que o fechamento declara} (§16.2):
+\begin{itemize}
+\item ``H2 permanece exploratória.'';
+\item ``θ* = 3 é recuo operacional, não limiar certificado.'';
+\item ``p\textsubscript{H2} = 1 não demonstra ausência de efeito.'';
+\item ``O problema de erro tipo I permanece.'';
+\item ``O congelamento não converte resultados exploratórios em confirmatórios.'';
+\item ``O commit final não foi auditado independentemente.''.
+\end{itemize}
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Interpretação.}
+
+\begin{itemize}
+\item \textbf{(i): nenhuma diferença observada por unidade.} A fração de unidades com alguma FA foi a mesma nos dois braços, com 12 de 43 grupos afetados.
+\item \textbf{FA por consulta: queda secundária.} A FA por consulta variou −0,0185 (−21\% em relação ao valor em L2). Essa é uma medida secundária, por consulta: \textbf{efeito por consulta não é efeito por grupo}, e o critério primário é por unidade.
+\item \textbf{(ii): não inferioridade não demonstrada.} A perda de cobertura estimada é pequena, mas a não inferioridade a −0,02 não foi demonstrada. Com (A), o IC vai até −0,0241, abaixo de −0,02.
+\item \textbf{p\textsubscript{H2} = 1.} Resulta da identidade em (i) e não demonstra ausência de efeito.
+\item \textbf{Simulação.} Com (A), o teste de (ii) rejeita nulos verdadeiros em 9\% a 26\% das réplicas, somadas as definições marginal e literal. Por isso, com essa regra, nem um p pequeno teria valor confirmatório.
+\item \textbf{Cobertura alta com risco alto.} Em dev, M em L2 tem cobertura alta, mas risco comprometido de campanha de 0,372. \textbf{Cobertura alta com risco alto não é bom resultado.} L3 reduz esse risco, ao custo de um risco S§10.2 maior que zero.
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Limitações.}
+
+\begin{itemize}
+\item \textbf{Só dev/cal.} As realizações vêm do piloto, sem coleta própria.
+\item \textbf{θ* por recuo.} Não é limiar certificado.
+\item \textbf{Erro tipo I e ICs.} Com (A), o erro tipo I ficou acima da tolerância em todos os nulos de (ii); com (B), nos concentrados com K = 4, 6 e 12. A cobertura dos ICs ficou abaixo da nominal.
+\item \textbf{Canal de isolamento.} ``Canal aberto em dev/cal e não realizado'': o processo do método podia ler \texttt{docs/\allowbreak{}}, \texttt{repro/\allowbreak{}}, \texttt{src/\allowbreak{}} e metadados \texttt{os.\allowbreak{}stat} sob a raiz da verdade em dev/cal. Não há registro de que isso tenha sido usado.
+\item \textbf{Ramo P§9.2.} ``No ramo de P§9.2, a regra implementada mantém a saída de M onde a letra pede ampliar a região de inconclusão''.
+\item \textbf{U2 e poucos eventos.} ``U2 cobre só zero eventos'': ``poucos eventos'' fica sem tratamento.
+\item \textbf{Patches.} ``Os patches de integração são preparados e não aplicados''.
+\item \textbf{Erratas.} Há erratas E-1 a E-11 no fechamento. Uma delas, a E-7, é a da definição da concordância por blocos.
+\item \textbf{Sem auditoria independente do commit final.} Itens não refeitos depois da revisão:
+\begin{itemize}
+\item a simulação literal a partir do código;
+\item o mutante A-2;
+\item o \texttt{verify\_release} em \texttt{study-\allowbreak{}c};
+\item a suíte padrão.
+\end{itemize}
+\par A última suíte registrada é a de \texttt{4d75e6a} (§6.1).
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Conclusão restrita.}
+
+\begin{itemize}
+\item Em dev/cal, as referências de L3 não reduziram a fração de unidades com atribuição falsa. A cobertura caiu pouco, sem não inferioridade demonstrada.
+\item A regra de decisão planejada não controla o erro tipo I nos nulos simulados: com (A), em nenhum nulo de (ii); com (B), não nos concentrados com K = 4, 6 e 12.
+\item H2 permanece exploratória e não foi testada no teste do B nem no C.
+\end{itemize}
+
+\Needspace{9\baselineskip}\subsection*{5.5 Estudo C — execuções preliminares e piloto (exploratórios)}\addcontentsline{toc}{subsection}{5.5 Estudo C — execuções preliminares e piloto (exploratórios)}
+\Needspace{6\baselineskip}\textbf{Pergunta.}
+
+\begin{itemize}
+\item O harness consegue chamar os serviços com custo controlado?
+\item Qual é a ordem de grandeza da variação do ACM, da tradução e do pipeline completo em dev/cal?
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Configuração e evidência.}
+
+\begin{itemize}
+\item \textbf{Planos.} O congelado previa us-east-2. O piloto e o teste usaram o plano geográfico em us-west-2.
+\item \textbf{Registro.} Tabela de execuções em \texttt{docs/\allowbreak{}campanha/\allowbreak{}execucoes.\allowbreak{}md}, linhas 30–42.
+\item \textbf{Artefatos.} \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}campaign/\allowbreak{}\textless{}run\_id\textgreater{}/\allowbreak{}} e o ledger.
+\end{itemize}
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.148\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.172\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.445\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.168\linewidth}}
+\toprule
+\textbf{run} & \textbf{data} & \textbf{resultado registrado} & \textbf{US\$ no ledger} \\
+\midrule
+\endhead
+\texttt{smoke-\allowbreak{}01} & 2026-09-30 & ``100/100 falhas \texttt{Subscrip\allowbreak{}tionRequ\allowbreak{}iredExce\allowbreak{}ption}'': conta sem assinatura do ACM & 0,4875, pior caso das falhas \\
+\texttt{canary-\allowbreak{}bedrock-\allowbreak{}01} & 2026-09-30 & ``3/3 falhas \texttt{AccessDe\allowbreak{}niedExce\allowbreak{}ption}'': conta em verificação & incluído na soma abaixo \\
+\texttt{probe-\allowbreak{}01} a \texttt{probe-\allowbreak{}04} & 2026-09-30 a 10-01 & ACM sem assinatura e depois ok (``ACM: ok (HTTP 200, \texttt{ModelVersion} 3.3.0.20251001, 986 ms)''); Bedrock limitado por throttling & incluído na soma abaixo \\
+\texttt{smoke-\allowbreak{}02} & 2026-10-01, us-east-2, só ACM & ``100/100 ok, 1 tentativa cada; \texttt{ModelVersion} 3.3.0.20251001; latência mediana de 1,07 s'' & 0,4875 \\
+\texttt{probe-\allowbreak{}05}, \texttt{canary-\allowbreak{}bedrock-\allowbreak{}02} & 2026-10-12, us-west-2 & ``2/2 ok.'' e ``3/3 ok, 1 tentativa cada'' & 0,00106786 os dois \\
+\texttt{pilot-\allowbreak{}01} & 2026-10-12 a 10-13, us-west-2 & ``4.182/4.200 ok. 9 falhas \texttt{Connecti\allowbreak{}onClosed\allowbreak{}Error}'' & 11,5689624 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{10\baselineskip}Soma no ledger até 2026-10-01, de \texttt{smoke-\allowbreak{}01} a \texttt{smoke-\allowbreak{}02}: US\$ 0,995874.
+
+\Needspace{8\baselineskip}\textbf{Resultados quantitativos.}
+
+\Needspace{6\baselineskip}\emph{\texttt{smoke-\allowbreak{}02}: 20 textos × 5 chamadas ao ACM, mesmo texto.}
+
+\begin{itemize}
+\item \textbf{Entre si.} 0 dos 200 pares diferiram no nível 2.
+\item \textbf{Contra as respostas publicadas da V2.}
+\begin{itemize}
+\item O texto submetido é igual em 20/20, e o nível 2 em 0/20.
+\item A \texttt{ModelVersion} mudou de 3.2.0.20251001 para 3.3.0.20251001.
+\item Trechos iguais em 12/20 (Jaccard médio de 0,947).
+\item Código principal igual em 16/20; todos os códigos iguais em 13/20.
+\item 386 entidades nos dois lados.
+\item Diferença média absoluta de escore de 0,142.
+\end{itemize}
+\end{itemize}
+
+\Needspace{8\baselineskip}\emph{\texttt{pilot-\allowbreak{}01}: 60 textos (43 dev e 17 cal) × 3 perfis × 10 realizações.}
+
+\Needspace{6\baselineskip}\textbf{Contagens de chamadas:}
+
+\begin{itemize}
+\item 4.200 chamadas previstas e 4.191 tentativas, sem retentativas;
+\item 4.182 ok;
+\item 9 falhas \texttt{Connecti\allowbreak{}onClosed\allowbreak{}Error}, na primeira chamada Bedrock de alguns blocos;
+\item 9 pipelines não executados por dependerem dessas traduções.
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Variação observada:}
+
+\begin{itemize}
+\item \textbf{ACM isolado.} 0 de 60 textos variaram nos níveis 1, 2 e 3; o limite superior pela regra dos três (3/60), não por CP, é 0,05. Na mesma entrada dentro do pipeline, 0 de 258 grupos variaram.
+\item \textbf{Tradução.} Variou em 56, 37 e 50 dos 60 textos. As médias de saídas distintas foram 7,87, 3,47 e 4,75 em 10 realizações.
+\item \textbf{Temperatura 0 contra padrão.} O perfil com temperatura 0 teve menos saídas distintas em 51 textos, o mesmo número em 9 e mais em 0.
+\item \textbf{Pipeline completo.} O conjunto de decisão variou em 38, 21 e 29 dos 60 textos.
+\begin{itemize}
+\item Pares diferentes no nível 3: 1.178/2.682, 529/2.673 e 776/2.664.
+\item Entre pares com a mesma entrada para o ACM, 0 diferiram.
+\end{itemize}
+\item \textbf{Concordância por bloco} (definição do piloto, 10 blocos):
+\begin{itemize}
+\item decisão V2: 0,52–0,59, 0,77–0,82 e 0,66–0,74;
+\item tradução: 0,14–0,17, 0,55–0,59 e 0,35–0,40.
+\item Pela definição (f1) do pré-registro, calculada depois sobre o piloto: ``A(b) vai de 0,716 a 0,777 (\texttt{commercial}), de 0,863 a 0,889 (\texttt{commercial\_t0}) e de 0,798 a 0,826 (\texttt{open\_weights})''.
+\end{itemize}
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Interpretação.}
+
+\begin{itemize}
+\item Em dev/cal, a variação do pipeline vem da tradução.
+\item Com a mesma entrada, o ACM não variou em nenhum caso observado.
+\item A temperatura 0 reduziu a variação da tradução, mas não a eliminou.
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Limitações.}
+
+\begin{itemize}
+\item Amostra pequena, de 60 textos.
+\item As falhas se concentram no início dos blocos.
+\item A região que atendeu não é conhecida.
+\item O log de proveniência da comparação do piloto (\texttt{pilot-\allowbreak{}01.\allowbreak{}compare.\allowbreak{}log}) tem 0 B.
+\end{itemize}
+
+\textbf{Conclusão restrita.} O harness funcionou com custo registrado. O piloto motivou a fase H2 e serviu de comparação harmonizada para o teste.
+
+\Needspace{9\baselineskip}\subsection*{5.6 Estudo C — campanha de teste \texttt{ctest-\allowbreak{}01} (descritivo pré-registrado)}\addcontentsline{toc}{subsection}{5.6 Estudo C — campanha de teste \texttt{ctest-\allowbreak{}01} (descritivo pré-registrado)}
+\Needspace{6\baselineskip}\textbf{Pergunta.} Nos textos do teste, quanto variam entre execuções repetidas, por perfil:
+
+\begin{itemize}
+\item o ACM isolado;
+\item a tradução isolada;
+\item o pipeline completo?
+\end{itemize}
+
+O pré-registro diz: ``Sem H2, o Estudo C não tem hipótese confirmatória.''. Os resultados são \textbf{estimativas descritivas pré-registradas}. Pré-registrar não torna o estudo confirmatório.
+
+\Needspace{6\baselineskip}\textbf{Configuração e evidência.}
+
+\begin{itemize}
+\item \textbf{Pré-registro v1.0.} SHA-256 \texttt{a5735783…744d}, com texto e scripts em \texttt{study-\allowbreak{}c} @ \texttt{4767701} e congelamento formal em \texttt{9a1f87e}. Registro externo em gist secreto, criado pela sessão por delegação (URL omitida).
+\item \textbf{Liberação.} O registro foi escrito pela sessão por delegação explícita, mas o pré-registro previa que o registro fosse criado pela pessoa responsável e que a sessão nunca o criasse nem preenchesse (linha 65). O \texttt{execucoes.\allowbreak{}md} chama isso de desvio de procedimento quanto a quem executa. Autorização: ``adicional A = US\$25 e teto cumulativo de 12,565904 + 25 = US\$37,565904''.
+\item \textbf{Amostra.} ``150 dos 600 grupos, nenhum rejeitado''. São 150 textos, um por grupo, sorteados por estrato entre os 600 de teste do B, depois da abertura do B.
+\item \textbf{Execução.}
+\begin{itemize}
+\item Agenda de 5.250 chamadas: 750 do ACM isolado, 2.250 traduções e 2.250 pipelines.
+\item Lançamento às 09:39:57 (12:39:57Z) de 2026-10-14; \texttt{run.\allowbreak{}json} com \texttt{kind} = test e \texttt{region} = us-west-2.
+\item ``de 09:39:57 a 16:26:27, ou 6 h 46 min, contra as \textasciitilde{}4,45 h previstas''.
+\end{itemize}
+\item \textbf{Análise única.} \texttt{analise\_estudo\_c.\allowbreak{}py} (\texttt{script\_sha256} \texttt{a2cdb2db\allowbreak{}0393695a\allowbreak{}5e440d1c\allowbreak{}f1f65f1e\allowbreak{}4d12f30b\allowbreak{}8ebbd3c3\allowbreak{}2925815b\allowbreak{}c0136da0}), executado uma vez, com saída \texttt{analysis\_estudo\_c.\allowbreak{}json}.
+\begin{itemize}
+\item Bootstrap por texto, com B = 2.000 e \texttt{PCG64(20260930)}.
+\item ACM: uma só \texttt{ModelVersion} (3.3.0.20251001).
+\end{itemize}
+\end{itemize}
+
+\Needspace{14\baselineskip}\emph{Contabilidade das chamadas} (\texttt{09-\allowbreak{}status-\allowbreak{}final.\allowbreak{}log}, bloco \texttt{execution} da análise e watchdog):
+
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.183\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.284\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.478\linewidth}}
+\toprule
+\textbf{estado} & \textbf{contagem} & \textbf{observação} \\
+\midrule
+\endhead
+previstas na agenda & 5.250 & soma de ok, falhas e não executadas no estado final \\
+executadas até estado terminal & 5.249 & uma por chamada prevista executada \\
+tentativas & 5.254 & inclui 4 \texttt{Throttli\allowbreak{}ngExcept\allowbreak{}ion} que pararam o runner e 1 \texttt{Connecti\allowbreak{}onClosed\allowbreak{}Error} repetida com sucesso após 5 s \\
+ok & 5.248 & ACM isolado 750; pipeline 2.249; tradução 2.249 \\
+falha terminal & 1 & \texttt{ModelErr\allowbreak{}orExcept\allowbreak{}ion} (HTTP 424) numa tradução \texttt{commercial\_t0} \\
+não executada & 1 & o pipeline que dependia dessa tradução \\
+tentativas interrompidas & 0 & — \\
+chamadas fora da campanha & \texttt{run\_id} com tentativas no ledger em 2026-10-14 (UTC): ctest-01 & — \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\emph{Segmentos do runner} (watchdog; 5 inícios e 4 paradas, todas por throttling em \texttt{translate\textbar\allowbreak{}open\_weights} no início de um bloco):
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.126\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.232\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.397\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.177\linewidth}}
+\toprule
+\textbf{segmento} & \textbf{início (UTC)} & \textbf{fim (UTC)} & \textbf{tentativas} \\
+\midrule
+\endhead
+1 & 12:39:57 & 12:43:39, parada & 176 \\
+2 & 13:45:01 & 14:06:23, parada & 952 \\
+3 & 15:07:30 & 15:34:25, parada & 1.082 \\
+4 & 16:35:33 & 18:00:13, parada & 2.066 \\
+5 & 19:01:14 & 19:26:27, fim normal & 978 \\
+\textbf{total} &  &  & 5.254 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{itemize}
+\item \textbf{Retomadas.} Cada retomada foi feita após cerca de 1 h, como manda o §3.7.
+\item \textbf{O que o §3.7 prometia} (``As chamadas executadas depois de uma retomada ficam marcadas pelo instante registrado em \texttt{execucoes.\allowbreak{}md} e pelas atividades \texttt{campaign.\allowbreak{}attempt\_interrupted}. Há uma sensibilidade que as exclui.''):
+\begin{itemize}
+\item \textbf{marcação pelo instante:} existe. O \texttt{execucoes.\allowbreak{}md} registra: ``O instante da retomada marca as chamadas posteriores a ela.'';
+\item \textbf{atividades \texttt{attempt\_interrupted}:} não verificadas, porque o \texttt{prov.\allowbreak{}jsonl} fica fora da leitura deste relatório. O estado final traz \texttt{interrupted\_attempts} = 0;
+\item \textbf{sensibilidade que as exclui:} não existe. O \texttt{execucoes.\allowbreak{}md} registra: ``O script congelado não a implementa''.
+\end{itemize}
+\par A sensibilidade é \textbf{não executada}, não ``resultado igual a zero''.
+\end{itemize}
+
+\Needspace{16\baselineskip}\textbf{Resultados quantitativos} (150 textos, salvo indicação).
+
+\Needspace{14\baselineskip}\emph{(a) Pares de realizações do pipeline com conjuntos de associações V2 diferentes} (média sobre textos):
+
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.340\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.238\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.366\linewidth}}
+\toprule
+\textbf{perfil} & \textbf{estimativa} & \textbf{IC} \\
+\midrule
+\endhead
+\texttt{commercial} & 0,288 & [0,229; 0,347] \\
+\texttt{commercial\_t0} & 0,091 & [0,059; 0,126] \\
+\texttt{open\_weights} & 0,189 & [0,139; 0,239] \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{6\baselineskip}\emph{(b) ACM.}
+
+\begin{itemize}
+\item \textbf{ACM isolado.} 0/150 textos variaram no nível 1, 0 no nível 2, 0 no nível 3, 0 no conjunto de decisão V2 e 0 no conjunto V1.
+\item \textbf{Dentro da mesma versão} do modelo, o resultado foi o mesmo.
+\item \textbf{Mesma entrada dentro do pipeline.} 0 de 150 textos variaram, em 471 grupos de mesma entrada.
+\item \textbf{Limite.} O limite CP superior para a fração de textos com variação é 0,0243 em cada caso.
+\end{itemize}
+
+\Needspace{14\baselineskip}\emph{(c) Tradução isolada:}
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.132\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.200\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.132\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.256\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.199\linewidth}}
+\toprule
+\textbf{perfil} & \textbf{textos com variação (exata)} & \textbf{com espaços colapsados} & \textbf{distância normalizada média [IC]} & \textbf{mediana das medianas (caracteres)} \\
+\midrule
+\endhead
+\texttt{commercial} & 144/150 (0,960) & 144 & 0,0606 [0,0549; 0,0664] & 21,75 \\
+\texttt{commercial\_t0} & 86/150 (0,573) & 85 & 0,0107 [0,0082; 0,0134] & 0,00 \\
+\texttt{open\_weights} & 103/150 (0,687) & 103 & 0,0257 [0,0212; 0,0305] & 5,00 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{center}\includegraphics[width=0.92\linewidth]{figuras/fig_c_perfis.pdf}\\[2pt]{\small Figura 2 — \texttt{ctest-\allowbreak{}01} (150 textos de teste; descritivo): por perfil, a fração de textos cuja tradução isolada variou (c) e a estimativa (a) com o IC do script. O ACM isolado não variou (0/150) e não aparece. As duas medidas têm unidades diferentes (textos e pares de realizações).}\end{center}
+\Needspace{6\baselineskip}\emph{(d) \texttt{commercial\_t0} contra \texttt{commercial}, em número de saídas distintas de tradução.}
+
+\begin{itemize}
+\item Menos em 0,900 dos textos, IC [0,847; 0,947].
+\item Igual em 0,100, IC [0,053; 0,153].
+\item Mais em 0,000, ou 0/150. O IC do bootstrap é degenerado. O limite CP para 0/150, 0,0243 (o mesmo de (b)), foi calculado no relato, fora do script.
+\end{itemize}
+
+\emph{(e) Comparação harmonizada com o piloto} (as mesmas estatísticas; o piloto tem 60 textos dev/cal e 10 realizações, o teste 150 textos e 5):
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.371\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.225\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.168\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.168\linewidth}}
+\toprule
+\textbf{estatística} & \textbf{perfil} & \textbf{teste} & \textbf{piloto} \\
+\midrule
+\endhead
+pares com conjunto V2 diferente & \texttt{commercial} / \texttt{commercial\_t0} / \texttt{open\_weights} & 0,288 / 0,091 / 0,189 & 0,437 / 0,199 / 0,297 \\
+pares com conjunto V1 diferente & idem & 0,098 / 0,023 / 0,071 & 0,251 / 0,121 / 0,191 \\
+pares de tradução diferentes & idem & 0,865 / 0,386 / 0,537 & 0,847 / 0,432 / 0,629 \\
+tradução variou nas 5 realizações & idem & 0,960 / 0,570 / 0,687 & 0,912 / 0,574 / 0,797 \\
+decisão V2 da avaliação vista entre as 3 referências & idem & 0,827 / 0,966 / 0,933 & 0,692 / 0,896 / 0,837 \\
+ACM isolado, pares diferentes & — & 0,000 & 0,000 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{itemize}
+\item Em (e), ``variou nas 5'' para \texttt{commercial\_t0} usa 149 textos, por causa do texto com 4 realizações. Por isso difere de (c), que usa 150.
+\end{itemize}
+
+\Needspace{6\baselineskip}\emph{(f1) Concordância entre blocos, primária do C} (definição da letra do spec\_h2 §12, base V1):
+
+\begin{itemize}
+\item \textbf{Pipeline, por perfil.} Intervalo de A(b) nos 5 blocos:
+\begin{itemize}
+\item \texttt{commercial} 0,883–0,915;
+\item \texttt{commercial\_t0} 0,975–0,980;
+\item \texttt{open\_weights} 0,927–0,932.
+\end{itemize}
+\item \textbf{Perfis juntos.} 0,929–0,940. Por bloco: 0,940, 0,929, 0,937, 0,935 e 0,939, com 450 unidades (449 no terceiro bloco).
+\item \textbf{ACM isolado.} 1,000 em todos os blocos.
+\item \textbf{Conferência do corpo bruto.} Em 0 de 2.999 respostas, a decisão V1 sobre o nível 2 difere da decisão sobre o corpo bruto; no piloto, 0 de 2.391.
+\end{itemize}
+
+\emph{(f2)} Estado ``not\_executed''. Motivo registrado: a análise de \texttt{h2\_batch} exige um lote H2 sobre o teste, e o C não tem esse lote.
+
+\Needspace{6\baselineskip}\emph{(f3) Concordância entre blocos da tradução:}
+
+\begin{itemize}
+\item perfis juntos: 0,393–0,412;
+\item \texttt{commercial} 0,118–0,145;
+\item \texttt{commercial\_t0} 0,592–0,635;
+\item \texttt{open\_weights} 0,453–0,475.
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Interpretação.}
+
+\begin{itemize}
+\item \textbf{ACM.} Não houve variação do ACM na amostra (0/150, CP ≤ 0,024). Isso \textbf{não prova} determinismo do serviço, nem fora da versão 3.3.0.20251001 e da janela de 2026-10-14.
+\item \textbf{De onde vem a variação.} A do pipeline acompanha a da tradução: é maior em \texttt{commercial}, menor em \texttt{commercial\_t0} e intermediária em \texttt{open\_weights}.
+\item \textbf{Temperatura 0.} Reduziu a variação na maioria dos textos, sem eliminá-la.
+\item \textbf{Teste contra piloto.} A variação do pipeline foi menor no teste que no piloto. As partições, o número de realizações e o período diferem, e a diferença não foi testada.
+\item \textbf{Agregados não dizem correção.} Concordância com a V2 ou entre realizações não diz nada sobre correção clínica.
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Limitações.}
+
+\begin{itemize}
+\item \textbf{Sem hipótese confirmatória:} (f2) e a sensibilidade do §3.7 não foram executadas.
+\item \textbf{Uma versão do ACM e uma janela de 6 h 46 min.} Região de atendimento desconhecida. O Bedrock devolve só o id pedido, então mudanças internas do modelo não seriam visíveis.
+\item \textbf{Acesso prévio aos dados.} ``a sessão principal leu a coluna \texttt{stratum} das 600 linhas de teste'' (2026-10-13). Além disso, os textos foram sorteados depois da abertura do B.
+\item \textbf{Limites CP fora do script.} ``Os limites CP de (d), (e) e (f1) não estão na saída do script.''
+\item \textbf{Retomadas.} As 4 retomadas mudam o espaçamento entre blocos previsto, e a sensibilidade que as trataria não existe.
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Conclusão restrita.} Nos 150 textos do teste, em 2026-10-14:
+
+\begin{itemize}
+\item o ACM isolado não variou;
+\item a tradução por LLM variou na maioria dos textos;
+\item a variação da tradução se propagou às associações V2 em 9\% a 29\% dos pares de realizações, conforme o perfil.
+\end{itemize}
+
+\Needspace{19\baselineskip}São estimativas descritivas pré-registradas, sem hipótese testada.
+
+\Needspace{17\baselineskip}\subsection*{5.7 Custos, latência e falhas registrados}\addcontentsline{toc}{subsection}{5.7 Custos, latência e falhas registrados}
+\Needspace{14\baselineskip}\textbf{Custos registrados (US\$).} O ledger usa preço de tabela, não fatura, e lança as falhas pelo pior caso.
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.248\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.107\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.209\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.368\linewidth}}
+\toprule
+\textbf{item} & \textbf{US\$} & \textbf{base} & \textbf{fonte} \\
+\midrule
+\endhead
+AWS, de \texttt{smoke-\allowbreak{}01} a \texttt{smoke-\allowbreak{}02} (até 2026-10-01) & 0,995874 & ledger, conciliado por tentativa & \texttt{ledger.\allowbreak{}jsonl} \\
+AWS, \texttt{probe-\allowbreak{}05} e \texttt{canary-\allowbreak{}bedrock-\allowbreak{}02} & 0,00106786 & ledger & \texttt{ledger.\allowbreak{}jsonl} \\
+AWS, \texttt{pilot-\allowbreak{}01} & 11,5689624 & ledger; 0,0250287 dele são falhas a pior caso & \texttt{ledger.\allowbreak{}jsonl} \\
+AWS, \texttt{ctest-\allowbreak{}01} & 8,9807429 & ledger; 0,0175614 dele são falhas a pior caso & \texttt{ledger.\allowbreak{}jsonl}; igual à soma do bloco \texttt{execution} da análise (8,9807429) e ao \texttt{run\_spent\_usd} do estado final \\
+\textbf{AWS, total do ledger} & \textbf{21,546647} & — & \texttt{ledger.\allowbreak{}jsonl} \\
+auditoria U4 da fase H2, por modelo & 10,3358 & registro do relatório de avaliação & \texttt{relatorio\_avaliacao.\allowbreak{}md} §13.3 \\
+revisão independente do fechamento de H2, por modelo & 11,0315 & idem & idem \\
+soma deste relatório: ledger AWS + auditorias & 42,9139 & soma feita aqui, de reservas distintas & — \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{itemize}
+\item \textbf{Composição do \texttt{ctest-\allowbreak{}01}:} ACM isolado 2,1650, pipelines 6,5820 e traduções 0,233743.
+\item \textbf{Autorização.} O teto cumulativo autorizado era de US\$ 37,565904. A folga restante não é autorização.
+\end{itemize}
+
+\Needspace{14\baselineskip}\textbf{Latência do \texttt{ctest-\allowbreak{}01}, em ms} (bloco \texttt{execution}):
+
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.383\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.133\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.077\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.113\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.094\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.108\linewidth}}
+\toprule
+\textbf{condição} & \textbf{tentativas} & \textbf{ok} & \textbf{mediana} & \textbf{p90} & \textbf{máximo} \\
+\midrule
+\endhead
+ACM isolado & 750 & 750 & 1.166 & 1.751 & 3.652 \\
+pipeline \texttt{commercial} & 750 & 750 & 1.183 & 1.749 & 5.817 \\
+pipeline \texttt{commercial\_t0} & 749 & 749 & 1.188 & 1.766 & 6.042 \\
+pipeline \texttt{open\_weights} & 750 & 750 & 1.194 & 1.745 & 4.556 \\
+tradução \texttt{commercial} & 750 & 750 & 820 & 1.438 & 4.443 \\
+tradução \texttt{commercial\_t0} & 750 & 749 & 791 & 1.472 & 4.762 \\
+tradução \texttt{open\_weights} & 755 & 750 & 1.121 & 2.513 & 11.406 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{6\baselineskip}\textbf{Falhas.}
+
+\begin{itemize}
+\item \textbf{No \texttt{ctest-\allowbreak{}01}:}
+\begin{itemize}
+\item 4 \texttt{Throttli\allowbreak{}ngExcept\allowbreak{}ion}, que pararam o runner e foram retomadas;
+\item 1 \texttt{Connecti\allowbreak{}onClosed\allowbreak{}Error}, repetida com sucesso;
+\item 1 \texttt{ModelErr\allowbreak{}orExcept\allowbreak{}ion} terminal.
+\end{itemize}
+\item \textbf{No piloto:} 9 \texttt{Connecti\allowbreak{}onClosed\allowbreak{}Error}, sem retentativa.
+\item \textbf{No Estudo B:} nenhuma chamada paga. O \texttt{cal-\allowbreak{}v1} registra 0 erros de execução.
+\item \textbf{Custo computacional:} só o registrado (cerca de 10 h em 8 processos no \texttt{cal-\allowbreak{}v1}). Não houve medição sistemática de CPU por método neste relatório.
+\end{itemize}
+
+\Needspace{11\baselineskip}\section*{6. Validação de engenharia e reprodutibilidade}\addcontentsline{toc}{section}{6. Validação de engenharia e reprodutibilidade}
+\Needspace{7\baselineskip}\subsection*{6.1 Suítes de teste: contagens históricas, datadas}\addcontentsline{toc}{subsection}{6.1 Suítes de teste: contagens históricas, datadas}
+\textbf{Nenhuma suíte foi executada para este relatório.} As contagens abaixo são registros históricos e valem só para o código e a data indicados.
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.092\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.125\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.117\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.311\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.274\linewidth}}
+\toprule
+\textbf{suíte} & \textbf{código} & \textbf{data} & \textbf{resultado registrado} & \textbf{fonte} \\
+\midrule
+\endhead
+padrão & congelamento \texttt{freeze-\allowbreak{}v1.\allowbreak{}0} & 2026-10-01 & \texttt{1.\allowbreak{}054 passed, 49 deselected, 3 xfailed}, em 154,80 s & \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}orchestration/\allowbreak{}suite-\allowbreak{}final.\allowbreak{}log}, linha 99 \\
+padrão & \texttt{main}, no passo 0 do teste do B & 2026-10-14 08:10 & \texttt{1.\allowbreak{}054 passed, 49 deselected, 3 xfailed}, em 121,47 s & \texttt{b-\allowbreak{}test-\allowbreak{}v1/\allowbreak{}logs/\allowbreak{}00d-\allowbreak{}pytest-\allowbreak{}default.\allowbreak{}log}, linha 24 \\
+\texttt{-\allowbreak{}m dumps} & \texttt{main}, no passo 0 do teste do B & 2026-10-14 08:25 & \texttt{49 passed}, em 899,21 s & \texttt{b-\allowbreak{}test-\allowbreak{}v1/\allowbreak{}logs/\allowbreak{}00e-\allowbreak{}pytest-\allowbreak{}dumps.\allowbreak{}log} \\
+padrão & \texttt{h2-\allowbreak{}close} @ \texttt{4d75e6a} & 2026-10-13 & \texttt{1.\allowbreak{}414 passed, 57 deselected, 3 xfailed}, em 192,18 s & \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}h2/\allowbreak{}closing/\allowbreak{}logs/\allowbreak{}11-\allowbreak{}pytest-\allowbreak{}default.\allowbreak{}log}, linha 29 \\
+padrão & \texttt{study-\allowbreak{}c} & 2026-10-14, antes do registro & \texttt{1.\allowbreak{}185 passed, 51 deselected, 3 xfailed} & só a narrativa de \texttt{execucoes.\allowbreak{}md}, linha 793. \textbf{O log não foi localizado} \\
+testes do \texttt{research-\allowbreak{}tr} & \texttt{research-\allowbreak{}tr-\allowbreak{}v1} & — & \textbf{não localizado}: não há log de testes; a mensagem do commit \texttt{92123d8} registra só as execuções formais (``38 runs as expected'') & — \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Testes aprovados mostram que o código faz o que os testes verificam. \textbf{Não validam nenhuma hipótese científica.}
+
+\Needspace{7\baselineskip}\subsection*{6.2 Auditorias}\addcontentsline{toc}{subsection}{6.2 Auditorias}
+A auditoria final, a U4 e a revisão do fechamento de H2 se declaram feitas por sessões separadas do modelo Opus; o cabeçalho da GATE 2 não identifica quem auditou. Nenhuma fonte registra auditoria humana. ``Independente'' quer dizer outra sessão, não outra pessoa.
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.261\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.137\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.267\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.267\linewidth}}
+\toprule
+\textbf{auditoria} & \textbf{objeto} & \textbf{veredito} & \textbf{escopo e o que não cobre} \\
+\midrule
+\endhead
+GATE 2 (\texttt{docs/\allowbreak{}auditorias/\allowbreak{}gate2\_spec.\allowbreak{}md}) & SPEC e exemplos, ``no commit \texttt{9890669}'' & ``Aprovar com correções.'' ``Contagem: 3 bloqueantes, 13 importantes e 5 menores.'' & a especificação, não o código final \\
+final, antes do congelamento (\texttt{auditf:docs/\allowbreak{}auditorias/\allowbreak{}final.\allowbreak{}md}) & ``a partir de \texttt{main} em \texttt{bdcc3d9}'' (2026-10-01) & ``Veredito: congelar com correções'': 2 bloqueantes (B1, B2), 5 importantes (I1–I5) e menores (``Os achados menores (m1 a m7)'') & código e dados até \texttt{bdcc3d9}. Segundo o próprio parecer, ``Nenhum achado afeta a correção do oráculo, das tabelas de pontuação, da selagem do teste ou do controle de gasto'' \\
+U4 da fase H2 (\texttt{h2-\allowbreak{}close:docs/\allowbreak{}auditorias/\allowbreak{}h2\_iota.\allowbreak{}md}) & \texttt{ebb94e0} & ``Candidato com correções. Nenhum achado bloqueante ou importante.'' & fase H2 até \texttt{ebb94e0} \\
+revisão do fechamento de H2 (\texttt{h2-\allowbreak{}close:docs/\allowbreak{}auditorias/\allowbreak{}h2\_fechamento.\allowbreak{}md}) & \texttt{dba98e4} & ``Candidato com correções. 0 bloqueantes, 1 importante e 5 menores'' & não cria congelamento; não cobre o que veio depois de \texttt{dba98e4} \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{6\baselineskip}\textbf{Sem auditoria independente:}
+
+\begin{itemize}
+\item as correções posteriores a \texttt{bdcc3d9} e o código congelado \texttt{720f606};
+\item o commit final de H2, \texttt{9ca2df1};
+\item o pré-registro do C e o congelamento formal dele (\texttt{4767701}, \texttt{9a1f87e});
+\item os commits de \texttt{main} de 2026-10-14, com os registros de execução e de análise do C;
+\item o \texttt{ctest-\allowbreak{}01};
+\item este relatório.
+\end{itemize}
+
+\Needspace{9\baselineskip}A revisão deste relatório (§10.6) \textbf{não equivale a auditoria} dos experimentos nem dos commits congelados.
+
+\Needspace{7\baselineskip}\subsection*{6.3 Verificação formal limitada (TR-01, TR-02)}\addcontentsline{toc}{subsection}{6.3 Verificação formal limitada (TR-01, TR-02)}
+\begin{itemize}
+\item \textbf{Ferramentas:} Alloy 6.2.0 e tla2tools v1.7.4.
+\item \textbf{Execuções:} 38 com o resultado esperado, 16 Alloy e 22 TLC.
+\begin{itemize}
+\item Papéis: 24 verificações, 11 testemunhas e 3 mutantes.
+\item Resultados brutos: 9 SAT, 7 UNSAT, 6 sem erro, 14 invariantes violadas e 2 propriedades violadas.
+\end{itemize}
+\item O próprio arquivo de resultados adverte: ``Raw outcomes of bounded analyses. No counterexample means: none within the scopes or constants recorded here; it is not a proof.''
+\end{itemize}
+
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.109\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.417\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.417\linewidth}}
+\toprule
+\textbf{propriedade} & \textbf{enunciado (\texttt{properties.\allowbreak{}yaml})} & \textbf{execuções (papel: n × resultado bruto)} \\
+\midrule
+\endhead
+\texttt{ALS-\allowbreak{}NLP-\allowbreak{}01} & Com passos que decidem cada par isoladamente, o conjunto final não depende da ordem dos passos, e md é \texttt{extend} menos os pares que o portão descarta. & check: 5 × UNSAT; mutant: 1 × SAT; witness: 1 × SAT \\
+\texttt{ALS-\allowbreak{}NLP-\allowbreak{}02} & As contagens depois de cada passo independem da ordem dos passos. & check: 1 × SAT; witness: 1 × SAT \\
+\texttt{ALS-\allowbreak{}NLP-\allowbreak{}03} & Com o upsert em que vence a última ocorrência de cada par, reordenar \texttt{Entities} preserva a decisão de md; reordenar \texttt{Attributes} preserva a decisão e a linha gravada em \texttt{entity}. & check: 2 × SAT; check: 2 × UNSAT; witness: 3 × SAT \\
+\texttt{TLA-\allowbreak{}ACM-\allowbreak{}01} & Toda tentativa que falha fica registrada no banco. & check: 1 × invariant\_violated; check: 1 × no\_error; witness: 1 × invariant\_violated \\
+\texttt{TLA-\allowbreak{}ACM-\allowbreak{}02} & Uma resposta gravada não é substituída por outra posterior. & check: 1 × invariant\_violated; check: 1 × no\_error; witness: 1 × invariant\_violated \\
+\texttt{TLA-\allowbreak{}ACM-\allowbreak{}03} & Todo medicamento selecionado numa fase é tentado e a tentativa acaba registrada. & check: 1 × no\_error; mutant: 2 × property\_violated \\
+\texttt{TLA-\allowbreak{}ACM-\allowbreak{}04} & Na política V1, a tabela observada (L respondido na fase 2 e R na fase 3, ambos com o corte) é alcançável pela leitura de F1 (L falhou sem corte na fase 1; R respondeu na fase 1 com a tradução antiga e foi sobrescrito) e por uma história em que as linhas gravadas são as únicas tentativas. & witness: 2 × invariant\_violated \\
+\texttt{TLA-\allowbreak{}DER-\allowbreak{}01} & Todo snapshot publicado é coerente: \texttt{entity} vem das respostas gravadas e md vem de \texttt{entity}, sem linhas repetidas. & check: 3 × invariant\_violated; check: 1 × no\_error; witness: 2 × invariant\_violated \\
+\texttt{TLA-\allowbreak{}DER-\allowbreak{}02} & A md nunca tem duas linhas do mesmo par. & check: 1 × invariant\_violated; check: 1 × no\_error \\
+\texttt{TLA-\allowbreak{}DER-\allowbreak{}03} & Quando a md observada tem ids 1..n e nenhum par repetido, houve uma única execução do \texttt{link} que inseriu linhas ou a última foi precedida de TRUNCATE. & check: 2 × invariant\_violated; check: 1 × no\_error \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{itemize}
+\item \textbf{Leitura do TR-02.} ``A política de gravação da V1 apaga falhas e respostas substituídas''. Segundo o TR-02, por isso a leitura das fases da V1 é indecidível (TLA-ACM-04).
+\item \textbf{Limites.}
+\begin{itemize}
+\item Os resultados valem nos escopos e constantes registrados. São pequenos e não são prova universal.
+\item Os resultados formais não mudam o estado de nenhuma afirmação dos TRs.
+\end{itemize}
+\item \textbf{Estados das afirmações dos TRs.} Classificação dos próprios TRs, sem revisão humana registrada:
+\end{itemize}
+
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.093\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.089\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.104\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.192\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.176\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.085\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.156\linewidth}}
+\toprule
+\textbf{relatório} & \textbf{afirmações} & \textbf{\texttt{armazenado}} & \textbf{\texttt{rederivado\_verificado}} & \textbf{\texttt{inferido\_compativel}} & \textbf{\texttt{refutado}} & \textbf{\texttt{nao\_determinado}} \\
+\midrule
+\endhead
+TR-01 & 24 & 10 & 9 & 2 & 1 & 2 \\
+TR-02 & 31 & 9 & 10 & 10 & 1 & 1 \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{15\baselineskip}\subsection*{6.4 Reprodutibilidade e equivalência: o que cada evidência mostra}\addcontentsline{toc}{subsection}{6.4 Reprodutibilidade e equivalência: o que cada evidência mostra}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.131\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.267\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.267\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.267\linewidth}}
+\toprule
+\textbf{nível} & \textbf{o que foi mostrado} & \textbf{evidência} & \textbf{o que não foi mostrado} \\
+\midrule
+\endhead
+repetibilidade computacional & o mesmo código e os mesmos dados dão a mesma saída & lote de fumaça de H2 reconstruído do zero (``verdade 1.318/1.318 e saídas 655/655'') & repetição em outra máquina; reexecução independente \\
+equivalência entre versões do código & duas versões do código dão as mesmas verdades e registros & 108 contrastes entre o código do \texttt{cal-\allowbreak{}v1} e o congelado: 108 verdades iguais, 10.669 registros iguais e 20 com diferença explicada & os outros contrastes do \texttt{cal-\allowbreak{}v1}; as entradas de identificação diferem (§5.2) \\
+suficiência do nível 2 & decidir sobre o nível 2 dá o mesmo que decidir sobre o corpo bruto da resposta & C: 0/2.999 decisões V1 diferentes & outras versões do ACM e outros textos \\
+reprodução de tabelas & as tabelas publicadas saem dos dados armazenados & Estudo A (§5.1): núcleo e replay SQL & reprodução do ambiente original; das chamadas externas históricas \\
+generalização científica & — & \textbf{não demonstrada} & resultados fora de dev/cal (B, H2), fora dos 150 textos e da janela de 2026-10-14 (C), e para outros pipelines \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\textbf{Variação de serviço não é o mesmo que reprodutibilidade de código.} No C, não ter observado variação do ACM descreve o serviço numa versão e numa janela; não é propriedade do protótipo.
+
+\Needspace{15\baselineskip}\subsection*{6.5 Congelamentos e versões: onde vive cada definição}\addcontentsline{toc}{subsection}{6.5 Congelamentos e versões: onde vive cada definição}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.306\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.152\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.255\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.219\linewidth}}
+\toprule
+\textbf{artefato} & \textbf{onde} & \textbf{versão} & \textbf{relatado em \texttt{main}?} \\
+\midrule
+\endhead
+protocolo confirmatório v1.0, SPEC, código congelado do B & \texttt{main} & tag \texttt{freeze-\allowbreak{}v1.\allowbreak{}0} → \texttt{b49c6e7}; \texttt{code\_commit} \texttt{720f606} & sim \\
+resultados do \texttt{cal-\allowbreak{}v1} e \texttt{calibration.\allowbreak{}json} & \texttt{main} & código do lote \texttt{90de134}; arquivo gravado em \texttt{3e74555} & sim \\
+spec\_h2, MV\textsubscript{θ}, lotes e simulações de H2 & \texttt{h2-\allowbreak{}close} & tag \texttt{h2-\allowbreak{}exploratory-\allowbreak{}freeze-\allowbreak{}v1} → \texttt{9ca2df1} & só os resultados, em \texttt{relatorio\_avaliacao.\allowbreak{}md} §13 e \texttt{execucoes.\allowbreak{}md} \\
+pré-registro do C, scripts de análise, manifesto da campanha de teste & \texttt{study-\allowbreak{}c} & \texttt{4767701} (texto e scripts); \texttt{9a1f87e} (congelamento formal) & só os resultados \\
+saídas do \texttt{ctest-\allowbreak{}01} e do piloto & \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}campaign/\allowbreak{}} & não versionadas; SHA-256 no §10.1 & — \\
+TR-01, TR-02 e modelos formais & \texttt{research-\allowbreak{}tr-\allowbreak{}v1} & \texttt{1a93175} & não \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+Integrar \texttt{h2-\allowbreak{}close} ou \texttt{study-\allowbreak{}c} em \texttt{main} mudaria os caminhos congelados que o portão do B confere. Por isso a integração ficou pendente (``Os patches de integração são preparados e não aplicados'').
+
+\Needspace{16\baselineskip}\section*{7. Síntese transversal}\addcontentsline{toc}{section}{7. Síntese transversal}
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.478\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.478\linewidth}}
+\toprule
+\textbf{categoria} & \textbf{itens (estudo; classificação)} \\
+\midrule
+\endhead
+\textbf{capacidade implementada e demonstrada} (engenharia; o que foi verificado funciona nos casos verificados) & rederivação exata das tabelas V1 e V2 a partir das respostas armazenadas (A); replay do código histórico num ambiente reconstruído (A); oráculo conferido contra força bruta (auditoria final); isolamento do método com broker em JSON, hook e Landlock, e \texttt{scan\_leaks} sem acertos em 1.265 vistas reais, com correções não auditadas; portão de selagem que bloqueou o teste fechado (B, passo 0); campanha paga sob teto, com ledger conciliado por tentativa e watchdog que parou e permitiu retomar (4 paradas; C); proveniência PROV ligada a commit e estado limpo, segundo \texttt{execucoes.\allowbreak{}md} (C) \\
+\textbf{benefício observado experimentalmente}, sem valor confirmatório & em cal e na própria amostra de calibração, M teve cobertura sustentada maior que B3 e BugDoc, com risco comprometido 0 contra o oráculo do projeto (B; exploratório); em dev, L3 reduziu a FA por consulta em −21\% e passou a cobrir 20,6\% de Q\textsubscript{v} (H2; secundário, exploratório; por consulta, sem redução na fração de unidades com FA); a temperatura 0 reduziu a variação da tradução em 90\% dos textos (C; descritivo) \\
+\textbf{hipótese sem suporte nos dados disponíveis} & H2(i) em dev: nenhuma redução da fração de unidades com FA; H2(ii) em dev: não inferioridade não demonstrada; a regra de decisão de H2 não controla o erro tipo I nos nulos simulados (com (A), o procedimento recomendado; com (B), também não nos concentrados com K = 4, 6 e 12); H1a em cal: identidade por construção, sem informação (p = 1 por regra, não por dado) \\
+\textbf{ainda não avaliado} & H1a, H1b e H2 no teste (B não executado); (f2) e a sensibilidade do §3.7 (C); Q3 (anotação humana); generalização para outras partições, versões do ACM, regiões, modelos de tradução e pipelines; correção clínica das associações; auditoria independente dos commits finais \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{6\baselineskip}\textbf{Regras de leitura aplicadas em todo o texto:}
+
+\begin{itemize}
+\item Não observar variação não prova determinismo.
+\item Concordar com a V2 não é correção clínica.
+\item Nenhum erro na amostra não significa risco zero na população.
+\item p = 1, ou a falta de significância, não é ausência de efeito.
+\item Efeito por consulta não é efeito por grupo.
+\item Cobertura alta com risco alto não é bom resultado.
+\item Pré-registro não torna um estudo confirmatório.
+\item Testes aprovados não validam hipóteses.
+\end{itemize}
+
+\Needspace{16\baselineskip}\section*{8. Limitações e ameaças à validade}\addcontentsline{toc}{section}{8. Limitações e ameaças à validade}
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.390\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.164\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.390\linewidth}}
+\toprule
+\textbf{limitação} & \textbf{resultado afetado} & \textbf{consequência para a interpretação} \\
+\midrule
+\endhead
+o Estudo B só tem resultados em cal, e a mesma partição fixou \texttt{CAL} e \texttt{PREC} & comparação de métodos e estimandos (§5.2) & os números não estimam o desempenho no teste e não são evidência confirmatória \\
+o \texttt{cal-\allowbreak{}v1} rodou com o código \texttt{90de134}, anterior ao congelado & §5.2 & a equivalência foi verificada em 108 contrastes; diferenças fora dessa amostra não estão descartadas \\
+oráculo, cenários e intervenções semissintéticas são do próprio projeto & §5.2, §5.4 & o risco 0 de M não é evidência independente de correção; o desempenho em mudanças naturais fora de X(i) é desconhecido \\
+a origem do cenário é inferível (D8.1), o \texttt{os.\allowbreak{}stat} da verdade é visível (D8.2) e o canal D-H2.23 ficou aberto em dev/cal & §5.2, §5.4 & um método poderia, em princípio, usar informação lateral. Não há registro de uso, mas isso não foi excluído por construção \\
+o orçamento de identificação de U foi por relógio (1.356 de 1.740 expansões cortadas) & H1b; K = ∅ & parte da identificação depende da máquina, e a sensibilidade K = ∅ ficou indisponível \\
+em H2, θ* veio do recuo, o erro tipo I ficou acima da tolerância e os ICs ficaram abaixo da cobertura nominal & §5.4 & nenhum p de H2 tem valor confirmatório \\
+H2 usou realizações do piloto, offline & §5.4 & não testa referências coletadas no teste \\
+o teste do B não foi executado e o portão ficou aberto & §5.3 & não há conclusão confirmatória; o estado aberto exige decisão \\
+acesso prévio aos dados: o planejamento usou agregados do corpus inteiro (D2); a coluna \texttt{stratum} dos 600 grupos de teste foi lida em 2026-10-13; os 150 textos do C foram sorteados depois da abertura do B & B (teste futuro) e C & ameaça à separação entre planejamento e teste. Os métodos e as análises congelados antes limitam a ameaça, mas não a eliminam \\
+os registros externos são gists secretos feitos pela sessão; a abertura do B e a liberação do C também foram feitas por delegação explícita, onde os protocolos previam atos da pessoa responsável & B, C & a prova de pré-registro é mais fraca que OSF ou Zenodo, e há um desvio de procedimento quanto a quem executa \\
+o C tem uma versão do ACM, uma janela de 6 h 46 min, região que atendeu desconhecida e Bedrock sem versão interna visível & §5.6 & a ausência de variação e as frações de variação não se generalizam no tempo nem entre versões \\
+no C, as chamadas posteriores às 4 retomadas só têm a marcação pelo instante; a sensibilidade do §3.7 não foi executada & §5.6 & o efeito das pausas sobre as frações não foi avaliado \\
+os limites CP de (d), (e) e (f1) foram calculados no relato & §5.6 & não fazem parte da análise única congelada \\
+repetições, contrastes e blocos não são observações independentes & todos & os ICs reamostram grupos ou textos; contagens de pares não são o n efetivo \\
+sem auditoria independente de \texttt{720f606}, \texttt{9ca2df1}, \texttt{4767701}, \texttt{9a1f87e} e dos commits de \texttt{main} de 2026-10-14 & todos & a correção dos números depende da verificação das próprias sessões e das auditorias anteriores \\
+o ledger usa preço de tabela, com falhas a pior caso & §5.7 & os custos não são fatura \\
+não há verdade clínica: as referências são o oráculo, a V2 ou a bula (Q3, não feita) & A, B, C & nada aqui fala de correção clínica \\
+fontes de 2026-10-01 superadas: §§1, 7, 11 e 12 de \texttt{relatorio\_avaliacao.\allowbreak{}md}, D6 e o §9 do protocolo v1.0 & leitura das fontes & este relatório usa o §13 de \texttt{relatorio\_avaliacao.\allowbreak{}md} e \texttt{execucoes.\allowbreak{}md} para o estado de 2026-10-14 \\
+este relatório foi gerado por modelo, sem revisão humana & todo o texto & a revisão por outro agente (§10.6) não é auditoria \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{8\baselineskip}\section*{9. Conclusões e pendências}\addcontentsline{toc}{section}{9. Conclusões e pendências}
+\textbf{Qual é o problema de pesquisa?} Atribuir, por associação, a mudança entre duas execuções de um pipeline com proveniência parcial (§2). O HealDB é o caso de estudo.
+
+\begin{itemize}
+\item A questão é decidir quando a evidência sustenta uma explicação, quando ela depende de reexecução e quando é preciso abster-se.
+\item Também se mede a qualidade dessas decisões: correção, cobertura, abstenção e custo.
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{O que foi implementado e como funciona?} Quatro protótipos (§3):
+
+\begin{itemize}
+\item P1, o \texttt{habench}: pipeline, oráculo, cenários, vistas isoladas, métodos e pontuação;
+\item P2, a extensão MV\textsubscript{θ};
+\item P3, o harness de campanha com ledger, watchdog e PROV;
+\item P4, o ferramental histórico.
+\end{itemize}
+
+\Needspace{6\baselineskip}O HealDB não foi modificado.
+
+\textbf{Quais mecanismos de qualidade, proveniência, diagnóstico e reprodutibilidade existem?} Igualdade em três níveis, oráculo conferido, isolamento com varredura de vazamento, portão de selagem, ledger com teto, watchdog, PROV-DM, manifestos com SHA-256 e congelamentos por tag (§3.3).
+
+\begin{itemize}
+\item Cada mecanismo tem limites declarados.
+\item Registrar proveniência não garante correção.
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Como os protótipos foram avaliados?}
+
+\begin{itemize}
+\item Por testes datados, auditorias por modelo e verificação formal limitada.
+\item Por estudos empíricos em dev/cal (A, B \texttt{cal-\allowbreak{}v1}, H2, piloto do C) e por uma campanha descritiva pré-registrada no teste (C).
+\item \textbf{Não houve comparação confirmatória} (§4.1).
+\end{itemize}
+
+\Needspace{6\baselineskip}\textbf{Quais são os resultados e as limitações?}
+
+\begin{itemize}
+\item \textbf{O que os resultados sustentam:}
+\begin{itemize}
+\item a rederivação exata das tabelas históricas;
+\item a ausência de variação do ACM nas amostras observadas;
+\item a variação da tradução por LLM e a propagação dela às associações, nos 150 textos e na janela do teste;
+\item em cal, dentro da própria amostra e só de forma exploratória, um M com cobertura sustentada maior que as linhas de base e risco 0 contra o oráculo do projeto.
+\end{itemize}
+\item \textbf{O que não sustentam:}
+\begin{itemize}
+\item nenhuma de H1a, H1b ou H2 como hipótese confirmada;
+\item nenhuma afirmação de correção clínica;
+\item nenhuma generalização para fora das partições, versões e janelas medidas.
+\end{itemize}
+\item \textbf{H2 em dev não teve suporte} com o procedimento (A), e a regra de decisão dela não controla o erro tipo I. Com (B), o p de H2 foi 0,335, que também não permite rejeitar a hipótese nula.
+\item \textbf{O que falta:}
+\begin{itemize}
+\item o teste do B;
+\item (f2) e a sensibilidade do §3.7;
+\item Q3;
+\item auditorias independentes dos commits finais;
+\item revisão humana.
+\end{itemize}
+\end{itemize}
+
+\textbf{Próximos passos possíveis.} São propostas que dependem de decisão da pessoa responsável; este relatório não autoriza nenhum deles.
+
+\begin{enumerate}
+\item Decidir o destino do teste do B: executar as 3 ondas, com ``\textasciitilde{}30–35 h'' de máquina, ou registrar o cancelamento e o estado do portão.
+\item Pedir auditoria independente de \texttt{720f606}, \texttt{9ca2df1} e \texttt{4767701}/\texttt{9a1f87e} antes de qualquer uso confirmatório.
+\item Para H2, desenhar e pré-registrar uma regra com erro tipo I controlado antes de coletar dados novos. Os dados de dev/cal já vistos não podem calibrá-la e testá-la ao mesmo tempo.
+\item Se a sensibilidade do §3.7 do C for desejada, registrá-la como desvio declarado, com código revisado, sem reabrir a análise única.
+\item Autorizar ou não a anotação Q3, que é a única via prevista para falar de qualidade frente à bula.
+\item Fazer revisão humana deste relatório e dos TR-01/TR-02.
+\end{enumerate}
+
+\Needspace{13\baselineskip}\section*{10. Apêndice de evidências}\addcontentsline{toc}{section}{10. Apêndice de evidências}
+\Needspace{9\baselineskip}\subsection*{10.1 Índice das fontes usadas}\addcontentsline{toc}{subsection}{10.1 Índice das fontes usadas}
+\Needspace{6\baselineskip}O tipo segue a prioridade do pedido:
+
+\begin{enumerate}
+\item resultado, manifesto ou log;
+\item protocolo ou pré-registro;
+\item código ou configuração;
+\item auditoria ou relatório técnico;
+\item narrativa.
+\end{enumerate}
+
+Nas fontes rastreadas, \texttt{extrair.\allowbreak{}py} confere que o arquivo no disco é igual ao blob do commit indicado. Os SHA-256 completos estão em \texttt{manifest.\allowbreak{}json}.
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.122\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.050\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.465\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.160\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.122\linewidth}}
+\toprule
+\textbf{id} & \textbf{tipo} & \textbf{arquivo} & \textbf{versão} & \textbf{SHA-256 (12)} \\
+\midrule
+\endhead
+\texttt{a\_rel} & 4 & \texttt{\textless{}main\textgreater{}/\allowbreak{}docs/\allowbreak{}estudo\_a/\allowbreak{}relatorio\_estudo\_a.\allowbreak{}md} & \texttt{44b30ed} (blob \texttt{47593dc}) & \texttt{5e9516e7572a} \\
+\texttt{a\_replay} & 1 & \texttt{\textless{}main\textgreater{}/\allowbreak{}repro/\allowbreak{}replay\_manifest.\allowbreak{}json} & \texttt{44b30ed} (blob \texttt{f68b586}) & \texttt{d4ad419ff35a} \\
+\texttt{a\_res} & 1 & \texttt{\textless{}main\textgreater{}/\allowbreak{}docs/\allowbreak{}estudo\_a/\allowbreak{}resultados\_estudo\_a.\allowbreak{}json} & \texttt{44b30ed} (blob \texttt{48ebfbf}) & \texttt{8b02ff2e22cc} \\
+\texttt{a\_texto} & 1 & \texttt{\textless{}main\textgreater{}/\allowbreak{}docs/\allowbreak{}estudo\_a/\allowbreak{}texto\_v1.\allowbreak{}json} & \texttt{44b30ed} (blob \texttt{a23eba7}) & \texttt{6a2f662ba1e2} \\
+\texttt{aud\_final} & 4 & \texttt{\textless{}wt\textgreater{}/\allowbreak{}auditf/\allowbreak{}docs/\allowbreak{}auditorias/\allowbreak{}final.\allowbreak{}md} & \texttt{c6c0043} (blob \texttt{028df1e}) & \texttt{c83c9a8c4ec0} \\
+\texttt{aud\_gate2} & 4 & \texttt{\textless{}main\textgreater{}/\allowbreak{}docs/\allowbreak{}auditorias/\allowbreak{}gate2\_spec.\allowbreak{}md} & \texttt{44b30ed} (blob \texttt{9527409}) & \texttt{c0f04a979a99} \\
+\texttt{aud\_h2f} & 4 & \texttt{\textless{}wt\textgreater{}/\allowbreak{}h2-\allowbreak{}close/\allowbreak{}docs/\allowbreak{}auditorias/\allowbreak{}h2\_fechamento.\allowbreak{}md} & \texttt{9ca2df1} (blob \texttt{1eb52ac}) & \texttt{29c53eecea2c} \\
+\texttt{aud\_iota} & 4 & \texttt{\textless{}wt\textgreater{}/\allowbreak{}h2-\allowbreak{}close/\allowbreak{}docs/\allowbreak{}auditorias/\allowbreak{}h2\_iota.\allowbreak{}md} & \texttt{9ca2df1} (blob \texttt{3ea06ea}) & \texttt{b829857bc8fe} \\
+\texttt{b\_abst} & 1 & \texttt{\textless{}main\textgreater{}/\allowbreak{}repro/\allowbreak{}analysis/\allowbreak{}cal\_cal-\allowbreak{}v1/\allowbreak{}abstentions.\allowbreak{}csv} & \texttt{44b30ed} (blob \texttt{90deaf3}) & \texttt{707e7d73eee9} \\
+\texttt{b\_calib} & 1 & \texttt{\textless{}main\textgreater{}/\allowbreak{}repro/\allowbreak{}calibration.\allowbreak{}json} & \texttt{44b30ed} (blob \texttt{1414863}) & \texttt{e0e09f9b1bcb} \\
+\texttt{b\_eqf} & 1 & \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}orchestration/\allowbreak{}cal-\allowbreak{}eqf.\allowbreak{}check.\allowbreak{}txt} & não rastreado & \texttt{df1ba0a2ddff} \\
+\texttt{b\_estimands} & 1 & \texttt{\textless{}main\textgreater{}/\allowbreak{}repro/\allowbreak{}analysis/\allowbreak{}cal\_cal-\allowbreak{}v1/\allowbreak{}estimands.\allowbreak{}csv} & \texttt{44b30ed} (blob \texttt{7f6b96b}) & \texttt{098b5f3aa7f6} \\
+\texttt{b\_metrics} & 1 & \texttt{\textless{}main\textgreater{}/\allowbreak{}repro/\allowbreak{}analysis/\allowbreak{}cal\_cal-\allowbreak{}v1/\allowbreak{}metrics.\allowbreak{}csv} & \texttt{44b30ed} (blob \texttt{7781aa6}) & \texttt{4c13527b60de} \\
+\texttt{b\_prec} & 1 & \texttt{\textless{}main\textgreater{}/\allowbreak{}repro/\allowbreak{}analysis/\allowbreak{}precision\_sim.\allowbreak{}json} & \texttt{44b30ed} (blob \texttt{e4b8e89}) & \texttt{2b2b5b72e1e9} \\
+\texttt{b\_primary} & 1 & \texttt{\textless{}main\textgreater{}/\allowbreak{}repro/\allowbreak{}analysis/\allowbreak{}cal\_cal-\allowbreak{}v1/\allowbreak{}primary.\allowbreak{}csv} & \texttt{44b30ed} (blob \texttt{cb578fc}) & \texttt{0b86e8e97ebe} \\
+\texttt{b\_relaval} & 4 & \texttt{\textless{}main\textgreater{}/\allowbreak{}docs/\allowbreak{}relatorio\_avaliacao.\allowbreak{}md} & \texttt{44b30ed} (blob \texttt{7c0344e}) & \texttt{176f4eea89f4} \\
+\texttt{b\_summary} & 1 & \texttt{\textless{}main\textgreater{}/\allowbreak{}repro/\allowbreak{}analysis/\allowbreak{}cal\_cal-\allowbreak{}v1/\allowbreak{}summary.\allowbreak{}json} & \texttt{44b30ed} (blob \texttt{12463eb}) & \texttt{8454396e68b0} \\
+\texttt{bt\_00d} & 1 & \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}b-\allowbreak{}test-\allowbreak{}v1/\allowbreak{}logs/\allowbreak{}00d-\allowbreak{}pytest-\allowbreak{}default.\allowbreak{}log} & não rastreado & \texttt{1ac12e0d1d9e} \\
+\texttt{bt\_00e} & 1 & \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}b-\allowbreak{}test-\allowbreak{}v1/\allowbreak{}logs/\allowbreak{}00e-\allowbreak{}pytest-\allowbreak{}dumps.\allowbreak{}log} & não rastreado & \texttt{e5a1e13cdda4} \\
+\texttt{bt\_logs} & 1 & 9 arquivos em \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}b-\allowbreak{}test-\allowbreak{}v1/\allowbreak{}logs/\allowbreak{}} & não rastreado & — \\
+\texttt{bt\_waves} & 1 & \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}b-\allowbreak{}test-\allowbreak{}v1/\allowbreak{}logs/\allowbreak{}waves.\allowbreak{}tsv} & não rastreado & \texttt{293e414db7f8} \\
+\texttt{c\_analise} & 1 & \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}campaign/\allowbreak{}ctest-\allowbreak{}01/\allowbreak{}analysis\_estudo\_c.\allowbreak{}json} & não rastreado & \texttt{61a6a85fad74} \\
+\texttt{c\_exec} & 5 & \texttt{\textless{}main\textgreater{}/\allowbreak{}docs/\allowbreak{}campanha/\allowbreak{}execucoes.\allowbreak{}md} & \texttt{44b30ed} (blob \texttt{3db4d70}) & \texttt{733f58b69d89} \\
+\texttt{c\_prereg} & 2 & \texttt{\textless{}wt\textgreater{}/\allowbreak{}study-\allowbreak{}c/\allowbreak{}docs/\allowbreak{}campanha/\allowbreak{}preregistro\_estudo\_c\_teste.\allowbreak{}md} & \texttt{9a1f87e} (blob \texttt{ba19715}) & \texttt{a573578320cf} \\
+\texttt{c\_run} & 1 & \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}campaign/\allowbreak{}ctest-\allowbreak{}01/\allowbreak{}run.\allowbreak{}json} & não rastreado & \texttt{ef210a21deac} \\
+\texttt{c\_status} & 1 & \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}campaign/\allowbreak{}study-\allowbreak{}c-\allowbreak{}test-\allowbreak{}v1.\allowbreak{}preflight/\allowbreak{}09-\allowbreak{}status-\allowbreak{}final.\allowbreak{}log} & não rastreado & \texttt{e4eb89874bdf} \\
+\texttt{c\_wd} & 1 & \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}campaign/\allowbreak{}ctest-\allowbreak{}01.\allowbreak{}watchdog.\allowbreak{}log} & não rastreado & \texttt{4af7513107ab} \\
+\texttt{dev\_md} & 2 & \texttt{\textless{}main\textgreater{}/\allowbreak{}docs/\allowbreak{}deviations.\allowbreak{}md} & \texttt{44b30ed} (blob \texttt{84570f9}) & \texttt{1595c8d7609a} \\
+\texttt{f\_props\_yaml} & 3 & \texttt{\textless{}wt\textgreater{}/\allowbreak{}research-\allowbreak{}tr/\allowbreak{}research/\allowbreak{}formal/\allowbreak{}properties.\allowbreak{}yaml} & \texttt{1a93175} (blob \texttt{23e0402}) & \texttt{70a4698a8917} \\
+\texttt{f\_res} & 1 & \texttt{\textless{}wt\textgreater{}/\allowbreak{}research-\allowbreak{}tr/\allowbreak{}research/\allowbreak{}generated/\allowbreak{}formal-\allowbreak{}results.\allowbreak{}json} & \texttt{1a93175} (blob \texttt{c5e3811}) & \texttt{4a75bceb1341} \\
+\texttt{f\_tr01\_yaml} & 4 & \texttt{\textless{}wt\textgreater{}/\allowbreak{}research-\allowbreak{}tr/\allowbreak{}research/\allowbreak{}claims/\allowbreak{}tr01.\allowbreak{}yaml} & \texttt{1a93175} (blob \texttt{3073d7c}) & \texttt{07a2cc11faad} \\
+\texttt{f\_tr02\_yaml} & 4 & \texttt{\textless{}wt\textgreater{}/\allowbreak{}research-\allowbreak{}tr/\allowbreak{}research/\allowbreak{}claims/\allowbreak{}tr02.\allowbreak{}yaml} & \texttt{1a93175} (blob \texttt{0ffb81e}) & \texttt{9e6ceb0ba241} \\
+\texttt{freeze\_rec} & 4 & \texttt{\textless{}main\textgreater{}/\allowbreak{}docs/\allowbreak{}freeze\_record.\allowbreak{}md} & \texttt{44b30ed} (blob \texttt{10da3ac}) & \texttt{6a8189ce92b2} \\
+\texttt{h2\_cal} & 1 & \texttt{\textless{}wt\textgreater{}/\allowbreak{}h2-\allowbreak{}close/\allowbreak{}repro/\allowbreak{}calibration\_h2.\allowbreak{}json} & \texttt{9ca2df1} (blob \texttt{834c498}) & \texttt{ebc9da168eae} \\
+\texttt{h2\_calv1} & 1 & \texttt{\textless{}wt\textgreater{}/\allowbreak{}h2-\allowbreak{}close/\allowbreak{}repro/\allowbreak{}analysis/\allowbreak{}h2\_devcal/\allowbreak{}h2-\allowbreak{}cal-\allowbreak{}v1.\allowbreak{}json} & \texttt{9ca2df1} (blob \texttt{43d84be}) & \texttt{c1cf43ee3452} \\
+\texttt{h2\_dev} & 1 & \texttt{\textless{}wt\textgreater{}/\allowbreak{}h2-\allowbreak{}close/\allowbreak{}repro/\allowbreak{}analysis/\allowbreak{}h2\_devcal/\allowbreak{}h2-\allowbreak{}dev-\allowbreak{}v1.\allowbreak{}json} & \texttt{9ca2df1} (blob \texttt{dcb1d08}) & \texttt{40463eb40785} \\
+\texttt{h2\_fech} & 4 & \texttt{\textless{}wt\textgreater{}/\allowbreak{}h2-\allowbreak{}close/\allowbreak{}docs/\allowbreak{}campanha/\allowbreak{}fechamento\_h2.\allowbreak{}md} & \texttt{9ca2df1} (blob \texttt{e3316d5}) & \texttt{400640584e90} \\
+\texttt{h2\_redraw} & 1 & \texttt{\textless{}wt\textgreater{}/\allowbreak{}h2-\allowbreak{}close/\allowbreak{}repro/\allowbreak{}analysis/\allowbreak{}h2\_devcal/\allowbreak{}h2\_redraw\_sweep.\allowbreak{}json} & \texttt{9ca2df1} (blob \texttt{70e3e72}) & \texttt{ff528e930093} \\
+\texttt{h2\_res} & 4 & \texttt{\textless{}wt\textgreater{}/\allowbreak{}h2-\allowbreak{}close/\allowbreak{}docs/\allowbreak{}campanha/\allowbreak{}resultados\_h2\_devcal.\allowbreak{}md} & \texttt{9ca2df1} (blob \texttt{baf2efc}) & \texttt{2b3f386fc1c5} \\
+\texttt{h2\_sim} & 1 & \texttt{\textless{}wt\textgreater{}/\allowbreak{}h2-\allowbreak{}close/\allowbreak{}repro/\allowbreak{}analysis/\allowbreak{}h2\_precision\_sim.\allowbreak{}json} & \texttt{9ca2df1} (blob \texttt{e403637}) & \texttt{10090396d69b} \\
+\texttt{h2\_simlit} & 1 & \texttt{\textless{}wt\textgreater{}/\allowbreak{}h2-\allowbreak{}close/\allowbreak{}repro/\allowbreak{}analysis/\allowbreak{}h2\_precision\_sim\_literal.\allowbreak{}json} & \texttt{9ca2df1} (blob \texttt{9475b8d}) & \texttt{23bc921e2b5c} \\
+\texttt{ledger} & 1 & \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}campaign/\allowbreak{}ledger.\allowbreak{}jsonl} & não rastreado & \texttt{8cc277e7ae83} \\
+\texttt{p\_analise} & 1 & \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}campaign/\allowbreak{}pilot-\allowbreak{}01/\allowbreak{}analysis.\allowbreak{}json} & não rastreado & \texttt{6f7d484a0a96} \\
+\texttt{p\_script} & 3 & \texttt{\textless{}main\textgreater{}/\allowbreak{}docs/\allowbreak{}campanha/\allowbreak{}analise\_piloto.\allowbreak{}py} & \texttt{44b30ed} (blob \texttt{12b7bab}) & \texttt{3e74bed0c93c} \\
+\texttt{proto\_v02} & 2 & \texttt{\textless{}main\textgreater{}/\allowbreak{}docs/\allowbreak{}protocolo/\allowbreak{}Protocolo\_Experimental\_HealDB\_Revisado\_v0\_2.\allowbreak{}md} & \texttt{44b30ed} (blob \texttt{d9a90ed}) & \texttt{7bfed6c0d54d} \\
+\texttt{proto\_v10} & 2 & \texttt{\textless{}main\textgreater{}/\allowbreak{}docs/\allowbreak{}protocolo\_confirmatorio\_v1\_0.\allowbreak{}md} & \texttt{44b30ed} (blob \texttt{075af0d}) & \texttt{ec98d7ca693d} \\
+\texttt{s2\_cmp} & 1 & \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}campaign/\allowbreak{}smoke-\allowbreak{}02/\allowbreak{}compare.\allowbreak{}json} & não rastreado & \texttt{531c1f2df880} \\
+\texttt{s2\_v2} & 1 & \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}campaign/\allowbreak{}smoke-\allowbreak{}02/\allowbreak{}compare\_v2.\allowbreak{}json} & não rastreado & \texttt{9c3786724c05} \\
+\texttt{split\_csv} & 1 & \texttt{\textless{}main\textgreater{}/\allowbreak{}repro/\allowbreak{}split\_manifest.\allowbreak{}csv} & \texttt{44b30ed} (blob \texttt{10d9f33}) & \texttt{19aaca6e8b52} \\
+\texttt{t\_suite\_h2} & 1 & \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}h2/\allowbreak{}closing/\allowbreak{}logs/\allowbreak{}11-\allowbreak{}pytest-\allowbreak{}default.\allowbreak{}log} & não rastreado & \texttt{3af76b050919} \\
+\texttt{t\_suite\_main} & 1 & \texttt{\textless{}HAB\_DATA\_DIR\textgreater{}/\allowbreak{}orchestration/\allowbreak{}suite-\allowbreak{}final.\allowbreak{}log} & não rastreado & \texttt{c3cd2b0d3d3a} \\
+\texttt{tb\_pyproject} & 3 & \texttt{\textasciitilde{}/\allowbreak{}code/\allowbreak{}ThesisBench/\allowbreak{}pyproject.\allowbreak{}toml} & \texttt{19b8858} (blob \texttt{3bcc568}) & \texttt{ca49c713da92} \\
+\texttt{tb\_readme} & 5 & \texttt{\textasciitilde{}/\allowbreak{}code/\allowbreak{}ThesisBench/\allowbreak{}README.\allowbreak{}md} & \texttt{19b8858} (blob \texttt{1d78e10}) & \texttt{264a5d9f8e20} \\
+\texttt{tr02\_impl} & 4 & \texttt{\textless{}wt\textgreater{}/\allowbreak{}research-\allowbreak{}tr/\allowbreak{}research/\allowbreak{}reports/\allowbreak{}tr02\_proveniencia\_nlp\_v1/\allowbreak{}sections/\allowbreak{}17-\allowbreak{}implicacoes.\allowbreak{}tex} & \texttt{1a93175} (blob \texttt{9a109ce}) & \texttt{bc89206e09c5} \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{6\baselineskip}Fontes de contexto, sem valor extraído, também listadas com SHA-256 em \texttt{manifest.\allowbreak{}json}:
+
+\begin{itemize}
+\item \texttt{\textless{}main\textgreater{}/\allowbreak{}docs/\allowbreak{}SPEC.\allowbreak{}md} e \texttt{\textless{}wt\textgreater{}/\allowbreak{}h2-\allowbreak{}close/\allowbreak{}docs/\allowbreak{}campanha/\allowbreak{}spec\_h2.\allowbreak{}md}, para as definições;
+\item \texttt{\textasciitilde{}/\allowbreak{}code/\allowbreak{}HealDB/\allowbreak{}readme.\allowbreak{}md} (rastreado em \texttt{8ea0479}), para a descrição do pipeline do HealDB;
+\item \texttt{\textless{}main\textgreater{}/\allowbreak{}docs/\allowbreak{}relatorios/\allowbreak{}relatorio\_prototipo\_acm.\allowbreak{}html} e o protocolo v0.2, para as referências do §10.7;
+\item F1 e F2 (\texttt{\textasciitilde{}/\allowbreak{}code/\allowbreak{}HealDB/\allowbreak{}doc/\allowbreak{}PROVENIENCIA\_NLP\_V1.\allowbreak{}md} e \texttt{RECONSTRUCAO\_V1\_MATRIZ.\allowbreak{}md}, não rastreados), para as datas das versões.
+\end{itemize}
+
+\Needspace{17\baselineskip}\subsection*{10.2 Estado do Git}\addcontentsline{toc}{subsection}{10.2 Estado do Git}
+\Needspace{14\baselineskip}\textbf{Antes} (2026-10-14T18:45:56-03:00, \texttt{git -\allowbreak{}-\allowbreak{}no-\allowbreak{}optional-\allowbreak{}locks}, sem atualizar índices):
+
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.496\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.170\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.072\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.194\linewidth}}
+\toprule
+\textbf{repositório ou worktree} & \textbf{branch} & \textbf{HEAD} & \textbf{estado antes} \\
+\midrule
+\endhead
+healdb-attribution-bench (main) (\texttt{\textasciitilde{}/\allowbreak{}code/\allowbreak{}healdb-\allowbreak{}attribution-\allowbreak{}bench}) & \texttt{main} & \texttt{44b30ed} & limpo \\
+worktree research-tr (\texttt{\textless{}wt\textgreater{}/\allowbreak{}research-\allowbreak{}tr}) & \texttt{research-\allowbreak{}tr-\allowbreak{}v1} & \texttt{1a93175} & limpo \\
+worktree h2-close (\texttt{\textless{}wt\textgreater{}/\allowbreak{}h2-\allowbreak{}close}) & \texttt{h2-\allowbreak{}close} & \texttt{9ca2df1} & limpo \\
+worktree study-c (\texttt{\textless{}wt\textgreater{}/\allowbreak{}study-\allowbreak{}c}) & \texttt{study-\allowbreak{}c} & \texttt{9a1f87e} & limpo \\
+worktree auditf (\texttt{\textless{}wt\textgreater{}/\allowbreak{}auditf}) & \texttt{audit-\allowbreak{}final} & \texttt{c6c0043} & limpo \\
+worktree audit-iota (\texttt{\textless{}wt\textgreater{}/\allowbreak{}audit-\allowbreak{}iota}) & \texttt{audit-\allowbreak{}iota} & \texttt{00ba5d7} & limpo \\
+worktree audit-h2-close (\texttt{\textless{}wt\textgreater{}/\allowbreak{}audit-\allowbreak{}h2-\allowbreak{}close}) & \texttt{audit-\allowbreak{}h2-\allowbreak{}close} & \texttt{0d3e742} & limpo \\
+worktree iota (\texttt{\textless{}wt\textgreater{}/\allowbreak{}iota}) & \texttt{lead-\allowbreak{}iota} & \texttt{4d75e6a} & limpo \\
+ThesisBench (\texttt{\textasciitilde{}/\allowbreak{}code/\allowbreak{}ThesisBench}) & \texttt{release/\allowbreak{}v0.\allowbreak{}1.\allowbreak{}0-\allowbreak{}readiness} & \texttt{19b8858} & 2 entradas preexistentes (??) \\
+HealDB (\texttt{\textasciitilde{}/\allowbreak{}code/\allowbreak{}HealDB}) & \texttt{main} & \texttt{8ea0479} & 5 entradas preexistentes (??) \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+As entradas preexistentes do ThesisBench e do HealDB são diretórios e arquivos não rastreados de antes desta tarefa, e foram preservadas.
+
+\textbf{Depois.} O retrato fica em \texttt{dados/\allowbreak{}estado\_git\_depois.\allowbreak{}json}. \texttt{scripts/\allowbreak{}verificar.\allowbreak{}py} confere que só mudou o que esta tarefa criou: a pasta nova no \texttt{research-\allowbreak{}tr} e os intermediários de LaTeX em \texttt{research/\allowbreak{}build/\allowbreak{}}, que o \texttt{.\allowbreak{}gitignore} já ignora.
+
+Os dois retratos guardam caminhos relativos a \texttt{\textasciitilde{}}. Para ThesisBench e HealDB, guardam só o código de estado e o SHA-256 de cada linha de \texttt{git status}, porque ali há arquivos pessoais ou de terceiros. O retrato ``antes'' foi redigido assim depois de tirado; o campo \texttt{redacao} registra quando, como e o SHA-256 do arquivo original.
+
+\Needspace{15\baselineskip}\subsection*{10.3 Execuções citadas}\addcontentsline{toc}{subsection}{10.3 Execuções citadas}
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.243\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.074\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.099\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.149\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.355\linewidth}}
+\toprule
+\textbf{\texttt{run\_id} ou lote} & \textbf{estudo} & \textbf{partição} & \textbf{classificação} & \textbf{estado na data de corte} \\
+\midrule
+\endhead
+Estudo A: rederivação, replay e validação cruzada & A & todas & descritivo & concluído \\
+\texttt{cal-\allowbreak{}v1} & B & cal & exploratório & concluído \\
+\texttt{test-\allowbreak{}v1} & B & test & confirmatório, se executado & aberto, lançado e cancelado; sem resultados \\
+\texttt{h2-\allowbreak{}smoke-\allowbreak{}cal}, \texttt{h2-\allowbreak{}cal-\allowbreak{}v1}, \texttt{h2-\allowbreak{}dev-\allowbreak{}v1} & H2 & cal, dev & exploratório & concluídos e congelados \\
+\texttt{smoke-\allowbreak{}01}, \texttt{canary-\allowbreak{}bedrock-\allowbreak{}01}, \texttt{probe-\allowbreak{}01} a \texttt{probe-\allowbreak{}04} & C & — & operacional & falhas de conta ou throttling (§5.5) \\
+\texttt{smoke-\allowbreak{}02}, \texttt{probe-\allowbreak{}05}, \texttt{canary-\allowbreak{}bedrock-\allowbreak{}02} & C & — & operacional & ok \\
+\texttt{pilot-\allowbreak{}01} & C & dev, cal & exploratório & concluído \\
+\texttt{ctest-\allowbreak{}01} & C & 150 grupos de teste & descritivo pré-registrado & coleta e análise única concluídas; (f2) e a sensibilidade do §3.7 não executadas \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{15\baselineskip}\subsection*{10.4 Divergências entre fontes e como foram tratadas}\addcontentsline{toc}{subsection}{10.4 Divergências entre fontes e como foram tratadas}
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash\hspace{0pt}}p{0.201\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.371\linewidth}>{\raggedright\arraybackslash\hspace{0pt}}p{0.371\linewidth}}
+\toprule
+\textbf{tema} & \textbf{o que diverge} & \textbf{tratamento neste relatório} \\
+\midrule
+\endhead
+número de grupos no B & 200 na partição; 192 pontuados; 189 na tabela de métodos; 188 em H1b; 187 em H1a e \texttt{CAL} & cada número fica com a sua análise; são subconjuntos com consultas elegíveis \\
+erro tipo I de H2 com (A) & o §13.2 de \texttt{relatorio\_avaliacao.\allowbreak{}md} diz ``o erro tipo I dos nulos de (ii) com (A) vai de 0,091 a 0,256''. O fechamento separa o marginal decisório (0,091–0,254) do literal (0,091–0,256) & os dois intervalos aparecem separados (§5.4) \\
+concordância entre blocos em dev/cal & definição do código: 0,973–0,991 (dev) e 0,985–0,999 (cal). Pela letra do spec, segundo a errata E-7: ``dão 0,772–0,879 em dev e 0,773–0,950 em'' cal & as duas aparecem como diagnóstico; nenhuma decide \\
+``determinismo'' do ACM & \texttt{execucoes.\allowbreak{}md} registra: ``No teste, o ACM foi determinístico na mesma entrada.'' & aqui se diz só que não houve variação na amostra (0/150, CP ≤ 0,024) \\
+tradução \texttt{commercial\_t0} em (c) e em (e) & (c): 0,573 em 150 textos; (e): 0,570 em 149 textos & as duas ficam, com os denominadores explícitos \\
+limites CP de (d), (e) e (f1) & não estão na saída do script (``Os limites CP de (d), (e) e (f1) não estão na saída do script.'') & relatados como cálculo de relato, fora da análise única \\
+\texttt{manifest\_sha256} do \texttt{run.\allowbreak{}json} do \texttt{ctest-\allowbreak{}01} & vale \texttt{19aaca6e\allowbreak{}8b527e1e\allowbreak{}97738e02\allowbreak{}2d22f0e1\allowbreak{}25e9fb66\allowbreak{}9bbb6ea4\allowbreak{}49a3a3ee\allowbreak{}8c41761b}, que é o SHA-256 de \texttt{repro/\allowbreak{}split\_manifest.\allowbreak{}csv} (\texttt{19aaca6e\allowbreak{}8b527e1e\allowbreak{}97738e02\allowbreak{}2d22f0e1\allowbreak{}25e9fb66\allowbreak{}9bbb6ea4\allowbreak{}49a3a3ee\allowbreak{}8c41761b}). O manifesto da campanha de teste é outro: ``\texttt{campaign\_manifest\_sha256} \textbar{} \texttt{68d58ca8\allowbreak{}4ac590e5\allowbreak{}2389b765\allowbreak{}bdfa2a2e\allowbreak{}2afdcd91\allowbreak{}8c0efceb\allowbreak{}008bf2a7\allowbreak{}c980fd1b}'' & os dois hashes ficam identificados; não é falha de integridade \\
+campo \texttt{commit} de \texttt{repro/\allowbreak{}calibration.\allowbreak{}json} & vale \texttt{3e745551\allowbreak{}23086ba3\allowbreak{}79c8dc20\allowbreak{}755e1043\allowbreak{}4316b526}, não o \texttt{code\_commit} \texttt{720f606}; o registro do congelamento traz errata & relatado com a errata \\
+atos de abertura e liberação & o protocolo v1.0 e o pré-registro do C os previam como atos da pessoa responsável (o pré-registro, linha 65: a sessão nunca cria nem preenche o registro); foram feitos pela sessão, por delegação explícita & relatado como desvio de procedimento quanto a quem executa \\
+textos de 2026-10-01 & §§1, 7, 11 e 12 de \texttt{relatorio\_avaliacao.\allowbreak{}md} (``Os §§1–12 são de 2026-10-01 e ficam como registro''), D6 e o §9 do protocolo v1.0 estão desatualizados quanto ao C; a cópia de \texttt{relatorio\_avaliacao.\allowbreak{}md} em \texttt{research-\allowbreak{}tr} é um rascunho de 2026-10-01 & usados só para o estado de 2026-10-01 \\
+``Proposta A/B'' & não localizada em nenhuma fonte & não usada \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\Needspace{9\baselineskip}\subsection*{10.5 Como gerar e verificar}\addcontentsline{toc}{subsection}{10.5 Como gerar e verificar}
+\Needspace{6\baselineskip}Na pasta do relatório, \texttt{make tudo} roda, em ordem:
+
+\begin{enumerate}
+\item \texttt{extrair.\allowbreak{}py}: valores e hashes, a partir de \texttt{fonte/\allowbreak{}registro.\allowbreak{}yaml};
+\item \texttt{montar.\allowbreak{}py}: o \texttt{.\allowbreak{}md}, a partir de \texttt{fonte/\allowbreak{}secoes/\allowbreak{}};
+\item \texttt{figuras.\allowbreak{}py}: as figuras, a partir de \texttt{dados/\allowbreak{}valores.\allowbreak{}json};
+\item \texttt{matriz.\allowbreak{}py}: a matriz;
+\item \texttt{md\_para\_tex.\allowbreak{}py} e \texttt{pdflatex -\allowbreak{}no-\allowbreak{}shell-\allowbreak{}escape}: o PDF;
+\item \texttt{manifesto.\allowbreak{}py}: o manifesto;
+\item \texttt{verificar.\allowbreak{}py}: as verificações.
+\end{enumerate}
+
+\Needspace{6\baselineskip}Detalhes:
+
+\begin{itemize}
+\item Os scripts rodam com \texttt{python3 -\allowbreak{}I -\allowbreak{}B}, usam só a biblioteca padrão e o PyYAML do sistema, e só leem as fontes.
+\item Nenhum alvo chama serviço externo, roda experimento ou executa scripts do projeto.
+\item Os alvos \texttt{formal} e \texttt{research} do \texttt{research/\allowbreak{}Makefile}, que rodam Java, Alloy e TLC, \textbf{não} são usados.
+\end{itemize}
+
+\Needspace{7\baselineskip}\subsection*{10.6 Alcance da revisão}\addcontentsline{toc}{subsection}{10.6 Alcance da revisão}
+Em 2026-10-14, um agente de modelo separado, sem ferramentas de edição, revisou só para leitura o \texttt{.\allowbreak{}md} e a matriz desta pasta, na versão anterior às correções abaixo. \textbf{Não é auditoria dos experimentos nem dos commits congelados.} Nenhuma pessoa revisou o texto.
+
+\begin{itemize}
+\item \textbf{Leu na íntegra:} o relatório, a matriz, o \texttt{README.\allowbreak{}md} e \texttt{dados/\allowbreak{}verificacao.\allowbreak{}json}.
+\item \textbf{Conferiu:}
+\begin{itemize}
+\item cerca de 250 valores contra os arquivos primários, sem nenhuma divergência numérica;
+\item a aritmética declarada;
+\item as classificações e os estados;
+\item as regras de interpretação do pedido;
+\item a redação e a privacidade dos dois arquivos.
+\end{itemize}
+\item \textbf{Não conferiu:}
+\begin{itemize}
+\item os tempos de 121,47 s e 899,21 s (logs não abertos);
+\item as atividades \texttt{attempt\_interrupted} do \texttt{prov.\allowbreak{}jsonl};
+\item o PDF e o LaTeX;
+\item \texttt{SPEC.\allowbreak{}md} e \texttt{spec\_h2.\allowbreak{}md}.
+\end{itemize}
+\item \textbf{Limites seguidos:}
+\begin{itemize}
+\item não rodou \texttt{make}, scripts do projeto, testes nem CLIs;
+\item não usou a rede nem MCP;
+\item não leu dados selados, \texttt{unseal.\allowbreak{}json}, \texttt{prov.\allowbreak{}jsonl}, \texttt{hmac.\allowbreak{}key}, logs de shard nem a linha 307 de \texttt{execucoes.\allowbreak{}md}.
+\end{itemize}
+\item \textbf{Achados.} Foram 0 bloqueantes, 7 importantes e 19 menores, todos tratados nesta versão. Os importantes:
+\begin{itemize}
+\item o estado desta revisão, antes dado como pendente;
+\item o limite do piloto, que agora traz o rótulo de regra dos três;
+\item os rótulos do histograma de forma e da participação no Estudo A;
+\item a marcação pelo instante, separada da sensibilidade do §3.7;
+\item no §6.4, a repetibilidade separada da equivalência entre versões e da suficiência do nível 2;
+\item a guarda de H1b com bootstrap degenerado, e a falta de CP por grupo no B, agora declaradas;
+\item a linguagem neutra para a pessoa responsável, inclusive com paráfrase de citações que usavam o masculino genérico.
+\end{itemize}
+\item \textbf{Os menores:}
+\begin{itemize}
+\item o procedimento (A) passou a ter rótulo no resumo e nas conclusões de H2;
+\item as unidades de H2 foram explicadas;
+\item o bloco passou a ser indicado sem índice de zero;
+\item o p do bootstrap aparece como piso;
+\item as citações perderam as marcações \texttt{**} das fontes;
+\item a proveniência foi atribuída a \texttt{execucoes.\allowbreak{}md};
+\item entrou uma nota sobre auditorias feitas por modelo;
+\item a origem das referências foi indicada;
+\item as figuras passaram a usar vírgula decimal;
+\item a matriz recebeu ajustes de classificação e de estado.
+\end{itemize}
+\item \textbf{Depois das correções} não houve segunda revisão. Elas foram conferidas por \texttt{make verificar} e pela leitura da sessão que escreveu o relatório.
+\end{itemize}
+
+\Needspace{7\baselineskip}\subsection*{10.7 Referências}\addcontentsline{toc}{subsection}{10.7 Referências}
+\begin{enumerate}
+\item M. J. A. Martins e C. B. Medeiros. \emph{Linking Heterogeneous Health Data Sources in Brazil Centered on Drug Leaflet Processing}. Anais do XXXVIII SBBD, 2023, p. 366–371. doi:10.5753/sbbd.2023.233356.
+\item M. J. A. Martins e C. B. Medeiros. \emph{Construction of Open Data Sources for Data Interoperability in Brazilian Health Information Systems}. New Trends in Database and Information Systems — ADBIS 2024 Workshop Papers, 2024, p. 117–129.
+\item M. J. A. da S. Martins e C. M. B. Medeiros. \emph{HealDB — an open portuguese language database for health information systems}. REDU, 2025. doi:10.25824/redu/24I1FH (versões 1.0 e 2.0).
+\item Amazon Web Services. \emph{InferICD10CM}, Amazon Comprehend Medical API Reference.
+\item R. Lourenço, J. Freire e D. Shasha. \emph{BugDoc: Algorithms to Debug Computational Processes}. SIGMOD 2020. doi:10.1145/3318464.3389763.
+\item L. Moreau e P. Missier (orgs.). \emph{PROV-DM: The PROV Data Model}. W3C, 2013.
+\end{enumerate}
+
+Origem das referências: [1]–[3] seguem a lista de \texttt{\textless{}main\textgreater{}/\allowbreak{}docs/\allowbreak{}relatorios/\allowbreak{}relatorio\_prototipo\_acm.\allowbreak{}html}, que já traz iniciais diferentes para os artigos e para o conjunto de dados; [4]–[6] seguem as referências E2, E4 e E1 do protocolo v0.2. Nenhuma foi conferida fora do ambiente local.
+

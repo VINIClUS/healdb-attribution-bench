@@ -1,0 +1,169 @@
+{
+ "captured_utc": "2026-10-14T23:57:06+00:00",
+ "captured_local": "2026-10-14T20:57:06-03:00",
+ "repos": {
+  "healdb-attribution-bench (main)": {
+   "path": "~/code/healdb-attribution-bench",
+   "head": "44b30edf24d48309b1020462017cc742fe7b9d62",
+   "branch": "main",
+   "status_porcelain": [],
+   "tags": [
+    "freeze-v1.0 06552ddcdde77493d46c7d2b28059f386884ab1c b49c6e7da6d9c4ca360b06fabd8f1be731e7b034",
+    "h2-exploratory-freeze-v1 914ac763335e14d7eb5f74c1f33bf658f206a478 9ca2df1860f8ce2967956b739d1c891ba559f665"
+   ]
+  },
+  "worktree research-tr": {
+   "path": "~/code/hab-wt/research-tr",
+   "head": "1a931758a8fef08277310dcfaded929cdb819aa6",
+   "branch": "research-tr-v1",
+   "status_porcelain": [
+    "?? research/reports/relatorio_resultados_prototipos_2026-10-14/"
+   ]
+  },
+  "worktree h2-close": {
+   "path": "~/code/hab-wt/h2-close",
+   "head": "9ca2df1860f8ce2967956b739d1c891ba559f665",
+   "branch": "h2-close",
+   "status_porcelain": []
+  },
+  "worktree study-c": {
+   "path": "~/code/hab-wt/study-c",
+   "head": "9a1f87e486c8620a452513e488ce99f71575134b",
+   "branch": "study-c",
+   "status_porcelain": []
+  },
+  "worktree auditf": {
+   "path": "~/code/hab-wt/auditf",
+   "head": "c6c0043a155d2a985a4e7ea792414ce51a2e8045",
+   "branch": "audit-final",
+   "status_porcelain": []
+  },
+  "worktree audit-iota": {
+   "path": "~/code/hab-wt/audit-iota",
+   "head": "00ba5d72720bcd561175c2b78b9d306bcf5c76c1",
+   "branch": "audit-iota",
+   "status_porcelain": []
+  },
+  "worktree audit-h2-close": {
+   "path": "~/code/hab-wt/audit-h2-close",
+   "head": "0d3e74277f2ccc7a19179120de4e534458b62595",
+   "branch": "audit-h2-close",
+   "status_porcelain": []
+  },
+  "worktree iota": {
+   "path": "~/code/hab-wt/iota",
+   "head": "4d75e6aa2834c725d86494fe8d0f1fa9ccc28e85",
+   "branch": "lead-iota",
+   "status_porcelain": []
+  },
+  "ThesisBench": {
+   "path": "~/code/ThesisBench",
+   "head": "19b88587490b892b941152fa578db0df27c5b352",
+   "branch": "release/v0.1.0-readiness",
+   "status_porcelain": [
+    "?? sha256:eb04cbe1b0fec3da87f64fa4e7dca3bc64bb08e0b50ae2d259c38267357692ec",
+    "?? sha256:670271f70ca29642e61103e5ddca17bbc5e586e78832dde11e67d81ba37b3487"
+   ],
+   "tags": []
+  },
+  "HealDB": {
+   "path": "~/code/HealDB",
+   "head": "8ea04790481c26b6e799df1bb85d383468d8746a",
+   "branch": "main",
+   "status_porcelain": [
+    "?? sha256:1f9961f9486437d104580809ebcf442e1fc3bb7aa802c288b76e10b1de3b94db",
+    "?? sha256:6b7c2291924a76b421f1b4dd92c1868a860c15917e3b4e5f4dff70c94268f26a",
+    "?? sha256:8a30d6d743e44e66a2a25c65f3043a67026a84bc89865a3fc1bb8a96277044ce",
+    "?? sha256:6ffd7cf0d14606a5ea0f4de24d7346060bcbb210ce407956b33d53dd92ab2c9d",
+    "?? sha256:e68d5e777a235e013b9806679ddc47f048901380ae30b36b07e6125dad58945b"
+   ],
+   "tags": []
+  }
+ },
+ "bench_worktrees": [
+  "worktree ~/code/healdb-attribution-bench",
+  "HEAD 44b30edf24d48309b1020462017cc742fe7b9d62",
+  "branch refs/heads/main",
+  "",
+  "worktree ~/code/hab-wt/alpha",
+  "HEAD 6ba1cb21eb22b61351b79b33dabeec69dda2be15",
+  "branch refs/heads/lead-alpha",
+  "",
+  "worktree ~/code/hab-wt/audit-h2-close",
+  "HEAD 0d3e74277f2ccc7a19179120de4e534458b62595",
+  "branch refs/heads/audit-h2-close",
+  "",
+  "worktree ~/code/hab-wt/audit-iota",
+  "HEAD 00ba5d72720bcd561175c2b78b9d306bcf5c76c1",
+  "branch refs/heads/audit-iota",
+  "",
+  "worktree ~/code/hab-wt/audit2",
+  "HEAD 63b8a86bc58bd4757d69989b4260903e55c64d6d",
+  "branch refs/heads/audit-gate2",
+  "",
+  "worktree ~/code/hab-wt/auditf",
+  "HEAD c6c0043a155d2a985a4e7ea792414ce51a2e8045",
+  "branch refs/heads/audit-final",
+  "",
+  "worktree ~/code/hab-wt/batch",
+  "HEAD 90de1344ee3c8b87d466f1f8b11117a95f9ffd34",
+  "detached",
+  "",
+  "worktree ~/code/hab-wt/beta",
+  "HEAD 60266bff85bc3a162248939bdbeebfd6e8509933",
+  "branch refs/heads/lead-beta",
+  "",
+  "worktree ~/code/hab-wt/delta",
+  "HEAD 4ae2a2b208d2aed8bcdf4bfbfc6008b97a9ffb95",
+  "branch refs/heads/lead-delta",
+  "",
+  "worktree ~/code/hab-wt/epsilon",
+  "HEAD dd4af7097d578f74fde6f40a9012dce23370cd2d",
+  "branch refs/heads/lead-epsilon",
+  "",
+  "worktree ~/code/hab-wt/eqf",
+  "HEAD f30180e0b933b215127d00a4437def94eb1cd653",
+  "detached",
+  "",
+  "worktree ~/code/hab-wt/eta",
+  "HEAD 698599b95c65e06e478688fa19ade75d32654a02",
+  "branch refs/heads/lead-eta",
+  "",
+  "worktree ~/code/hab-wt/fix-eval",
+  "HEAD 4a00f9b6c4644a8bb9c656da0bd150f18fadf5e4",
+  "branch refs/heads/fix-eval-manifest",
+  "",
+  "worktree ~/code/hab-wt/gamma",
+  "HEAD 5b4b933ace091bed894fbaf5647c567250e74c35",
+  "branch refs/heads/lead-gamma",
+  "",
+  "worktree ~/code/hab-wt/h2-close",
+  "HEAD 9ca2df1860f8ce2967956b739d1c891ba559f665",
+  "branch refs/heads/h2-close",
+  "",
+  "worktree ~/code/hab-wt/integ",
+  "HEAD 920a3a6567add0767113da00a005c9fe779d59e0",
+  "branch refs/heads/integ",
+  "",
+  "worktree ~/code/hab-wt/iota",
+  "HEAD 4d75e6aa2834c725d86494fe8d0f1fa9ccc28e85",
+  "branch refs/heads/lead-iota",
+  "",
+  "worktree ~/code/hab-wt/research-tr",
+  "HEAD 1a931758a8fef08277310dcfaded929cdb819aa6",
+  "branch refs/heads/research-tr-v1",
+  "",
+  "worktree ~/code/hab-wt/study-c",
+  "HEAD 9a1f87e486c8620a452513e488ce99f71575134b",
+  "branch refs/heads/study-c",
+  "",
+  "worktree ~/code/hab-wt/theta",
+  "HEAD 2d59f10430bf83fa7ed9fa90fc564319d9365b8e",
+  "branch refs/heads/lead-theta",
+  "",
+  "worktree ~/code/hab-wt/zeta",
+  "HEAD 280091e444f630e908aa2942290477d4dd45f76d",
+  "branch refs/heads/lead-zeta",
+  ""
+ ]
+}

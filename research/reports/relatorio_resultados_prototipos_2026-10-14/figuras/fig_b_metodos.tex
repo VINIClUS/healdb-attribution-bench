@@ -1,0 +1,20 @@
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\pgfkeys{/pgf/number format/.cd, use comma, 1000 sep={.}}  % decimal comma, as in the text
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[ybar, bar width=11pt, width=11cm, height=6cm, ymin=0, ymax=1.05,
+  symbolic x coords={M,B3,BugDoc,B2,B1}, xtick=data, ylabel={proporção},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, draw=none},
+  nodes near coords, nodes near coords style={font=\scriptsize, /pgf/number format/fixed, /pgf/number format/precision=2},
+  every axis plot/.append style={fill opacity=0.85}]
+\addplot[fill=blue!55] coordinates {(M,0.8645) (B3,0.8102) (BugDoc,0.6677) (B2,0.0000) (B1,0.0000)};
+\addplot[fill=red!55] coordinates {(M,0.0000) (B3,0.1766) (BugDoc,0.3316) (B2,1.0000) (B1,1.0000)};
+\legend{cobertura sustentada, risco comprometido}
+\end{axis}
+\end{tikzpicture}
+\end{document}
