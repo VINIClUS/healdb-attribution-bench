@@ -56,3 +56,19 @@ def test_network_blocked_outside_loopback():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         with pytest.raises(RuntimeError, match="network access blocked"):
             s.connect(("192.0.2.1", 443))  # TEST-NET-1, never routable
+
+
+def test_dns_resolution_of_external_names_is_blocked():
+    with pytest.raises(RuntimeError, match="DNS resolution blocked"):
+        socket.getaddrinfo("comprehendmedical.us-east-2.amazonaws.com", 443)
+    with pytest.raises(RuntimeError, match="DNS resolution blocked"):
+        socket.gethostbyname("example.com")
+    socket.getaddrinfo("localhost", 0)  # loopback names still resolve
+
+
+def test_udp_to_external_addresses_is_blocked():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        with pytest.raises(RuntimeError, match="network access blocked"):
+            s.sendto(b"x", ("192.0.2.1", 53))
+        with pytest.raises(RuntimeError, match="network access blocked"):
+            s.sendmsg([b"x"], [], 0, ("192.0.2.1", 53))

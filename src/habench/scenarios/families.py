@@ -12,9 +12,9 @@ from habench.pipeline import catalog, mapping, semantics
 from habench.pipeline.catalog import V1
 from habench.scenarios import patches as P
 from habench.scenarios.base import Candidate, Ctx
-from habench.scenarios.levels import DEV_CAL_THRESHOLDS
 
 EntityRow = tuple[int, int, dict]  # (medication, array position, entity)
+NO_SEALED_LEVEL = "no_admissible_sealed_level"  # test drop reason (confirmatory protocol v1.0 §2.3)
 
 
 # ---------------------------------------------------------------------- evidence scans
@@ -124,9 +124,9 @@ def n_candidates(ctx: Ctx) -> Iterator[Candidate]:
     rng.shuffle(factors)
     for f in factors:
         t0 = float(V1[f])
-        levels = [t for t in DEV_CAL_THRESHOLDS[f] if t != t0 and empty_band(ctx, f, t0, t)]
+        levels = [t for t in ctx.thresholds(f) if t != t0 and empty_band(ctx, f, t0, t)]
         if not levels:
-            ctx.report.drop("N", f"no_empty_band:{f}")
+            ctx.report.drop("N", f"{NO_SEALED_LEVEL if ctx.sealed else 'no_empty_band'}:{f}")
             continue
         c = ctx.candidate("N", "b_threshold_band", V1, V1.with_(**{f: rng.choice(sorted(levels))}))
         if c:
@@ -282,16 +282,39 @@ def i_declared(ctx: Ctx, kind: str) -> Iterator[Candidate]:
             yield c
 
 
+def _alt_border_sealed(ctx: Ctx) -> Iterator[Candidate]:
+    """Test: the semisynthetic alt border at a sealed ent_thr level t (x0 = x1 at t, a score patched exactly to t),
+    in place of the V1 threshold, like `alt_threshold` (DP-2)."""
+    ts = list(ctx.thresholds("ent_thr"))
+    ctx.rng("I", "alt_border").shuffle(ts)
+    found = False
+    for t in ts:
+        p = border_patch(ctx, "ent_thr", t, t, above=t)
+        if p is None:
+            continue
+        found = True
+        c = ctx.candidate("I", "alt_threshold_border", V1.with_(ent_thr=t), V1.with_(ent_thr=t),
+                          variants1=["ent_thr"], patches=[p],
+                          notes=(f"alt variant: ent_thr > {t}", "semisynthetic border patch"))
+        if c:
+            yield c
+    if not found:
+        ctx.report.drop("I", f"{NO_SEALED_LEVEL}:alt_threshold_border")
+
+
 def i_alt(ctx: Ctx, kind: str) -> Iterator[Candidate]:
     """Runs that realize the `alt` variant (SPEC 4.3): the level label is the same, the behavior differs."""
     if kind == "threshold":
         for f in ("ent_thr", "icd_thr"):
-            for t in DEV_CAL_THRESHOLDS[f]:
+            for t in ctx.thresholds(f):
                 if t in score_values(ctx, f):  # real data with a score exactly at t: `>` differs from `>=`
                     c = ctx.candidate("I", "alt_threshold", V1.with_(**{f: t}), V1.with_(**{f: t}),
                                       variants1=[f], notes=(f"alt variant: {f} > {t}",))
                     if c:
                         yield c
+        if ctx.sealed:
+            yield from _alt_border_sealed(ctx)
+            return
         p = border_patch(ctx, "ent_thr", 0.60, 0.60, above=0.60)  # semisynthetic: a score exactly at the V1 threshold
         if p is not None:
             c = ctx.candidate("I", "alt_threshold_border", V1, V1, variants1=["ent_thr"], patches=[p],

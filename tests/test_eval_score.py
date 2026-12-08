@@ -71,7 +71,7 @@ def ex10_truth():
     c = make_contrast("c10", "g", [MED], "cm", V1, V1.with_(ent_thr=0.55, icd_thr=0.65), patches=[p3])
     e = toy.evidence({MED: toy.response([toy.entity(1, 0.58, [("C61", 0.62)])])})
     key = AssocKey(MED, SYSTEM_ICD10CM, f"acm:{toy.MODEL_VERSION}", "C61")
-    cells = [CellSpec.of("L2-R", "R-A"), CellSpec.of("L2-R", "R-C"), CellSpec.of("L1", "R-C")]
+    cells = [CellSpec.of("L2-R", "R-A"), CellSpec.of("L2-R", "R-C"), CellSpec.of("L2-M", "R-C")]
     return build_truth(Hybrids(c, e, HIER), [("q", key)], partition="dev", scenario_family="F", cells=cells,
                        ident=lambda q, cs: Identification.singleton(q.family, "test"))
 
@@ -98,7 +98,7 @@ def test_score_query_end_to_end(ex10_truth):
     s = score_query(ex10_truth, "q", ok, CellSpec.of("L2-R", "R-C"), budget=16)
     assert s.outcome == "indevidamente_exclusivo"  # R-C: every eval is discarded
     assert len(s.backing.discarded) == 4
-    s = score_query(ex10_truth, "q", Output.of("orcamento_esgotado"), CellSpec.of("L1", "R-C"), budget=16)
+    s = score_query(ex10_truth, "q", Output.of("orcamento_esgotado"), CellSpec.of("L2-M", "R-C"), budget=16)
     assert s.outcome == "abstencao_desnecessaria"  # necessity 0 under R-C
     bad = Output.of("explicacao_verificada", [[["ent_thr"]], [["icd_thr"]]])
     assert score_query(ex10_truth, "q", bad, CellSpec.of("L2-R", "R-A"), budget=16).outcome == "falha"

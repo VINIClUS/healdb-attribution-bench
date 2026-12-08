@@ -2,14 +2,16 @@
 
 Only `ent_thr` and `icd_thr` have partition-specific levels. The test list is generated at the P4 freeze and
 lives under `<HAB_DATA_DIR>/truth/sealed/test_levels.json`; until then every request for it raises `SealedError`.
+Generating the test partition also needs the central gate (`habench.seal`) open; then every threshold draw uses
+the sealed list of the same factor (confirmatory protocol v1.0 §2.3, DP-2).
 """
 
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 
+from habench import seal
 from habench.pipeline import catalog
 from habench.types import SealedError
 
@@ -18,13 +20,13 @@ DEV_CAL_THRESHOLDS: dict[str, tuple[float, ...]] = {
     "icd_thr": (0.30, 0.55, 0.60, 0.65),
 }
 CATEGORICAL_FACTORS = ("occ", "sel", "trait", "map")
-GENERATED_PARTITIONS = ("dev", "cal")
+GENERATED_PARTITIONS = ("dev", "cal", "test")
 
 
 def check_partition(partition: str) -> None:
-    """SealedError for "test" (before any data is touched); ValueError for a partition without scenarios."""
-    if partition == "test":
-        raise SealedError("scenario generation for the sealed test partition is not allowed before the freeze")
+    """SealedError for "test" while the gate is closed (before any data is touched); ValueError for a partition
+    without scenarios."""
+    seal.require_open(partition)
     if partition not in GENERATED_PARTITIONS:
         raise ValueError(f"scenarios are generated for {GENERATED_PARTITIONS}, not {partition!r}")
 
@@ -39,12 +41,16 @@ def dev_cal_levels() -> dict[str, tuple]:
 
 def levels(partition: str) -> dict[str, tuple]:
     check_partition(partition)
-    return dev_cal_levels()
+    return dev_cal_levels() | thresholds(partition)
+
+
+def thresholds(partition: str) -> dict[str, tuple[float, ...]]:
+    """The threshold levels every draw of `partition` uses: the sealed list for test, the dev/cal grid otherwise."""
+    return test_levels() if partition in seal.SEALED else dict(DEV_CAL_THRESHOLDS)
 
 
 def sealed_levels_path() -> Path:
-    data_dir = Path(os.environ.get("HAB_DATA_DIR", "/home/vinicius/hab-data"))  # read at call time
-    return data_dir / "truth" / "sealed" / "test_levels.json"
+    return seal.sealed_levels_path()  # read at call time from HAB_DATA_DIR
 
 
 def test_levels() -> dict[str, tuple[float, ...]]:

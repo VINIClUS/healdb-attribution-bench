@@ -19,9 +19,10 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from habench import seal
 from habench.oracle import families as fam_mod
 from habench.oracle.contrast import Contrast, canonical_json
-from habench.types import AssocKey, Family, Presence, SealedError
+from habench.types import AssocKey, Family, Presence
 
 IDENT_STATES = ("identificado", "ambiguo", "indeterminado")
 CELLS = ("identificado", "ambiguo", "indeterminado", "incompleta", "inalterado")
@@ -86,6 +87,21 @@ class CellSpec:
         return not (full and self.code_link and runs_all and not n_view)
 
 
+def structural_na(contrast: Contrast, view: str, capability: str) -> str:
+    """SPEC 7.3: why the cell is n/a estrutural for this contrast ("" if it is not). Such cells are never scored.
+
+    - L1 × R-A/R-B: L1 keeps no responses.
+    - v0.2.1: with a `patch:*` in D, every cell without the full response (L1, A2, C2, C4 and their L3
+      equivalents), because the view does not expose the patch handle.
+    """
+    base, abl = split_view(view)
+    if base == "L1" and capability != "R-C":
+        return "L1 exists only with R-C"
+    if any(f.startswith("patch:") for f in contrast.D) and (base == "L1" or "A2" in abl):
+        return "patched contrast in a view without the full response"
+    return ""
+
+
 # ---------------------------------------------------------------------- identification
 
 
@@ -129,6 +145,9 @@ class QueryTruth:
     nonmonotone: bool | None
     table: Mapping[frozenset[str], Presence]  # admissible S only
     ident: Mapping[Cell, Identification] = field(default_factory=dict)
+    # H1b sensitivity K = ∅ (D7.7, DP-11): identification over U without `alt` variants, for the cells whose
+    # `ident` entry was built over U
+    ident_k0: Mapping[Cell, Identification] = field(default_factory=dict)
 
     @property
     def eligible(self) -> bool:
@@ -233,8 +252,26 @@ def _family_from(obj: list | None) -> Family | None:
     return None if obj is None else frozenset(frozenset(S) for S in obj)
 
 
-def _query_json(q: QueryTruth) -> dict:
+def _ident_json(ident: Mapping[Cell, Identification]) -> list[dict]:
+    return [
+        {"view": v, "capability": c, "W_lo": sorted(_family_json(F) for F in i.W_lo),
+         "W_hi": sorted(_family_json(F) for F in i.W_hi), "saturated": i.saturated, "note": i.note}
+        for (v, c), i in sorted(ident.items())
+    ]
+
+
+def _ident_from(entries: Iterable[Mapping]) -> dict[Cell, Identification]:
     return {
+        (i["view"], i["capability"]): Identification(
+            frozenset(_family_from(F) for F in i["W_lo"]), frozenset(_family_from(F) for F in i["W_hi"]),
+            i["saturated"], i["note"],
+        )
+        for i in entries
+    }
+
+
+def _query_json(q: QueryTruth) -> dict:
+    out = {
         "qid": q.qid,
         "key": [q.key.med, q.key.system, q.key.version, q.key.code],
         "x0": q.x0.value,
@@ -244,12 +281,11 @@ def _query_json(q: QueryTruth) -> dict:
         "complete": q.complete,
         "nonmonotone": q.nonmonotone,
         "table": sorted([sorted(S), st.value] for S, st in q.table.items()),
-        "ident": [
-            {"view": v, "capability": c, "W_lo": sorted(_family_json(F) for F in i.W_lo),
-             "W_hi": sorted(_family_json(F) for F in i.W_hi), "saturated": i.saturated, "note": i.note}
-            for (v, c), i in sorted(q.ident.items())
-        ],
+        "ident": _ident_json(q.ident),
     }
+    if q.ident_k0:  # omitted when empty: truths without the sensitivity keep their bytes
+        out["ident_k0"] = _ident_json(q.ident_k0)
+    return out
 
 
 def _query_from(obj: Mapping) -> QueryTruth:
@@ -263,19 +299,13 @@ def _query_from(obj: Mapping) -> QueryTruth:
         complete=obj["complete"],
         nonmonotone=obj["nonmonotone"],
         table={frozenset(S): Presence(st) for S, st in obj["table"]},
-        ident={
-            (i["view"], i["capability"]): Identification(
-                frozenset(_family_from(F) for F in i["W_lo"]), frozenset(_family_from(F) for F in i["W_hi"]),
-                i["saturated"], i["note"],
-            )
-            for i in obj["ident"]
-        },
+        ident=_ident_from(obj["ident"]),
+        ident_k0=_ident_from(obj.get("ident_k0", ())),
     )
 
 
 def write_truth(t: ContrastTruth, path: Path) -> None:
-    if t.partition == "test":
-        raise SealedError("test truth is never materialized before the freeze")
+    seal.require_open(t.partition)  # test truth only through the central gate
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(canonical_json(t.to_json()) + "\n", encoding="utf-8")
 
@@ -330,6 +360,7 @@ def build_truth(
 ) -> ContrastTruth:
     """Truth of one contrast.
 
+    - Cells that are n/a estrutural for the contrast (`structural_na`) are dropped: no identification, no necessity.
     - Identification per cell: singleton `{F*}` when U is not needed (SPEC 8.4); otherwise `ident(q, cell)`
       (habench.oracle.identify). Without `ident`, cells that need U are left out.
     - Necessity per cell: 0 when the capability runs no hybrid; otherwise the joint reference BFS on the
@@ -343,8 +374,7 @@ def build_truth(
         from habench.oracle import dummies
 
         dummy = dummies.certificate
-    if partition == "test":
-        raise SealedError("the test partition is sealed")
+    seal.require_open(partition)
     c: Contrast = hybrids.contrast
     D = frozenset(hybrids.D)
     qts: list[QueryTruth] = []
@@ -357,7 +387,7 @@ def build_truth(
             qts.append(QueryTruth(qid, key, x0, x1, r.changed, r.family, r.complete, r.nonmonotone, table))
         else:
             qts.append(QueryTruth(qid, key, x0, x1, False, None, None, None, table))
-    cells = list(cells)
+    cells = [cs for cs in cells if not structural_na(c, cs.view, cs.capability)]  # n/a: never scored (SPEC 7.3)
     has_prep = bool(c.prep_factors)
     final: list[QueryTruth] = []
     for q in qts:

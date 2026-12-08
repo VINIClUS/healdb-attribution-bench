@@ -59,9 +59,15 @@ Registro cumulativo. Cada entrada traz data, seção do protocolo, descrição, 
   - Smoke test do ACM (`smoke-01`, 100 chamadas): todas falharam com `SubscriptionRequiredException`.
   - Canário Bedrock (`canary-bedrock-01`, 3 chamadas): todas falharam com `AccessDeniedException`, "account is currently being verified".
   - Nenhuma chamada foi aceita pelo serviço. O ledger conciliou as 103 falhas pelo pior caso (US$0,4925), conforme D5.
-- **Efeito:** o piloto §9.2 não começa até a conta ser liberada.
-  - A sessão principal repete uma sonda de 2 chamadas (pior caso US$0,002) antes de retomar.
-  - Nada que dependa de chamadas pagas entra no relatório enquanto isso.
+- **Atualização (2026-10-01 00:01 UTC, `probe-02`).** O ACM continua com `SubscriptionRequiredException`. O Bedrock recusa por cota diária de tokens logo depois da virada do dia, ou seja, com cota efetivamente zero. O ledger está em US$0,5005.
+- **Efeito:** o piloto §9.2 não foi executado nesta sessão. O harness, o plano e as agendas estão prontos e testados; os passos para retomar estão em `docs/campanha/execucoes.md`.
+  - Estudo C fica sem dados prospectivos: H2 fica não testada e entra no Holm com p = 1 (D7.3). O relatório não afirma nada que dependa de chamadas pagas.
+- **Atualização (2026-10-01 00:02 UTC, `probe-02`).**
+  - O ACM continua exigindo assinatura.
+  - O Bedrock recusa por cota diária já na primeira chamada do novo dia UTC.
+  - O Estudo C não é executado nesta fase. H2 fica sem dados de campanha: nem exploratória dev/cal nem confirmatória.
+  - O relatório trata o Estudo C como desenho e infraestrutura validados em simulação, sem resultados empíricos.
+  - Ledger: US$0,5005, todo de recusas conciliadas pelo pior caso.
 
 ## D7 — Decisões do SPEC relativas ao protocolo (GATE 2, 2026-09-30)
 
@@ -79,3 +85,17 @@ Origem: lead β (R-ids de `docs/analise/00_analise_protocolo.md`), auditoria (A-
 | D7.8 | §11.1 | Calibração a 5% e guarda de H1b sobre o risco das categóricas comprometidas (A04). O risco literal também é relatado. | Uma lista longa de `alternativas` dilui o risco literal. |
 | D7.9 | §2.1, §11.3 | H1a com orçamento primário `b = 16` (A05). Variância zero é relatada como identidade por construção. | Com `b = 64` a não inferioridade é trivial. |
 | D7.10 | §8 | O exemplo público de §7.2 fica restrito a dev/cal (A12). | É público e cairia na região de H1a. |
+
+## D8 — Achados da auditoria final registrados como limitação (2026-10-01)
+
+Fonte: `docs/auditorias/final.md`, branch `audit-final`. As correções de código (B1, B2, I1, I5, m2, m6) entram pelo lead γ. Os itens abaixo ficam como limitação declarada.
+
+| id | achado | o que vale | consequência no relatório |
+|---|---|---|---|
+| D8.1 | m4 | A origem semissintética é inferível por construção. No núcleo determinístico, nenhum contraste real muda a resposta ACM entre x0 e x1. Um handle `ev:` em `factors()`, ou uma resposta de x1 diferente da de x0, equivale a `origin = semisynthetic` (80/80 contra 0/1.261 na medição do auditor). | O flag fica só na verdade, como pedido, mas o método pode condicionar nele. Os resultados são sempre estratificados por origem, e o relatório não afirma cegamento da origem. |
+| D8.2 | m3 | `os.stat` não gera evento de auditoria. Por isso, o processo do método consegue ler tamanho e existência de arquivos da verdade, mas não o conteúdo. | Não há restrição no nível do SO (Landlock ou `bwrap`). O vazamento de metadados fica como limitação. |
+| D8.3 | m7 | Nenhum contraste dev/cal tem fator `prep` ou subconjunto inadmissível. Todas as associações alteradas têm família completa. | A célula `incompleta`, a referência `contrafactual_indisponivel` e a admissibilidade de §5.3 só são exercitadas em casos de brinquedo e em exemplos do SPEC. Não há afirmação empírica sobre esses ramos (coerente com D7.2). |
+| D8.4 | I2 | A análise `smoke5` foi feita antes da reescrita da verdade com identificação sobre U. | `smoke5` e `smoke5b` são lotes de desenvolvimento, substituídos por `cal-v1` e `dev-s60`, que só são pontuados depois do fim do lote. O relatório não usa números do `smoke5`. |
+| D8.5 | §10.1 | Why-Diff não foi reimplementado: não há código público, e o exemplo do artigo só existe em figuras (`docs/status/lead-gamma.md`). | O único comparador publicado executado é o BugDoc. Nenhuma alegação de superioridade sobre Why-Diff. |
+| D8.6 | I3 | As regras dummy de M são um subconjunto correto das regras de referência. O teste diferencial do lead γ (`tests/test_methods_dummy_differential.py`) percorreu o caminho real de M em 5 grupos dev: 138 contrastes e 3.716 pares (consulta, fator). M certificou **0** pares que a referência rejeita, e 941 dos 1.669 que a referência certifica (56%). A diferença tem duas causas. Primeira: M não tem regra dummy para `map`, `trait`, `sel` e `occ`, porque as regras 2/3 de referência dependem do núcleo, que o método não importa. Segunda: nos limiares, M usa a faixa fechada sobre um superconjunto dos candidatos. | A necessidade de §9.3 usa as regras de referência. Por isso M gasta mais avaliações que a necessidade em parte dos contrastes e às vezes se abstém por orçamento em b = 16, o que conta como `abstencao_desnecessaria`. As regras de M não foram alteradas, e o `cal-v1` continua válido. O relatório dá, em H1a, quantas abstenções por orçamento de M vêm dessa diferença. |
+| D8.7 | m6 | Os handles de patch passaram a levar o id da vista (γ4) depois do início do `cal-v1`. A ordem em que a vista apresenta os fatores de patch segue o nome do handle, então pode mudar entre o código do `cal-v1` e o congelado. Métodos que dependem da ordem (BugDoc) podem seguir outro caminho nessas vistas. Na checagem prévia de 27 contrastes, 4 registros do BugDoc, todos de um contraste com patch, mudaram por isso. B3 e M só mudaram a ordem do log. | Os números do BugDoc em contrastes com patch no `cal-v1` vêm da ordem antiga. As explicações de M, que alimentam a calibração e a simulação de precisão, têm de ser iguais na checagem de equivalência. |

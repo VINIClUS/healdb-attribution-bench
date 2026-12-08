@@ -1,19 +1,100 @@
-DONE: β3 — com as exceções de cobertura listadas em "Não coberto" (células ficam fora da verdade; `QueryTruth.cell`
-levanta `KeyError`) e uma pergunta aberta (BLOCKED abaixo) que não afeta as interfaces do lead γ.
-BLOCKED: SPEC §8 não define as histórias E0/E1 de contrastes com patch (`patch:*` em D) em células sem a resposta
-completa (L1 e top-1: A2/C2/C4). Proposta, **não implementada**: declarar essas células "n/a estrutural" para
-contrastes com patch, porque a view não expõe o handle do patch. Hoje elas ficam fora da verdade
-(`NotImplementedError` em `oracle/reference._unsupported`). Pede decisão da sessão principal.
+DONE: β4 — ver a seção β4. Pendências fora do β4: `repro/calibration.json` real espera um lote de cal; um teste do
+lead γ falha por afirmar o defeito corrigido (REQUEST (lead γ) 1).
 INTERFACE READY: 2d9f06b
 INTERFACE CHANGE: `truth.build_truth` — o callback `dummy` passa a ser `dummy(hybrids, key, f)` (padrão
 `oracle.dummies.certificate`); `expressible(cell, hybrids, S)` tem padrão N1/N2 (SPEC 7.1); novo `recorded=` opcional.
+INTERFACE CHANGE (β4, compatível): `truth.structural_na(contrast, view, capability)` é a regra única de n/a estrutural
+(SPEC 7.3, v0.2.1); `build_truth` descarta essas células. `Contrast.from_json`/`read_truth` devolvem patches com hash
+(valores JSON congelados em `contrast.FrozenDict`/`FrozenList`, hash pelo JSON canônico) e `make_contrast` ordena os
+patches por `id`; `content_hash` não muda.
 
 # Status — Lead β
 
 ## Estado
 
-β3 concluído (HEAD 14b2708). SPEC v0.2 aprovado na GATE 2 (`docs/decisoes.md`). As interfaces compartilhadas com o
-lead γ estão estáveis desde 2d9f06b, com a mudança compatível registrada acima.
+β4 (ver a seção β4). β3 concluído e aceito com as exceções declaradas. O BLOCKED do β3 (histórias de contrastes com
+patch sem a resposta completa) foi decidido pela sessão principal: n/a estrutural (SPEC v0.2.1).
+
+## β4
+
+### Feito
+
+- `git merge main` (6395cab): Study A do lead α, branch do lead γ, decisões.
+- **SPEC v0.2.1** (e92e66a), changelog em §17:
+  - regra dummy 3 (nome de traço repetido);
+  - ordem de saída de `top1` pelo primeiro candidato do grupo de `Id`;
+  - score de traço repetido na mesma entidade;
+  - nota obsoleta removida;
+  - n/a estrutural para contrastes com patch nas células sem a resposta completa (7.3, 8.4, 10.1);
+  - patches exprimíveis em N1/N2 (7.1).
+- **`_patch_from`** (pedido do lead γ): valores congelados e com hash. Teste de ida e volta aplica `add_trait`,
+  `remove_trait` e `swap_entities` depois de `Contrast.from_json` e de `read_truth`.
+- **Driver de avaliação** (c58bbdd): `uv run python -m habench.eval score --partition {dev,cal} --batch <nome>`.
+  - Lê `runs/<partição>/<lote>/` e `truth/<partição>/` (contrastes, cenários e o lado do broker das vistas, para
+    traduzir os handles opacos `ev:<hmac8>` de famílias, certificados e log).
+  - Escreve `analysis/<partição>/<lote>/queries.parquet` (método × vista × capacidade × orçamento × contraste ×
+    consulta, com status `scored`/`na_estrutural`/`inelegivel`/`sem_verdade` e `equivalent_to`).
+  - Escreve em `repro/analysis/<partição>_<lote>/`: `metrics.csv`, `counts.csv`, `abstentions.csv`, `costs.csv`,
+    `na_by_family.csv`, `estimands.csv` e `summary.json`.
+    - Todas as tabelas são estratificadas por origem × família, com as margens `*`.
+    - As métricas de razão têm IC 95% por bootstrap de grupo documental (B = 2000, PCG64(20260930)), com o mesmo
+      sorteio de `stats.paired_cluster_bootstrap`; um teste confere o IC contra essa função.
+  - Estimandos H1a (b = 16 primário; 32 e 64 secundários) e H1b (conjunto, sensibilidade com `indeterminado` não
+    coberto, estratos secundários, guarda do risco comprometido no percentil 97,5, `|Q_ind|` por braço), rotulados
+    **exploratório (dev/cal)**, com a regra da identidade por construção. K = ∅ e H2 aparecem como não executados.
+  - Execução ausente ou com erro vira `falha_de_execucao`, nunca ausência.
+- **Calibração** (§13.5): `uv run python -m habench.eval calibrate --batch <lote cal>` varre `m` e `m_lenient` na
+  região de H1a, escolhe a maior cobertura com risco comprometido ≤ 5% (empate: o mais estrito) e escreve
+  `repro/calibration.json` (valor, cobertura e riscos com IC, data, commit).
+- **Simulação de precisão** (§13.6): `uv run python -m habench.eval precision --partition … --batch …` estima os
+  insumos dos pares de H1a e escreve `repro/analysis/precision_sim.json`. O nível é o pior caso de Holm, `1 − 0,025/3`.
+
+### Smoke real `smoke5` (dev, 5 grupos, 138 contrastes, exploratório)
+
+- 169.092 linhas: 138.023 pontuadas, 4.170 n/a estrutural, 26.899 sem verdade. A contagem de n/a por família está
+  em `na_by_family.csv`. "Sem verdade" são as células que precisam de U; o lote foi gerado sem `ident`.
+- Na região de H1a (R-A, b = 16, todas as 836 consultas alteradas):
+  - **M:** cobertura 0,852 (IC 0,790–0,885), risco comprometido 0.
+  - **B3:** cobertura 0,783, risco 0,203.
+  - **BugDoc:** cobertura 0,670, risco 0,329.
+  - **B0:** cobertura 0.
+- H1a em b = 16, 32 e 64: Δa ≡ 0 em 734 pares e 5 grupos, "identidade por construção" (sem valor-p).
+- H1b: sem pares, porque o lote não tem identificação sobre U para L2-R-A3 nem para L2-x × R-C.
+- Antes da tradução de handles, M parecia ter 120 erros; o problema estava no driver (corrigido e testado), não em M.
+
+### Simulação de precisão no `smoke5` (exploratória)
+
+Resultados em `repro/analysis/precision_sim.json`; nota em `docs/analise/dimensionamento.md`.
+
+- A ICC é indefinida, porque Δa ≡ 0. Com ICC = 0, `n = 100` basta (poder 0,967).
+- Com ICC = 0,05 ou 0,20, nenhum `n` ≤ 600 chega a 80%.
+- É preciso reestimar a ICC num lote maior. Se ela for moderada e o orçamento não bastar, H1a é declarada estimativa.
+
+### Testes
+
+- `uv run pytest -q` → 936 passed, **1 failed**: `tests/test_scenarios_patches.py::test_patches_with_list_and_dict_values_are_hashable_and_survive_a_json_round_trip`.
+  Esse teste é do lead γ e afirma o defeito corrigido (REQUEST 1 abaixo).
+
+### Não feito / depende de outros
+
+- **`repro/calibration.json` real:** ainda não há lote de cal (`runs/cal/` não existe). O comando está pronto e
+  testado num lote sintético; a sessão principal o roda depois do lote de cal com `m_lenient`.
+- **H1b e as células que precisam de U** só ficam mensuráveis quando o runner passar `ident` na amostra da família I
+  (REQUEST 3 abaixo).
+
+### REQUEST (lead γ)
+
+1. `tests/test_scenarios_patches.py:155-156` afirma o defeito antigo (`pytest.raises(TypeError)` ao fazer hash de um
+   patch relido). Com a correção de `_patch_from`, o patch relido tem hash e o teste falha. Pedido: remover essas duas
+   linhas (`freeze_patch` pode continuar; é idempotente).
+2. `runner/matrix.py`: usar `oracle.truth.structural_na(contrast, view, capability)` para não rodar as células n/a de
+   contrastes com patch (SPEC v0.2.1) e relatar a contagem por família. A avaliação já as classifica como
+   `na_estrutural` e não as pontua.
+3. `runner/batch.py`, `Batch.truth`: passar `ident=reference.ident_fn(c, evidence, hier, UniverseCache(...))` na
+   amostra da família I (decisão A15). Sem isso, as células que precisam de U ficam "sem verdade" (26.899 linhas no
+   smoke5).
+4. A avaliação lê `truth/<partição>/views/<vid>.json` para traduzir handles. Se as vistas forem apagadas depois de
+   cada contraste, esse lado do broker precisa ficar (já é o caso no smoke5).
 
 ## Interfaces para o lead γ (estáveis)
 

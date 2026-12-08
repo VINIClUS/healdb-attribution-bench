@@ -1,0 +1,90 @@
+{
+ "B": 2000,
+ "batch": "cal-v1",
+ "commit": "3e74555123086ba379c8dc20755e10434316b526",
+ "date": "2026-10-01",
+ "knob": "rigor de verificação de M",
+ "note": "",
+ "partition": "cal",
+ "region": {
+  "budget": 16,
+  "capability": "R-A",
+  "excluded_subfamilies": "X(i) v1_to_v2_*, X(iii) iii*",
+  "families": [
+   "F",
+   "M",
+   "O",
+   "X"
+  ],
+  "views": [
+   "L2-R",
+   "L2-M"
+  ]
+ },
+ "section": "SPEC 13.5",
+ "seed": 20260930,
+ "sweep": [
+  {
+   "cobertura": {
+    "ci_high": 0.9071768994057782,
+    "ci_low": 0.8722599572738874,
+    "denominator": 24612.0,
+    "estimate": 0.8894848041605721,
+    "n_groups": 187,
+    "numerator": 21892.0
+   },
+   "n_groups": 187,
+   "n_queries": 48890,
+   "risco_comprometido": {
+    "ci_high": 0.0,
+    "ci_low": 0.0,
+    "denominator": 21892.0,
+    "estimate": 0.0,
+    "n_groups": 187,
+    "numerator": 0.0
+   },
+   "risco_seletivo": {
+    "ci_high": 0.0,
+    "ci_low": 0.0,
+    "denominator": 21892.0,
+    "estimate": 0.0,
+    "n_groups": 187,
+    "numerator": 0.0
+   },
+   "value": "m"
+  },
+  {
+   "cobertura": {
+    "ci_high": 0.9071768994057782,
+    "ci_low": 0.8722599572738874,
+    "denominator": 24612.0,
+    "estimate": 0.8894848041605721,
+    "n_groups": 187,
+    "numerator": 21892.0
+   },
+   "n_groups": 187,
+   "n_queries": 48890,
+   "risco_comprometido": {
+    "ci_high": 0.0,
+    "ci_low": 0.0,
+    "denominator": 21892.0,
+    "estimate": 0.0,
+    "n_groups": 187,
+    "numerator": 0.0
+   },
+   "risco_seletivo": {
+    "ci_high": 0.0,
+    "ci_low": 0.0,
+    "denominator": 21892.0,
+    "estimate": 0.0,
+    "n_groups": 187,
+    "numerator": 0.0
+   },
+   "value": "m_lenient"
+  }
+ ],
+ "target": {
+  "risco_comprometido_max": 0.05
+ },
+ "value": "m"
+}

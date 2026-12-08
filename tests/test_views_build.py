@@ -139,9 +139,9 @@ def test_unlinkability(tmp_path):
 
 @pytest.mark.parametrize("view", VIEWS)
 def test_no_leaks(tmp_path, view):
-    d, _ = build(view, tmp_path)
+    d, side = build(view, tmp_path)
     assert scan_leaks(d, [CID, "patch:", PID, view, FAMILY, "seed"]) == []
-    assert scan_leaks(d, [patch_handle(KEY, CID, f"patch:{PID}")]) == []
+    assert scan_leaks(d, [patch_handle(KEY, side.vid, f"patch:{PID}")]) == []
 
 
 def test_final_matches_hybrids_and_lists_unavailable(tmp_path):
@@ -202,7 +202,9 @@ def test_broker_side_is_under_truth(tmp_path):
     assert p.is_relative_to(tmp_path / "truth") and not p.is_relative_to(tmp_path / "views")
     assert BrokerSide.from_json(p.read_text()) == side
     assert side.cid == CID and side.view == "L2-R"
-    assert side.handles == ((patch_handle(KEY, CID, f"patch:{PID}"), f"patch:{PID}"),)
+    assert side.handles == ((patch_handle(KEY, side.vid, f"patch:{PID}"), f"patch:{PID}"),)
+    _, other = build("L2-M", tmp_path)
+    assert other.handles[0][1] == side.handles[0][1] and other.handles[0][0] != side.handles[0][0]  # audit m6
     _, noside = build("L2-R", tmp_path, c=contrast(patch=False))
     assert noside.handles == ()
 

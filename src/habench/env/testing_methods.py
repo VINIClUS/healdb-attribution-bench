@@ -100,6 +100,38 @@ class Report:
                     "main_file=" + str(getattr(sys.modules.get("__main__"), "__file__", None)))
 
 
+class EchoQids:
+    """Reports the query id it was given, in each query's notes."""
+
+    name = "test_echo_qids"
+
+    def explain(self, env: Env, queries: Sequence[Query]) -> Mapping[str, Explanation]:
+        return {q.qid: abstain(q.qid, OutputState.INFORMACAO_INSUFICIENTE, "report", "seen=" + q.qid)
+                for q in queries}
+
+
+PICKLE_PAYLOAD ="import habench.env.rpc as r\nr.PWNED = True\n"
+
+
+class _Evil:
+    def __reduce__(self):
+        return (exec, (PICKLE_PAYLOAD,))
+
+
+class PickleExploit:
+    """Audit B1: sends a pickle whose `__reduce__` runs code in the parent, then the follow-up request of the
+    exploit. The parent must decode plain data only, so nothing runs there and the run fails."""
+
+    name = "test_pickle_exploit"
+
+    def explain(self, env: Env, queries: Sequence[Query]) -> Mapping[str, Explanation]:
+        conn = env._conn  # type: ignore[attr-defined]
+        conn.send((_Evil(), ()))  # Connection.send pickles: the old parent unpickled with recv()
+        conn.recv_bytes()
+        conn.send(("leak", ()))
+        return _all(queries, "reply=" + repr(conn.recv_bytes()))
+
+
 class Probe:
     """Exercises the error marshalling of the Env and reports what each call raised."""
 
